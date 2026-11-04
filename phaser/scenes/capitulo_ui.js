@@ -35,7 +35,10 @@
       this.add.text(24, 92, (res.golesMio | 0) + " a " + (res.golesRival | 0), { fontFamily: window.PF.texto, fontSize: "15px", color: CREMA }).setOrigin(0, 0);
       var cuerpo = this.add.text(24, 128, "", { fontFamily: window.PF.display, fontSize: window.PampaPiel.nivel(1), color: CREMA, wordWrap: { width: Math.round(W * 0.7) }, lineSpacing: 10 }).setOrigin(0, 0);
       var seguir = function () { if (!self.completarEscritura()) self.vistaTemporada(); };
-      this.escribir(cuerpo, C.lineaDeVuelta(this.save, data, res), "semana");
+      var t = this.save.temporada;
+      this.escribir(cuerpo, C.lineaDeVuelta(this.save, data, res) + "
+
+" + C.lineaDeTabla(data, this.T.posiciones(t), t.miClub), "semana");
       var b = this.boton(24 + 160, H - 60, 320, "▶ A LA TABLA", 0x7ee08a, seguir);
       if (this.grupoFoco) this.grupoFoco([{ obj: b, cb: seguir }], { inicial: 0, volver: seguir });
     },

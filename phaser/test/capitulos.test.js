@@ -81,6 +81,11 @@ assert(CAP.vuelta.pension.empato.map(x => C.poner(x, vlejos, CAP)).indexOf(linea
   assert(x.indexOf("—") < 0 && !/pueblos?/i.test(x.replace(/{pueblo}/g, "")), "lenguaje: " + x);
 })));
 
+/* la línea de la tabla en la vuelta */
+const tab = [{ equipo: "Tolvanera FC" }, { equipo: club }, { equipo: "Viento Oeste" }];
+assert(C.lineaDeTabla(CAP, tab, club) === "En la tabla quedás 2º. Arriba de todo está Tolvanera FC.", "segundo, con el puntero");
+assert(C.lineaDeTabla(CAP, [{ equipo: club }].concat(tab), club) === CAP.vuelta.tabla_arriba, "primero, arriba de todo");
+
 /* una stat que no existe es un error claro, no se suma en silencio */
 let tiro = false;
 try { C.elegir({ division: "x" }, { capitulos: { x: { opciones: [{ efecto: { magia: 1 } }] } } }, 0); } catch (e) { tiro = /magia/.test(e.message); }

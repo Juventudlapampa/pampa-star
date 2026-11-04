@@ -8,6 +8,8 @@
     "vuelta": {
       "_vuelta": "4/nov, auditoría: después del pitazo no había vuelta a casa, se saltaba a la semana. Una línea antes de la tabla, según el resultado y según dónde vivís: en la localidad hasta el Regional, en la pensión desde el fichaje (scenes/capitulo_ui.js, vistaVuelta). Se elige por fecha, sin azar.",
       "rotulo": "LA VUELTA",
+      "tabla_arriba": "En la tabla quedás arriba de todo.",
+      "tabla": "En la tabla quedás {posicion}º. Arriba de todo está {puntero}.",
       "localidad": {
         "gano": [
           "En el micro de vuelta cantan hasta la tranquera. En {pueblo} te esperan con bocinas.",

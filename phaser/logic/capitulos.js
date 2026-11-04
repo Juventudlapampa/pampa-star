@@ -75,5 +75,12 @@
     return poner(lista[((save.temporadaN | 0) * 31 + (t.fecha | 0)) % lista.length], save, data);
   }
 
-  return { STATS: STATS, pendiente: pendiente, poner: poner, elegir: elegir, equipoDe: equipoDe, lineaDeVuelta: lineaDeVuelta };
+  /* y cómo quedó la tabla, en una línea: pos es la tabla ordenada */
+  function lineaDeTabla(data, pos, miClub) {
+    var i = pos.map(function (f) { return f.equipo; }).indexOf(miClub);
+    if (i === 0) return data.vuelta.tabla_arriba;
+    return data.vuelta.tabla.replace("{posicion}", i + 1).replace("{puntero}", pos[0].equipo);
+  }
+
+  return { STATS: STATS, pendiente: pendiente, poner: poner, elegir: elegir, equipoDe: equipoDe, lineaDeVuelta: lineaDeVuelta, lineaDeTabla: lineaDeTabla };
 });
