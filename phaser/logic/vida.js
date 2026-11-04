@@ -52,6 +52,8 @@
   /* ---------- PARTE 2: LA SEMANA ----------
      ctx = { fecha, division, clasico, posRival, posMia, racha, marcas } */
   function aplicaCondicion(ev, ctx) {
+    /* 4/nov: los eventos de la localidad no salen en la pensión de Buenos Aires, ni al revés */
+    if (ev.divisiones && ctx && ctx.division && ev.divisiones.indexOf(ctx.division) < 0) return false;
     if (!ev.condicion) return true;
     ctx = ctx || {};
     switch (ev.condicion) {

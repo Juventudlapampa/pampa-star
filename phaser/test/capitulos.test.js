@@ -73,5 +73,12 @@ let tiro = false;
 try { C.elegir({ division: "x" }, { capitulos: { x: { opciones: [{ efecto: { magia: 1 } }] } } }, 0); } catch (e) { tiro = /magia/.test(e.message); }
 assert(tiro, "stat desconocida tira error");
 
+/* los eventos de la semana: la pensión en Buenos Aires, la cosecha en la localidad */
+const V = require("../logic/vida.js"), VIDA = json("data/eventos_temporada.json");
+const de = div => VIDA.eventos.filter(e => V.aplicaCondicion(e, { fecha: 3, division: div, marcas: ["cosecha"] })).map(e => e.id);
+assert(de("nacional").indexOf("encomienda") >= 0 && de("nacional").indexOf("pampero") < 0, "en el Nacional sale la pensión y no el pampero");
+assert(de("primera_a").indexOf("cosecha") >= 0 && de("primera_a").indexOf("encomienda") < 0, "en la Primera A sale la cosecha y no la pensión");
+assert(de("mundial").indexOf("himno") >= 0 && de("nacional").indexOf("himno") < 0, "el himno es del Mundial");
+
 console.log((mal ? "✗ " : "✓ ") + "capitulos: " + ok + " ok, " + mal + " mal");
 process.exit(mal ? 1 : 0);

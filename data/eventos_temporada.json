@@ -175,6 +175,11 @@
      },
      "frase_relator": "Nada por arriba: hoy la hacés correr por el piso."
     }
+   ],
+   "divisiones": [
+    "primera_b",
+    "primera_a",
+    "regional"
    ]
   },
   {
@@ -241,6 +246,11 @@
      },
      "frase_relator": "Le vas a pegar buscando ese pique raro que hoy nadie controla."
     }
+   ],
+   "divisiones": [
+    "primera_b",
+    "primera_a",
+    "regional"
    ]
   },
   {
@@ -263,6 +273,11 @@
      },
      "frase_relator": "Con la panza liviana y las milanesas esperando a la vuelta."
     }
+   ],
+   "divisiones": [
+    "primera_b",
+    "primera_a",
+    "regional"
    ]
   },
   {
@@ -284,6 +299,11 @@
      },
      "frase_relator": "Preferís no mirar a la tribuna: a lo tuyo, simple y para el equipo."
     }
+   ],
+   "divisiones": [
+    "primera_b",
+    "primera_a",
+    "regional"
    ]
   },
   {
@@ -305,6 +325,11 @@
      },
      "frase_relator": "Lo dejás para la próxima y jugás suelto, sin nervios encima."
     }
+   ],
+   "divisiones": [
+    "primera_b",
+    "primera_a",
+    "regional"
    ]
   },
   {
@@ -327,6 +352,11 @@
      },
      "frase_relator": "Los de siempre, los que ya conocen tu pie: hoy la tocás de memoria."
     }
+   ],
+   "divisiones": [
+    "primera_b",
+    "primera_a",
+    "regional"
    ]
   },
   {
@@ -527,6 +557,11 @@
      },
      "frase_relator": "Que te miren jugando para el equipo."
     }
+   ],
+   "divisiones": [
+    "primera_b",
+    "primera_a",
+    "regional"
    ]
   },
   {
@@ -550,6 +585,11 @@
      },
      "frase_relator": "Dormiste una siesta entre la máquina y la cancha: llegás con algo de resto."
     }
+   ],
+   "divisiones": [
+    "primera_b",
+    "primera_a",
+    "regional"
    ]
   },
   {
@@ -572,6 +612,11 @@
      },
      "frase_relator": "El examen puede esperar: ahora hay partido."
     }
+   ],
+   "divisiones": [
+    "primera_b",
+    "primera_a",
+    "regional"
    ]
   },
   {
@@ -594,6 +639,11 @@
      },
      "frase_relator": "Te perdiste la fiesta de la localidad por este partido: llegás con resto."
     }
+   ],
+   "divisiones": [
+    "primera_b",
+    "primera_a",
+    "regional"
    ]
   },
   {
@@ -616,6 +666,11 @@
      },
      "frase_relator": "Estiraste al costado de la ruta mientras arreglaban el colectivo: las piernas llegan a punto."
     }
+   ],
+   "divisiones": [
+    "primera_b",
+    "primera_a",
+    "regional"
    ]
   },
   {
@@ -660,6 +715,11 @@
      },
      "frase_relator": "Firmaste, saludaste y te fuiste a entrenar. Puntual como siempre."
     }
+   ],
+   "divisiones": [
+    "primera_b",
+    "primera_a",
+    "regional"
    ]
   },
   {
@@ -682,6 +742,11 @@
      },
      "frase_relator": "Mandaste al capitán y te guardaste la tarde."
     }
+   ],
+   "divisiones": [
+    "primera_b",
+    "primera_a",
+    "regional"
    ]
   },
   {
@@ -771,6 +836,205 @@
       "aguante": 60
      },
      "frase_relator": "Empezás con calma: el partido es largo."
+    }
+   ]
+  },
+  {
+   "id": "viaje_largo",
+   "categoria": "viaje",
+   "divisiones": [
+    "regional"
+   ],
+   "texto": "El Regional te lleva a canchas a cuatrocientos kilómetros. Dormís en el micro con la camiseta de almohada.",
+   "opciones": [
+    {
+     "texto": "Duermo todo el viaje",
+     "efecto": {
+      "aguante": 60
+     },
+     "frase_relator": "Dormiste toda la ruta y hoy las piernas responden."
+    },
+    {
+     "texto": "Repaso las jugadas con el Profe",
+     "efecto": {
+      "pase": 5
+     },
+     "frase_relator": "Lo charlaste en el micro con el Profe, y se ve en cada pase."
+    }
+   ]
+  },
+  {
+   "id": "pension_fria",
+   "categoria": "pension",
+   "divisiones": [
+    "nacional",
+    "mundial"
+   ],
+   "texto": "En la pensión se cortó el agua caliente. Te bañaste con agua fría a las seis de la mañana.",
+   "opciones": [
+    {
+     "texto": "Como en casa en invierno",
+     "efecto": {
+      "animo": 15
+     },
+     "frase_relator": "El frío de La Pampa ya te tenía curtido."
+    },
+    {
+     "texto": "Me abrigo y salgo a correr para entrar en calor",
+     "efecto": {
+      "aguante": 55
+     },
+     "frase_relator": "Arrancaste la mañana corriendo y no paraste más."
+    }
+   ]
+  },
+  {
+   "id": "encomienda",
+   "categoria": "casa",
+   "divisiones": [
+    "nacional",
+    "mundial"
+   ],
+   "texto": "Llegó una encomienda de casa: alfajores, una bufanda tejida y una carta del Profe.",
+   "opciones": [
+    {
+     "texto": "Leo la carta ahora",
+     "efecto": {
+      "animo": 20
+     },
+     "frase_relator": "Jugás con la carta de tu localidad en el bolsillo."
+    },
+    {
+     "texto": "La guardo para antes del partido",
+     "efecto": {
+      "pase": 5
+     },
+     "frase_relator": "La leíste en el vestuario y saliste con la cabeza fría."
+    }
+   ]
+  },
+  {
+   "id": "subte",
+   "categoria": "ciudad",
+   "divisiones": [
+    "nacional",
+    "mundial"
+   ],
+   "texto": "Te perdiste en el subte camino al entrenamiento. Llegaste con la práctica empezada.",
+   "opciones": [
+    {
+     "texto": "Me quedo después a recuperar",
+     "efecto": {
+      "tiro": 5
+     },
+     "frase_relator": "Te quedaste pateando después de hora, como en la cancha de tu localidad."
+    },
+    {
+     "texto": "Pido disculpas y me pongo a la par",
+     "efecto": {
+      "pase": 4,
+      "animo": 10
+     },
+     "frase_relator": "El plantel te esperó, y hoy se nota."
+    }
+   ]
+  },
+  {
+   "id": "mate_terraza",
+   "categoria": "pension",
+   "divisiones": [
+    "nacional",
+    "mundial"
+   ],
+   "texto": "En la pensión hay alguien de Chaco que también extraña su casa. A la noche toman mate en la terraza.",
+   "opciones": [
+    {
+     "texto": "Hablamos de nuestras localidades",
+     "efecto": {
+      "animo": 20
+     },
+     "frase_relator": "Dos del interior en la ciudad grande, y se entienden con la mirada."
+    },
+    {
+     "texto": "Practicamos paredes en el patio",
+     "efecto": {
+      "pase": 6
+     },
+     "frase_relator": "Esa pared la ensayaron en el patio de la pensión."
+    }
+   ]
+  },
+  {
+   "id": "diario",
+   "categoria": "ciudad",
+   "divisiones": [
+    "nacional",
+    "mundial"
+   ],
+   "texto": "Un diario de Buenos Aires escribió que sos la joya de La Pampa. En la radio de tu localidad lo leyeron tres veces.",
+   "opciones": [
+    {
+     "texto": "No lo leo, sigo entrenando",
+     "efecto": {
+      "gambeta": 5
+     },
+     "frase_relator": "Ni te enteraste de lo que dicen los diarios: jugás."
+    },
+    {
+     "texto": "Lo recorto y lo mando a casa",
+     "efecto": {
+      "animo": 15
+     },
+     "frase_relator": "El recorte ya está pegado en la heladera de tu casa."
+    }
+   ]
+  },
+  {
+   "id": "estadio_lleno",
+   "categoria": "partido",
+   "divisiones": [
+    "nacional",
+    "mundial"
+   ],
+   "texto": "El estadio va a estar lleno. Hay más gente en la tribuna que en toda tu localidad.",
+   "opciones": [
+    {
+     "texto": "Me imagino que es la cancha de casa",
+     "efecto": {
+      "pase": 5
+     },
+     "frase_relator": "Jugás con calma, como un domingo en tu localidad."
+    },
+    {
+     "texto": "Uso el ruido para agrandarme",
+     "efecto": {
+      "animo": 20
+     },
+     "frase_relator": "El estadio ruge y ahí te agrandás."
+    }
+   ]
+  },
+  {
+   "id": "himno",
+   "categoria": "partido",
+   "divisiones": [
+    "mundial"
+   ],
+   "texto": "Suena el himno. En la cantina del club de tu localidad pusieron la tele grande y no cabe nadie más.",
+   "opciones": [
+    {
+     "texto": "Canto fuerte, por quienes miran allá",
+     "efecto": {
+      "animo": 25
+     },
+     "frase_relator": "Cantaste el himno mirando a la cámara. En tu localidad lloran."
+    },
+    {
+     "texto": "Cierro los ojos y me acuerdo de la helada",
+     "efecto": {
+      "tiro": 6
+     },
+     "frase_relator": "Te acordaste de la cancha con escarcha y saliste a comerte el mundo."
     }
    ]
   }
