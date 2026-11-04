@@ -50,6 +50,13 @@ assert(cap812 >= 9, "a 812x375 (el teléfono de la auditoría del 4/nov) la may�
 assert(F["800x360"] === F["740x360"], "800x360 y 740x360 tienen el mismo alto: el mismo factor");
 assert(F["1280x720"] === 1 && F["1920x1080"] === 1, "en la PC (1280x720 o más) el factor es 1: nada cambia");
 assert(P.factorTexto(0.3, CFG) === CFG.tope_factor, "una ventana muy chica no pasa del tope");
+/* 4/nov: un teléfono con la barra del navegador a la vista muestra el lienzo
+   de 960 a 0,63. Con tope 1,5 la letra quedaba en 12,3 px reales. El
+   factor no topa ahí; lo único que falta es el redondeo de tamTexto al
+   décimo de px lógico (20,6 en vez de 20,635), medio décimo como mucho */
+const f063 = P.factorTexto(0.63, CFG), real063 = P.tamTexto(13, f063, CFG) * 0.63;
+assert(f063 < CFG.tope_factor && 13 * f063 * 0.63 >= 13 - 1e-9, "con la barra del navegador a la vista (escala 0,63) el tope no frena el factor (" + f063.toFixed(4) + ")");
+assert(real063 >= 13 - 0.05 * 0.63, "a escala 0,63 la letra de 13 mide " + real063.toFixed(2) + " px reales: 13 salvo el redondeo al décimo");
 assert(P.factorTexto(0.5, null) === 1, "sin el bloque del balance, el factor es 1");
 console.log("[1] factor · 740x360 " + F["740x360"].toFixed(3) + " · 844x390 " + F["844x390"].toFixed(3) + " · PC " + F["1280x720"]);
 
