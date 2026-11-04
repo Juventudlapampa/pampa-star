@@ -32,7 +32,10 @@
       if (this.fondoDelMaster) this.fondoDelMaster();
       this.add.rectangle(0, 0, W, H, 0x06120b, 0.72).setOrigin(0, 0);
       this.add.text(24, 52, data.vuelta.rotulo, { fontFamily: window.PF.display, fontSize: window.PampaPiel.nivel(2), color: ORO }).setOrigin(0, 0);
-      this.add.text(24, 92, (res.golesMio | 0) + " a " + (res.golesRival | 0), { fontFamily: window.PF.texto, fontSize: "15px", color: CREMA }).setOrigin(0, 0);
+      /* revisión del 4/nov: el marcador nombra a los dos equipos (la fecha ya avanzó: el partido es el de la anterior) */
+      var tv = this.save.temporada, jugado = (tv.fixture[tv.fecha - 1] || []).find(function (p) { return p.local === tv.miClub || p.visita === tv.miClub; });
+      var rival = jugado ? (jugado.local === tv.miClub ? jugado.visita : jugado.local) : "";
+      this.add.text(24, 90, tv.miClub + " " + (res.golesMio | 0) + " · " + rival + " " + (res.golesRival | 0), { fontFamily: window.PF.display, fontSize: "17px", color: CREMA }).setOrigin(0, 0);
       /* revisión jugando del 4/nov: en el teléfono la letra crece y, a 0,7 del
          ancho y con 10 de interlínea, la línea de la tabla caía debajo del
          botón. Sin pose al costado, el texto usa todo el ancho */
