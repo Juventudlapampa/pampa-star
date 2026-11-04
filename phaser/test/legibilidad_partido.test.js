@@ -42,6 +42,7 @@
 var fs = require("fs"), path = require("path");
 var PM = require("./_partido_de_mentira.js");
 var MET = require("./_metricas.js");
+var PIEL = require("../logic/piel.js");
 var RAIZ = PM.RAIZ;
 var BAL = JSON.parse(fs.readFileSync(path.join(RAIZ, "phaser/data/balance.json"), "utf8"));
 var MEGA = JSON.parse(fs.readFileSync(path.join(RAIZ, "data/megacosas.json"), "utf8"));
@@ -52,7 +53,7 @@ var ok = 0, mal = 0;
 function assert(c, m) { if (c) ok++; else { mal++; console.error("  ✗ " + m); } }
 
 /* el partido de mentira con lo que la cruz necesita, y los textos MEDIDOS */
-function escena(mixinsExtra, comoViene) {
+function escena(mixinsExtra, comoViene, factor) {
   var E = PM.escena({
     logicaAntes: ["phaser/logic/duel.js", "phaser/logic/lectura.js"],
     logica: ["phaser/logic/cartas.js", "phaser/logic/jugadon.js", "phaser/logic/piel.js", "phaser/logic/tiro.js"],   // revisión final del 22/oct: el TIRO sin marca dice desde dónde pateás (tiroAuto)
@@ -64,6 +65,14 @@ function escena(mixinsExtra, comoViene) {
   var crearTexto = s.add.text, crearRect = s.add.rectangle;
   var medir = function (o) {
     var px = parseInt(o.style.fontSize, 10);
+    /* en un teléfono, el tamaño y el interletrado que pone la fábrica de index.html */
+    if (factor) {
+      var real = PIEL.tamTexto(px, factor, L.telefono);
+      var ls = PIEL.esMayusculas(o.text) ? PIEL.trackingPx(real, BAL.piel.tracking_mayus) : BAL.tipografia.letras;
+      o.width = Math.ceil(MET.ancho(o.text, { fuente: o.style.fontFamily, px: real }) + (o.text.length - 1) * ls);
+      o.height = Math.round(real * 1.25);
+      return;
+    }
     o.width = MET.ancho(o.text, { fuente: o.style.fontFamily, px: px });
     o.height = Math.round(px * 1.25);
   };
@@ -224,7 +233,7 @@ SITUACIONES.forEach(function (sit) {
   s.limpiarMenu();
   s.abrirMenuAtaque(1, false);
   var u = textos(s).filter(function (o) { return /TOQUE|zafar/.test(o.text); })[0];
-  assert(u && /^(ganás|mejor|igual|peor|malo) · \d+ aguante · TOQUE$/.test(u.text) && u.text.indexOf(" " + s.BAL.aguante.costo_tiro + " aguante") > 0 && u.width <= CE[2] - 2 * CZ.aire,
+  assert(u && /^(ganás|mejor|igual|peor|malo), \d+ aguante · TOQUE$/.test(u.text) && u.text.indexOf(" " + s.BAL.aguante.costo_tiro + " aguante") > 0 && u.width <= CE[2] - 2 * CZ.aire,
     "en el área con un defensor al cruce, el TIRO dice en palabras cómo te para, el aguante y TOQUE, sin recortar (auditoría del 4/nov: antes el porcentaje) (" + (u && u.text) + ", " + (u && Math.round(u.width)) + ")");
   /* revisión final del 22/oct: afuera del área y sin marca decía "62% de
      zafar · 90 aguante" sin duelo que zafar, y se leía como la chance de
@@ -247,7 +256,7 @@ SITUACIONES.forEach(function (sit) {
   st.mios[i].x = st.W - A.largo_px - 140; st.mios[i].y = st.H / 2;
   s.abrirMenuAtaque(1, false);
   var z = subTiro();
-  assert(z && /^(ganás|mejor|igual|peor|malo) · \d+ aguante · \d+%$/.test(z.text) && z.width <= CE[2] - 2 * CZ.aire,
+  assert(z && /^(ganás|mejor|igual|peor|malo), \d+ aguante · \d+%$/.test(z.text) && z.width <= CE[2] - 2 * CZ.aire,
     "afuera del área con un defensor al cruce, el TIRO dice en palabras cómo te para, el aguante y al final el porcentaje, como GAMBETA (auditoría del 4/nov) (" + (z && z.text) + ")");
 })();
 assert(vistos.length > 40,"se armaron las cuatro cruces y las dos grillas de ★ ESPECIAL (" + vistos.length + " textos)");
@@ -429,10 +438,9 @@ function contrasteProt(a, b) {
   assert(D.lecturaDuelo(0.7) === "ganás" && D.lecturaDuelo(0.56) === "mejor" && D.lecturaDuelo(0.47) === "igual" &&
     D.lecturaDuelo(0.42) === "peor" && D.lecturaDuelo(0.2) === "malo", "la lectura del duelo va de ganás a malo según la chance");
   /* en el teléfono de la auditoría (812x375, letra a 18,7) la carta de 200 deja 18 letras: la
-     lectura y " · 90 aguante" entran juntas si la lectura tiene cinco o menos.
-     A 740x360 la de cinco letras queda 0,3 px pasada: ahí se recorta el aguante */
-  assert([0.9, 0.58, 0.5, 0.4, 0.1].every(function (c) { return (D.lecturaDuelo(c) + " · 90 aguante").length <= 18; }), "en el teléfono la lectura no le saca el lugar al aguante en las cartas de 200");
-  var DUELO = /^(ganás|mejor|igual|peor|malo) · \d+ aguante · \d+%$/, vistas = [];
+     lectura y ", 90 aguante" entran juntas si la lectura tiene cinco o menos */
+  assert([0.9, 0.58, 0.5, 0.4, 0.1].every(function (c) { return (D.lecturaDuelo(c) + ", 90 aguante").length <= 18; }), "en el teléfono la lectura no le saca el lugar al aguante en las cartas de 200");
+  var DUELO = /^(ganás|mejor|igual|peor|malo), \d+ aguante · \d+%$/, vistas = [];
   [6, 7].forEach(function (k) {
     var E = escena(null, true), s = E.s;
     SITUACIONES[k].armar(s, E);
@@ -448,6 +456,29 @@ function contrasteProt(a, b) {
   });
   assert(vistas.length >= 4, "se leyeron GAMBETA, QUITE, CORTE y BLOQUEO, y PARED si no está bloqueada (" + vistas.join(" | ") + ")");
   console.log("[9] el duelo en palabras: " + vistas.join(" | "));
+  /* 4/nov: a 740x360 (letra a 19,5) "mejor · 90 aguante · 55%" se pasaba
+     4,2 px de la carta de GAMBETA, de 230, y se perdía el porcentaje. Con
+     coma entre la lectura y el aguante gana una letra: entra entera. En las
+     cartas de 200 el porcentaje se va, pero la lectura y el aguante quedan
+     siempre, con cualquier lectura y cualquier costo del duelo. Medido con
+     la letra, el interletrado y el redondeo del teléfono (como Phaser) */
+  var AG = BAL.aguante, costos = [AG.costo_gambeta, AG.costo_pared, AG.costo_tiro, AG.costo_quite, AG.costo_corte, AG.costo_bloqueo];
+  var lecturas = [0.9, 0.58, 0.5, 0.4, 0.1].map(D.lecturaDuelo);
+  [[812, 375], [740, 360]].forEach(function (p) {
+    var f = PIEL.factorTexto(Math.min(p[0] / 960, p[1] / 540), L.telefono), px = PIEL.tamTexto(L.texto_decision_min, f, L.telefono);
+    var mide = function (t) { return Math.ceil(MET.ancho(t, { fuente: "texto", px: px }) + (t.length - 1) * BAL.tipografia.letras); };
+    var peor = 0;
+    lecturas.forEach(function (l) { costos.forEach(function (c) { peor = Math.max(peor, mide(l + ", " + c + " aguante")); }); });
+    assert(peor <= CZ.W[2] - 2 * CZ.aire, p.join("x") + ": en la carta de 200 la lectura y el aguante entran siempre (" + peor + " de " + (CZ.W[2] - 2 * CZ.aire) + ")");
+    var E = escena(null, true, f), s = E.s;
+    SITUACIONES[0].armar(s);
+    var T = textos(s), g = T.filter(function (o) { return o.text === "GAMBETA"; })[0];
+    var sub = g && T.filter(function (o) { return o !== g && Math.abs(o.x - g.x) < 1 && o.y > g.y && o.y - g.y < 40; })[0];
+    var largo = mide("mejor, " + AG.costo_gambeta + " aguante · 55%");
+    assert(sub && DUELO.test(sub.text) && largo <= CZ.N[2] - 2 * CZ.aire,
+      p.join("x") + ": GAMBETA dice la lectura, el aguante y el porcentaje enteros (" + (sub && sub.text) + "; con la lectura de cinco letras, " + largo + " de " + (CZ.N[2] - 2 * CZ.aire) + ")");
+    console.log("    " + p.join("x") + " (letra a " + px + "): lectura y aguante en " + peor + " de " + (CZ.W[2] - 2 * CZ.aire) + " · GAMBETA entera en " + largo + " de " + (CZ.N[2] - 2 * CZ.aire));
+  });
 })();
 
 if (mal === 0) console.log("\n✓ TODOS OK — " + ok + " asserts, 0 fallaron.");
