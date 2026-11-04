@@ -43,7 +43,7 @@
       var seguir = function () { if (!self.completarEscritura()) self.vistaTemporada(); };
       var t = this.save.temporada;
       this.escribir(cuerpo, C.lineaDeVuelta(this.save, data, res) + "\n\n" + C.lineaDeRadio(this.save, data, res) + "\n\n" + C.lineaDeTabla(data, this.T.posiciones(t), t.miClub), "semana");
-      var b = this.boton(24 + 160, H - 60, 320, "▶ A LA TABLA", 0x7ee08a, seguir);
+      var b = this.boton(24 + 160, H - 60, 320, "▶ SEGUIR LA CARRERA", 0x7ee08a, seguir);
       if (this.grupoFoco) this.grupoFoco([{ obj: b, cb: seguir }], { inicial: 0, volver: seguir });
     },
 
@@ -90,8 +90,13 @@
       var cuerpo = this.add.text(24, 128, "", { fontFamily: window.PF.display, fontSize: window.PampaPiel.nivel(1), color: CREMA, wordWrap: { width: colTexto }, lineSpacing: 10 }).setOrigin(0, 0);
       var k = 0, etapa = "cortes", seguir = [];
 
+      /* segunda auditoría del 4/nov: cuando habla el Profe se ve su cara, como en la previa */
+      var cara = null;
       var mostrarCorte = function () {
         var c = cap.cortes[k];
+        if (cara) { cara.destroy(); cara = null; }
+        if (c.quien === "profe") cara = self.caraDeRelator(44, 106, 40, "profe");
+        quien.setX(cara ? 72 : 24);
         quien.setText(QUIEN[c.quien] || "");
         self.escribir(cuerpo, txt(c.texto), c.quien === "relato" ? "semana" : c.quien);
       };
@@ -100,6 +105,7 @@
         etapa = "pregunta";
         seguir.forEach(function (o) { o.destroy(); });
         quien.setText("");
+        if (cara) { cara.destroy(); cara = null; }
         self.escribir(cuerpo, txt(cap.pregunta), "semana", function () {
           var D = window.PampaDialogo, pielEv = (self.game.registry.get("balance") || {}).piel;
           var items = cap.opciones.map(function (o, i) {
@@ -131,9 +137,10 @@
         self.guardar();
         opciones.forEach(function (o) { o.destroy(); });
         quien.setText("");
+        if (cara) { cara.destroy(); cara = null; }
         var fin = txt(op.cierre) + (cap.epilogo ? "\n\n" + txt(cap.epilogo) : "");
         self.escribir(cuerpo, fin, "semana", function () {
-          var b = self.boton(24 + 160, H - 60, 320, "▶ A LA TABLA", 0x7ee08a, function () { self.scene.restart(); });
+          var b = self.boton(24 + 160, H - 60, 320, "▶ SEGUIR LA CARRERA", 0x7ee08a, function () { self.scene.restart(); });
           if (self.grupoFoco) self.grupoFoco([{ obj: b, cb: function () { self.scene.restart(); } }], { inicial: 0 });
         });
       };

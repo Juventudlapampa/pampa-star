@@ -27,27 +27,39 @@
         "gano": [
           "En el micro de vuelta cantan hasta la tranquera. En {pueblo} te esperan con bocinas.",
           "El kiosco de la plaza abrió de nuevo a las once para festejar con el plantel de {club}.",
-          "Tu abuela grabó el relato de la radio en el celular. Te lo hace escuchar tres veces seguidas."
+          "Tu abuela grabó el relato de la radio en el celular. Te lo hace escuchar tres veces seguidas.",
+          "En la estación de servicio de la ruta, el playero toca bocina cuando pasa el micro.",
+          "A la mañana, en el almacén, te guardaron el diario de la localidad con tu foto chiquita en la última página."
         ],
         "empato": [
           "En la cena nadie habla del partido. Tu hermana te pasa la sal y te guiña un ojo.",
-          "Volvés por la ruta oscura. El Profe se baja del micro y te dice: «el domingo que viene»."
+          "Volvés por la ruta oscura. El Profe se baja del micro y te dice: «el domingo que viene».",
+          "Llegás de noche. En la cocina hay una milanesa tapada con un plato y una nota: «bien jugado».",
+          "En el micro de vuelta, alguien saca un mazo de cartas y la ruta se hace corta.",
+          "Tu abuela dice que un empate afuera vale como un triunfo. Nadie le discute."
         ],
         "perdio": [
           "Ruta de noche y el micro en silencio. Alguien abre la ventanilla y entra olor a tierra mojada.",
-          "El lunes, en la panadería, te dicen que el domingo que viene se gana. Te regalan una medialuna."
+          "El lunes, en la panadería, te dicen que el domingo que viene se gana. Te regalan una medialuna.",
+          "Al otro día llueve. Te quedás pateando contra la pared del galpón hasta que se te pasa.",
+          "El Profe te manda un mensaje corto: «el martes a las seis, como siempre»."
         ]
       },
       "pension": {
         "gano": [
           "En la pensión te dejaron un alfajor en la almohada.",
-          "Te llega un audio de {pueblo}. De fondo se escuchan bocinas."
+          "Te llega un audio de {pueblo}. De fondo se escuchan bocinas.",
+          "Desde la terraza de la pensión se ve todo el barrio prendido. Pensás en la plaza de {pueblo}."
         ],
         "empato": [
-          "Colectivo de vuelta a la pensión. Mirás las luces de la ciudad y te acordás del cielo de {pueblo}."
+          "Colectivo de vuelta a la pensión. Mirás las luces de la ciudad y te acordás del cielo de {pueblo}.",
+          "En la pensión alguien cocina guiso para la mesa entera. Comés dos platos y te dormís enseguida.",
+          "Te llega una foto de {pueblo}: la cancha del club con escarcha y el arco vacío."
         ],
         "perdio": [
-          "Llamás a casa. En {pueblo} no te preguntan por el partido: te preguntan si comiste."
+          "Llamás a casa. En {pueblo} no te preguntan por el partido: te preguntan si comiste.",
+          "Caminás hasta la canchita de cemento y pateás un rato contra el alambrado.",
+          "Tu hermana te manda un audio cantando la marcha del club. Te reís aunque no quieras."
         ]
       }
     },
