@@ -56,8 +56,10 @@
       this.vaciarVista();
       this._atrasVista = function () { self.irA("titulo"); };
       if (this.fondoDelMaster) this.fondoDelMaster();
-      if (this.textures.exists(clave) || !pz || !pz.archivo) { this.vistaCapituloArmada(cap, clave); return; }
-      this.load.image(clave, "../" + base + pz.archivo);
+      var falta = !this.textures.exists("i_pueblo");
+      if (falta) this.load.image("i_pueblo", "../assets/ui/fondo_pueblo.webp");
+      if (pz && pz.archivo && !this.textures.exists(clave)) { this.load.image(clave, "../" + base + pz.archivo); falta = true; }
+      if (!falta) { this.vistaCapituloArmada(cap, clave); return; }
       this.load.once("complete", function () { self.vistaCapituloArmada(cap, clave); });
       this.load.start();
     },
@@ -70,6 +72,12 @@
       this.vaciarVista();
       this._atrasVista = function () { self.irA("titulo"); };
       if (this.fondoDelMaster) this.fondoDelMaster();
+      /* 4/nov, auditoría (tres estilos de arte sin regla): la pintura de la
+         intro queda para la historia, como un recuerdo detrás de cada capítulo */
+      if (this.textures.exists("i_pueblo")) {
+        var f = this.add.image(W / 2, H, "i_pueblo").setOrigin(0.5, 1);
+        f.setScale(Math.max(W / f.width, H / f.height));
+      }
       this.pedirMusica("espera");
       this.add.rectangle(0, 0, W, H, 0x06120b, 0.72).setOrigin(0, 0);
       if (this.textures.exists(clave)) {
