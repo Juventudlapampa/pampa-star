@@ -64,5 +64,16 @@
     return save.club;
   }
 
-  return { STATS: STATS, pendiente: pendiente, poner: poner, elegir: elegir, equipoDe: equipoDe };
+  /* la línea de LA VUELTA después del partido: en la pensión desde el
+     fichaje, en la localidad hasta ahí; por fecha, sin azar */
+  function lineaDeVuelta(save, data, res) {
+    var v = data.vuelta;
+    var lejos = !!(save.fichaje && save.fichaje.grande) && (save.division === "nacional" || save.division === "mundial");
+    var dif = (res.golesMio | 0) - (res.golesRival | 0);
+    var lista = v[lejos ? "pension" : "localidad"][dif > 0 ? "gano" : dif < 0 ? "perdio" : "empato"];
+    var t = save.temporada || {};
+    return poner(lista[((save.temporadaN | 0) * 31 + (t.fecha | 0)) % lista.length], save, data);
+  }
+
+  return { STATS: STATS, pendiente: pendiente, poner: poner, elegir: elegir, equipoDe: equipoDe, lineaDeVuelta: lineaDeVuelta };
 });

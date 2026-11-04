@@ -68,6 +68,19 @@ C.elegir(save, CAP, 0);
 assert(C.equipoDe(save, "mundial") === CAP.seleccion, "en el Mundial jugás para la selección");
 assert(C.equipoDe(save, "nacional") === CAP.grande, "si volvés al Nacional, con el club grande");
 
+/* LA VUELTA: en la localidad hasta el fichaje, en la pensión después; sin marcadores sueltos */
+const vlocal = { club, pueblo: "Winifreda", division: "primera_a", temporadaN: 2, temporada: { fecha: 3 } };
+const linea = (s, m, r) => C.lineaDeVuelta(s, CAP, { golesMio: m, golesRival: r });
+assert(CAP.vuelta.localidad.gano.map(x => C.poner(x, vlocal, CAP)).indexOf(linea(vlocal, 2, 0)) >= 0, "ganar en la localidad dice una línea de la localidad");
+assert(CAP.vuelta.localidad.perdio.map(x => C.poner(x, vlocal, CAP)).indexOf(linea(vlocal, 0, 1)) >= 0, "perder en la localidad");
+assert(linea(vlocal, 1, 1) === linea(vlocal, 1, 1), "la misma fecha da la misma línea");
+const vlejos = { club, pueblo: "Winifreda", division: "nacional", temporadaN: 4, fichaje: { grande: CAP.grande }, temporada: { fecha: 5 } };
+assert(CAP.vuelta.pension.empato.map(x => C.poner(x, vlejos, CAP)).indexOf(linea(vlejos, 0, 0)) >= 0, "en el Nacional con fichaje, la pensión");
+["localidad", "pension"].forEach(d => ["gano", "empato", "perdio"].forEach(r => CAP.vuelta[d][r].forEach(x => {
+  assert(!/{/.test(C.poner(x, vlejos, CAP)), "marcador suelto: " + x);
+  assert(x.indexOf("—") < 0 && !/pueblos?/i.test(x.replace(/{pueblo}/g, "")), "lenguaje: " + x);
+})));
+
 /* una stat que no existe es un error claro, no se suma en silencio */
 let tiro = false;
 try { C.elegir({ division: "x" }, { capitulos: { x: { opciones: [{ efecto: { magia: 1 } }] } } }, 0); } catch (e) { tiro = /magia/.test(e.message); }

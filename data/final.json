@@ -5,6 +5,37 @@
     "_capitulos": "LA HISTORIA DE LA CARRERA (4/nov, pedido de Rodri: que llegue al corazón, que represente a La Pampa y a la localidad, y que tenga el camino de la prueba en Buenos Aires, el fichaje y la selección). Un capítulo por división, la primera vez que llegás a ella: unos cortes de texto con una pose y una decisión de dos opciones que deja una mejora chica para siempre (save.mejoras). El del Nacional te ficha en un club grande de Buenos Aires FICTICIO y el del Mundial te lleva a la selección: desde ahí la tabla te nombra con ese equipo (logic/capitulos.js, equipoDe). Tu club de la localidad no se pierde: Nito, la tribuna y el cierre lo siguen nombrando. Viven en data/final.json porque son la otra punta de la misma historia. Marcadores: {club}, {pueblo}, {grande}. Dársena Sur se buscó en la web y no es un club real.",
     "grande": "Dársena Sur",
     "seleccion": "La Selección",
+    "vuelta": {
+      "_vuelta": "4/nov, auditoría: después del pitazo no había vuelta a casa, se saltaba a la semana. Una línea antes de la tabla, según el resultado y según dónde vivís: en la localidad hasta el Regional, en la pensión desde el fichaje (scenes/capitulo_ui.js, vistaVuelta). Se elige por fecha, sin azar.",
+      "rotulo": "LA VUELTA",
+      "localidad": {
+        "gano": [
+          "En el micro de vuelta cantan hasta la tranquera. En {pueblo} te esperan con bocinas.",
+          "El kiosco de la plaza abrió de nuevo a las once para festejar con el plantel de {club}.",
+          "Tu abuela grabó el relato de la radio en el celular. Te lo hace escuchar tres veces seguidas."
+        ],
+        "empato": [
+          "En la cena nadie habla del partido. Tu hermana te pasa la sal y te guiña un ojo.",
+          "Volvés por la ruta oscura. El Profe se baja del micro y te dice: «el domingo que viene»."
+        ],
+        "perdio": [
+          "Ruta de noche y el micro en silencio. Alguien abre la ventanilla y entra olor a tierra mojada.",
+          "El lunes, en la panadería, te dicen que el domingo que viene se gana. Te regalan una medialuna."
+        ]
+      },
+      "pension": {
+        "gano": [
+          "En la pensión te dejaron un alfajor en la almohada.",
+          "Te llega un audio de {pueblo}. De fondo se escuchan bocinas."
+        ],
+        "empato": [
+          "Colectivo de vuelta a la pensión. Mirás las luces de la ciudad y te acordás del cielo de {pueblo}."
+        ],
+        "perdio": [
+          "Llamás a casa. En {pueblo} no te preguntan por el partido: te preguntan si comiste."
+        ]
+      }
+    },
     "capitulos": {
       "primera_b": {
         "rotulo": "CAPÍTULO 1 · LA LOCALIDAD",

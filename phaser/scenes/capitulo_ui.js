@@ -20,6 +20,26 @@
       return window.PampaCapitulos.pendiente(this.save, (this.game.registry.get("final") || {}).historia);
     },
 
+    /* LA VUELTA (4/nov, auditoría): después del pitazo, una línea de la vuelta
+       a casa antes de la tabla. Una vez por resultado: _vueltaDe lo marca */
+    vistaVuelta: function (res) {
+      var self = this, C = window.PampaCapitulos;
+      var data = (this.game.registry.get("final") || {}).historia;
+      var W = this.scale.width, H = this.scale.height;
+      this._vueltaDe = res;
+      this.vaciarVista();
+      this._atrasVista = function () { self.vistaTemporada(); };
+      if (this.fondoDelMaster) this.fondoDelMaster();
+      this.add.rectangle(0, 0, W, H, 0x06120b, 0.72).setOrigin(0, 0);
+      this.add.text(24, 52, data.vuelta.rotulo, { fontFamily: window.PF.display, fontSize: window.PampaPiel.nivel(2), color: ORO }).setOrigin(0, 0);
+      this.add.text(24, 92, (res.golesMio | 0) + " a " + (res.golesRival | 0), { fontFamily: window.PF.texto, fontSize: "15px", color: CREMA }).setOrigin(0, 0);
+      var cuerpo = this.add.text(24, 128, "", { fontFamily: window.PF.display, fontSize: window.PampaPiel.nivel(1), color: CREMA, wordWrap: { width: Math.round(W * 0.7) }, lineSpacing: 10 }).setOrigin(0, 0);
+      var seguir = function () { if (!self.completarEscritura()) self.vistaTemporada(); };
+      this.escribir(cuerpo, C.lineaDeVuelta(this.save, data, res), "semana");
+      var b = this.boton(24 + 160, H - 60, 320, "▶ A LA TABLA", 0x7ee08a, seguir);
+      if (this.grupoFoco) this.grupoFoco([{ obj: b, cb: seguir }], { inicial: 0, volver: seguir });
+    },
+
     vistaCapitulo: function (cap) {
       var self = this;
       var man = this.game.registry.get("poses") || {};
@@ -119,5 +139,12 @@
   };
 
   Object.assign(window.PampaMasterScene.prototype, VISTAS);
-  window.PampaMasterScene.envolverVistas(["vistaCapitulo", "vistaCapituloArmada"]);
+  /* la vuelta va antes de la tabla, una vez por resultado que llega del partido */
+  var tablaSinVuelta = window.PampaMasterScene.prototype.vistaTemporada;
+  window.PampaMasterScene.prototype.vistaTemporada = function () {
+    var B = this.game.registry.get("balance") || {};
+    if (this._ultimo && this._vueltaDe !== this._ultimo && B.flags && B.flags.capitulos && window.PampaCapitulos) { this.vistaVuelta(this._ultimo); return; }
+    return tablaSinVuelta.apply(this, arguments);
+  };
+  window.PampaMasterScene.envolverVistas(["vistaVuelta", "vistaCapitulo", "vistaCapituloArmada"]);
 })();
