@@ -209,6 +209,7 @@
           self.input.keyboard.on("keydown-" + t, h);
           G._teclas.push([t, h]);
         });
+        var nacio = performance.now();
         ["ENTER", "SPACE"].forEach(function (t) {
           /* L04 · la REPETICIÓN de una tecla sostenida no confirma: confirmar
              es apretar, no seguir apretando. Corregido en la revisión del
@@ -221,7 +222,15 @@
              pasa en las escenas sin objetos Key, como el Master: ENTER
              sostenido sobre ¿EMPEZAR OTRA CARRERA? confirmaba SEGUIR con la
              primera repetición (pausa.test.js [7]). */
-          var h = function (ev) { if (G.vivo && !(ev && ev.repeat)) G.activar(); };
+          /* revisión jugando del 4/nov: Phaser junta las teclas y las reparte
+             en el paso del juego. Si Nito terminaba de escribir en ese mismo
+             paso, el ENTER apretado para completar llegaba a las respuestas
+             recién puestas y elegía la primera sin que se vieran. Una tecla
+             apretada antes de que existiera el cursor no confirma */
+          var h = function (ev) {
+            if (ev && typeof ev.timeStamp === "number" && ev.timeStamp < nacio) return;
+            if (G.vivo && !(ev && ev.repeat)) G.activar();
+          };
           self.input.keyboard.on("keydown-" + t, h);
           G._teclas.push([t, h]);
         });

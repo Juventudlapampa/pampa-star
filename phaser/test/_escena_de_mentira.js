@@ -65,7 +65,7 @@ function armar(opts) {
   var navegador = { storage: { persist: function () { window.__persistPedido = (window.__persistPedido | 0) + 1; return Promise.resolve(true); } } };
   var ctx = { window: window, localStorage: localStorage, navigator: navegador, console: console, Math: Math, JSON: JSON,
     Object: Object, Array: Array, String: String, Number: Number, Date: Date, Promise: Promise, require: require,
-    parseInt: parseInt, isFinite: isFinite, Error: Error, TypeError: TypeError,
+    parseInt: parseInt, isFinite: isFinite, Error: Error, TypeError: TypeError, performance: performance,
     /* Geom.Rectangle: la zona táctil más grande que el dibujo (revisión final del 23/oct) */
     Phaser: { Scene: function () { }, Geom: { Rectangle: Object.assign(function (x, y, w, h) { this.x = x; this.y = y; this.width = w; this.height = h; },
       { Contains: function (r, x, y) { return x >= r.x && y >= r.y && x <= r.x + r.width && y <= r.y + r.height; } }) } } };

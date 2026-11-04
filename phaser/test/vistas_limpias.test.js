@@ -238,5 +238,27 @@ function interactivosVisibles(s) {
   console.log("[6] la entrevista: un globo, nombre arriba, el que escucha apagado, respuestas al final");
 })();
 
+/* ---------- [7] EL ENTER QUE COMPLETA NO CONTESTA ----------
+   Revisión jugando del 4/nov: dos veces, un ENTER mientras Nito escribía
+   contestó la pregunta sin que se vieran las respuestas. Phaser junta las
+   teclas y las reparte en el paso del juego; si en ese paso el reloj
+   terminaba de escribir la pregunta, el ENTER ya apretado llegaba al cursor
+   de las respuestas recién puestas y elegía la primera. */
+(function () {
+  var s = escenaConCarrera();
+  s.save = null;
+  var creada = [];
+  s._crearCarrera = function (div, origen) { creada.push(origen); };
+  s.vistaOrigen("primera_b");
+  var pulsada = performance.now() - 1;
+  s._escritura.terminar();
+  s.input.keyboard.emit("keydown-ENTER", { keyCode: 13, timeStamp: pulsada });
+  assert(s.textos().indexOf("TU HISTORIA · 1 de 3") >= 0 && s.tocables().length === 4,
+    "el ENTER apretado mientras se escribía no contesta: siguen la pregunta 1 y sus cuatro respuestas");
+  s.input.keyboard.emit("keydown-ENTER", { keyCode: 13, timeStamp: performance.now() });
+  assert(s.textos().indexOf("TU HISTORIA · 2 de 3") >= 0, "con las respuestas a la vista, ENTER sí elige");
+  console.log("[7] el ENTER que completa a Nito no elige respuesta");
+})();
+
 console.log(mal === 0 ? "\n✓ TODOS OK — " + ok + " asserts, 0 fallaron." : "\n✗ " + mal + " FALLARON (" + ok + " ok)");
 process.exit(mal === 0 ? 0 : 1);

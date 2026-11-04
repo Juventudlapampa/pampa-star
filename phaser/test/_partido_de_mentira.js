@@ -59,7 +59,7 @@ function cargar(opts) {
   };
   W.Phaser.Geom.Rectangle.Contains = function () { return true; };
   var ctx = { window: W, self: W, Phaser: W.Phaser, console: console, Math: Math, JSON: JSON, Object: Object,
-    Array: Array, String: String, Number: Number, Date: Date, Promise: Promise, Error: Error, isFinite: isFinite };
+    Array: Array, String: String, Number: Number, Date: Date, Promise: Promise, Error: Error, isFinite: isFinite, performance: performance };
   vm.createContext(ctx);
   /* logicaAntes: lo que partido.js toma al cargarse (duel.js, lectura.js) */
   (opts.logicaAntes || []).concat(["phaser/logic/partido.js", "phaser/logic/genero.js", "phaser/logic/foco.js", "phaser/logic/atras.js", "phaser/logic/piel.js", "phaser/logic/musica.js"], opts.logica || []).forEach(function (f) {
