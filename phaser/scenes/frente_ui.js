@@ -130,7 +130,7 @@
         var b = self.jugadonBoton(X_BOT, 150 + i * 58, ANCHO_BOT, NOMBRES[d], 0xf6efdc, function () { elegir(d); });
         fr.botones.push({ tid: d, b: b, t: self._jg.botones[self._jg.botones.length - 1], n: NOMBRES[d] });
       });
-      fr.dice = this.add.text(X_BOT, 150 + 5 * 58 - 22, "Todavía no elegiste: te quedás parado", { fontFamily: window.PF.texto, fontSize: "14px", color: "#f6efdc", stroke: "#0a1f13", strokeThickness: 4, align: "center", wordWrap: { width: ANCHO_BOT } }).setOrigin(0.5, 0);
+      fr.dice = this.add.text(X_BOT, 150 + 5 * 58 - 22, "Todavía no elegiste: no te movés", { fontFamily: window.PF.texto, fontSize: "14px", color: "#f6efdc", stroke: "#0a1f13", strokeThickness: 4, align: "center", wordWrap: { width: ANCHO_BOT } }).setOrigin(0.5, 0);
       fr.ayuda = this.add.text(X_BOT - ANCHO_BOT / 2, 486, tactil ? "Tocá un lado del arco o un botón antes de que patee"
         : "Flechas o 1 a 5 · ENTER: al medio · clic en el arco", { fontFamily: window.PF.texto, fontSize: "14px", color: "#f6efdc", stroke: "#0a1f13", strokeThickness: 4, wordWrap: { width: ANCHO_BOT } }).setOrigin(0, 0);
       [fr.dice, fr.ayuda].forEach(function (o) { self.cineContent.add(o); });
@@ -588,7 +588,7 @@
       var nombre = function (d) { return String(d.numero != null ? d.numero : "") + " " + String(d.nombre || "").toUpperCase(); };
       var A = fr.foto.arquero, defs = fr.foto.defensores.slice().sort(function (a, b) { return a.d - b.d; });
       var cerca = defs.filter(function (d) { return Math.abs(d.u) < d.d * 0.6 + 40; }).slice(0, 5).map(nombre);
-      if (fr.penal) return fr.esRival ? "Patea " + quien + " · tu arquero: " + nombre(A) : "Patea " + quien + ", solo contra el arquero " + nombre(A);
+      if (fr.penal) return fr.esRival ? "Patea " + quien + " · tu arquero: " + nombre(A) : "Patea " + quien + ", mano a mano con el arquero " + nombre(A);
       if (fr.esRival) return "Patea " + quien + " · tu barrera: " + (cerca.join(", ") || "nadie") + " · tu arquero: " + nombre(A);
       return (fr.libre ? "Barrera: " : "Adelante: ") + (cerca.join(", ") || "nadie") + " · arquero: " + nombre(A);
     },
@@ -729,7 +729,7 @@
       this.frenteFrame(fr);
       this.SFX && this.SFX.kickFuerte && this.SFX.kickFuerte();
       if (!fr.penalArq && q >= this.BAL.patada_epica.frente_q_min) this.patadaEpica();
-      this.frenteLectura(fr, fr.penalArq ? "¡PATEÓ!" : C.tipos[fr.tipo].n + " · " + (q > 0.75 ? "¡bien perfilado!" : q > 0.35 ? "más o menos parado" : "a destiempo"));
+      this.frenteLectura(fr, fr.penalArq ? "¡PATEÓ!" : C.tipos[fr.tipo].n + " · " + (q > 0.75 ? "¡buen perfil!" : q > 0.35 ? "con el perfil a medias" : "a destiempo"));
       if (fr.dice) fr.dice.setText(fr.penalArq ? "" : C.tipos[fr.tipo].dice);
       if (fr.penal) {
         if (fr.dedoTxt) fr.dedoTxt.setText(fr.penalArq ? "Te tirás " + this.penalLado(res.penal.dir) : "El arquero se tira " + this.penalLado(res.penal.dir));

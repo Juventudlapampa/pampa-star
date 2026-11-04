@@ -63,6 +63,8 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     this._largoElegido = largoDeVuelta || this.game.registry.get("balance").carrera.por_defecto;
     this._largoDeLaCarrera = null;
     this._carreraFoco = null;
+    /* 4/nov: JUGADOR o JUGADORA, elegido en la pinta (paso 1) hasta _crearCarrera */
+    this._generoDeLaCarrera = null;
     /* la semana abierta y su momento: la instancia se reusa, así que una
        semana de la vuelta anterior no queda colgada (P1) */
     this._semRival = null; this._semJugar = null; this._momentoSem = null;
@@ -290,8 +292,20 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     /* 25/oct · Nito cita al final lo que contestaste en la primera
        entrevista: una carrera de antes guardaba las frases y no qué
        respuesta era. Se recupera una vez (logic/final.js) */
+    /* 4/nov, pedido de Rodri: JUGADOR o JUGADORA. Lo que se eligió en la
+       pinta (editor.js lo deja en generoElegido) pasa a la carrera, y los
+       textos de data se leen con el género de la carrera (logic/genero.js).
+       Va antes de migrarElecciones: las frases viejas se comparan con el
+       dato ya resuelto */
+    const G = window.PampaGenero;
+    const generoElegido = this.game.registry.get("generoElegido");
+    this.game.registry.set("generoElegido", null);
+    if (generoElegido) this._generoDeLaCarrera = G.generoDe(generoElegido);
+    if (this.save && generoElegido && G.generoDe(this.save) !== this._generoDeLaCarrera) { this.save.genero = this._generoDeLaCarrera; this.guardar(); }
+    G.aplicarAlRegistro(this.game.registry, this.save || this._generoDeLaCarrera);
     const vidaD = this.game.registry.get("vida");
     if (this.save && window.PampaFinal && vidaD && window.PampaFinal.migrarElecciones(this.save, vidaD.origen)) this.guardar();
+    if (this.save && vidaD && G.rearmarFrasesDelOrigen(this.save, vidaD.origen)) this.guardar();
     /* ARTE: con la partida leída ya se sabe la división: su cancha va de fondo */
     if (this.fondoDeLaDivision) { try { this.fondoDeLaDivision(); } catch (e) { /* queda el radial */ } }
 
@@ -1242,6 +1256,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
         historial: [], golesTuyosTemporada: 0,
         tempo: window.PampaSaveMaster.tempoDe(this._tempoDeLaCarrera),
         largoCarrera: this._largoDeLaCarrera,
+        genero: window.PampaGenero.generoDe(this._generoDeLaCarrera),
         temporada: this.T.crear({
           division: divId, miClub: club,
           rivales: this.DIV.divisiones[divId].rivales,
@@ -2962,6 +2977,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
       nivel: this.nivelDeLaCarrera(),
       mod: this.semanaDeCuatro() ? null : (this.save.modFecha || null),
       origen: this.save.origen || null,
+      genero: window.PampaGenero.generoDe(this.save),
       pueblo: this.save.pueblo || null,
       semana: this.save.semanaResumen || null,
       mejoras: this.save.mejoras || null,

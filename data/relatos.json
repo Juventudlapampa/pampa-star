@@ -60,14 +60,14 @@
    "¡Pasó uno {jugador}! La lleva atada.",
    "Amague, quiebre y adiós: puro potrero.",
    "¡Se la llevó para adelante y no la alcanzan más!",
-   "Enganche corto, salida larga: quedó solo.",
+   "Enganche corto, salida larga: quedó sin marca.",
    "Lo pasó como si fuera un cono de entrenamiento."
   ],
   "gambeta_lose": [
    "Se la sacaron con lo justo. Duele, pero se sigue.",
    "Ahí no: el defensor dijo que por ahí no pasa nadie.",
    "La quiso de más y se la comieron.",
-   "Lo esperó parado y le sacó la pelota sin faltar.",
+   "Esperó parado y le sacó la pelota sin faltar.",
    "Se le fue larga y el defensor no perdona.",
    "Quiso el caño y le quedó la pierna atrás. A recuperar."
   ],
@@ -234,7 +234,7 @@
   ],
   "bloqueo_leido": [
    "¡Te lo leyeron! Sabía que ibas a patear antes que vos.",
-   "Lo tenía estudiado. Le salió al cruce apenas amagaste.",
+   "Te tenía estudiad{o|a}. Te salió al cruce apenas amagaste.",
    "Le vio la cara y supo. Así de simple."
   ],
   "corner": [
@@ -267,7 +267,7 @@
   ],
   "penal_a_favor": [
    "¡Penal! Adentro del área y el árbitro no lo dudó. Penal para {pueblo}.",
-   "¡Lo bajaron en el área! Penal, y la tiene {jugador} desde los once pasos.",
+   "¡Falta en el área! Penal, y la tiene {jugador} desde los once pasos.",
    "Pitazo y al punto del penal. Ahora es mano a mano con el arquero de {rival}."
   ],
   "penal_en_contra": [

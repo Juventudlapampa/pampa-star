@@ -344,6 +344,10 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
        apuntando a una textura muerta. Puesta mas abajo, el panel ya tenia su
        pelota creada y el render explotaba con "glTexture of null". */
     this.pelotaVieja();
+    /* 4/nov: los textos de data con el género de quien juega (logic/genero.js):
+       el de la carrera o, en el partido rápido, el último que se eligió en la pinta */
+    const mpG = this.game.registry.get("masterPartido");
+    window.PampaGenero.aplicarAlRegistro(this.game.registry, mpG ? mpG.genero : this.game.registry.get("genero"));
     const M = this.BAL.mundo;
     /* la simulación vive en 1050×680 (logic/partido.js intacto con todo su
        tuning); la escena escala esas coordenadas al mundo visible 2400×1200 */
@@ -3692,7 +3696,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
        otra vez al revelar. Ahora se toca el estado y lo que se siente espera. */
     const d = this.desenlaceRemate(res, { diferir: this.hayEscenas() });
     const NOM = { cabezazo: "CABEZAZO", volea: "VOLEA", chilena: "CHILENA", taco: "TACO", palomita: "PALOMITA" };
-    const fb = ej.lecturaTexto || (ej.enZona ? "le pegó bien parado" : "le pegó como pudo");
+    const fb = ej.lecturaTexto || (ej.enZona ? "le pegó con buen perfil" : "le pegó como pudo");
     if (this.hayEscenas()) {
       const arqR = st.rivales.find(jj => jj.pos === "ARQ");
       this.escenaCine({
@@ -4757,7 +4761,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       const grito = mega ? this.tituloDelGol(mega.grito) : null;   // antes de anotar: el saque mueve st.ctrl
       /* la verdad UNA vez; lo que se siente, cuando la escena lo muestra */
       const d = this.desenlaceRemate(res, { diferir: true });
-      const fb = ej.lecturaTexto || (ej.enZona ? "le pegó bien parado" : "le pegó como pudo");
+      const fb = ej.lecturaTexto || (ej.enZona ? "le pegó con buen perfil" : "le pegó como pudo");
       this.escenaCine({
         etiqueta: "· el remate ·", accion: "remate",
         prota: { j: tirador, esRival: false, anim: "tiro" },

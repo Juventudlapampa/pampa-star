@@ -38,6 +38,9 @@
     for (var i = 0; i < divs.length; i++) if (divs[i].id === id) return i + 1;
     return 1;
   }
+  function generoLogica() {
+    return typeof window !== "undefined" && window.PampaGenero ? window.PampaGenero : require("./genero.js");
+  }
   function coma(x) { return String(x).replace(".", ","); }
   function poner(txt, datos) {
     return String(txt).replace(/\{([a-z_]+)\}/g, function (m, k) { return datos[k] != null ? datos[k] : m; });
@@ -190,8 +193,11 @@
     if (!o || !Array.isArray(origenData) || !origenData.length) return false;
     if (eleccionesValidas(o.elecciones, origenData)) return false;
     var frases = Array.isArray(o.frases) ? o.frases : [];
+    /* 4/nov: las frases del dato llevan los marcadores de género, y una
+       carrera de antes se armó como jugador (logic/genero.js) */
+    var G = generoLogica();
     var elegidas = origenData.map(function (p, i) {
-      for (var k = 0; k < p.opciones.length; k++) if (p.opciones[k].frase && p.opciones[k].frase === frases[i]) return k;
+      for (var k = 0; k < p.opciones.length; k++) if (p.opciones[k].frase && G.resolver(p.opciones[k].frase, "jugador") === frases[i]) return k;
       return -1;
     });
     if (elegidas.some(function (x) { return x < 0; })) {

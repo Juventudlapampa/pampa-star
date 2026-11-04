@@ -267,7 +267,7 @@
     },
     "gloria": {
       "rotulo": "FIN DE TEMPORADA · EL MUNDIAL",
-      "titular": "CAMPEÓN DEL MUNDO",
+      "titular": "{CAMPEÓN|CAMPEONA} DEL MUNDO",
       "bajada": "de {pueblo} al mundo",
       "pose": "celebracion",
       "relator": "pichi",
@@ -321,7 +321,7 @@
   "leyenda": {
     "rotulo": "LEYENDA",
     "sin_titulo": "Esta vez la copa se fue a otras manos. La leyenda sigue {div_en}.",
-    "renglon": "★ campeón del mundo · {defendidos_texto}"
+    "renglon": "★ {campeón|campeona} del mundo · {defendidos_texto}"
   },
   "cierre": {
     "rotulo": "TERCER TIEMPO · LA RADIO DE LA TARDE",
@@ -333,7 +333,7 @@
           "Sí. En el Mundial tampoco me dieron ventaja, y ya sabía de qué se trataba.",
           "Los botines prestados los devolví. La escuelita me la llevé a cada cancha.",
           "La pared del galpón sigue ahí. Le debo más goles a ella que a cualquier DT.",
-          "Mi hermano vino a la última fecha. Ahora en la localidad le dicen el hermano del crack."
+          "Mi hermano vino a la última fecha. Ahora en la localidad le dicen el hermano de{l| la} crack."
         ]
       },
       "afuera": {

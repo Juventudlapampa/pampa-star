@@ -674,7 +674,7 @@
       "evento": "penal_a_favor",
       "intercambios": [
         { "a": "¡Penal! Ahora que patee con calma.", "b": "Yo no puedo mirar. Contame vos." },
-        { "a": "Lo bajaron adentro del área. Clarito.", "b": "Que elija un palo y no lo cambie." },
+        { "a": "Falta adentro del área. Clarito.", "b": "Que elija un palo y no lo cambie." },
         { "a": "Penal. El arquero se va a tirar a un lado, siempre.", "b": "Entonces que la pique al medio, como en el potrero." },
         {
           "a": "Penal. Que patee quien no tiene miedo.",
@@ -981,7 +981,7 @@
       "evento": "cansancio",
       "intercambios": [
         {
-          "a": "Se le acabó la nafta. Miralo cómo camina.",
+          "a": "Se le acabó la nafta. Mirá cómo camina.",
           "b": "Y corrió toda la tarde contra el viento."
         },
         {
@@ -1037,7 +1037,7 @@
           "b": "De pie y respirando, como en la misa."
         },
         {
-          "a": "Se le acortó el paso. El rival lo vio.",
+          "a": "Se le acortó el paso. El rival se dio cuenta.",
           "b": "El rival ve todo. Yo no veo ni el reloj."
         },
         {

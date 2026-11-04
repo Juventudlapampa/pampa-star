@@ -1532,7 +1532,9 @@
     "_puesto": "25/oct, pedido de Rodri: elegir el puesto y el número, saber en la cancha cuál sos y una barrita por puesto que destraba de a una lo que la poda apagó. puesto en false: VOS vuelve al 10 de delantero de siempre, sin pantalla de puesto ni barrita (logic/puesto.js, scenes/master.js vistaPuesto, match.js armarPlanteles).",
     "puesto": true,
     "_pared_especial": "25/oct, pedido de Rodri: LA PARED ESPECIAL (logic/pared.js, match.js paredEspecial). Apagada para todos: la prende en tus partidos la barrita del puesto (balance.puesto.destrabes, DELANTERO y VOLANTE).",
-    "pared_especial": false
+    "pared_especial": false,
+    "_elegir_genero": "4/nov, pedido de Rodri: en LA PINTA (scenes/editor.js) se elige JUGADOR o JUGADORA, y los textos que hablan de vos se leen con eso (logic/genero.js). Con false la fila no aparece y las carreras nuevas son de jugador; una carrera ya guardada como jugadora sigue así.",
+    "elegir_genero": true
   },
   "puesto": {
     "_nota": "logic/puesto.js. nombres: cómo se dice cada puesto en pantalla. numeros: los que se ofrecen en cada puesto (pocos y con sentido); el compañero que tenía el tuyo se queda con el que dejaste libre. barrita: puntos por partido jugado más lo propio del puesto (gol tuyo de delantero, triunfo de volante, valla invicta de defensor). destrabes: en orden, cada uno prende su perilla de flags solo en tus partidos del Master cuando la barrita de ese puesto llega al umbral.",

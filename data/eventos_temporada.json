@@ -17,7 +17,7 @@
       "gambeta": 6,
       "resistencia": 5
      },
-     "frase": "el que aprendió en el potrero"
+     "frase": "{el|la} que aprendió en el potrero"
     },
     {
      "t": "En la escuelita del club, con botines prestados",
@@ -28,7 +28,7 @@
       "pase": 6,
       "tiro": 3
      },
-     "frase": "el de la escuelita del club"
+     "frase": "{el|la} de la escuelita del club"
     },
     {
      "t": "Por mi cuenta, pateando contra la pared del galpón",
@@ -39,7 +39,7 @@
       "tiro": 8,
       "pase": -3
      },
-     "frase": "el que le pegaba a la pared del galpón"
+     "frase": "{el|la} que le pegaba a la pared del galpón"
     },
     {
      "t": "Con mi hermano mayor, que era el crack de la localidad",
@@ -50,7 +50,7 @@
       "gambeta": 5,
       "pase": 4
      },
-     "frase": "el hermano del crack"
+     "frase": "{el hermano|la hermana} del crack"
     }
    ]
   },
@@ -66,7 +66,7 @@
      "stats": {
       "resistencia": 10
      },
-     "frase": "el que labura el campo",
+     "frase": "{el|la} que labura el campo",
      "marca": "cosecha"
     },
     {
@@ -78,7 +78,7 @@
       "pase": 5,
       "resistencia": -4
      },
-     "frase": "el de la escuela",
+     "frase": "{el|la} de la escuela",
      "marca": "escuela"
     },
     {
@@ -90,7 +90,7 @@
       "resistencia": 4,
       "gambeta": 3
      },
-     "frase": "el de las changas"
+     "frase": "{el|la} de las changas"
     },
     {
      "t": "Ayudo en el taller de mi viejo",
@@ -101,7 +101,7 @@
       "tiro": 6,
       "resistencia": 3
      },
-     "frase": "el del taller"
+     "frase": "{el|la} del taller"
     }
    ]
   },
@@ -118,7 +118,7 @@
       "pase": 5,
       "tiro": 3
      },
-     "frase": "al que le enseñaron a acariciarla"
+     "frase": "{al|a la} que le enseñaron a acariciarla"
     },
     {
      "t": "Que si dudás te pasan por arriba",
@@ -128,7 +128,7 @@
      "stats": {
       "gambeta": 7
      },
-     "frase": "al que le enseñaron a encarar"
+     "frase": "{al|a la} que le enseñaron a encarar"
     },
     {
      "t": "Que el equipo primero",
@@ -138,7 +138,7 @@
      "stats": {
       "pase": 8
      },
-     "frase": "el que juega para el equipo"
+     "frase": "{el|la} que juega para el equipo"
     },
     {
      "t": "Que si no te tienen miedo, no existís",
@@ -149,7 +149,7 @@
       "tiro": 5,
       "resistencia": 4
      },
-     "frase": "al que le enseñaron a hacerse sentir"
+     "frase": "{al|a la} que le enseñaron a hacerse sentir"
     }
    ]
   }
@@ -877,7 +877,7 @@
      "efecto": {
       "animo": 15
      },
-     "frase_relator": "El frío de La Pampa ya te tenía curtido."
+     "frase_relator": "El frío de La Pampa ya te tenía curtid{o|a}."
     },
     {
      "texto": "Me abrigo y salgo a correr para entrar en calor",

@@ -69,6 +69,12 @@ window.PampaEditor = class PampaEditor extends Phaser.Scene {
       });
     }
     this.sel = 0;
+    /* 4/nov, pedido de Rodri: JUGADOR o JUGADORA. Es tuyo (no de los amigos)
+       y viaja con los avatares; el de la carrera llega por el registry */
+    const G = window.PampaGenero;
+    this.genero = G.generoDe(this.game.registry.get("genero") || avs.genero);
+    const B = this.game.registry.get("balance");
+    this._conGenero = !!(B && B.flags && B.flags.elegir_genero);
 
     /* ---- título + pestañas ---- */
     /* C2 · el PRINCIPAL del editor es TU PINTA: es de lo único que se trata la
@@ -98,6 +104,9 @@ window.PampaEditor = class PampaEditor extends Phaser.Scene {
     this.imgCara = this.add.image(250, 240, "__WHITE").setScale(1.5);
     this.imgCancha = null;
     this.txtLabel = this.add.text(210, 372, "", { fontFamily: window.PF.texto, fontSize: "13px", color: "#cfe9d4", align: "center", wordWrap: { width: 320 }, backgroundColor: "#0a1f13e6", padding: { x: 10, y: 6 } }).setOrigin(0.5);
+    /* las poses de jugadora todavía no están dibujadas: con JUGADORA se dice,
+       así nadie ve una jugadora con las poses de varón sin aviso */
+    this.txtAvisoGenero = this.add.text(210, 404, "Las ilustraciones de jugadora están en camino. Por ahora el partido usa las de siempre.", { fontFamily: window.PF.texto, fontSize: "13px", color: "#ffd84d", align: "center", wordWrap: { width: 340 }, backgroundColor: "#0a1f13e6", padding: { x: 10, y: 6 } }).setOrigin(0.5, 0).setVisible(false);
 
     /* ---- steppers (derecha) ----
        EDITOR v2: el creador de caras por rectángulos SE RETIRA — stepper grande
@@ -107,8 +116,10 @@ window.PampaEditor = class PampaEditor extends Phaser.Scene {
        PNGs → vuelve el editor de bloques completo (fallback tolerante). */
     this.CM = this.game.registry.get("caras");
     this._v2 = !!(this.CM && this.CM.caras && this.CM.caras.length && this.textures.exists("cara_" + this.CM.caras[0].id));
+    /* JUGÁS COMO va primera y solo con las caras ilustradas: el editor de
+       bloques tiene 8 filas y una novena pisaría los botones de abajo */
     const CATS = this._v2
-      ? [{ k: "cara", n: "CARA" }, { k: "piel", n: "PIEL" }, { k: "colorPelo", n: "COLOR DE PELO" }, { k: "camiseta", n: "CAMISETA" }]
+      ? (this._conGenero ? [{ k: "genero", n: "JUGÁS COMO" }] : []).concat([{ k: "cara", n: "CARA" }, { k: "piel", n: "PIEL" }, { k: "colorPelo", n: "COLOR DE PELO" }, { k: "camiseta", n: "CAMISETA" }])
       : [
         { k: "piel", n: "PIEL" }, { k: "corte", n: "CORTE DE PELO" }, { k: "colorPelo", n: "COLOR DE PELO" },
         { k: "ojos", n: "OJOS" }, { k: "cejas", n: "CEJAS" }, { k: "boca", n: "BOCA" },
@@ -326,6 +337,11 @@ window.PampaEditor = class PampaEditor extends Phaser.Scene {
     /* 20/oct, Rodri: cambiar la pinta no sonaba. Suena como el cursor del
        resto del juego, más agudo hacia adelante y más grave hacia atrás */
     const S = window.PampaSFX; if (S && S.ui) S.ui(d > 0 ? "abrir" : "cerrar");
+    if (campo === "genero") {
+      this.genero = this.genero === "jugadora" ? "jugador" : "jugadora";
+      this.refrescar();
+      return;
+    }
     const A = window.PampaAvatar;
     const p = this.personajes[this.sel];
     /* V7 §0.2 (v2): los TINTES son opcionales — ciclan n+1 valores con el 0 =
@@ -419,6 +435,8 @@ window.PampaEditor = class PampaEditor extends Phaser.Scene {
       lbl.setText((i === this.filaSel ? "► " : "") + this.CATS[i].n);
     });
     /* solo las filas del set ACTIVO (v2 = cara + tintes con "Original") */
+    if (this.filas.genero) this.filas.genero.setText(window.PampaGenero.NOMBRES[this.genero]);
+    this.txtAvisoGenero.setVisible(this.genero === "jugadora");
     if (this.filas.cara) this.filas.cara.setText(this.CM.caras[l.cara % this.CM.caras.length].n);
     if (this.filas.piel) this.filas.piel.setText(this._v2 ? nTin(l.tPiel, CAT.pieles) : r.piel.n);
     if (this.filas.corte) this.filas.corte.setText(r.corte.n);
@@ -434,8 +452,11 @@ window.PampaEditor = class PampaEditor extends Phaser.Scene {
 
   /* guarda RETROCOMPATIBLE: solo AGREGA career.avatares (el clásico lo ignora) */
   guardar() {
-    const avs = { vos: this.personajes[0].look, amigos: {} };
+    const avs = { vos: this.personajes[0].look, amigos: {}, genero: this.genero };
     this.personajes.slice(1).forEach(p => { avs.amigos[p.clave] = p.look; });
+    /* el Master lo pasa a la carrera (master.js, create) */
+    this.game.registry.set("generoElegido", this.genero);
+    window.PampaGenero.aplicarAlRegistro(this.game.registry, this.genero);
     try {
       if (this.career) {
         this.career.avatares = avs;

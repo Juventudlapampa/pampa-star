@@ -109,6 +109,7 @@
   }
 
   var VUELTAS_DE = { corta: 1, larga: 2 };   // logic/temporada.js, VUELTAS
+  var GENEROS = ["jugador", "jugadora"];     // logic/genero.js, GENEROS
   function esObjeto(x) { return !!x && typeof x === "object" && !Array.isArray(x); }
   function esTexto(x) { return typeof x === "string" && x.trim().length > 0; }
   function esNumero(x) { return typeof x === "number" && isFinite(x); }
@@ -372,6 +373,12 @@
        toca. Un valor que no es ninguna de las dos se borra y queda LARGA */
     if (s.largoCarrera != null && !VUELTAS_DE[s.largoCarrera]) { delete s.largoCarrera; reparado.push("largo de la carrera"); }
 
+    /* JUGADOR o JUGADORA (4/nov, pedido de Rodri). Las carreras de antes se
+       armaron con las poses de varón y se leen como "jugador"
+       (PampaGenero.generoDe), como el tempo: el save no se toca y sale igual
+       que entró. Un valor que no es ninguno de los dos se borra y queda jugador */
+    if (s.genero != null && GENEROS.indexOf(s.genero) < 0) { delete s.genero; reparado.push("jugador o jugadora"); }
+
     /* --- la temporada --- */
     var t = esObjeto(s.temporada) ? s.temporada : null;
     var club = esTexto(s.club) ? s.club : (t && esTexto(t.miClub) ? t.miClub : null);
@@ -439,6 +446,6 @@
   }
 
   return { VERSION: VERSION, CLAVE: CLAVE, sanear: sanear, sePuedeJugar: sePuedeJugar, tablaDesdeResultados: tablaDesdeResultados, crudoDeLaSesion: crudoDeLaSesion,
-    TEMPOS: TEMPOS, TEMPO_POR_DEFECTO: TEMPO_POR_DEFECTO, tempoValido: tempoValido, tempoDe: tempoDe, duracionesActivas: duracionesActivas,
+    GENEROS: GENEROS, TEMPOS: TEMPOS, TEMPO_POR_DEFECTO: TEMPO_POR_DEFECTO, tempoValido: tempoValido, tempoDe: tempoDe, duracionesActivas: duracionesActivas,
     minutosPorMomento: minutosPorMomento, balConTempo: balConTempo };
 });

@@ -43,9 +43,10 @@
     /* 25/oct: qué contestaste, para que Nito lo cite al final (logic/final.js) */
     return { stats: stats, frases: frases, marcas: marcas, elecciones: elegidas };
   }
-  /* la ficha corta: "Thiago, el que aprendió en el potrero de Winifreda" */
+  /* la ficha corta: "Thiago, el que aprendió en el potrero de Winifreda"
+     (las frases se guardan ya resueltas con el género: logic/genero.js) */
   function fichaOrigen(nombre, origen, pueblo) {
-    var f = (origen && origen.frases && origen.frases[0]) || "el de la localidad";
+    var f = (origen && origen.frases && origen.frases[0]) || "de la localidad";
     return (nombre || "VOS") + ", " + f + (pueblo ? " de " + pueblo : "");
   }
 

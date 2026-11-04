@@ -62,7 +62,7 @@ function cargar(opts) {
     Array: Array, String: String, Number: Number, Date: Date, Promise: Promise, Error: Error, isFinite: isFinite };
   vm.createContext(ctx);
   /* logicaAntes: lo que partido.js toma al cargarse (duel.js, lectura.js) */
-  (opts.logicaAntes || []).concat(["phaser/logic/partido.js", "phaser/logic/foco.js", "phaser/logic/atras.js", "phaser/logic/piel.js", "phaser/logic/musica.js"], opts.logica || []).forEach(function (f) {
+  (opts.logicaAntes || []).concat(["phaser/logic/partido.js", "phaser/logic/genero.js", "phaser/logic/foco.js", "phaser/logic/atras.js", "phaser/logic/piel.js", "phaser/logic/musica.js"], opts.logica || []).forEach(function (f) {
     if (!fs.existsSync(path.join(RAIZ, f))) return;
     vm.runInContext(leer(f), ctx, { filename: f });
   });
