@@ -2714,7 +2714,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     if (st.posesion === "mia") { st.modo = "congelado"; this.abrirMenuAtaque(null, true); }
     /* V6 §1 F4: ESPACIO es SOLO ACCIÓN, NUNCA cambia de jugador (TAB/⇄ = manual) */
   }
-  limpiarMenu(sonido) {
+  limpiarMenu() {
     /* B6 · se resolvió: la cámara suelta el acercamiento */
     if (window.PampaFeel) window.PampaFeel.soltar(this);
     /* EL CURSOR SE VA CON EL MENÚ. Se le colgó al shutdown de la escena, pero
@@ -2723,8 +2723,10 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
        midiendo a los pisotones no aparecía, porque el cursor se dibuja de una y
        lo que faltaba era ver la pantalla DESPUÉS. */
     if (this.cerrarFoco) this.cerrarFoco();
-    /* abrir la cruz o ★ ESPECIAL también limpia el menú anterior: suena a abrir (pedido de Rodri del 17/oct) */
-    if (window.PampaSFX && window.PampaSFX.ui) window.PampaSFX.ui(sonido || "cerrar");
+    /* 4/nov (segunda auditoría, brecha 7): la cruz se abre y se cierra sola
+       en cada jugada y cada vez sonaba: un partido corto dio 113 abrir y
+       cerrar contra 18 patadas. En la cancha la interfaz suena al elegir
+       (confirmar) y en la PAUSA, que la pedís vos. */
     this.menuLayer.removeAll(true); this._menuOps = null; this._menuSel = null; this._menuVolver = null; this._paseCancelar = null; }
   /* FEEL B1 · EL BEAT DE TENSIÓN: el cruce se anuncia 600-900ms ANTES del menú —
      zoom leve, riser, y el que entra al duelo aparece deslizándose al plano */
@@ -2902,7 +2904,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
   /* la cruz: opciones en W/N/E/S como el pad del original (doc §8) */
   abrirMenuCruz(cfg) {
     this.estado = "MENU";
-    this.limpiarMenu("abrir");
+    this.limpiarMenu();
     this.apartarTicker();   // L04b: el título va en la franja del ticker
     /* ── B6 · LA CÁMARA CON INTENCIÓN ──────────────────────────────────
        Un acercamiento lento y continuo MIENTRAS se decide algo. No es un zoom
