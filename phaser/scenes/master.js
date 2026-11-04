@@ -1576,7 +1576,11 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     /* revisión final del 23/oct: si aprendiste solo, Nito no pregunta por quien te enseñó */
     const sg = qe && qe.segun;
     const dice = fin ? E.despedida.replace("{pueblo}", this.pueblos[this.pSel]) : sg && elegidas[D.origen.findIndex(o => o.id === sg.pregunta)] === sg.respuesta ? sg.dice : qe && qe.dice;
-    this.add.text(W / 2, 34, fin ? "TU HISTORIA" : "TU HISTORIA · " + (paso + 1) + " de 3", { fontFamily: window.PF.display, fontSize: "13px", color: "#ffd84d" }).setOrigin(0.5);
+    const tTit = this.add.text(W / 2, 34, fin ? "TU HISTORIA" : "TU HISTORIA · " + (paso + 1) + " de 3", { fontFamily: window.PF.display, fontSize: "13px", color: "#ffd84d" }).setOrigin(0.5);
+    /* segunda auditoría del 4/nov noche: la pantalla que sigue a la pinta
+       confirma lo elegido en JUGÁS COMO */
+    const G = window.PampaGenero;
+    this.add.text(tTit.getBounds().right + 16, 34, "JUGÁS COMO " + G.NOMBRES[G.generoDe(this._generoDeLaCarrera)].toUpperCase(), { fontFamily: window.PF.texto, fontSize: "13px", color: "#dcd6c2" }).setOrigin(0, 0.5);
     /* 23/oct, Rodri: "los diálogos están mal puestos y no se leen". Con
        flags.entrevista_un_globo habla uno por vez, en un globo que sale de
        quien habla (globosDeLaEntrevista); con false, lo de antes */
@@ -3146,7 +3150,11 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
         const sub = "tu barrita destraba " + d.nombre + (prog ? " · vas " + Math.min(prog, d.umbral) + " de " + d.umbral : "");
         const y = 200 + i * 80;
         const elegido = this.save.puesto === p;
-        const b = this.boton(W / 2, y, 520, (elegido ? "► " : "") + cfg.nombres[p], elegido ? 0xffd84d : 0xf6efdc, () => this.vistaPuesto(p), sub);
+        /* segunda auditoría del 4/nov noche: las teclas 1 a 3 eligen, como en
+           la entrevista y en el capítulo; en el teléfono no se nombran */
+        const tecla = this.sys.game.device.input.touch ? "" : (i + 1) + " · ";
+        const b = this.boton(W / 2, y, 520, (elegido ? "► " : "") + tecla + cfg.nombres[p], elegido ? 0xffd84d : 0xf6efdc, () => this.vistaPuesto(p), sub);
+        this.atajo(["ONE", "TWO", "THREE"][i], () => this.vistaPuesto(p));
         items.push({ obj: b, cb: () => this.vistaPuesto(p) });
       });
       if (!primeraVez) {
@@ -3167,7 +3175,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
       nums.forEach((n, i) => {
         const x = Math.round(W / 2 + (i - (nums.length - 1) / 2) * 140);
         const elegido = this.save.puesto === puesto && this.save.numero === n;
-        const b = this.boton(x, H / 2, 120, (elegido ? "► " : "") + "EL " + n, elegido ? 0xffd84d : 0x7ee08a, () => elegir(n));
+        const b = this.boton(x, H / 2, 120, (elegido ? "► " : "") + window.PampaGenero.resolver("{EL|LA} ", this.save) + n, elegido ? 0xffd84d : 0x7ee08a, () => elegir(n));
         items.push({ obj: b, cb: () => elegir(n) });
       });
       const otro = this.boton(W / 2, H - 90, 300, "◀ OTRO PUESTO", 0xf6efdc, () => this.vistaPuesto());
@@ -3184,7 +3192,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     const cfg = this.cfgDelPuesto(), PU = window.PampaPuesto;
     const prox = PU.proximo(this.save, cfg);
     const x = W - 14, ancho = 200;
-    const t1 = this.add.text(x, 44, cfg.nombres[this.save.puesto] + " · EL " + this.save.numero, {
+    const t1 = this.add.text(x, 44, cfg.nombres[this.save.puesto] + " · " + window.PampaGenero.resolver("{EL|LA} ", this.save) + this.save.numero, {
       fontFamily: window.PF.texto, fontSize: "13px", fontStyle: "bold", color: "#f6efdc", backgroundColor: "#0a1f13aa", padding: { x: 8, y: 3 } }).setOrigin(1, 0);
     const yb = t1.getBounds().bottom + 5;
     const frac = prox ? (prox.progreso - prox.desde) / (prox.umbral - prox.desde) : 1;
