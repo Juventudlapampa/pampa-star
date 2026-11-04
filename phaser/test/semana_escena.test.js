@@ -34,6 +34,7 @@ console.log("[1] las cuatro con su renglón de color");
 /* [2] y [3] */
 function semana(lienzo, eleccion) {
   const A = M.armar({ lienzo: lienzo });
+  A.registry.get("balance").flags.evento_semana_cuatro = false;   // 4/nov: este test mira la semana sola; el evento de antes lo fija semana_cuatro.test.js
   A.registry.set("relatos", JSON.parse(leer("data/relatos.json")));
   const save = A.carreraNueva();
   A.localStorage.setItem("pampa_master_v1", JSON.stringify(save));

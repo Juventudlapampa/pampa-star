@@ -1535,6 +1535,8 @@
     "cartas": false,
     "envion": false,
     "v6_secuencias": false,
+    "_evento_semana_cuatro": "4/nov, pedido de Rodri: con la semana de cuatro cosas, el evento de la semana no se abría nunca y los hechos de La Pampa (y los de la pensión en Buenos Aires) no se veían. Ahora va antes de las cuatro cosas, una vez por fecha, y su efecto viaja al partido junto con lo que elegiste. false: la semana de cuatro sola, como el 23/oct.",
+    "evento_semana_cuatro": true,
     "megadefensas": false,
     "jugadon": false,
     "v6_definicion": false,

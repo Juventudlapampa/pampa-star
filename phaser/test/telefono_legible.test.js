@@ -168,6 +168,7 @@ console.log("[4] título y OPCIONES a 640 de ancho visible");
 
 function semana(lienzo) {
   const A = M.armar({ lienzo: lienzo });
+  A.registry.get("balance").flags.evento_semana_cuatro = false;   // 4/nov: este test mira la semana sola; el evento de antes lo fija semana_cuatro.test.js
   A.registry.set("relatos", JSON.parse(leer("data/relatos.json")));
   A.localStorage.setItem("pampa_master_v1", JSON.stringify(A.carreraNueva()));
   const s = A.nueva(); s.create();

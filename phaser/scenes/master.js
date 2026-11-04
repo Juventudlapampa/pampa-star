@@ -2084,7 +2084,19 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
       this.pedirMusica("semana", { cierre: this.T.ultimaFecha(this.save && this.save.temporada) });
       this._musicaSemanaPuesta = true;
     }
-    if (this.semanaDeCuatro()) { this.vistaSemanaCuatro(rival, alJugar); return; }
+    if (this.semanaDeCuatro()) {
+      /* 4/nov, pedido de Rodri: el hecho de la semana (data/eventos_temporada.json)
+         vuelve antes de las cuatro cosas, una vez por fecha */
+      if (this.eventoEnLaSemanaDeCuatro() && !this.save.modFecha) {
+        this.prepararEvento(rival);
+        if (!this._semEventoResuelto && this._semEvento && this._semEvento.opciones && this._semEvento.opciones.length) {
+          this.vistaEvento(rival, () => this.vistaSemana(rival, alJugar));
+          return;
+        }
+      }
+      this.vistaSemanaCuatro(rival, alJugar);
+      return;
+    }
     const W = this.scale.width, H = this.scale.height;
     const S = window.PampaSemana, D = this.game.registry.get("semana");
     if (!S || !D) { this.vistaEvento(rival, alJugar); return; }
@@ -2412,6 +2424,10 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
      sin molestias y sin el evento de dos opciones (la entrevista y la previa
      siguen: son la historia). La cuenta, en logic/semana.js (enLaCancha).
      ══════════════════════════════════════════════════════════════════════ */
+  eventoEnLaSemanaDeCuatro() {
+    const B = this.game.registry.get("balance") || {};
+    return !!(B.flags && B.flags.evento_semana_cuatro);
+  }
   semanaDeCuatro() {
     return ((this.game.registry.get("balance") || {}).flags || {}).semana_cuatro === true;
   }
@@ -3004,7 +3020,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
          agua alta a proposito — un descenso no te saca un especial que
          ya te habias ganado. */
       nivel: this.nivelDeLaCarrera(),
-      mod: this.semanaDeCuatro() ? null : (this.save.modFecha || null),
+      mod: this.semanaDeCuatro() && !this.eventoEnLaSemanaDeCuatro() ? null : (this.save.modFecha || null),
       origen: this.save.origen || null,
       genero: window.PampaGenero.generoDe(this.save),
       pueblo: this.save.pueblo || null,

@@ -26,6 +26,7 @@ function lanza(fn) { try { fn(); return null; } catch (e) { return e; } }
 /* una carrera recién creada (cada bloque con la suya: JUGAR cierra la semana) */
 function carreraNueva() {
   var A = M.armar();
+  A.registry.get("balance").flags.evento_semana_cuatro = false;   // 4/nov: este test mira la semana sola; el evento de antes lo fija semana_cuatro.test.js
   var s0 = A.nueva(); s0.create();
   s0.tocar(480, 438);
   reiniciar(s0);

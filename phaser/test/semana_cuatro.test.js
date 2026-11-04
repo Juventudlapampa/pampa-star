@@ -115,14 +115,18 @@ function armarSemana(tactil) {
   A.localStorage.setItem("pampa_master_v1", JSON.stringify(A.carreraNueva()));
   var s = A.nueva(); s.create();
   s.tocar(310, 460);                                   // ▶ JUGAR LA FECHA
-  return { A: A, s: s };
+  /* pedido de Rodri del 4/nov: antes de las cuatro cosas va el hecho de la semana */
+  var ev = s._semEvento;
+  if (ev) { s.leerHastaElFinal(); s.teclas("ONE"); }
+  return { A: A, s: s, ev: ev };
 }
 var PALABRAS_VIEJAS = /energ|molestia|cualidad|envi[oó]n|resistencia|f[ií]sico|car[aá]cter|\bstat\b|el lunes|el mi[eé]rcoles|el viernes/i;
 (function () {
   var X = armarSemana(false), s = X.s, A = X.A;
   var t = s.textos();
   assert(t.indexOf("LA SEMANA · fecha 1") >= 0, "control: la semana de la fecha 1");
-  assert(!s._semEvento, "no hay evento de dos opciones: la decisión de la semana es una");
+  /* pedido de Rodri del 4/nov: el evento de la semana vuelve antes de las cuatro cosas (antes: no había evento) */
+  assert(X.ev && s._semEventoResuelto, "el hecho de la semana se decide antes de las cuatro cosas");
   ["ENTRENAR", "DESCANSAR", "VER AL RIVAL", "SALIR CON LA BARRA", "TIRO", "PASE", "GAMBETA"].forEach(function (n) {
     assert(t.indexOf(n) >= 0, "a la vista: " + n);
   });
@@ -173,7 +177,7 @@ var PALABRAS_VIEJAS = /energ|molestia|cualidad|envi[oó]n|resistencia|f[ií]sico
   assert(previa === "ESTA FECHA VAS A TENER: AGUANTE al " + K.llegada_base + "% · ÁNIMO 80: +6 en las jugadas grandes", "la previa repite lo que vas a tener (" + previa + ")");
   s.irALaCancha(rival);
   var mp = A.registry.get("masterPartido");
-  assert(mp.semana && mp.semana.cuatro === "barra" && mp.semana.grande === 6 && mp.mod === null, "a la cancha viaja la barra (+6) y ningún evento");
+  assert(mp.semana && mp.semana.cuatro === "barra" && mp.semana.grande === 6 && mp.mod && mp.mod.eventoId === X.ev.id, "a la cancha viaja la barra (+6) y el evento elegido (pedido de Rodri del 4/nov; antes, ningún evento)");
   /* recargar en medio del partido, tres veces: nada se duplica */
   for (var k = 0; k < 3; k++) {
     A.registry.remove("masterPartido");
@@ -191,6 +195,7 @@ var PALABRAS_VIEJAS = /energ|molestia|cualidad|envi[oó]n|resistencia|f[ií]sico
   var s3 = A.nueva(); s3.create();
   assert(s3.save.temporada.fecha === 1 && s3.save.animo === 60 + CFG.animo_gana + CFG.animo_gol, "pasó la fecha y el ánimo sube por ganar y por tu gol (" + s3.save.animo + ")");
   s3.tocar(310, 460);
+  if (s3._semEvento && !s3._semEventoResuelto) { s3.leerHastaElFinal(); s3.teclas("ONE"); }   // el hecho de la semana (4/nov)
   var t3 = s3.textos();
   var desg = Math.round(0.6 * CFG.desgaste_max), pct = Math.round(K.llegada_base - desg * K.llegada_por_desgaste);
   assert(t3.indexOf("LA SEMANA · fecha 2") >= 0 && t3.indexOf("TODAVÍA NO ELEGISTE · así llegás") >= 0, "la semana 2 arranca sin elegir");
@@ -249,6 +254,7 @@ var PALABRAS_VIEJAS = /energ|molestia|cualidad|envi[oó]n|resistencia|f[ií]sico
   var s = A.nueva(); s.create();
   assert(s.save && JSON.stringify(s.save.mejoras) === JSON.stringify(vieja.mejoras), "la carrera vieja abre con sus mejoras intactas");
   s.tocar(310, 460);
+  if (s._semEvento && !s._semEventoResuelto) { s.leerHastaElFinal(); s.teclas("ONE"); }   // el hecho de la semana (4/nov)
   assert(s.textos().indexOf("SALIR CON LA BARRA") >= 0, "y juega la semana de cuatro cosas");
   s.teclas("ONE"); s.correrTimers();
   var mp0 = A.window.PampaTemporada.miPartido(s.save.temporada), rival = mp0.local === s.save.temporada.miClub ? mp0.visita : mp0.local;
