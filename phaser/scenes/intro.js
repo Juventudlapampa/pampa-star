@@ -289,13 +289,14 @@ window.PampaIntro = class PampaIntro extends Phaser.Scene {
       this.capa.add(t);
     }
     const toca = this.add.text(480, Q.compuerta_toca_y || 360, Q.t_compuerta || "TOCÁ PARA EMPEZAR",
-      { fontFamily: window.PF.display, fontSize: "15px", color: "#f6efdc", stroke: "#0a1f13", strokeThickness: 3 }).setOrigin(0.5);
+      { fontFamily: window.PF.display, fontSize: "19px", color: "#ffd84d", stroke: "#0a1f13", strokeThickness: 4 }).setOrigin(0.5);
     this.capa.add(toca);
     this._tocaTxt = toca;   // L06: si al tocar falta lo del opening, este renglón pasa a decir cuánto
-    this.tweens.add({ targets: toca, alpha: 0.35, scale: 1.06, duration: 620, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
+    /* 4/nov, auditoría: se perdía gris y chico sobre el negro; ahora más grande, en oro y sin bajar de 0,7 */
+    this.tweens.add({ targets: toca, alpha: 0.7, scale: 1.06, duration: 620, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
     if (this.input.keyboard && !this.sys.game.device.input.touch) {
       const tk = this.add.text(480, Q.compuerta_tecla_y || 392, Q.t_compuerta_teclado || "(o apretá cualquier tecla)",
-        { fontFamily: window.PF.texto, fontSize: "13px", color: "#f6efdc99" }).setOrigin(0.5);
+        { fontFamily: window.PF.texto, fontSize: "13px", color: "#f6efdc" }).setOrigin(0.5);
       this.capa.add(tk);
       this._teclaTxt = tk;   // L06: la espera usa su renglón (visto en captura: la barra le quedaba encima)
     }
