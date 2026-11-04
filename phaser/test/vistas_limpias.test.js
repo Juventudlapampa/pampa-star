@@ -150,6 +150,9 @@ function interactivosVisibles(s) {
   s.save = null;
   var creada = [];
   s._crearCarrera = function (div, origen) { creada.push({ div: div, origen: origen }); };
+  /* auditoría del 4/nov noche: la despedida de Nito nombra tu localidad, que
+     la pantalla de elegir club deja en pueblos/pSel */
+  s.pueblos = ["Winifreda"]; s.pSel = 0;
   /* 20/oct, Rodri: las respuestas salen cuando la pregunta terminó de
      escribirse; antes de eso no hay ninguna zona */
   s.vistaOrigen("primera_b");
@@ -165,6 +168,8 @@ function interactivosVisibles(s) {
   assert(antes === 0, "con la pregunta escribiéndose no hay respuestas para tocar (" + antes + ")");
   assert(zonas.every(function (z) { return z === 4; }), "SÍNTOMA: la entrevista tiene 4 zonas táctiles en cada pregunta (" + zonas.join(" → ") + ")");
   s.teclas("THREE");
+  /* auditoría del 4/nov noche: Nito se despide y SEGUIR crea la carrera */
+  s.leerHastaElFinal(); s.teclas("ENTER");
   assert(creada.length === 1, "la tercera respuesta crea la carrera UNA vez (" + creada.length + ")");
   var V = W.PampaVida, D = A.datos.vida;
   var esperado = JSON.stringify(V.aplicarOrigen(D, [1, 0, 2]));

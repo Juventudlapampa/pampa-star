@@ -1562,7 +1562,11 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
       : () => this.scene.restart();
     if (this.fondoDelMaster) this.fondoDelMaster();   // ARTE: vaciarVista se lleva el fondo
     this.pedirMusica("espera");
-    const p = D.origen[paso];
+    /* segunda auditoría del 4/nov noche: después de la tercera respuesta Nito
+       cortaba en seco a TU PUESTO. El paso que sigue a la última pregunta es
+       su despedida (entrevista.json, despedida), con SEGUIR o un toque */
+    const fin = paso === D.origen.length;
+    const p = D.origen[fin ? paso - 1 : paso];
     /* O2 · LA ENTREVISTA. El contenido y las consecuencias son EXACTAMENTE las
        mismas —los stats salen de D.origen y esta pantalla no los mira—; lo que
        cambia es que ahora hay alguien enfrente preguntando. Si falta
@@ -1571,8 +1575,8 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     const qe = E && E.preguntas && E.preguntas[p.id];
     /* revisión final del 23/oct: si aprendiste solo, Nito no pregunta por quien te enseñó */
     const sg = qe && qe.segun;
-    const dice = sg && elegidas[D.origen.findIndex(o => o.id === sg.pregunta)] === sg.respuesta ? sg.dice : qe && qe.dice;
-    this.add.text(W / 2, 34, "TU HISTORIA · " + (paso + 1) + " de 3", { fontFamily: window.PF.display, fontSize: "13px", color: "#ffd84d" }).setOrigin(0.5);
+    const dice = fin ? E.despedida.replace("{pueblo}", this.pueblos[this.pSel]) : sg && elegidas[D.origen.findIndex(o => o.id === sg.pregunta)] === sg.respuesta ? sg.dice : qe && qe.dice;
+    this.add.text(W / 2, 34, fin ? "TU HISTORIA" : "TU HISTORIA · " + (paso + 1) + " de 3", { fontFamily: window.PF.display, fontSize: "13px", color: "#ffd84d" }).setOrigin(0.5);
     /* 23/oct, Rodri: "los diálogos están mal puestos y no se leen". Con
        flags.entrevista_un_globo habla uno por vez, en un globo que sale de
        quien habla (globosDeLaEntrevista); con false, lo de antes */
@@ -1590,6 +1594,13 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
        antes de que Nito terminara de preguntar. Aparecen cuando la pregunta
        terminó de escribirse, o cuando un toque la completa */
     const ponerOpciones = () => {
+      if (fin) {
+        const seguir = () => this._crearCarrera(divId, V.aplicarOrigen(D, elegidas));
+        this.add.rectangle(W / 2, H / 2, W, H, 0x000000, 0).setInteractive().on("pointerdown", seguir);
+        const b = this.boton(W / 2, H - 70, 300, "SEGUIR", 0x7ee08a, seguir);
+        if (this.grupoFoco) this.grupoFoco([{ obj: b, cb: seguir }], { inicial: 0 });
+        return;
+      }
       /* con un globo, la ayuda de las respuestas sale con ellas */
       if (unGlobo) ayuda();
       const pielCfg = (this.game.registry.get("balance") || {}).piel;
@@ -1610,7 +1621,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
         this.add.text(W / 2, y + 13, o.sub + efO, { fontFamily: window.PF.texto, fontSize: "15px", color: "#365a41" }).setOrigin(0.5);
         const elegir = () => {
           const nuevas = elegidas.concat([i]);
-          if (paso < D.origen.length - 1) this.vistaOrigen(divId, paso + 1, nuevas);
+          if (paso < D.origen.length - 1 || (E && E.despedida)) this.vistaOrigen(divId, paso + 1, nuevas);
           else this._crearCarrera(divId, V.aplicarOrigen(D, nuevas));
         };
         r.on("pointerdown", (pp, xx, yy, ev) => { ev && ev.stopPropagation && ev.stopPropagation(); elegir(); });
@@ -1646,7 +1657,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
        descubre solo) y que no hay opción mala (que sí importa, porque saca el
        miedo a equivocarse). Queda la segunda, arriba de las opciones. */
     const ayuda = () => this.add.text(W / 2, 246, "no hay opción mala: cada respuesta te da algo distinto", { fontFamily: window.PF.texto, fontSize: "13px", color: "#7ee08a" }).setOrigin(0.5).setAlpha(0.9);
-    if (!unGlobo) ayuda();
+    if (!unGlobo && !fin) ayuda();
   }
 
   /* ══════════════════════════════════════════════════════════════════════

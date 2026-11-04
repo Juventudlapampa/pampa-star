@@ -38,5 +38,7 @@
       ]
     }
   },
-  "_revision": "Revisado adversarialmente: las respuestas NO pueden repetir el subtitulo que la escena dibuja abajo en la misma tarjeta (master.js lo toma de eventos_temporada.json). Ahi estaba el problema mas visible: en consejo, las cuatro respuestas eran el sub dado vuelta."
+  "_despedida": "Segunda auditoría del 4/nov noche: después de la tercera respuesta Nito cortaba en seco. Cierra la entrevista antes de TU PUESTO; {pueblo} pone el nombre de tu localidad (master.js, vistaOrigen).",
+  "despedida": "Listo, apago el grabador. Esto sale el sábado, antes del informativo de las siete. En {pueblo} lo van a escuchar en cada cocina.",
+  "_revision":"Revisado adversarialmente: las respuestas NO pueden repetir el subtitulo que la escena dibuja abajo en la misma tarjeta (master.js lo toma de eventos_temporada.json). Ahi estaba el problema mas visible: en consejo, las cuatro respuestas eran el sub dado vuelta."
 }

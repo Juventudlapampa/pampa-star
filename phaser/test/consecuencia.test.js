@@ -69,5 +69,36 @@ var enLaSemana = function (s) { return s.textos().some(function (t) { return /^L
   console.log("[2] la semana dice qué cambió y la barra se mueve");
 })();
 
+/* ---------- [3] NITO SE DESPIDE (BRECHA 9) ---------- */
+function entrevista(unGlobo) {
+  var A = M.armar({ tactil: false });
+  var s = A.nueva();
+  s.save = null;
+  s.T = A.window.PampaTemporada; s.Ma = A.window.PampaMaster; s.DIV = A.datos.divisiones;
+  s.pueblos = ["Winifreda", "Catriló"]; s.pSel = 1;
+  A.registry.get("balance").flags.entrevista_un_globo = unGlobo;
+  var creada = [];
+  s._crearCarrera = function (div, origen) { creada.push(origen); };
+  s.vistaOrigen("primera_b");
+  for (var k = 0; k < 3; k++) { s.leerHastaElFinal(); s.teclas("ONE"); }
+  return { A: A, s: s, creada: creada };
+}
+[true, false].forEach(function (unGlobo) {
+  var X = entrevista(unGlobo), s = X.s;
+  var desp = X.A.datos.entrevista ? X.A.datos.entrevista.despedida : JSON.parse(fs.readFileSync(path.join(RAIZ, "data/entrevista.json"), "utf8")).despedida;
+  assert(typeof desp === "string" && desp.indexOf("{pueblo}") >= 0, "data/entrevista.json trae la despedida de Nito, con la localidad");
+  assert(X.creada.length === 0, "después de la tercera respuesta no se corta a TU PUESTO (globo " + unGlobo + ")");
+  s.leerHastaElFinal();
+  var plano = s.textos().map(function (t) { return t.replace(/\n/g, " "); });
+  assert(plano.indexOf(desp.replace("{pueblo}", "Catriló")) >= 0, "Nito se despide y nombra tu localidad (globo " + unGlobo + ")");
+  assert(plano.indexOf("SEGUIR") >= 0 && X.creada.length === 0, "completa, espera SEGUIR (globo " + unGlobo + ")");
+  s._atrasVista();
+  assert(s.textos().indexOf("TU HISTORIA · 3 de 3") >= 0, "atrás vuelve a la tercera pregunta (globo " + unGlobo + ")");
+  s.leerHastaElFinal(); s.teclas("TWO"); s.leerHastaElFinal();
+  s.teclas("ENTER");
+  assert(X.creada.length === 1 && X.creada[0], "SEGUIR crea la carrera con lo contestado (globo " + unGlobo + ")");
+});
+console.log("[3] Nito se despide nombrando tu localidad y espera SEGUIR");
+
 if (mal === 0) console.log("\n✓ TODOS OK — " + ok + " asserts, 0 fallaron.");
 else { console.error("\n✗ " + mal + " fallaron, " + ok + " ok."); process.exit(1); }
