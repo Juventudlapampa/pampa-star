@@ -36,7 +36,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this.load.on("addfile", this.sinTexturaDoble, this);
     /* L06: "CARGANDO EL PARTIDO… NN%" mientras bajan las poses (el editor y
        el Master ya las bajaron en segundo plano: casi siempre sale de la caché) */
-    if (this.barraDeCarga) this.barraDeCarga("el partido");
+    if (this.barraDeCarga) this.barraDeCarga("el partido", "El Profe golpea las manos: \"Pelota al piso y la cabeza levantada.\"");
     this._retratos = { companero: [], rival: [] };
     const man = this.game.registry.get("portraits");
     if (man && Array.isArray(man.retratos)) {

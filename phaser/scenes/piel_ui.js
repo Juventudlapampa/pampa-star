@@ -722,8 +722,12 @@
        desengancha sola al terminar, o al crear la escena: un preload sin
        nada que bajar no dispara "complete", y la intro usa el MISMO loader
        en create() para bajar lo del opening.
-       que: lo que se está cargando, en minúscula ("el partido"). */
-    barraDeCarga: function (que) {
+       que: lo que se está cargando, en minúscula ("el partido").
+       linea (4/nov, segunda auditoría, brecha 3): de la previa al partido se
+       caía a negro. Con una línea, si la calle de álamos del menú (i_pueblo)
+       ya está en memoria, la barra va encima de esa imagen con un velo y la
+       línea abajo. No baja nada: sin la textura queda la barra sola. */
+    barraDeCarga: function (que, linea) {
       var load = this.load, self = this;
       if (!load || typeof load.on !== "function") return null;
       var SC = (window.Phaser && Phaser.Scenes) || {};
@@ -740,13 +744,25 @@
         /* revisión del 20/oct: setText sobre un texto destruido ("reading 'cut'")
            tiraba el loop; si la escena borró la barra, se arma de nuevo */
         if (!objs || !objs.txt.active) {
-          if (objs) objs.g.destroy();
+          if (objs) { objs.g.destroy(); objs.postal.forEach(function (o) { o.destroy(); }); }
           var P = self.piel ? self.piel() : {};
+          var postal = [];
+          if (linea && self.textures.exists("i_pueblo")) {
+            var f = self.add.image(480, 270, "i_pueblo").setDepth(99988);
+            f.setScale(Math.max(960 / f.width, 540 / f.height));
+            var velo = self.add.graphics().setDepth(99989);
+            velo.fillStyle(0x0a1f13, 0.62); velo.fillRect(0, 0, 960, 540);
+            var dice = self.add.text(480, 330, linea, {
+              fontFamily: window.PF.texto, fontSize: "16px", color: P.texto || "#f6efdc",
+              align: "center", wordWrap: { width: 720 }
+            }).setOrigin(0.5, 0).setDepth(99990);
+            postal = [f, velo, dice];
+          }
           var txt = self.add.text(480, 248, "", {
             fontFamily: window.PF.display, fontSize: "18px", color: P.texto || "#f6efdc"
           }).setOrigin(0.5).setDepth(99990);
           var g = self.add.graphics().setDepth(99990);
-          objs = { txt: txt, g: g, ac: (P.n && P.n.acento) || 0xf5c400, tx: (P.n && P.n.texto) || 0xf6efdc };
+          objs = { txt: txt, g: g, postal: postal, ac: (P.n && P.n.acento) || 0xf5c400, tx: (P.n && P.n.texto) || 0xf6efdc };
         }
         objs.txt.setText(titulo + " " + pct + "%");
         var W = 360, H = 18, x = 480 - W / 2, y = 276;
@@ -772,7 +788,7 @@
         activa = false;
         load.off("start", alEmpezar); load.off("progress", alProgreso); load.off("complete", terminar);
         if (self.events) { self.events.off("create", terminar); self.events.off("shutdown", terminar); }
-        if (objs) { objs.txt.destroy(); objs.g.destroy(); objs = null; }
+        if (objs) { objs.txt.destroy(); objs.g.destroy(); objs.postal.forEach(function (o) { o.destroy(); }); objs = null; }
       }
       load.on("start", alEmpezar);
       load.on("progress", alProgreso);
