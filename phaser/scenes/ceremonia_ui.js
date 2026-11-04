@@ -36,7 +36,7 @@
       var d = nom(this.save.temporada.division), p = nom(v.proximaDivision);
       var def = ((this.save.leyenda || {}).defendidos | 0) + (v.defendido ? 1 : 0);
       return {
-        club: this.save.club, pueblo: this.save.pueblo || "La Pampa", posicion: v.posicion,
+        club: window.PampaCapitulos ? window.PampaCapitulos.equipoDe(this.save, this.save.temporada.division) : this.save.club, pueblo: this.save.pueblo || "La Pampa", posicion: v.posicion,
         titulos: F().titulosTexto((this.save.titulos || []).length),
         defendidos: def, defendidos_texto: def === 1 ? "1 título defendido" : def + " títulos defendidos",
         div: d.n, div_de: d.de, div_en: d.en, div_a: d.a,

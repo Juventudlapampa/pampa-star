@@ -1,6 +1,201 @@
 {
   "_schema": "EL FINAL DE LA CARRERA (25/oct, pedido de Rodri): las ceremonias de fin de temporada, la segunda entrevista de Nito después del Mundial y los créditos. Puro texto editable; la lógica está en phaser/logic/final.js y la puesta en escena en phaser/scenes/ceremonia_ui.js.",
   "_doc": "Marcadores: {club}, {pueblo}, {posicion}, {titulos}, {defendidos}, {respuesta} y los de cada división: {div} (la Primera B), {div_de} (de la Primera B), {div_en} (en la Primera B), {prox}, {prox_de}, {prox_a} (a la Primera A). En cada ceremonia, relator y tribuna son listas que se dicen en orden: la primera ceremonia de cada tipo en la carrera dice la primera frase, la segunda la segunda (logic/final.js, vueltaDeCeremonia), así que en una carrera no se repiten hasta que se acaba la lista.",
+  "historia": {
+    "_capitulos": "LA HISTORIA DE LA CARRERA (4/nov, pedido de Rodri: que llegue al corazón, que represente a La Pampa y a la localidad, y que tenga el camino de la prueba en Buenos Aires, el fichaje y la selección). Un capítulo por división, la primera vez que llegás a ella: unos cortes de texto con una pose y una decisión de dos opciones que deja una mejora chica para siempre (save.mejoras). El del Nacional te ficha en un club grande de Buenos Aires FICTICIO y el del Mundial te lleva a la selección: desde ahí la tabla te nombra con ese equipo (logic/capitulos.js, equipoDe). Tu club de la localidad no se pierde: Nito, la tribuna y el cierre lo siguen nombrando. Viven en data/final.json porque son la otra punta de la misma historia. Marcadores: {club}, {pueblo}, {grande}. Dársena Sur se buscó en la web y no es un club real.",
+    "grande": "Dársena Sur",
+    "seleccion": "La Selección",
+    "capitulos": {
+      "primera_b": {
+        "rotulo": "CAPÍTULO 1 · LA LOCALIDAD",
+        "pose": "pelota_vieja",
+        "cortes": [
+          {
+            "quien": "relato",
+            "texto": "Domingo de helada en {pueblo}. La cancha de {club} tiene escarcha en las líneas y el Profe ya está ahí, con el termo abajo del brazo."
+          },
+          {
+            "quien": "profe",
+            "texto": "Acá nadie te regala nada. Si entrenás toda la semana, el domingo jugás. Si no, mirás desde el alambrado."
+          },
+          {
+            "quien": "relato",
+            "texto": "A la noche, en la radio de la localidad, Nito Carrizo lee la formación. Tu nombre sale último. En tu casa suben el volumen igual."
+          }
+        ],
+        "pregunta": "Termina el primer entrenamiento. ¿Qué hacés?",
+        "opciones": [
+          {
+            "texto": "Me quedo pateando hasta que se va la luz",
+            "efecto": {
+              "tiro": 2
+            },
+            "cierre": "El Profe apaga el reflector y te deja la pelota. Mañana la traés de vuelta."
+          },
+          {
+            "texto": "Le pregunto al Profe qué tengo que mejorar",
+            "efecto": {
+              "pase": 2
+            },
+            "cierre": "El Profe te dice dos cosas. Las anotás en la mano con birome para no olvidarlas."
+          }
+        ]
+      },
+      "primera_a": {
+        "rotulo": "CAPÍTULO 2 · LA RUTA",
+        "pose": "calden",
+        "cortes": [
+          {
+            "quien": "relato",
+            "texto": "La Primera A se juega lejos. El micro del club sale a las seis, por la ruta, con el sol saliendo detrás de los caldenes."
+          },
+          {
+            "quien": "relato",
+            "texto": "Es época de cosecha. Dos titulares de {club} no viajan: están arriba de la cosechadora hasta que se termine el lote."
+          },
+          {
+            "quien": "profe",
+            "texto": "Se juega con quien hay. Necesito a alguien que corra por dos."
+          }
+        ],
+        "pregunta": "Faltan dos titulares. ¿Qué le contestás al Profe?",
+        "opciones": [
+          {
+            "texto": "Juego donde haga falta y corro por dos",
+            "efecto": {
+              "resistencia": 2
+            },
+            "cierre": "Volvés en el micro sin voz y con las medias embarradas. En la ruta, alguien pone la radio de {pueblo}."
+          },
+          {
+            "texto": "Pido la pelota y me hago cargo del ataque",
+            "efecto": {
+              "gambeta": 2
+            },
+            "cierre": "Volvés en el micro con la pelota del partido en la falda. Te la firmó cada integrante del plantel."
+          }
+        ]
+      },
+      "regional": {
+        "rotulo": "CAPÍTULO 3 · TE VINIERON A VER",
+        "pose": "de_espaldas",
+        "cortes": [
+          {
+            "quien": "relato",
+            "texto": "En la tribuna de madera hay alguien que nadie conoce. Campera azul, una libreta, y no grita los goles."
+          },
+          {
+            "quien": "relato",
+            "texto": "Al final te espera junto al alambrado. Viene de {grande}, un club grande de Buenos Aires, y te invita a una prueba de tres días."
+          },
+          {
+            "quien": "relato",
+            "texto": "Viajás en el micro de la noche. Son doce horas de ruta. En la mochila llevás milanesas envueltas en papel de diario."
+          },
+          {
+            "quien": "relato",
+            "texto": "En la prueba hay cuarenta jóvenes de todo el país. Cada quien trae su localidad en la espalda, igual que vos."
+          }
+        ],
+        "pregunta": "Último partido de la prueba. Te queda una pelota.",
+        "opciones": [
+          {
+            "texto": "La pido y encaro",
+            "efecto": {
+              "gambeta": 2
+            },
+            "cierre": "Te dicen que te van a llamar. Volvés a {pueblo} a terminar la temporada. Si ganás el Regional, el llamado llega."
+          },
+          {
+            "texto": "Toco simple y me muestro para la devolución",
+            "efecto": {
+              "pase": 2
+            },
+            "cierre": "Te dicen que te van a llamar. Volvés a {pueblo} a terminar la temporada. Si ganás el Regional, el llamado llega."
+          }
+        ]
+      },
+      "nacional": {
+        "rotulo": "CAPÍTULO 4 · EL FICHAJE",
+        "pose": "banco",
+        "ficha": "grande",
+        "cortes": [
+          {
+            "quien": "relato",
+            "texto": "Suena el teléfono de la cocina. Es {grande}. Te quieren para el Nacional."
+          },
+          {
+            "quien": "relato",
+            "texto": "Firmás en una oficina con olor a café. Te dan la camiseta y una llave: la pensión del club, una pieza con dos camas y una ventana al paredón."
+          },
+          {
+            "quien": "relato",
+            "texto": "La primera noche no dormís. Pasan colectivos hasta la madrugada. En {pueblo}, a esta hora, solo se escucha el viento."
+          },
+          {
+            "quien": "nito",
+            "texto": "En la radio de {pueblo} te seguimos igual. Acá todo el mundo dice que sos de {club}, y tienen razón."
+          }
+        ],
+        "pregunta": "Domingo a la noche en la pensión. ¿Qué hacés?",
+        "opciones": [
+          {
+            "texto": "Llamo a casa y escucho cómo está todo",
+            "efecto": {
+              "resistencia": 2
+            },
+            "cierre": "Te cuentan que heló, que el club pintó la tribuna y que el Profe pregunta por vos cada día."
+          },
+          {
+            "texto": "Salgo a correr para conocer el barrio",
+            "efecto": {
+              "tiro": 1,
+              "gambeta": 1
+            },
+            "cierre": "Encontrás una canchita de cemento a tres cuadras. Hay jóvenes jugando hasta tarde, igual que en tu localidad."
+          }
+        ],
+        "epilogo": "Desde esta temporada jugás para {grande}. {club} sigue siendo tu club."
+      },
+      "mundial": {
+        "rotulo": "CAPÍTULO 5 · LA CONVOCATORIA",
+        "pose": "festejo",
+        "ficha": "seleccion",
+        "cortes": [
+          {
+            "quien": "relato",
+            "texto": "Leen la convocatoria por televisión, en orden alfabético. Cuando llegan a tu letra, en la cantina de {club} se cae una silla."
+          },
+          {
+            "quien": "nito",
+            "texto": "¡Desde {pueblo} a la selección! Lo dije en esta radio la primera vez que te nombré, aunque esa vez dije mal tu apellido."
+          },
+          {
+            "quien": "profe",
+            "texto": "Te mandé un mensaje. Dice lo mismo que te dije con la helada: entrená toda la semana, y el domingo jugás."
+          }
+        ],
+        "pregunta": "Antes de viajar, ¿qué te llevás de {pueblo}?",
+        "opciones": [
+          {
+            "texto": "La camiseta de {club}, abajo de la de la selección",
+            "efecto": {
+              "resistencia": 2
+            },
+            "cierre": "La doblás en cuatro. Tiene el número con el que debutaste en la Primera B."
+          },
+          {
+            "texto": "Una foto de la cancha con escarcha",
+            "efecto": {
+              "tiro": 2
+            },
+            "cierre": "La ponés en la funda del celular. Es lo primero que ves antes de cada partido."
+          }
+        ],
+        "epilogo": "Desde esta temporada jugás para la selección. {club} te espera a la vuelta."
+      }
+    }
+  },
   "divisiones": {
     "primera_b": { "n": "la Primera B", "de": "de la Primera B", "en": "en la Primera B", "a": "a la Primera B" },
     "primera_a": { "n": "la Primera A", "de": "de la Primera A", "en": "en la Primera A", "a": "a la Primera A" },

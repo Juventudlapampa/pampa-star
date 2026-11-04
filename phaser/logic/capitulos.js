@@ -1,0 +1,68 @@
+/* ============================================================================
+   PAMPA STAR · phaser/logic/capitulos.js — LA HISTORIA DE LA CARRERA (lógica PURA)
+
+   Pedido de Rodri (4/nov): que la carrera tenga historia, de la localidad a
+   la prueba en Buenos Aires, el fichaje y la selección. Un capítulo por
+   división (data/final.json, historia), la primera vez que la pisás. La escena es
+   scenes/capitulo_ui.js; acá se decide cuál toca, qué deja la decisión y con
+   qué nombre te anota la tabla.
+   ========================================================================== */
+(function (root, factory) {
+  if (typeof module !== "undefined" && module.exports) module.exports = factory();
+  else root.PampaCapitulos = factory();
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+
+  var STATS = ["tiro", "pase", "gambeta", "resistencia"];
+
+  /* el capítulo de la división en la que estás, si todavía no lo viste */
+  function pendiente(save, data) {
+    if (!save || !data || !data.capitulos) return null;
+    var cap = data.capitulos[save.division];
+    if (!cap) return null;
+    if (save.capitulos && save.capitulos[save.division]) return null;
+    return cap;
+  }
+
+  function poner(texto, save, data) {
+    var grande = (save.fichaje && save.fichaje.grande) || data.grande || "";
+    return String(texto)
+      .replace(/\{club\}/g, save.club || "tu club")
+      .replace(/\{pueblo\}/g, save.pueblo || "tu localidad")
+      .replace(/\{grande\}/g, grande);
+  }
+
+  /* la decisión: se anota, deja su mejora para siempre y, si el capítulo
+     ficha, cambia el equipo con el que jugás desde la temporada que viene */
+  function elegir(save, data, idx) {
+    var div = save.division;
+    var cap = data.capitulos[div];
+    var n = cap.opciones.length;
+    var k = ((idx | 0) % n + n) % n;
+    var op = cap.opciones[k];
+    save.capitulos = save.capitulos || {};
+    save.capitulos[div] = { eleccion: k, temporadaN: save.temporadaN | 0 };
+    save.mejoras = save.mejoras || {};
+    Object.keys(op.efecto || {}).forEach(function (s) {
+      if (STATS.indexOf(s) < 0) throw new Error("capitulos: stat desconocida " + s);
+      save.mejoras[s] = (save.mejoras[s] || 0) + op.efecto[s];
+    });
+    if (cap.ficha) {
+      save.fichaje = save.fichaje || {};
+      if (cap.ficha === "grande") save.fichaje.grande = data.grande;
+      if (cap.ficha === "seleccion") save.fichaje.seleccion = data.seleccion;
+    }
+    return op;
+  }
+
+  /* con qué nombre te anota la tabla en una división: tu club hasta el
+     fichaje, el club grande en el Nacional y la selección en el Mundial */
+  function equipoDe(save, division) {
+    var f = save.fichaje || {};
+    if (division === "mundial" && f.seleccion) return f.seleccion;
+    if ((division === "nacional" || division === "mundial") && f.grande) return f.grande;
+    return save.club;
+  }
+
+  return { STATS: STATS, pendiente: pendiente, poner: poner, elegir: elegir, equipoDe: equipoDe };
+});

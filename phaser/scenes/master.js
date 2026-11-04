@@ -1335,7 +1335,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
   /* la temporada n de tu club en esa división (la cuenta de _crearCarrera) */
   temporadaNueva(division, n) {
     return this.T.crear({
-      division, miClub: this.save.club,
+      division, miClub: window.PampaCapitulos ? window.PampaCapitulos.equipoDe(this.save, division) : this.save.club,
       rivales: this.DIV.divisiones[division].rivales,
       semilla: this.Ma.hashClub(this.save.club) * 31 + n,
       vueltas: this.T.VUELTAS[this.save.largoCarrera]
@@ -3088,6 +3088,9 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
   vistaTemporada() {
     const W = this.scale.width, H = this.scale.height;
     if (this.cfgDelPuesto() && window.PampaPuesto.falta(this.save, this.cfgDelPuesto())) { this.vistaPuesto(); return; }
+    /* 4/nov · la primera vez en una división, antes de la tabla va su capítulo */
+    const cap = this.capituloPendiente && this.capituloPendiente();
+    if (cap && !this.T.terminada(this.save.temporada)) { this.vistaCapitulo(cap); return; }
     const t = this.save.temporada, T = this.T, Ma = this.Ma;
     /* 25/oct · EL FINAL DE LA CARRERA (flags.carrera_final): la temporada
        terminada con título, ascenso, descenso o gloria pasa primero por su
@@ -3135,7 +3138,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
        el código de la carrera (vistaCodigo). Revisión del 25/oct: con seis
        decía cinco estrellas y "6 títulos"; va una sola, con la cuenta */
     const nTitClub = this.save.titulos.length;
-    const clubTxt = this.add.text(W / 2, 78, this.save.club + (nTitClub ? " · ★ " + (nTitClub === 1 ? "1 título" : nTitClub + " títulos") : ""), { fontFamily: window.PF.texto, fontSize: "13px", color: "#f6efdc" }).setOrigin(0.5);
+    const clubTxt = this.add.text(W / 2, 78, (t.miClub || this.save.club) + (nTitClub ? " · ★ " + (nTitClub === 1 ? "1 título" : nTitClub + " títulos") : ""), { fontFamily: window.PF.texto, fontSize: "13px", color: "#f6efdc" }).setOrigin(0.5);
 
     /* resultado de la última fecha jugada (si venimos del partido) */
     /* L04b · EL RESULTADO PISABA AL CLUB. Iba centrado en y=84 y el club en

@@ -1,0 +1,77 @@
+/* PAMPA STAR · LA HISTORIA DE LA CARRERA (4/nov, pedido de Rodri)
+   Un capítulo por división, una sola vez; la decisión deja su mejora; el
+   del Nacional te ficha en el club grande y el del Mundial en la selección,
+   y la tabla de esa temporada te nombra así. Los textos cumplen las reglas
+   de lenguaje y no nombran nada real.
+   node phaser/test/capitulos.test.js */
+"use strict";
+const path = require("path"), fs = require("fs");
+const RAIZ = path.join(__dirname, "..", "..");
+const json = f => JSON.parse(fs.readFileSync(path.join(RAIZ, f), "utf8"));
+const C = require("../logic/capitulos.js"), T = require("../logic/temporada.js"), Ma = require("../logic/master.js");
+const CAP = json("data/final.json").historia, DIV = json("data/divisiones.json"), BAL = json("phaser/data/balance.json");
+const POSES = json("data/poses_manifest.json");
+let ok = 0, mal = 0;
+function assert(c, m) { if (c) ok++; else { mal++; console.error("✗ " + m); } }
+
+/* uno por cada división de la escalera, con pose que existe */
+Ma.DIVISIONES.forEach(d => {
+  const cap = CAP.capitulos[d.id];
+  assert(cap, "falta el capítulo de " + d.id);
+  assert(POSES.poses[cap.pose], d.id + ": la pose " + cap.pose + " no está en el manifest");
+  assert(cap.cortes.length >= 2 && cap.opciones.length === 2, d.id + ": cortes y dos opciones");
+  cap.opciones.forEach(o => Object.keys(o.efecto).forEach(s => assert(C.STATS.indexOf(s) >= 0, d.id + ": stat " + s)));
+});
+assert(BAL.flags.capitulos === true, "flags.capitulos prendido");
+
+/* los textos: sin "pueblo" ni "pibes", sin rayas de inciso, sin emojis */
+const textos = [];
+Object.values(CAP.capitulos).forEach(c => {
+  textos.push(c.rotulo, c.pregunta, c.epilogo || "");
+  c.cortes.forEach(x => textos.push(x.texto));
+  c.opciones.forEach(o => textos.push(o.texto, o.cierre));
+});
+textos.forEach(s => {
+  assert(!/\bpueblos?\b/i.test(s.replace(/\{pueblo\}/g, "")), "dice pueblo: " + s);
+  assert(!/\bpibes?\b/i.test(s), "dice pibe: " + s);
+  assert(s.indexOf("—") < 0, "raya de inciso: " + s);
+  assert(!/[\u{1F300}-\u{1FAFF}]/u.test(s), "emoji: " + s);
+});
+
+/* una carrera en la Primera A a mitad de temporada (como la de Rodri) */
+const club = "El Bagual de Winifreda";
+const crear = (d, miClub) => T.crear({ division: d, miClub, rivales: DIV.divisiones[d].rivales, semilla: 7 });
+const save = { club, pueblo: "Winifreda", division: "primera_a", temporadaN: 3, mejoras: { tiro: 1 }, temporada: crear("primera_a", club) };
+let cap = C.pendiente(save, CAP);
+assert(cap === CAP.capitulos.primera_a, "en la Primera A toca el capítulo de la Primera A");
+assert(C.poner("{club} de {pueblo}", save, CAP) === club + " de Winifreda", "marcadores");
+C.elegir(save, CAP, 0);
+assert(save.mejoras.resistencia === 2 && save.mejoras.tiro === 1, "la decisión suma su mejora sin pisar las otras");
+assert(C.pendiente(save, CAP) === null, "visto queda visto");
+assert(C.equipoDe(save, "primera_a") === club, "antes del fichaje jugás para tu club");
+
+/* el Nacional: te ficha el club grande, y la temporada ya creada se renombra */
+save.division = "nacional"; save.temporada = crear("nacional", C.equipoDe(save, "nacional"));
+assert(save.temporada.miClub === club, "la temporada del Nacional se crea con tu club");
+cap = C.pendiente(save, CAP);
+assert(cap && cap.ficha === "grande", "el capítulo del Nacional ficha");
+C.elegir(save, CAP, 1);
+assert(save.fichaje.grande === CAP.grande, "quedó el fichaje");
+const mapa = {}; mapa[save.temporada.miClub] = C.equipoDe(save, "nacional");
+T.renombrarEquipos(save.temporada, mapa);
+assert(save.temporada.miClub === CAP.grande && save.temporada.tabla.some(f => f.equipo === CAP.grande), "la tabla te nombra con el club grande");
+assert(save.club === club, "tu club de la localidad no se pierde");
+
+/* el Mundial: la selección */
+save.division = "mundial";
+C.elegir(save, CAP, 0);
+assert(C.equipoDe(save, "mundial") === CAP.seleccion, "en el Mundial jugás para la selección");
+assert(C.equipoDe(save, "nacional") === CAP.grande, "si volvés al Nacional, con el club grande");
+
+/* una stat que no existe es un error claro, no se suma en silencio */
+let tiro = false;
+try { C.elegir({ division: "x" }, { capitulos: { x: { opciones: [{ efecto: { magia: 1 } }] } } }, 0); } catch (e) { tiro = /magia/.test(e.message); }
+assert(tiro, "stat desconocida tira error");
+
+console.log((mal ? "✗ " : "✓ ") + "capitulos: " + ok + " ok, " + mal + " mal");
+process.exit(mal ? 1 : 0);

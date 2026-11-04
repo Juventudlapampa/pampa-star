@@ -1,0 +1,121 @@
+/* ============================================================================
+   PAMPA STAR · phaser/scenes/capitulo_ui.js — EL CAPÍTULO DE LA DIVISIÓN
+
+   Pedido de Rodri (4/nov): la historia de la carrera, de la localidad a la
+   selección. La primera vez que la tabla se abre en una división, antes de
+   la tabla va su capítulo (data/final.json, historia): los cortes de texto con
+   una pose quieta, la decisión y lo que pasó después. La lógica está en
+   logic/capitulos.js; la perilla, en flags.capitulos.
+   ========================================================================== */
+(function () {
+  "use strict";
+  if (!window.PampaMasterScene) return;
+  var CREMA = "#f6efdc", ORO = "#ffd84d";
+  var QUIEN = { profe: "EL PROFE", nito: "NITO CARRIZO · LA RADIO" };
+
+  var VISTAS = {
+    capituloPendiente: function () {
+      var B = this.game.registry.get("balance") || {};
+      if (!B.flags || !B.flags.capitulos || !window.PampaCapitulos) return null;
+      return window.PampaCapitulos.pendiente(this.save, (this.game.registry.get("final") || {}).historia);
+    },
+
+    vistaCapitulo: function (cap) {
+      var self = this;
+      var man = this.game.registry.get("poses") || {};
+      var base = man.base || "assets/poses/";
+      var pz = man.poses && man.poses[cap.pose];
+      var clave = "pose_" + cap.pose;
+      this.vaciarVista();
+      this._atrasVista = function () { self.irA("titulo"); };
+      if (this.fondoDelMaster) this.fondoDelMaster();
+      if (this.textures.exists(clave) || !pz || !pz.archivo) { this.vistaCapituloArmada(cap, clave); return; }
+      this.load.image(clave, "../" + base + pz.archivo);
+      this.load.once("complete", function () { self.vistaCapituloArmada(cap, clave); });
+      this.load.start();
+    },
+
+    vistaCapituloArmada: function (cap, clave) {
+      var self = this, C = window.PampaCapitulos;
+      var data = (this.game.registry.get("final") || {}).historia;
+      var W = this.scale.width, H = this.scale.height;
+      var txt = function (s) { return C.poner(s, self.save, data); };
+      this.vaciarVista();
+      this._atrasVista = function () { self.irA("titulo"); };
+      if (this.fondoDelMaster) this.fondoDelMaster();
+      this.pedirMusica("espera");
+      this.add.rectangle(0, 0, W, H, 0x06120b, 0.72).setOrigin(0, 0);
+      if (this.textures.exists(clave)) {
+        var im = this.add.image(W * 0.78, H - 20, clave).setOrigin(0.5, 1);
+        im.setScale(Math.min((H * 0.72) / im.height, (W * 0.36) / im.width));
+      }
+      this.add.text(24, 20, cap.rotulo, { fontFamily: window.PF.display, fontSize: window.PampaPiel.nivel(2), color: ORO }).setOrigin(0, 0);
+      var colTexto = Math.round(W * 0.56);
+      var quien = this.add.text(24, 92, "", { fontFamily: window.PF.texto, fontSize: "13px", color: ORO }).setOrigin(0, 0);
+      var cuerpo = this.add.text(24, 116, "", { fontFamily: window.PF.display, fontSize: window.PampaPiel.nivel(1), color: CREMA, wordWrap: { width: colTexto }, lineSpacing: 10 }).setOrigin(0, 0);
+      var k = 0, etapa = "cortes", seguir = null;
+
+      var mostrarCorte = function () {
+        var c = cap.cortes[k];
+        quien.setText(QUIEN[c.quien] || "");
+        self.escribir(cuerpo, txt(c.texto), c.quien === "relato" ? "semana" : c.quien);
+      };
+      var opciones = [];
+      var ponerPregunta = function () {
+        etapa = "pregunta";
+        if (seguir) seguir.setVisible(false);
+        quien.setText("");
+        self.escribir(cuerpo, txt(cap.pregunta), "semana", function () {
+          var D = window.PampaDialogo, pielEv = (self.game.registry.get("balance") || {}).piel;
+          var items = cap.opciones.map(function (o, i) {
+            var y = Math.round(window.PampaPiel.yDeOpcion(i, cap.opciones.length, 72, pielEv));
+            var x = Math.round(colTexto / 2) + 24;
+            var r = self.add.rectangle(x, y, colTexto, 72, 0xf6efdc, 0.97).setStrokeStyle(3, 0x0a1f13).setInteractive({ useHandCursor: true });
+            self.dibujarIcono(x - colTexto / 2 + 32, y, D.iconoDeEfecto(o.efecto));
+            var t1 = self.add.text(x + 20, y - 10, (self.sys.game.device.input.touch ? "" : (i + 1) + " · ") + txt(o.texto), { fontFamily: window.PF.display, fontSize: "13px", color: "#0a1f13", align: "center", wordWrap: { width: colTexto - 90 } }).setOrigin(0.5);
+            var t2 = self.add.text(x + 20, y + 16, D.bajadaDeEfecto(o.efecto) + ", para siempre", { fontFamily: window.PF.texto, fontSize: "15px", color: "#365a41" }).setOrigin(0.5);
+            opciones.push(r, t1, t2);
+            var elegirEsta = function () { elegir(i); };
+            r.on("pointerdown", function (pp, xx, yy, e2) { if (e2 && e2.stopPropagation) e2.stopPropagation(); elegirEsta(); });
+            if (i < 4) self.atajo(["ONE", "TWO", "THREE", "FOUR"][i], elegirEsta);
+            return { obj: r, cb: elegirEsta };
+          });
+          if (self.grupoFoco) self.grupoFoco(items, { inicial: 0 });
+        });
+      };
+      var elegir = function (i) {
+        if (etapa !== "pregunta") return;
+        etapa = "cierre";
+        var op = C.elegir(self.save, data, i);
+        var t = self.save.temporada;
+        var nuevo = C.equipoDe(self.save, self.save.division);
+        if (cap.ficha && t && t.miClub !== nuevo) {
+          var mapa = {}; mapa[t.miClub] = nuevo;
+          self.T.renombrarEquipos(t, mapa);
+        }
+        self.guardar();
+        opciones.forEach(function (o) { o.destroy(); });
+        quien.setText("");
+        var fin = txt(op.cierre) + (cap.epilogo ? "\n\n" + txt(cap.epilogo) : "");
+        self.escribir(cuerpo, fin, "semana", function () {
+          var b = self.boton(24 + 160, H - 60, 320, "▶ A LA TABLA", 0x7ee08a, function () { self.scene.restart(); });
+          if (self.grupoFoco) self.grupoFoco([{ obj: b, cb: function () { self.scene.restart(); } }], { inicial: 0 });
+        });
+      };
+      var avanzar = function () {
+        if (etapa !== "cortes") return;
+        if (self.completarEscritura()) return;
+        k++;
+        if (k < cap.cortes.length) mostrarCorte();
+        else ponerPregunta();
+      };
+      seguir = this.boton(24 + 120, H - 60, 240, "SEGUIR", 0xf6efdc, avanzar);
+      this.atajo("ENTER", avanzar);
+      this.atajo("SPACE", avanzar);
+      mostrarCorte();
+    }
+  };
+
+  Object.assign(window.PampaMasterScene.prototype, VISTAS);
+  window.PampaMasterScene.envolverVistas(["vistaCapitulo", "vistaCapituloArmada"]);
+})();
