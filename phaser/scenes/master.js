@@ -1946,7 +1946,12 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     const sr = this.save.semanaResumen;
     /* arriba fijo y no al medio: en el teléfono va en dos renglones y crece
        para abajo, sin tapar el nombre de quien habla */
-    if (sr && sr.renglones) this.add.text(W / 2, 333, "ESTA FECHA VAS A TENER: " + sr.renglones.join(" · "), { fontFamily: window.PF.texto, fontSize: "15px", color: "#7ee08a", align: "center", wordWrap: { width: 880 }, backgroundColor: "#0a1f13cc", padding: { x: 8, y: 4 } }).setOrigin(0.5, 0);
+    if (sr && sr.renglones) {
+      const tienes = this.add.text(W / 2, 333, "ESTA FECHA VAS A TENER: " + sr.renglones.join(" · "), { fontFamily: window.PF.texto, fontSize: "15px", color: "#7ee08a", align: "center", wordWrap: { width: 880 }, backgroundColor: "#0a1f13cc", padding: { x: 8, y: 4 } }).setOrigin(0.5, 0);
+      /* 4/nov, revisión jugando: el hecho de la semana viaja al partido y no se decía */
+      const md = this.save.modFecha;
+      if (md && md.mod && this.eventoEnLaSemanaDeCuatro()) this.add.text(W / 2, tienes.getBounds().bottom + 6, "Y DE LA SEMANA: " + window.PampaDialogo.bajadaDeEfecto(md.mod), { fontFamily: window.PF.texto, fontSize: "15px", color: "#f6efdc", align: "center", wordWrap: { width: 880 }, backgroundColor: "#0a1f13cc", padding: { x: 8, y: 4 } }).setOrigin(0.5, 0);
+    }
     let i = 0, b = null;
     const mostrar = () => {
       pag.setText((i + 1) + " de " + pv.paginas.length + (i < pv.paginas.length - 1 ? "  ▸ seguir" : ""));

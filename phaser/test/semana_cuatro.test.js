@@ -174,6 +174,8 @@ var PALABRAS_VIEJAS = /energ|molestia|cualidad|envi[oó]n|resistencia|f[ií]sico
   var tp = s.textos();
   assert(tp.some(function (x) { return /^LA PREVIA · fecha 1$/.test(x); }), "JUGAR LA FECHA lleva a la previa");
   var previa = tp.filter(function (x) { return /^ESTA FECHA VAS A TENER: /.test(x); })[0];
+  /* 4/nov, revisión jugando: abajo, lo que trae el hecho de la semana */
+  assert(tp.some(function (x) { return /^Y DE LA SEMANA: más /.test(x); }), "la previa dice lo que trae el hecho de la semana");
   assert(previa === "ESTA FECHA VAS A TENER: AGUANTE al " + K.llegada_base + "% · ÁNIMO 80: +6 en las jugadas grandes", "la previa repite lo que vas a tener (" + previa + ")");
   s.irALaCancha(rival);
   var mp = A.registry.get("masterPartido");
