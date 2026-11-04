@@ -224,11 +224,17 @@
      (data/final.json, cierre.preguntas[id].vos, una por respuesta).
      Sin respuestas guardadas no se inventan: Nito dice que la primera no
      quedó grabada. Devuelve [{quien, texto, ref}]; ref es la pregunta de la
-     primera entrevista de la que se habla (la libretita la marca). */
-  function segundaEntrevista(save, origenData, entrevista, cierre, v) {
+     primera entrevista de la que se habla (la libretita la marca).
+     4/nov: antes de cerrar, Nito cita lo que decidiste en los capítulos de
+     cierre.capitulos (el texto de la opción, de historia.capitulos); el que
+     la carrera no vivió no se pregunta. Todo pasa por el género del save. */
+  function segundaEntrevista(save, origenData, entrevista, cierre, v, historia) {
+    var fichaje = save.fichaje || {};
     var datos = {
       pueblo: save.pueblo || "tu localidad", club: save.club,
-      titulos: titulosTexto(titulosConEsta(save, v))
+      titulos: titulosTexto(titulosConEsta(save, v)),
+      grande: fichaje.grande || (historia && historia.grande),
+      seleccion: fichaje.seleccion || (historia && historia.seleccion)
     };
     var out = [{ quien: "nito", texto: poner(cierre.abre, datos) }];
     var el = save.origen && save.origen.elecciones;
@@ -244,7 +250,18 @@
       out.push({ quien: "nito", texto: poner(cierre.sin_grabacion.nito, datos) });
       out.push({ quien: "vos", texto: poner(cierre.sin_grabacion.vos, datos) });
     }
+    Object.keys((historia && cierre.capitulos) || {}).forEach(function (div) {
+      var hecho = save.capitulos && save.capitulos[div];
+      var cap = historia.capitulos && historia.capitulos[div];
+      var op = hecho && cap && cap.opciones[hecho.eleccion];
+      if (!op) return;
+      var q = cierre.capitulos[div];
+      out.push({ quien: "nito", texto: poner(q.nito, Object.assign({ eleccion: poner(op.texto, datos) }, datos)) });
+      out.push({ quien: "vos", texto: poner(q.vos[hecho.eleccion], datos) });
+    });
     out.push({ quien: "nito", texto: poner(cierre.cierra, datos) });
+    var G = generoLogica();
+    out.forEach(function (l) { l.texto = G.resolver(l.texto, save); });
     return out;
   }
 
@@ -252,8 +269,9 @@
      Las filas salen del historial. Una carrera de antes del historial no
      tiene anotadas sus temporadas viejas: de esas solo se saben los títulos
      (save.titulos), y se dicen así. La temporada en curso (la del Mundial
-     ganado, que todavía no se cerró) entra con su tabla de hoy. */
-  function tuCarrera(T, save, divs, v) {
+     ganado, que todavía no se cerró) entra con su tabla de hoy.
+     fin (data/final.json): con cierre.carrera, una línea por capítulo vivido. */
+  function tuCarrera(T, save, divs, v, fin) {
     var hist = Array.isArray(save.historial) ? save.historial.slice() : [];
     var anotadas = {};
     hist.forEach(function (f) { anotadas[f.temporada] = true; });
@@ -276,6 +294,17 @@
     });
     var temporadas = save.temporadaN | 0;
     var conDatos = filas.filter(function (f) { return !f.soloTitulo; }).length;
+    var capitulos = [];
+    if (fin && fin.cierre && fin.cierre.carrera) {
+      var G = generoLogica();
+      divs.forEach(function (d) {
+        var hecho = save.capitulos && save.capitulos[d.id], l = fin.cierre.carrera[d.id];
+        var texto = hecho && l && l.opciones[hecho.eleccion];
+        if (!texto) return;
+        var n = (fin.divisiones && fin.divisiones[d.id] && fin.divisiones[d.id].n) || d.n;
+        capitulos.push(G.resolver(n.charAt(0).toUpperCase() + n.slice(1) + " · " + l.titulo + ": " + poner(texto, { club: save.club }), save));
+      });
+    }
     return {
       pueblo: save.pueblo || null, club: save.club,
       deDonde: (save.origen && save.origen.frases && save.origen.frases[0]) || null,
@@ -288,7 +317,8 @@
       temporadasSinAnotar: Math.max(0, temporadas - conDatos),
       golesEquipo: golesEquipo,
       golesTuyos: golesTuyos,
-      golesSinAnotar: golesSinAnotar
+      golesSinAnotar: golesSinAnotar,
+      capitulos: capitulos
     };
   }
 

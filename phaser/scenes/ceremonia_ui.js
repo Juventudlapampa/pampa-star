@@ -260,7 +260,7 @@
       this._atrasVista = function () { self.scene.restart(); };
       if (this.fondoDelMaster) this.fondoDelMaster();
       this.pedirMusica("espera");
-      var lineas = Fi.segundaEntrevista(this.save, vida.origen, E, fin.cierre, v);
+      var lineas = Fi.segundaEntrevista(this.save, vida.origen, E, fin.cierre, v, fin.historia);
       this.add.text(W / 2, 34, fin.cierre.rotulo, { fontFamily: window.PF.display, fontSize: "13px", color: ORO }).setOrigin(0.5);
       var voces = this.globosDeLaEntrevista(E);
       /* LA LIBRETITA: lo que contestaste la primera vez, a la vista mientras
@@ -322,7 +322,7 @@
       this._atrasVista = function () { self.scene.restart(); };
       if (this.fondoDelMaster) this.fondoDelMaster();
       this.pedirMusica("opening");
-      var r = Fi.tuCarrera(this.T, this.save, this.Ma.DIVISIONES, v);
+      var r = Fi.tuCarrera(this.T, this.save, this.Ma.DIVISIONES, v, this.game.registry.get("final"));
       this.add.text(W / 2, 30, "TU CARRERA", { fontFamily: window.PF.display, fontSize: "19px", color: ORO }).setOrigin(0.5);
       /* de dónde saliste: la localidad y dónde aprendiste, con el rótulo corto
          de la entrevista. Sin comillas (revisión del 25/oct): la cita palabra
@@ -360,7 +360,13 @@
       if (r.filas.length > MAX) notas.push("Se ven las últimas " + MAX + " de " + r.filas.length + ".");
       if (r.temporadasSinAnotar > 0) notas.push((r.temporadasSinAnotar === 1 ? "Una temporada se jugó" : r.temporadasSinAnotar + " temporadas se jugaron") + " antes de que el juego anotara la tabla: de esas quedan los títulos.");
       if (r.golesSinAnotar) notas.push("Tus goles se cuentan desde que el juego empezó a anotarlos.");
-      if (notas.length) this.add.text(W / 2, yT + 34, notas.join(" "), { fontFamily: window.PF.texto, fontSize: "13px", color: CREMA, align: "center", wordWrap: { width: 820 } }).setOrigin(0.5, 0);
+      /* los capítulos que viviste, uno por renglón, abajo de los totales */
+      var yN = yT + 34;
+      if (r.capitulos.length) {
+        var caps = this.add.text(W / 2, yN, r.capitulos.join("\n"), { fontFamily: window.PF.texto, fontSize: "13px", color: CREMA, align: "center", lineSpacing: 4, wordWrap: { width: 820 } }).setOrigin(0.5, 0);
+        yN = caps.y + caps.height + 8;
+      }
+      if (notas.length) this.add.text(W / 2, yN, notas.join(" "), { fontFamily: window.PF.texto, fontSize: "13px", color: CREMA, align: "center", wordWrap: { width: 820 } }).setOrigin(0.5, 0);
       var b = this.boton(W / 2, H - 40, 300, "▶ CRÉDITOS", 0xffd84d, function () { self.vistaCreditos(v); });
       if (this.grupoFoco) this.grupoFoco([{ obj: b, cb: function () { self.vistaCreditos(v); } }], { inicial: 0 });
     },
