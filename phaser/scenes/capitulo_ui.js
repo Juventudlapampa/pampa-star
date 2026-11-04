@@ -22,11 +22,19 @@
 
     /* LA VUELTA (4/nov, auditoría): después del pitazo, una línea de la vuelta
        a casa antes de la tabla. Una vez por resultado: _vueltaDe lo marca */
+    /* segunda auditoría del 4/nov: de la tabla a la historia había un corte seco;
+       ahora un fundido corto desde el verde oscuro del juego (con MOVIMIENTO SUAVE, corte) */
+    entrarALaHistoria: function () {
+      if (this.game.registry.get("movimiento") === "suave") return;
+      this.cameras.main.fadeIn(450, 6, 18, 11);
+    },
+
     vistaVuelta: function (res) {
       var self = this, C = window.PampaCapitulos;
       var data = (this.game.registry.get("final") || {}).historia;
       var W = this.scale.width, H = this.scale.height;
       this._vueltaDe = res;
+      this.entrarALaHistoria();
       this.vaciarVista();
       this._atrasVista = function () { self.vistaTemporada(); };
       if (this.fondoDelMaster) this.fondoDelMaster();
@@ -69,6 +77,7 @@
       var data = (this.game.registry.get("final") || {}).historia;
       var W = this.scale.width, H = this.scale.height;
       var txt = function (s) { return C.poner(s, self.save, data); };
+      this.entrarALaHistoria();
       this.vaciarVista();
       this._atrasVista = function () { self.irA("titulo"); };
       if (this.fondoDelMaster) this.fondoDelMaster();
