@@ -7014,4 +7014,5 @@ Auditoría jugando (.claude/tanda_1_0/AUDITORIA_AA_4NOV.md): la brecha más gran
 - JUGÁS COMO: Jugador o Jugadora en la pinta, con aviso de que las ilustraciones de jugadora están en camino; textos con marcadores de género (logic/genero.js) (a47e64c).
 - La intro nombra tu localidad, el menú tiene la calle de tierra detrás, TOCÁ PARA EMPEZAR más grande (89b0da5, 7957b15).
 - Partido: letra a 13 px reales en el teléfono, y los duelos dicen en palabras cómo te para cada opción (2c4f172, 584d380, 8ab5748). Los goles no se tocaron: el remate bien armado ya convierte 85%; falta un primer remate guiado por el Profe.
-Queda: las ~30 ilustraciones de jugadora, el remate guiado, retratos propios para el plantel, unificar los tres estilos de arte, y a 740x360 la lectura del duelo recorta el aguante.
+- El primer EL TOQUE de cada carrera lo guía el Profe: dos líneas, ventana 1,5 veces más ancha y la pelota espera 2,6 s; leyendo a medias pasa de 42% a 60% de gol (515a4de, flags.profe_toque). No se vio todavía en el navegador.
+Queda: las ~30 ilustraciones de jugadora, retratos propios para el plantel, unificar los tres estilos de arte, y a 740x360 la lectura del duelo recorta el aguante.
