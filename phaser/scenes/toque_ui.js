@@ -98,9 +98,11 @@
          vez va grande y en dos renglones; después, corto. Ola 3: la primera
          vez de todas, guardada con el resto del tutorial (logic/tutorial.js) */
       var primera = !guia && !!(this.cartelTutorial && this.cartelTutorial("toque", {}));
-      /* con el Profe, sus renglones van en el lugar de la consigna, al lado de su cara */
+      /* con el Profe, sus renglones van en el lugar de la consigna, al lado de
+         su cara. Revisión jugando del 4/nov: en el teléfono la letra crece
+         (index.html, tamReal) y el renglón de mirar se cortaba en el borde */
       tq.consigna = guia ? this.add.text(W / 2 - 250, 96, guia.quien + "\n" + guia.mirar + "\n" + (tactil ? guia.pegar_tactil : guia.pegar_teclado),
-        { fontFamily: window.PF.texto, fontSize: "16px", color: "#f6efdc", stroke: "#0a1f13", strokeThickness: 5, lineSpacing: 2 })
+        { fontFamily: window.PF.texto, fontSize: "16px", color: "#f6efdc", stroke: "#0a1f13", strokeThickness: 5, lineSpacing: 2, wordWrap: { width: W / 2 + 250 - 18 } })
       : this.add.text(W / 2, 104, primera
         ? (otro ? "Acomodá a " + otro : "Acomodate") + " para que la SOMBRA de la pelota\ncaiga en el ANILLO " +
           (alta ? (otro ? "· viene alta: le da de CABEZA" : "· viene alta: le das de CABEZA") : (otro ? "de su PIE " : "de tu PIE ") + pie)

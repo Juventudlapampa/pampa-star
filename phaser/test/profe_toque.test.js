@@ -115,6 +115,8 @@ const entrar = TQ.slice(TQ.indexOf("entrarToque(alFinal, origen) {"), TQ.indexOf
 assert(/var guia = this\.profeDelToque\(j\);/.test(entrar) && /amable: guia,/.test(entrar) && (entrar.match(/amable/g) || []).length === 1,
   "SÍNTOMA: la jugada amable no sale de profeDelToque, o sale de otro lado");
 assert(/pre: guia \? guia\.pre_s : 0\.8/.test(entrar), "con el Profe, la pelota espera a que se lea");
+assert(/tq\.consigna = guia \? this\.add\.text\(W \/ 2 - 250, [^\n]*\n[^\n]*wordWrap: \{ width: W \/ 2 \+ 250 - 18 \}/.test(entrar),
+  "SÍNTOMA: los renglones del Profe no cortan antes del borde y en el teléfono se salen del lienzo");
 
 /* ---------- [3] el save: el viejo se lee sin tocarse ---------- */
 const ids = Ma.DIVISIONES.map(d => d.id);

@@ -33,7 +33,10 @@
       this.add.rectangle(0, 0, W, H, 0x06120b, 0.72).setOrigin(0, 0);
       this.add.text(24, 52, data.vuelta.rotulo, { fontFamily: window.PF.display, fontSize: window.PampaPiel.nivel(2), color: ORO }).setOrigin(0, 0);
       this.add.text(24, 92, (res.golesMio | 0) + " a " + (res.golesRival | 0), { fontFamily: window.PF.texto, fontSize: "15px", color: CREMA }).setOrigin(0, 0);
-      var cuerpo = this.add.text(24, 128, "", { fontFamily: window.PF.display, fontSize: window.PampaPiel.nivel(1), color: CREMA, wordWrap: { width: Math.round(W * 0.7) }, lineSpacing: 10 }).setOrigin(0, 0);
+      /* revisión jugando del 4/nov: en el teléfono la letra crece y, a 0,7 del
+         ancho y con 10 de interlínea, la línea de la tabla caía debajo del
+         botón. Sin pose al costado, el texto usa todo el ancho */
+      var cuerpo = this.add.text(24, 128, "", { fontFamily: window.PF.display, fontSize: window.PampaPiel.nivel(1), color: CREMA, wordWrap: { width: W - 48 }, lineSpacing: 4 }).setOrigin(0, 0);
       var seguir = function () { if (!self.completarEscritura()) self.vistaTemporada(); };
       var t = this.save.temporada;
       this.escribir(cuerpo, C.lineaDeVuelta(this.save, data, res) + "\n\n" + C.lineaDeRadio(this.save, data, res) + "\n\n" + C.lineaDeTabla(data, this.T.posiciones(t), t.miClub), "semana");
