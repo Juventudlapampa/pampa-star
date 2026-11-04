@@ -93,8 +93,13 @@
       var P = (this.game.registry.get("balance") || {}).piel || {};
       var CF = P.foco || {};
       var cap = this.add.container(0, 0).setDepth(CF.depth != null ? CF.depth : 950);
+      /* revisión jugando del 4/nov: sobre ARRANCAR (amarillo) el cursor
+         amarillo casi no se veía. Ahora cada escuadra es doble: un trazo
+         oscuro más ancho abajo, que no pulsa, y el claro encima. Sobre un
+         botón claro se ve el oscuro; sobre el pasto, el claro */
+      var gOscuro = this.add.graphics();
       var g = this.add.graphics();
-      cap.add(g);
+      cap.add([gOscuro, g]);
 
       var G = {
         items: items, cajas: cajas, i: -1, cap: cap, g: g,
@@ -102,21 +107,27 @@
       };
 
       /* ── DIBUJAR LAS ESCUADRAS ── */
-      var dibujar = function (c, k) {
-        g.clear();
+      var escalaFoco = CF.escala != null ? CF.escala : 1.04;
+      var dibujar = function (c) {
+        gOscuro.clear(); g.clear();
         if (!c) return;
+        /* el margen se cuenta desde el ítem YA levantado: un botón de 400 px
+           crece 8 px por lado y con margen 6 las escuadras quedaban encima de él */
         var m = CF.margen != null ? CF.margen : 6;
+        var mx = m + c.w * (escalaFoco - 1) / 2, my = m + c.h * (escalaFoco - 1) / 2;
         var L = CF.largo != null ? CF.largo : 16;
         var gr = CF.grosor != null ? CF.grosor : 3;
-        var x0 = c.x - m, y0 = c.y - m, x1 = c.x + c.w + m, y1 = c.y + c.h + m;
+        var x0 = c.x - mx, y0 = c.y - my, x1 = c.x + c.w + mx, y1 = c.y + c.h + my;
         var col = c.bloqueada ? (CF.color_bloqueada != null ? CF.color_bloqueada : 0xe3503e)
                               : (CF.color != null ? CF.color : 0xffd84d);
+        gOscuro.lineStyle(gr + (CF.contorno != null ? CF.contorno : 4), CF.color_contorno != null ? CF.color_contorno : 0x0a1f13, 1);
         g.lineStyle(gr, col, 1);
         /* las cuatro esquinas, cada una dos trazos */
         [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]].forEach(function (e) {
-          g.beginPath(); g.moveTo(e[0] + e[2] * L, e[1]); g.lineTo(e[0], e[1]); g.lineTo(e[0], e[1] + e[3] * L); g.strokePath();
+          [gOscuro, g].forEach(function (t) {
+            t.beginPath(); t.moveTo(e[0] + e[2] * L, e[1]); t.lineTo(e[0], e[1]); t.lineTo(e[0], e[1] + e[3] * L); t.strokePath();
+          });
         });
-        g.setScale(k == null ? 1 : k);
       };
 
       /* ── LA ELEVACIÓN: el ítem enfocado se levanta ── */
@@ -183,7 +194,8 @@
 
       /* ── EL PULSO: las escuadras respiran al tempo del mundo ── */
       var latido = ((this.game.registry.get("balance") || {}).pulso || {}).latido_ms || 440;
-      G._pulso = this.tweens.add({
+      /* en MOVIMIENTO SUAVE el cursor queda quieto y entero */
+      if (!(this.movimientoSuave && this.movimientoSuave())) G._pulso = this.tweens.add({
         targets: g, alpha: { from: 1, to: CF.pulso_min != null ? CF.pulso_min : 0.45 },
         duration: Math.round(latido / 2), yoyo: true, repeat: -1, ease: "Sine.easeInOut"
       });

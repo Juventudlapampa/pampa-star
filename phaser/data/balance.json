@@ -846,10 +846,12 @@
       "ms": 90,
       "pulso_min": 0.45,
       "color": 16766285,
+      "contorno": 4,
+      "color_contorno": 663315,
       "color_bloqueada": 14898750,
       "depth": 950
     },
-    "_foco": "EL CURSOR. Antes habia CUATRO navegaciones por teclado con cuatro resaltes caseros distintos, y cinco grupos de opciones sin navegacion ninguna: si soltabas el mouse, el juego no te contestaba. Ahora hay uno solo (logic/foco.js decide a donde va, scenes/foco_ui.js lo dibuja) y usa CUATRO canales para que nunca dependa del color: FORMA (escuadras de esquina, la marca de arcade), ELEVACION (el item se levanta: escala), PULSO (las escuadras respiran al mismo latido que el mundo, balance.pulso.latido_ms) y VOZ (SFX.ui). margen/largo/grosor son las escuadras; escala cuanto se levanta el item; ms lo que tarda el cursor en VIAJAR de un item al otro (viaja, no se teletransporta: es lo que hace que el ojo lo siga); pulso_min el piso del titileo. color_bloqueada avisa que ahi no vas a poder, pero igual se puede enfocar — saltear las bloqueadas seria peor, el jugador no se enteraria de que existen."
+    "_foco": "EL CURSOR. Antes habia CUATRO navegaciones por teclado con cuatro resaltes caseros distintos, y cinco grupos de opciones sin navegacion ninguna: si soltabas el mouse, el juego no te contestaba. Ahora hay uno solo (logic/foco.js decide a donde va, scenes/foco_ui.js lo dibuja) y usa CUATRO canales para que nunca dependa del color: FORMA (escuadras de esquina, la marca de arcade), ELEVACION (el item se levanta: escala), PULSO (las escuadras respiran al mismo latido que el mundo, balance.pulso.latido_ms) y VOZ (SFX.ui). margen/largo/grosor son las escuadras; escala cuanto se levanta el item; ms lo que tarda el cursor en VIAJAR de un item al otro (viaja, no se teletransporta: es lo que hace que el ojo lo siga); pulso_min el piso del titileo (en MOVIMIENTO SUAVE no titila). contorno es lo que el trazo oscuro de abajo (color_contorno) pasa al claro: con el doble trazo el cursor se ve sobre un boton claro y sobre el pasto (revision jugando del 4/nov, ARRANCAR). color_bloqueada avisa que ahi no vas a poder, pero igual se puede enfocar — saltear las bloqueadas seria peor, el jugador no se enteraria de que existen."
   },
   "legibilidad": {
     "_nota": "PASE DE LEGIBILIDAD (8/ago). El numero de camiseta del mapa medía 9px lógicos = 6,5 px REALES en un teléfono (844x390, factor 0,7222). Su altura de mayúscula daba 5,8 minutos de arco y el umbral de agudeza 20/20 es 5: estaba por debajo del umbral de RESOLUCIÓN, no de lectura. Y el trazo medía 0,65 px reales, que con pixelArt:true el downscale nearest-neighbour DESCARTA. En el mapa te reconocés por el número tanto como por el color: si el número no se resuelve, queda el color solo.",

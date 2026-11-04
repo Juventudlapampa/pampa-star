@@ -112,5 +112,53 @@ var EDITOR = leer("phaser/scenes/editor.js");
   console.log("[6] las cajas van declaradas donde los botones se animan");
 })();
 
+/* ---------- [7] SE VE SOBRE UN BOTÓN CLARO (revisión jugando del 4/nov) ----------
+   Sobre ARRANCAR, amarillo, el cursor amarillo casi no se veía: el ítem
+   enfocado crecía 8 px por lado y tapaba las escuadras, que eran de un solo
+   trazo y del mismo tono. Ahora: trazo oscuro abajo y claro arriba, afuera
+   del ítem ya levantado, y en MOVIMIENTO SUAVE sin titilar. */
+(function () {
+  global.window = global.window || {};
+  window.PampaFoco = require(path.join(RAIZ, "phaser/logic/foco.js"));
+  require(path.join(RAIZ, "phaser/scenes/foco_ui.js"));
+  var bal = JSON.parse(leer("phaser/data/balance.json"));
+  function escena(movimiento) {
+    var s = Object.create(window.PampaFocoUI);
+    s.trazos = []; s.lineas = []; s.tweens_ = [];
+    var gr = function () {
+      var yo = {};
+      ["clear", "beginPath", "strokePath", "moveTo"].forEach(function (k) { yo[k] = function () { return yo; }; });
+      yo.lineStyle = function (w, col) { s.trazos.push({ g: yo, w: w, col: col }); return yo; };
+      yo.lineTo = function (x, y) { s.lineas.push({ g: yo, x: x, y: y }); return yo; };
+      return yo;
+    };
+    s.add = { graphics: gr, container: function () { var c = { add: function () { return c; }, setDepth: function () { return c; }, setPosition: function () { return c; }, destroy: function () { } }; return c; } };
+    s.tweens = { add: function (c) { s.tweens_.push(c); return { stop: function () { } }; } };
+    s.game = { registry: { get: function (k) { return k === "balance" ? bal : k === "movimiento" ? movimiento : null; } } };
+    s.events = { once: function () { } };
+    s.input = { keyboard: null };
+    s.movimientoSuave = function () { return movimiento === "suave"; };
+    return s;
+  }
+  var s = escena("normal");
+  var boton = { x: 280, y: 400, width: 400, height: 52, originX: 0, originY: 0, scale: 1, setScale: function () { } };
+  s.grupoFoco([{ obj: boton, cb: function () { } }]);
+  var claro = s.trazos.filter(function (t) { return t.col === bal.piel.foco.color; });
+  var oscuro = s.trazos.filter(function (t) { return t.col !== bal.piel.foco.color; });
+  assert(claro.length === 1 && oscuro.length === 1 && oscuro[0].w > claro[0].w,
+    "la escuadra es doble: un trazo oscuro más ancho abajo y el claro arriba");
+  var esc = bal.piel.foco.escala, izq = boton.x - boton.width * (esc - 1) / 2, der = boton.x + boton.width * esc - boton.width * (esc - 1) / 2;
+  var xs = s.lineas.map(function (l) { return l.x; });
+  assert(Math.min.apply(null, xs) < izq - 2 && Math.max.apply(null, xs) > der + 2,
+    "las escuadras quedan afuera del botón ya levantado (de " + Math.min.apply(null, xs) + " a " + Math.max.apply(null, xs) + ", el botón de " + izq + " a " + der + ")");
+  var pulsos = s.tweens_.filter(function (t) { return t.repeat === -1; });
+  assert(pulsos.length === 1 && pulsos[0].targets === claro[0].g && pulsos[0].duration * 2 >= 1000 / 3,
+    "titila solo el trazo claro, y a 3 por segundo como mucho");
+  var suave = escena("suave");
+  suave.grupoFoco([{ obj: boton, cb: function () { } }]);
+  assert(suave.tweens_.every(function (t) { return t.repeat !== -1; }), "en MOVIMIENTO SUAVE el cursor no titila");
+  console.log("[7] el cursor se ve sobre un botón claro, y quieto en MOVIMIENTO SUAVE");
+})();
+
 console.log(mal === 0 ? "\n✓ TODOS OK — " + ok + " asserts, 0 fallaron." : "\n✗ " + mal + " FALLARON (" + ok + " ok)");
 process.exit(mal === 0 ? 0 : 1);
