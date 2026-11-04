@@ -2485,7 +2485,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
       if (!touch && c.id !== "entrenar") T.num = this.add.text(cx - anchoC / 2 + 8, top + 6, String(foco.length + 1), { fontFamily: window.PF.display, fontSize: "13px", color: "#0a1f13", backgroundColor: "#ffd84d", padding: { x: 4, y: 2 } });
       T.tit = this.add.text(cx, top + 6, (elegida ? "✓ " : "") + c.n, { fontFamily: window.PF.texto, fontSize: "15px", fontStyle: "bold", color: "#0a1f13", align: "center", wordWrap: { width: anchoC - 10 } }).setOrigin(0.5, 0);
       T.efe = this.add.text(cx, top + 28, c.efecto, { fontFamily: window.PF.texto, fontSize: "13px", color: "#365a41", align: "center", lineSpacing: -2, wordWrap: { width: anchoC - 14 } }).setOrigin(0.5, 0);
-      T.fec = this.add.text(cx, top + altoC - 6, this.textoDeLaFecha(c.id, elegida ? el.que : null), { fontFamily: window.PF.texto, fontSize: "13px", fontStyle: "bold", color: "#0a1f13", align: "center", wordWrap: { width: anchoC - 12 } }).setOrigin(0.5, 1);
+      T.fec = this.add.text(cx, top + altoC - 6, this.textoDeLaFecha(c.id, elegida ? el.que : null), { fontFamily: window.PF.texto, fontSize: "13px", color: "#365a41", align: "center", wordWrap: { width: anchoC - 12 } }).setOrigin(0.5, 1);
       if (c.id !== "entrenar") { tocar(T.r, () => this.ponerCuatro(c.id, null)); return T; }
       S.ENTRENABLES.forEach((k, q) => {
         /* revisión final del 23/oct: medían 46x23 px reales en el teléfono. El
@@ -2512,16 +2512,25 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
       const medio = T.botones.length ? 46 + 12 : 8;
       return Math.ceil(6 + T.tit.height + 2 + T.efe.height + medio + T.fec.height + 6);
     }));
+    const telefono = window.PampaPiel.factorDe(this.game) > 1;
     if (pideC > altoC) {
       const arriba = this.children.list.slice(desdePanel, hastaPanel);
       const sube = Math.max(0, PY - PH / 2 - (yMed + 18 + 8));
       arriba.forEach(o => { o.y -= sube; });
       const pregunta = this.children.list[hastaPanel - 1];
       /* [DECISIÓN MÍA] con algo elegido, el repaso ("Esta semana te quedaste
-         pateando...") ya se vio en la escena de lo que elegiste: en el
-         teléfono, si las tarjetas no entran, se deja para la PC */
+         pateando...") ya se vio en la escena de lo que elegiste: si las
+         tarjetas no entran, se deja para la PC */
       if (repaso) repaso.setVisible(false);
       pregunta.setY(Math.ceil(PY + PH / 2 - sube + 6 + pregunta.height / 2));
+      /* 4/nov · [DECISIÓN MÍA] en el teléfono también la franja de arriba
+         (así llegás, con números): el lugar es para la escena de cada una.
+         Los números siguen en los medidores y en cada tarjeta, y lo elegido
+         se ve entero en el momento de la acción */
+      if (telefono) {
+        arriba.slice(0, -1).forEach(o => o.setVisible(false));
+        pregunta.setY(Math.ceil(yMed + 18 + 8 + pregunta.height / 2));
+      }
       const topC = Math.ceil(pregunta.getBounds().bottom + 6);
       yJugar = Math.max(yJugar, topC + pideC + 8 + 26);
       tarjetas.forEach(T => {
@@ -2534,6 +2543,26 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
         T.fec.setY(topC + pideC - 6);
       });
     }
+    /* 4/nov · LA ESCENA DE CADA UNA, abajo de su tarjeta: el lugar, la pose y
+       lo que hacés, en palabras. La elegida lleva marco grueso; con una
+       elegida, las otras quedan con el lugar apagado (no solo por color).
+       En el teléfono la letra crece: la pose se deja y la frase va a lo ancho */
+    const dxT = telefono ? 0 : 36;
+    const yE = Math.ceil(Math.max(...tarjetas.map(T => T.r.getBounds().bottom))) + 4;
+    const escenas = D.cuatro.map((c, i) => ({ c: c, cx: tarjetas[i].r.x, elegida: !!el && el.id === c.id,
+      t: this.add.text(tarjetas[i].r.x + dxT, yE + 5, c.color, { fontFamily: window.PF.texto, fontSize: "13px", color: "#f6efdc", align: "left", lineSpacing: -2, wordWrap: { width: telefono ? anchoC - 14 : anchoC - 84 } }).setOrigin(0.5, 0) }));
+    const altoE = Math.ceil(Math.max(...escenas.map(e => e.t.height))) + 10;
+    escenas.forEach(e => {
+      const x0 = e.cx - anchoC / 2 + 2, aE = anchoC - 4;
+      if (window.PampaSemanaUI) window.PampaSemanaUI.escenario(this, e.cx, yE + altoE / 2, aE, altoE, e.c.lugar);
+      if (el && !e.elegida) this.add.rectangle(e.cx, yE + altoE / 2, aE, altoE, 0x0a1f13, 0.5);
+      const pose = e.c.que ? e.c.que[e.elegida ? el.que : "tiro"].pose : e.c.pose;
+      if (!telefono) this.figuraDeAccion({ pose: pose }, x0 + 36, yE + altoE - 2, altoE - 8, { x: x0 + 2, y: yE + 2, w: 68, h: altoE - 4 });
+      this.add.rectangle(e.cx + dxT, yE + altoE / 2, aE - 2 * dxT - 4, altoE - 6, 0x0a1f13, 0.82);
+      this.children.bringToTop(e.t);
+      this.add.rectangle(e.cx, yE + altoE / 2, aE, altoE).setStrokeStyle(e.elegida ? 5 : 2, 0xf6efdc, e.elegida ? 1 : 0.6);
+    });
+    yJugar = Math.max(yJugar, yE + altoE + 8 + 26);
     const jugar = () => this.cerrarSemana(alJugar);
     const btn = this.boton(W / 2, yJugar, 340, el ? "▶ JUGAR LA FECHA" : "▶ JUGAR SIN ELEGIR NADA", el ? 0x7ee08a : 0xdcd6c2, jugar);
     foco.push({ obj: btn, cb: jugar });
