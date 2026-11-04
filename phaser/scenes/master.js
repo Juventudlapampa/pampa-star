@@ -925,7 +925,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     this.add.text(W / 2, 46, "CÓDIGO DE CARRERA", { fontFamily: window.PF.display, fontSize: "16px", color: "#ffd84d" }).setOrigin(0.5);
     /* revisión L03: PEGAR UN CÓDIGO está en elegir club, que no aparece si el
        teléfono ya tiene una carrera; ahí está en ✕ empezar otra carrera */
-    this.add.text(W / 2, 74, "Tu carrera entera, en un texto. Guardalo en un mensaje o en una nota: si el teléfono borra el juego, o si cambiás de teléfono, lo pegás en MODO MASTER → PEGAR UN CÓDIGO y seguís desde esta fecha (si ese teléfono ya tiene otra carrera: ✕ empezar otra carrera → PEGAR UN CÓDIGO EN SU LUGAR).", {
+    this.add.text(W / 2, 74, "Tu carrera entera, en un texto. Guardalo en un mensaje o en una nota: si el teléfono borra el juego, o si cambiás de teléfono, lo pegás en JUGAR CARRERA → PEGAR UN CÓDIGO y seguís desde esta fecha (si ese teléfono ya tiene otra carrera: ✕ empezar otra carrera → PEGAR UN CÓDIGO EN SU LUGAR).", {
       fontFamily: window.PF.texto, fontSize: "14px", color: "#f6efdc", align: "center", wordWrap: { width: 780 }, lineSpacing: 2 }).setOrigin(0.5, 0);
     /* lo que lleva, con números: así se reconoce un código viejo de uno nuevo */
     const t = this.save.temporada || {};
@@ -982,7 +982,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
   compartirCodigo(codigo, decir) {
     try {
       navigator.share({ title: "Pampa Star · código de carrera",
-        text: "Mi carrera de Pampa Star. Para seguirla: MODO MASTER → PEGAR UN CÓDIGO (si ya hay otra carrera: ✕ empezar otra carrera → PEGAR UN CÓDIGO EN SU LUGAR).\n\n" + codigo })
+        text: "Mi carrera de Pampa Star. Para seguirla: JUGAR CARRERA → PEGAR UN CÓDIGO (si ya hay otra carrera: ✕ empezar otra carrera → PEGAR UN CÓDIGO EN SU LUGAR).\n\n" + codigo })
         .then(() => decir("Listo."), () => { });
     } catch (e) { decir("✗ No se pudo compartir: probá con COPIAR EL CÓDIGO."); }
   }
@@ -1108,7 +1108,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     /* 23/oct, Rodri: los menús sin música. El mapa y la entrevista suenan
        con el tema del título */
     this.pedirMusica("espera");
-    this.add.text(W / 2, 26, "MODO MASTER", { fontFamily: window.PF.display, fontSize: "18px", color: "#ffd84d" }).setOrigin(0.5);
+    this.add.text(W / 2, 26, "ARMÁ TU CARRERA", { fontFamily: window.PF.display, fontSize: "18px", color: "#ffd84d" }).setOrigin(0.5);
     this.add.text(W / 2, 54, "de la PRIMERA B de tu localidad al MUNDIAL · el campeón SUBE de división", { fontFamily: window.PF.texto, fontSize: "13px", color: "#f6efdc" }).setOrigin(0.5);
 
     /* tu club: pueblo del roster con su apodo (stepper con flechas dibujadas) */
