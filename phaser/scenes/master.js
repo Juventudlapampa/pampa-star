@@ -3064,7 +3064,9 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
      perilla flags.puesto apagada devuelve null y nada de esto aparece. */
   cfgDelPuesto() {
     const B = this.game.registry.get("balance") || {};
-    return B.flags && B.flags.puesto && B.puesto && window.PampaPuesto ? B.puesto : null;
+    if (!(B.flags && B.flags.puesto && B.puesto && window.PampaPuesto)) return null;
+    /* revisión jugando del 4/nov: una jugadora leía DEFENSOR y DELANTERO */
+    return Object.assign({}, B.puesto, { nombres: window.PampaGenero.resolverTodo(B.puesto.nombres, this.save) });
   }
 
   /* la pantalla corta: primero el puesto, después el número. Una carrera que

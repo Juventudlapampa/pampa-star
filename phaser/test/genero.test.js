@@ -138,5 +138,15 @@ assert(JSON.stringify(SM.GENEROS) === JSON.stringify(G.GENEROS), "save_master va
   console.log("[5] la pinta elige, la carrera guarda y el partido lee");
 })();
 
+/* ---------- [6] EL PUESTO SE DICE CON TU GÉNERO (revisión jugando, 4/nov) ---------- */
+(function () {
+  const MA = leer("phaser/scenes/master.js"), N = json("phaser/data/balance.json").puesto.nombres;
+  const en = (g) => ["DEF", "VOL", "ATA"].map(p => G.resolver(N[p], g)).join(" ");
+  assert(en("jugador") === "DEFENSOR VOLANTE DELANTERO", "de jugador: DEFENSOR, VOLANTE, DELANTERO (" + en("jugador") + ")");
+  assert(en("jugadora") === "DEFENSORA VOLANTE DELANTERA", "de jugadora: DEFENSORA, VOLANTE, DELANTERA (" + en("jugadora") + ")");
+  assert(/resolverTodo\(B\.puesto\.nombres, this\.save\)/.test(MA), "TU PUESTO, TU NÚMERO y la ficha de la tabla leen los nombres con el género de la carrera");
+  console.log("[6] el puesto se dice con tu género");
+})();
+
 console.log((mal ? "✗" : "✓") + " genero: " + ok + " ok, " + mal + " mal");
 process.exit(mal ? 1 : 0);
