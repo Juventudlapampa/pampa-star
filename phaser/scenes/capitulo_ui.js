@@ -49,11 +49,11 @@
         var im = this.add.image(W * 0.78, H - 20, clave).setOrigin(0.5, 1);
         im.setScale(Math.min((H * 0.72) / im.height, (W * 0.36) / im.width));
       }
-      this.add.text(24, 20, cap.rotulo, { fontFamily: window.PF.display, fontSize: window.PampaPiel.nivel(2), color: ORO }).setOrigin(0, 0);
+      this.add.text(24, 52, cap.rotulo, { fontFamily: window.PF.display, fontSize: window.PampaPiel.nivel(2), color: ORO }).setOrigin(0, 0);
       var colTexto = Math.round(W * 0.56);
-      var quien = this.add.text(24, 92, "", { fontFamily: window.PF.texto, fontSize: "13px", color: ORO }).setOrigin(0, 0);
-      var cuerpo = this.add.text(24, 116, "", { fontFamily: window.PF.display, fontSize: window.PampaPiel.nivel(1), color: CREMA, wordWrap: { width: colTexto }, lineSpacing: 10 }).setOrigin(0, 0);
-      var k = 0, etapa = "cortes", seguir = null;
+      var quien = this.add.text(24, 104, "", { fontFamily: window.PF.texto, fontSize: "13px", color: ORO }).setOrigin(0, 0);
+      var cuerpo = this.add.text(24, 128, "", { fontFamily: window.PF.display, fontSize: window.PampaPiel.nivel(1), color: CREMA, wordWrap: { width: colTexto }, lineSpacing: 10 }).setOrigin(0, 0);
+      var k = 0, etapa = "cortes", seguir = [];
 
       var mostrarCorte = function () {
         var c = cap.cortes[k];
@@ -63,7 +63,7 @@
       var opciones = [];
       var ponerPregunta = function () {
         etapa = "pregunta";
-        if (seguir) seguir.setVisible(false);
+        seguir.forEach(function (o) { o.destroy(); });
         quien.setText("");
         self.escribir(cuerpo, txt(cap.pregunta), "semana", function () {
           var D = window.PampaDialogo, pielEv = (self.game.registry.get("balance") || {}).piel;
@@ -109,7 +109,9 @@
         if (k < cap.cortes.length) mostrarCorte();
         else ponerPregunta();
       };
-      seguir = this.boton(24 + 120, H - 60, 240, "SEGUIR", 0xf6efdc, avanzar);
+      var antes = this.children.list.length;
+      this.boton(24 + 120, H - 60, 240, "SEGUIR", 0xf6efdc, avanzar);
+      seguir = this.children.list.slice(antes);
       this.atajo("ENTER", avanzar);
       this.atajo("SPACE", avanzar);
       mostrarCorte();
