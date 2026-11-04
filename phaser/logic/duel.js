@@ -173,7 +173,10 @@
   /* Auditoría jugando del 4/nov: "47% contra 47%" no decía qué convenía. La
      carta del duelo dice primero, en palabras, cómo te para esa jugada contra
      quien tenés enfrente; el porcentaje queda al final, en segundo plano. */
-  var LECTURAS = [[0.62, "le ganás"], [0.54, "con ventaja"], [0.465, "parejo"], [0.38, "te cuesta"], [0, "te gana"]];
+  /* cinco letras como mucho: en el teléfono de 812x375 la carta de 200 deja
+     176 px y "igual · 90 aguante" mide 169 (medido en el navegador). A 740x360
+     la de cinco letras queda 0,3 px pasada y encajarTexto le saca el aguante */
+  var LECTURAS = [[0.62, "ganás"], [0.54, "mejor"], [0.465, "igual"], [0.38, "peor"], [0, "malo"]];
   function lecturaDuelo(chance) {
     return LECTURAS.find(function (l) { return chance >= l[0]; })[1];
   }
