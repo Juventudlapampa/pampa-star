@@ -76,5 +76,67 @@ const anchos = sE.children.list.filter((o) => o.type === "Rectangle" && o.width 
 assert(anchos.filter((w) => w >= 5).length === 1 && anchos.filter((w) => w < 5).length === 3, "la elegida lleva el marco grueso y las otras tres, fino (" + anchos.join(",") + ")");
 console.log("[4] la elegida se nota por el marco");
 
+/* [5] revisión jugando del 4/nov: el recuadro ESTA FECHA no tapa el lugar
+   ni la pose de lo elegido (la ranura de la figura) */
+const aRango = (b) => [b.x, b.x + b.width];
+const sePisan = (a, b) => a[0] < b[1] - 0.5 && b[0] < a[1] - 0.5;
+[["PC", undefined], ["ventana de 666", 666]].forEach(([nombre, lienzo]) => [{ id: "entrenar", que: "tiro" }, { id: "descansar", que: null }].forEach((el) => {
+  const A = M.armar({ lienzo: lienzo });
+  A.registry.get("balance").flags.evento_semana_cuatro = false;
+  A.registry.set("relatos", JSON.parse(leer("data/relatos.json")));
+  A.localStorage.setItem("pampa_master_v1", JSON.stringify(A.carreraNueva()));
+  const s = A.nueva(); s.create();
+  s.tocar(310, 460);
+  require("../logic/semana.js").elegirCuatro(s.save, el.id, el.que);
+  const ranuras = [], lugares = [];
+  const figura = s.figuraDeAccion;
+  s.figuraDeAccion = function (op, x, y, alto, ranura) { if (alto === 66) ranuras.push(ranura); return figura.apply(this, arguments); };
+  /* la escena de mentira no carga semana_ui.js: se anota dónde pide el lugar */
+  A.window.PampaSemanaUI = { escenario: (sc, x, y, w, h) => { lugares.push({ x: x, y: y, w: w }); } };
+  s.vistaSemana(s._semRival, s._semJugar);
+  delete A.window.PampaSemanaUI;
+  const tFranja = s.children.list.find((o) => o.type === "Text" && /^ESTA FECHA, EN LA CANCHA/.test(o.text));
+  const panel = tFranja && s.children.list.find((o) => o.type === "Rectangle" && o.fillColor === 0x0a1f13 && Math.abs(o.fillAlpha - 0.86) < 1e-6 && Math.abs(o.x - tFranja.x) < 0.5);
+  /* el primer lugar que se pide es el de la franja; después van los de las tarjetas */
+  const lugar = lugares[0];
+  assert(!!panel && !!lugar && ranuras.length === 1, nombre + " " + el.id + ": están el recuadro, el lugar y la pose");
+  if (!panel || !lugar || ranuras.length !== 1) return;
+  /* en el teléfono la franja entera se deja para la escena de cada una */
+  if (tFranja.visible === false) { assert(panel.visible === false, nombre + " " + el.id + ": sin la franja tampoco queda su recuadro"); return; }
+  const rLugar = [lugar.x - lugar.w / 2, lugar.x + lugar.w / 2];
+  assert(!sePisan(aRango(panel.getBounds()), rLugar), nombre + " " + el.id + ": el recuadro no tapa el lugar (" + rLugar.map(Math.round) + " / " + aRango(panel.getBounds()).map(Math.round) + ")");
+  assert(!sePisan(aRango(panel.getBounds()), [ranuras[0].x, ranuras[0].x + ranuras[0].w]), nombre + " " + el.id + ": el recuadro no tapa la pose");
+}));
+console.log("[5] ESTA FECHA al lado del dibujo, sin taparlo");
+
+/* [6] en el teléfono la letra de las tarjetas y de sus escenas llega a
+   balance.legibilidad.telefono.min_real_px reales (812x375 y 740x360) */
+const CFG = JSON.parse(leer("phaser/data/balance.json")).legibilidad.telefono;
+const P = require("../logic/piel.js");
+[666, 640].forEach((lienzo) => {
+  const s = semana(lienzo, null);
+  const zonas = s.children.list.filter((o) => o.type === "Rectangle" && (o.width === 222 || (o.width === 218 && !o.isFilled))).map(caja);
+  const chicos = s.children.list.filter((o) => o.type === "Text" && o.visible !== false && zonas.some((R) => { const b = caja(o); return b.x + b.width / 2 > R.x && b.x + b.width / 2 < R.right && b.y + b.height / 2 > R.y && b.y + b.height / 2 < R.bottom; }))
+    .filter((o) => P.tamTexto(parseFloat(o.style.fontSize), P.factorDe(s.game), CFG) * lienzo / 960 < CFG.min_real_px - 0.05);
+  assert(chicos.length === 0, "a " + lienzo + " de ancho visible nada de las tarjetas queda debajo de " + CFG.min_real_px + " px reales (" + chicos.map((o) => o.text).join(" | ") + ")");
+});
+console.log("[6] en el teléfono las tarjetas en " + CFG.min_real_px + " px reales o más");
+
+/* [7] en una ventana chica de PC (teclado, sin táctil) el número de tecla
+   no pisa el nombre de la tarjeta */
+[undefined, 666, 640].forEach((lienzo) => {
+  const s = semana(lienzo, null);
+  const nums = s.children.list.filter((o) => o.type === "Text" && /^[4-6]$/.test(o.text) && o.style.backgroundColor);
+  assert(nums.length === 3, "a " + (lienzo || 960) + ": DESCANSAR, VER AL RIVAL y SALIR llevan su número (" + nums.length + ")");
+  nums.forEach((n) => {
+    const bn = caja(n);
+    const tit = s.children.list.find((o) => o.type === "Text" && o.style.fontStyle === "bold" && SEM.cuatro.some((c) => o.text.replace(/^✓ /, "") === c.n) && Math.abs(caja(o).y - bn.y) < 4 && caja(o).x > bn.x - 20 && caja(o).x < bn.x + 222);
+    /* lo escrito y también el ancho donde se envuelve: la escena de mentira
+       mide la letra a ojo, el renglón que puede ocupar es lo que manda */
+    assert(!!tit && caja(tit).x >= bn.right + 2 && tit.x - tit.style.wordWrap.width / 2 >= bn.right + 2, "a " + (lienzo || 960) + ": el número " + n.text + " no pisa «" + (tit && tit.text) + "»");
+  });
+});
+console.log("[7] los números de tecla, aparte del nombre");
+
 if (mal === 0) console.log("\n✓ TODOS OK — " + ok + " asserts, 0 fallaron.");
 else { console.error("\n✗ " + mal + " FALLARON (" + ok + " ok)"); process.exit(1); }

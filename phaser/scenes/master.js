@@ -2473,7 +2473,11 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     /* en el teléfono lo de la cancha va en dos renglones: la franja crece */
     const PH = Math.max(84, Math.ceil(window.PampaPiel.separarRenglones(tFranja, rFranja, 2) + 24));
     if (PH > 84) { const corre = PY - (tFranja.getBounds().y + rFranja.getBounds().bottom) / 2; tFranja.y += corre; rFranja.y += corre; }
-    if (window.PampaSemanaUI) window.PampaSemanaUI.escenario(this, PX, PY, PW, PH, op ? op.lugar : "vacio");
+    /* revisión jugando del 4/nov: el recuadro tapaba a medias el dibujo del
+       lugar. Con pose, el lugar va solo a la izquierda, hasta 4 antes del
+       recuadro: lo escrito y el dibujo no se pisan */
+    const aLugar = op ? Math.floor(fx - fw / 2 - 4 - (PX - PW / 2)) : PW;
+    if (window.PampaSemanaUI) window.PampaSemanaUI.escenario(this, PX - PW / 2 + aLugar / 2, PY, aLugar, PH, op ? op.lugar : "vacio");
     this.add.rectangle(PX, PY, PW, PH, op ? 0x2e7d32 : 0x0a1f13, op ? 0.24 : 0.44).setStrokeStyle(3, op ? 0x7ee08a : 0x555f57, 0.9);
     if (op) this.figuraDeAccion(op, PX - PW / 2 + 72, PY + 34, 66, { x: PX - PW / 2 + 2, y: PY - 40, w: 140, h: 80 });
     this.add.rectangle(fx, PY, fw, PH - 14, 0x0a1f13, 0.86);
@@ -2504,7 +2508,10 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
       /* revisión final del 23/oct: en la PC decía "teclas 1 a 6" sin decir cuál
          era cuál. Cada tarjeta lleva su número (ENTRENAR, los de sus botones) */
       if (!touch && c.id !== "entrenar") T.num = this.add.text(cx - anchoC / 2 + 8, top + 6, String(foco.length + 1), { fontFamily: window.PF.display, fontSize: "13px", color: "#0a1f13", backgroundColor: "#ffd84d", padding: { x: 4, y: 2 } });
-      T.tit = this.add.text(cx, top + 6, (elegida ? "✓ " : "") + c.n, { fontFamily: window.PF.texto, fontSize: "15px", fontStyle: "bold", color: "#0a1f13", align: "center", wordWrap: { width: anchoC - 10 } }).setOrigin(0.5, 0);
+      /* revisión jugando del 4/nov: en una ventana chica el número pisaba el
+         comienzo del nombre. El nombre se centra en lo que queda a su derecha */
+      const izqT = T.num ? T.num.getBounds().right + 4 : cx - anchoC / 2 + 5, derT = cx + anchoC / 2 - 5;
+      T.tit = this.add.text((izqT + derT) / 2, top + 6, (elegida ? "✓ " : "") + c.n, { fontFamily: window.PF.texto, fontSize: "15px", fontStyle: "bold", color: "#0a1f13", align: "center", wordWrap: { width: derT - izqT } }).setOrigin(0.5, 0);
       T.efe = this.add.text(cx, top + 28, c.efecto, { fontFamily: window.PF.texto, fontSize: "13px", color: "#365a41", align: "center", lineSpacing: -2, wordWrap: { width: anchoC - 14 } }).setOrigin(0.5, 0);
       T.fec = this.add.text(cx, top + altoC - 6, this.textoDeLaFecha(c.id, elegida ? el.que : null), { fontFamily: window.PF.texto, fontSize: "13px", color: "#365a41", align: "center", wordWrap: { width: anchoC - 12 } }).setOrigin(0.5, 1);
       if (c.id !== "entrenar") { tocar(T.r, () => this.ponerCuatro(c.id, null)); return T; }
