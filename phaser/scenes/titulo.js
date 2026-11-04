@@ -27,6 +27,7 @@ window.PampaTitulo = class PampaTitulo extends Phaser.Scene {
 
   preload() {
     if (!this.textures.exists("d_logo")) this.load.image("d_logo", "../assets/ui/pampa-star-logo.webp");
+    if (!this.textures.exists("i_pueblo")) this.load.image("i_pueblo", "../assets/ui/fondo_pueblo.webp");
   }
 
   create() {
@@ -78,6 +79,14 @@ window.PampaTitulo = class PampaTitulo extends Phaser.Scene {
     this._vista = "menu";
     this.vaciar();
     const W = this.scale.width, H = this.scale.height;
+    /* 4/nov, auditoría: el menú era negro liso. Detrás va la calle de tierra
+       de la intro (64 KB, casi siempre ya bajada por la intro), con un velo
+       para leer */
+    if (this.textures.exists("i_pueblo")) {
+      const f = this.add.image(W / 2, H, "i_pueblo").setOrigin(0.5, 1);
+      f.setScale(Math.max(W / f.width, H / f.height));
+      this.add.rectangle(0, 0, W, H, 0x06120b, 0.55).setOrigin(0, 0);
+    }
     /* el logo a la izquierda y las opciones a la derecha: la columna de
        botones queda bajo la mano derecha en el teléfono apaisado */
     if (this.textures.exists("d_logo")) {
