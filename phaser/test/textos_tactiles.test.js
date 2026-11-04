@@ -47,6 +47,8 @@ function semanaDeLaFecha1(tactil) {
   s.leerHastaElFinal();                                // 20/oct, Rodri: las opciones salen al terminar el texto
   var evento = s._semEvento && !s._semEventoResuelto ? s.textos().slice() : [];
   if (evento.length) s.teclas("ENTER");
+  /* auditoría del 4/nov noche: después de elegir, la frase de lo elegido espera SEGUIR */
+  if (evento.length) { s.leerHastaElFinal(); if (s.textos().indexOf("SEGUIR") >= 0) s.teclas("ENTER"); }
   return { s: s, A: A, evento: evento, semana: s.textos().slice() };
 }
 (function () {

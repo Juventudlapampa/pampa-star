@@ -86,6 +86,8 @@ function interactivosVisibles(s) {
      20/oct, Rodri: las opciones salen cuando el evento terminó de escribirse */
   s.leerHastaElFinal();
   if (s._semEvento && !s._semEventoResuelto) s.teclas("ENTER");
+  /* auditoría del 4/nov noche: después de elegir, la frase de lo elegido espera SEGUIR */
+  s.leerHastaElFinal(); if (s.textos().indexOf("SEGUIR") >= 0) s.teclas("ENTER");
   assert(s.textos().some(function (x) { return /^LA SEMANA · fecha/.test(x); }), "estamos en la semana");
   var tocablesSemana = s.tocables().length, visibles = interactivosVisibles(s);
   assert(tocablesSemana === visibles,

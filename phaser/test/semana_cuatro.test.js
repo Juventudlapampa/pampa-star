@@ -118,6 +118,8 @@ function armarSemana(tactil) {
   /* pedido de Rodri del 4/nov: antes de las cuatro cosas va el hecho de la semana */
   var ev = s._semEvento;
   if (ev) { s.leerHastaElFinal(); s.teclas("ONE"); }
+  /* auditoría del 4/nov noche: después de elegir, la frase de lo elegido espera SEGUIR */
+  if (ev) { s.leerHastaElFinal(); if (s.textos().indexOf("SEGUIR") >= 0) s.teclas("ENTER"); }
   return { A: A, s: s, ev: ev };
 }
 var PALABRAS_VIEJAS = /energ|molestia|cualidad|envi[oó]n|resistencia|f[ií]sico|car[aá]cter|\bstat\b|el lunes|el mi[eé]rcoles|el viernes/i;
@@ -203,6 +205,8 @@ var PALABRAS_VIEJAS = /energ|molestia|cualidad|envi[oó]n|resistencia|f[ií]sico
   assert(s3.save.temporada.fecha === 1 && s3.save.animo === 60 + CFG.animo_gana + CFG.animo_gol, "pasó la fecha y el ánimo sube por ganar y por tu gol (" + s3.save.animo + ")");
   s3.tocar(310, 460);
   if (s3._semEvento && !s3._semEventoResuelto) { s3.leerHastaElFinal(); s3.teclas("ONE"); }   // el hecho de la semana (4/nov)
+  /* auditoría del 4/nov noche: la frase de lo elegido espera SEGUIR */
+  s3.leerHastaElFinal(); if (s3.textos().indexOf("SEGUIR") >= 0) s3.teclas("ENTER");
   var t3 = s3.textos();
   var desg = Math.round(0.6 * CFG.desgaste_max), pct = Math.round(K.llegada_base - desg * K.llegada_por_desgaste);
   assert(t3.indexOf("LA SEMANA · fecha 2") >= 0 && t3.indexOf("TODAVÍA NO ELEGISTE · así llegás") >= 0, "la semana 2 arranca sin elegir");
@@ -287,6 +291,8 @@ var PALABRAS_VIEJAS = /energ|molestia|cualidad|envi[oó]n|resistencia|f[ií]sico
   var s = A.nueva(); s.create();
   s.tocar(310, 460);
   if (s._semEvento && !s._semEventoResuelto) { s.leerHastaElFinal(); s.teclas("ENTER"); }
+  /* auditoría del 4/nov noche: la frase de lo elegido espera SEGUIR */
+  s.leerHastaElFinal(); if (s.textos().indexOf("SEGUIR") >= 0) s.teclas("ENTER");
   var t = s.textos();
   assert(t.some(function (x) { return /^ENERGÍA \d+\/100$/.test(x); }) && t.indexOf("EL LUNES") >= 0, "con false vuelve la semana de tres días, con ENERGÍA");
   console.log("[7] flags.semana_cuatro false: la semana de tres días");

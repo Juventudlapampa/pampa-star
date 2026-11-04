@@ -2451,16 +2451,29 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     const semTit = this.add.text(W / 2, 42, "contra " + rival.toUpperCase(), { fontFamily: window.PF.display, fontSize: window.PampaPiel.nivel(1), color: "#f6efdc" }).setOrigin(0.5);
     /* en el teléfono los medidores bajan lo que crece el título */
     const yMed = Math.max(80, Math.ceil(window.PampaPiel.apilarSiPisa([semL1, semTit], 2) + 30));
+    /* segunda auditoría del 4/nov noche: después de elegir, el medidor que
+       cambió se mueve desde donde estaba (ponerCuatro deja el antes para
+       un solo repintado) y la línea de ELEGISTE dice qué cambió */
+    const antes = this._semAntes;
+    this._semAntes = null;
     /* los dos medidores, con barra y con número: con lo elegido ya puesto */
-    const medidor = (x, y, etiqueta, valor, color) => {
+    const medidor = (x, y, etiqueta, valor, color, desde) => {
       this.add.text(x, y - 16, etiqueta, { fontFamily: window.PF.texto, fontSize: window.PampaPiel.nivel(3), fontStyle: "bold", color: "#f6efdc" }).setOrigin(0, 0.5);
       const g = this.add.graphics();
       g.fillStyle(0x0a1f13, 0.9); g.fillRect(x, y, 300, 18);
-      g.fillStyle(color, 1); g.fillRect(x + 2, y + 2, Math.max(0, Math.min(296, 296 * valor / 100)), 14);
       g.lineStyle(2, 0xf6efdc, 0.8); g.strokeRect(x, y, 300, 18);
+      const frac = v => Math.max(0, Math.min(1, v / 100));
+      const barra = this.add.rectangle(x + 2, y + 2, 296, 14, color, 1).setOrigin(0, 0).setScale(frac(valor), 1);
+      if (desde != null && desde !== valor) this.tweens.add({ targets: barra, scaleX: { from: frac(desde), to: frac(valor) }, duration: 700, ease: "Sine.easeOut" });
     };
-    medidor(W / 2 - 320, yMed, "AGUANTE al " + lc.aguantePct + "%", lc.aguantePct, 0x7ee08a);
-    medidor(W / 2 + 20, yMed, "ÁNIMO " + lc.animo + "/100", lc.animo, 0x4fc3f7);
+    medidor(W / 2 - 320, yMed, "AGUANTE al " + lc.aguantePct + "%", lc.aguantePct, 0x7ee08a, antes && antes.aguantePct);
+    medidor(W / 2 + 20, yMed, "ÁNIMO " + lc.animo + "/100", lc.animo, 0x4fc3f7, antes && antes.animo);
+    const cambio = !antes ? "" : [
+      lc.entrena && !(antes.entrena && antes.entrena.stat === lc.entrena.stat) ? "+" + lc.entrena.mas + " de " + lc.entrena.stat.toUpperCase() + " esta fecha" : null,
+      antes.aguantePct !== lc.aguantePct ? "AGUANTE de " + antes.aguantePct + "% a " + lc.aguantePct + "%" : null,
+      antes.animo !== lc.animo ? "ÁNIMO de " + antes.animo + " a " + lc.animo : antes.grande !== lc.grande ? "+" + lc.grande + " en las jugadas grandes" : null,
+      lc.espiado && !antes.espiado ? "ves su defensa y su estrella" : null
+    ].filter(Boolean).join(", ");
     /* LO QUE VAS A TENER EN LA CANCHA, con la pose de lo que elegiste */
     const op = el ? this.opDeLaSemana(D, el) : null;
     const desdePanel = this.children.list.length;
@@ -2484,7 +2497,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     this.children.bringToTop(tFranja); this.children.bringToTop(rFranja);
     const repaso = !op ? null : this.add.text(W / 2, 246, "Esta semana " + op.repaso + ".", { fontFamily: window.PF.texto, fontSize: "13px", color: "#dcd6c2", align: "center", wordWrap: { width: 880 } }).setOrigin(0.5);
     const touch = this.sys.game.device.input.touch;
-    this.add.text(W / 2, 282, el ? "ELEGISTE " + op.n + " · la podés cambiar" : "¿QUÉ HACÉS ESTA SEMANA? · una sola cosa" + (touch ? "" : " (teclas 1 a 6)"),
+    this.add.text(W / 2, 282, el ? "ELEGISTE " + op.n + " · " + (cambio || "la podés cambiar") : "¿QUÉ HACÉS ESTA SEMANA? · una sola cosa" + (touch ? "" : " (teclas 1 a 6)"),
       { fontFamily: window.PF.display, fontSize: "13px", color: el ? "#7ee08a" : "#ffd84d" }).setOrigin(0.5);
     const hastaPanel = this.children.list.length;
     /* LAS CUATRO, a la vista. ENTRENAR lleva adentro sus tres botones */
@@ -2613,7 +2626,9 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
   }
   ponerCuatro(id, que) {
     const S = window.PampaSemana;
+    const antes = S.enLaCancha(this.save, S.eleccionDeLaFecha(this.save), this.game.registry.get("balance").semana);
     if (!S.elegirCuatro(this.save, id, que)) return false;
+    this._semAntes = antes;
     this.guardar();
     const op = this.opDeLaSemana(this.game.registry.get("semana"), this.save.eleccion);
     op.efectoCancha = this.textoDeLaFecha(id, que);
@@ -2997,7 +3012,23 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
           /* decidido queda decidido: recargar no lo vuelve a preguntar */
           if (this.save.eventoFecha) this.save.eventoFecha.resuelto = true;
           this.guardar();
-          alSeguir();
+          /* segunda auditoría del 4/nov noche: elegir cortaba sin respuesta.
+             Antes de seguir, la frase de lo elegido (frase_relator), escrita;
+             completa, SEGUIR o un toque en cualquier lado pasan */
+          const frase = this.save.modFecha && this.save.modFecha.frase;
+          if (!frase) { alSeguir(); return; }
+          this.vaciarVista();
+          this._atrasVista = () => this.scene.restart();
+          if (this.fondoDelMaster) this.fondoDelMaster();
+          this.add.text(W / 2, 44, "LA SEMANA", { fontFamily: window.PF.texto, fontSize: window.PampaPiel.nivel(3), color: "#f6efdc", backgroundColor: "#0a1f13cc", padding: { x: 6, y: 2 } }).setOrigin(0.5);
+          this.add.text(W / 2, 100, "ELEGISTE: " + o.texto, { fontFamily: window.PF.display, fontSize: "13px", color: "#ffd84d", align: "center", wordWrap: { width: 760 } }).setOrigin(0.5);
+          const tF = this.add.text(W / 2, H / 2 - 20, window.PampaGenero.resolver(frase, this.save), { fontFamily: window.PF.display, fontSize: window.PampaPiel.nivel(1), color: "#f6efdc", align: "center", wordWrap: { width: 800 }, lineSpacing: 10 }).setOrigin(0.5);
+          tF.setFixedSize(tF.width, tF.height);
+          this.escribir(tF, tF.text, "semana", () => {
+            this.add.rectangle(W / 2, H / 2, W, H, 0x000000, 0).setInteractive().on("pointerdown", alSeguir);
+            const b = this.boton(W / 2, H - 70, 300, "SEGUIR", 0x7ee08a, alSeguir);
+            if (this.grupoFoco) this.grupoFoco([{ obj: b, cb: alSeguir }], { inicial: 0 });
+          });
         };
         r.on("pointerdown", (pp, xx, yy, e2) => { e2 && e2.stopPropagation && e2.stopPropagation(); elegir(); });
         /* revisión final del 23/oct: el rótulo decía "1 · " y la tecla no hacía nada */
