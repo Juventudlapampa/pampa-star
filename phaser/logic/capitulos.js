@@ -75,6 +75,14 @@
     return poner(lista[((save.temporadaN | 0) * 31 + (t.fecha | 0)) % lista.length], save, data);
   }
 
+  /* lo que dice la radio de tu localidad: tus goles del partido */
+  function lineaDeRadio(save, data, res) {
+    var r = data.vuelta.radio, g = res.golesVos | 0;
+    var lista = g >= 2 ? r.goles : g === 1 ? r.gol : r.sin_gol;
+    var t = save.temporada || {};
+    return poner(lista[((save.temporadaN | 0) * 7 + (t.fecha | 0)) % lista.length], save, data).replace("{goles}", g);
+  }
+
   /* y cómo quedó la tabla, en una línea: pos es la tabla ordenada */
   function lineaDeTabla(data, pos, miClub) {
     var i = pos.map(function (f) { return f.equipo; }).indexOf(miClub);
@@ -82,5 +90,5 @@
     return data.vuelta.tabla.replace("{posicion}", i + 1).replace("{puntero}", pos[0].equipo);
   }
 
-  return { STATS: STATS, pendiente: pendiente, poner: poner, elegir: elegir, equipoDe: equipoDe, lineaDeVuelta: lineaDeVuelta, lineaDeTabla: lineaDeTabla };
+  return { STATS: STATS, pendiente: pendiente, poner: poner, elegir: elegir, equipoDe: equipoDe, lineaDeVuelta: lineaDeVuelta, lineaDeTabla: lineaDeTabla, lineaDeRadio: lineaDeRadio };
 });

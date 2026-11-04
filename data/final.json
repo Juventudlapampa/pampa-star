@@ -8,6 +8,19 @@
     "vuelta": {
       "_vuelta": "4/nov, auditoría: después del pitazo no había vuelta a casa, se saltaba a la semana. Una línea antes de la tabla, según el resultado y según dónde vivís: en la localidad hasta el Regional, en la pensión desde el fichaje (scenes/capitulo_ui.js, vistaVuelta). Se elige por fecha, sin azar.",
       "rotulo": "LA VUELTA",
+      "radio": {
+        "gol": [
+          "En la radio de {pueblo}, Nito pasa tu gol tres veces en el resumen de la noche.",
+          "Nito Carrizo, en la radio: «Ese gol lo vamos a contar en {pueblo} durante años»."
+        ],
+        "goles": [
+          "Nito, en la radio: «¡{goles} goles! ¡Hay que comprar más cinta para el grabador!»"
+        ],
+        "sin_gol": [
+          "En la radio, Nito nombra tu jugada del segundo tiempo y dice que el gol ya va a llegar.",
+          "Nito, en la radio de {pueblo}: «Hoy no hubo gol, pero se vio quién la pide»."
+        ]
+      },
       "tabla_arriba": "En la tabla quedás arriba de todo.",
       "tabla": "En la tabla quedás {posicion}º. Arriba de todo está {puntero}.",
       "localidad": {
@@ -391,6 +404,30 @@
     "sin_grabacion": {
       "nito": "La primera vez se me trabó el casete y no quedó nada grabado. Así que te pregunto de nuevo, de atrás para adelante: ¿de dónde saliste?",
       "vos": "De {pueblo}. Lo demás ya lo sabe la gente."
+    },
+    "_capitulos": "4/nov, pedido de Rodri: cerrar el arco de la historia. Antes de cerrar la libretita, Nito cita lo que decidiste en el fichaje y en la convocatoria (historia.capitulos, el texto de la opción elegida en save.capitulos). Un capítulo que la carrera no vivió no se pregunta. carrera: la línea de cada capítulo vivido en TU CARRERA, una por opción (logic/final.js).",
+    "capitulos": {
+      "nacional": {
+        "nito": "La primera noche en la pensión de {grande} te mandé un mensaje para saber cómo estabas. Me contestaste: «{eleccion}» ¿Cómo terminó esa noche?",
+        "vos": [
+          "Hablamos hasta tarde. En casa me contaron que había helado y que el Profe mandaba saludos. Colgué cansad{o|a} y me dormí enseguida.",
+          "Encontré una canchita de cemento a tres cuadras. Volví cada noche que pude, con la misma gente jugando hasta tarde."
+        ]
+      },
+      "mundial": {
+        "nito": "Antes de viajar con {seleccion} me mostraste el bolso. Arriba de todo iba esto: «{eleccion}» ¿Dónde quedó?",
+        "vos": [
+          "Colgada en el vestuario de {club}, al lado de la puerta. La tocan antes de salir en cada partido de la Primera B.",
+          "Sigue en la funda del celular, gastada en las puntas. La cancha de {club} se ve igual."
+        ]
+      }
+    },
+    "carrera": {
+      "primera_b": { "titulo": "La localidad", "opciones": ["te quedaste pateando hasta que se fue la luz", "le preguntaste al Profe qué mejorar"] },
+      "primera_a": { "titulo": "La ruta", "opciones": ["jugaste donde hizo falta", "te hiciste cargo del ataque"] },
+      "regional": { "titulo": "Te vinieron a ver", "opciones": ["la pediste y encaraste", "tocaste simple y te mostraste"] },
+      "nacional": { "titulo": "El fichaje", "opciones": ["la primera noche llamaste a casa", "la primera noche saliste a conocer el barrio"] },
+      "mundial": { "titulo": "La convocatoria", "opciones": ["te llevaste la camiseta de {club}", "te llevaste la foto de la cancha con escarcha"] }
     },
     "cierra": "Y bueno, cierro la libretita. Saliste de {pueblo} y volvés con {titulos}. Gracias por sentarte otra vez acá enfrente."
   },

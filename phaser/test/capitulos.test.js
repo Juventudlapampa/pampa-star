@@ -86,6 +86,12 @@ const tab = [{ equipo: "Tolvanera FC" }, { equipo: club }, { equipo: "Viento Oes
 assert(C.lineaDeTabla(CAP, tab, club) === "En la tabla quedás 2º. Arriba de todo está Tolvanera FC.", "segundo, con el puntero");
 assert(C.lineaDeTabla(CAP, [{ equipo: club }].concat(tab), club) === CAP.vuelta.tabla_arriba, "primero, arriba de todo");
 
+/* la radio de la localidad en la vuelta, según tus goles */
+const radio = (g) => C.lineaDeRadio(vlocal, CAP, { golesMio: g, golesRival: 0, golesVos: g });
+assert(CAP.vuelta.radio.sin_gol.map(x => C.poner(x, vlocal, CAP)).indexOf(radio(0)) >= 0, "sin gol tuyo, la radio dice que va a llegar");
+assert(CAP.vuelta.radio.gol.map(x => C.poner(x, vlocal, CAP)).indexOf(radio(1)) >= 0, "un gol tuyo");
+assert(radio(3).indexOf("3 goles") >= 0 && radio(3).indexOf("{") < 0, "varios goles, con el número");
+
 /* una stat que no existe es un error claro, no se suma en silencio */
 let tiro = false;
 try { C.elegir({ division: "x" }, { capitulos: { x: { opciones: [{ efecto: { magia: 1 } }] } } }, 0); } catch (e) { tiro = /magia/.test(e.message); }
