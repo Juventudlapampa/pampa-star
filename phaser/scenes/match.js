@@ -2889,11 +2889,13 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     const tit = this.add.text(480, 306, cfg.titulo, { fontFamily: window.PF.texto, fontSize: "13px", color: "#f6efdc", backgroundColor: "#0a1f13cc", padding: { x: 8, y: 3 }, align: "center", wordWrap: { width: Math.min(900, Math.round(660 * window.PampaPiel.factorDe(this.game))) } }).setOrigin(0.5);
     /* en el teléfono la letra crece: el título va más a lo ancho y, si llega
        sobre los retratos (desde y 315, hasta x 178), sube a dejarlos libres;
-       el nombre del panel (10 · VOS, a la izquierda) queda a la vista */
+       el nombre del panel (10 · VOS, a la izquierda) queda a la vista. Con
+       dos renglones tampoco baja de la carta de arriba de la cruz (4/nov) */
     const pn = this.panelNombre && this.panelNombre.visible ? this.panelNombre.getBounds() : null;
     if (pn && tit.getBounds().x < pn.right + 6) tit.setWordWrapWidth(2 * (480 - pn.right - 8));
     const bTit = tit.getBounds();
-    if (bTit.x < 178 && bTit.bottom > 313) tit.y -= bTit.bottom - 313;
+    const cartaN = this.BAL.legibilidad.cruz.N, techo = bTit.x < 178 ? 313 : cartaN[1] - cartaN[3] / 2;
+    if (bTit.bottom > techo) tit.y -= bTit.bottom - techo;
     this.menuLayer.add([strip, tit]);
     if (cfg.izq) this.retratoPanel(104, cfg.izq.j, !!cfg.izq.esRival, cfg.izq.aguante);
     if (cfg.der) this.retratoPanel(856, cfg.der.j, cfg.der.esRival !== false, cfg.der.aguante);

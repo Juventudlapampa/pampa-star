@@ -7,7 +7,7 @@
    cuánto se ve el lienzo (balance.legibilidad.telefono, logic/piel.js) en un
    solo lugar, la fábrica de textos de index.html, y en la PC nada cambia.
 
-   Fija: [1] el factor en cada pantalla, [2] el mínimo real (unos 12 px),
+   Fija: [1] el factor en cada pantalla, [2] el mínimo real (unos 13 px desde el 4/nov),
    [3] que la fábrica lo aplica y nadie más, [4] que en el teléfono el título,
    OPCIONES y la semana no se pisan ni se salen, y que en la PC quedan igual.
 
@@ -29,16 +29,24 @@ const CFG = BAL.legibilidad.telefono;
 
 /* la escala de Scale.FIT: manda el lado que primero se queda corto */
 const escalaDe = (w, h) => Math.min(w / 960, h / 540);
-const PANTALLAS = { "740x360": [740, 360], "844x390": [844, 390], "800x360": [800, 360], "1280x720": [1280, 720], "1920x1080": [1920, 1080] };
+const PANTALLAS = { "740x360": [740, 360], "844x390": [844, 390], "800x360": [800, 360], "812x375": [812, 375], "1280x720": [1280, 720], "1920x1080": [1920, 1080] };
 const F = {};
 Object.keys(PANTALLAS).forEach((k) => { F[k] = P.factorTexto(escalaDe(PANTALLAS[k][0], PANTALLAS[k][1]), CFG); });
 
 /* ---------- [1] el factor ---------- */
-assert(CFG && CFG.min_real_px === 12 && CFG.ref_logico_px === 13 && CFG.tope_factor >= 1.4,
-  "balance.legibilidad.telefono: 13 lógicos llevados a 12 reales, con un tope que deja pasar el teléfono de 360 (" + JSON.stringify(CFG) + ")");
-assert(Math.abs(F["740x360"] - 12 / (13 * 640 / 960)) < 1e-9 && Math.abs(F["740x360"] - 1.3846) < 0.001,
-  "a 740x360 el lienzo se ve a 640 de ancho y el factor es 1,385 (" + F["740x360"].toFixed(4) + ")");
-assert(Math.abs(F["844x390"] - 1.2781) < 0.001, "a 844x390 el factor es 1,278 (" + F["844x390"].toFixed(4) + ")");
+/* Auditoría jugando del 4/nov: a 12 reales la mayúscula de las cartas del
+   duelo medía 8,4 px en un 812x375 (VT323 y Archivo Black la tienen a 0,7 de
+   la letra). El piso sube a 13 reales, lo más alto que se puede sin tocar la
+   PC: con min_real_px por encima de ref_logico_px, una ventana de 960 ya
+   crecería. Los valores esperados de abajo cambiaron por ese pedido. */
+assert(CFG && CFG.min_real_px === 13 && CFG.ref_logico_px === 13 && CFG.tope_factor >= 1.5,
+  "balance.legibilidad.telefono: 13 lógicos llevados a 13 reales, con un tope que deja pasar el teléfono de 360 (" + JSON.stringify(CFG) + ")");
+assert(Math.abs(F["740x360"] - 13 / (13 * 640 / 960)) < 1e-9 && Math.abs(F["740x360"] - 1.5) < 0.001,
+  "a 740x360 el lienzo se ve a 640 de ancho y el factor es 1,5 (" + F["740x360"].toFixed(4) + ")");
+assert(Math.abs(F["844x390"] - 1.3846) < 0.001, "a 844x390 el factor es 1,385 (" + F["844x390"].toFixed(4) + ")");
+const MAYUSCULA = 0.7;
+const cap812 = P.tamTexto(13, F["812x375"], CFG) * escalaDe(812, 375) * MAYUSCULA;
+assert(cap812 >= 9, "a 812x375 (el teléfono de la auditoría del 4/nov) la mayúscula de una carta del duelo mide " + cap812.toFixed(2) + " px reales: 9 o más");
 assert(F["800x360"] === F["740x360"], "800x360 y 740x360 tienen el mismo alto: el mismo factor");
 assert(F["1280x720"] === 1 && F["1920x1080"] === 1, "en la PC (1280x720 o más) el factor es 1: nada cambia");
 assert(P.factorTexto(0.3, CFG) === CFG.tope_factor, "una ventana muy chica no pasa del tope");
@@ -56,11 +64,11 @@ ESCENAS.forEach((f) => {
 const lista = [...tams].sort((a, b) => a - b);
 const minimo = lista[0];
 assert(minimo >= 13, "ningún texto declarado baja de 13 px lógicos (" + lista.join(", ") + ")");
-["740x360", "844x390", "800x360"].forEach((k) => {
+["740x360", "844x390", "800x360", "812x375"].forEach((k) => {
   const esc = escalaDe(PANTALLAS[k][0], PANTALLAS[k][1]);
   const real = P.tamTexto(minimo, F[k], CFG) * esc;
   assert(real >= CFG.min_real_px - 0.05 && real <= CFG.min_real_px + 0.4,
-    "a " + k + " el texto más chico (" + minimo + " lógicos) se ve a " + real.toFixed(2) + " px reales: unos 12. SÍNTOMA si no: los porcentajes de la cruz no se leen");
+    "a " + k + " el texto más chico (" + minimo + " lógicos) se ve a " + real.toFixed(2) + " px reales: unos 13. SÍNTOMA si no: los porcentajes de la cruz no se leen");
   lista.forEach((px) => {
     const t = P.tamTexto(px, F[k], CFG);
     assert(t >= px && t - px <= CFG.ref_logico_px * (F[k] - 1) + 0.05,
@@ -94,8 +102,8 @@ const estilo = (px, ancho) => {
   s._font = [s.fontStyle, s.fontSize, s.fontFamily].join(" ").trim();
   return s;
 };
-assert(estilo(13, 640)._font === "18px 'VT323',monospace", "a 640 de ancho visible, 13 px se dibuja a 18 (" + estilo(13, 640)._font + ")");
-assert(estilo(24, 640)._font === "29px 'VT323',monospace", "y 24 a 29: suma lo mismo que el de 13 (" + estilo(24, 640)._font + ")");
+assert(estilo(13, 640)._font === "19.5px 'VT323',monospace", "a 640 de ancho visible, 13 px se dibuja a 19,5 (" + estilo(13, 640)._font + ")");
+assert(estilo(24, 640)._font === "30.5px 'VT323',monospace", "y 24 a 30,5: suma lo mismo que el de 13 (" + estilo(24, 640)._font + ")");
 assert(estilo(13, 960)._font === "13px 'VT323',monospace" && estilo(40, 1280)._font === "40px 'VT323',monospace", "en la PC la letra es la de siempre");
 const s13 = estilo(13, 640);
 assert(s13.fontSize === "13px", "style.fontSize queda lógico: lo que mide el código es la letra que se ve, no un número cambiado");
@@ -103,7 +111,7 @@ assert(!!registro.text, "la fábrica de Text sigue registrada");
 ESCENAS.forEach((f) => {
   assert(!/tamTexto\(|_font\b/.test(leer("phaser/scenes/" + f)), "scenes/" + f + " no agranda la letra por su cuenta: es la fábrica, en un solo lugar");
 });
-console.log("[3] la fábrica: 13 → 18 y 24 → 29 a 640 de ancho; en la PC igual");
+console.log("[3] la fábrica: 13 → 19,5 y 24 → 30,5 a 640 de ancho; en la PC igual");
 
 /* ---------- [4] las pantallas a 640 de ancho visible, y en la PC ---------- */
 const M = require("./_escena_de_mentira.js");
