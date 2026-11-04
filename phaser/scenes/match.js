@@ -3096,7 +3096,8 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     if (rival) this.materializarDuelo(rival, true);
     const acc = P.accionesAtaque(st);
     const A = id => acc.find(a => a.id === id) || { bloqueada: true, motivo: "no disponible", poder: 0, costo: 0 };
-    const pct = a => Math.round(window.PampaDuel.duelChance(a.poder, P.poderRival(st), this.BAL.duelo) * 100);
+    const chance = a => window.PampaDuel.duelChance(a.poder, P.poderRival(st), this.BAL.duelo);
+    const duelo = (a, costo) => window.PampaDuel.lecturaDuelo(chance(a)) + " · " + costo + " aguante · " + Math.round(chance(a) * 100) + "%";
     const megaListo = this.megaDisponible(), puedeT = P.puedeTirar(st);
     const gam = A("gambeta"), par = A("pared"), tir = A("tiro");
     /* revisión final del 22/oct: afuera del área y sin marca el TIRO decía
@@ -3197,7 +3198,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       izq, der,
       opciones: {
         N: {
-          texto: "GAMBETA", sub: pct(gam) + "% · " + gam.costo + " aguante",
+          texto: "GAMBETA", sub: duelo(gam, gam.costo),
           bloqueada: libre || gam.bloqueada, motivo: libre ? "nadie te marca" : gam.motivo,
           cb: () => this.resolverAccionAtaque(gam, rivalIdx)
         },
@@ -3205,7 +3206,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
           texto: "PASE", sub: "elegís a quién", bloqueada: !receptores.length, motivo: "SIN COMPAÑERO CERCA",
           cb: () => this.iniciarPaseDirigido(rivalIdx, libre)
         },
-        S: { texto: "PARED", sub: par.bloqueada ? null : pct(par) + "% · " + par.costo + " aguante", bloqueada: par.bloqueada, motivo: par.motivo, cb: () => this.resolverAccionAtaque(par, rivalIdx) },
+        S: { texto: "PARED", sub: par.bloqueada ? null : duelo(par, par.costo), bloqueada: par.bloqueada, motivo: par.motivo, cb: () => this.resolverAccionAtaque(par, rivalIdx) },
         /* 23/oct, Rodri: "hacer alguna cosita loca para dar pase al aire y
            que el otro tire firuletes". Va abajo de PASE: también es un pase */
         SW: FLU ? {
@@ -3217,7 +3218,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
         /* 20/oct, Rodri: adentro del área el remate lo decide EL TOQUE. Con un
            defensor al cruce, resolverTiro juega antes el duelo del bloqueo: ahí
            van el porcentaje de zafar y el aguante, y EL TOQUE como paso que sigue */
-        E: { texto: "TIRO", sub: !puedeT ? null : (this.FLAGS.v8_tiro_comandos !== false && !(this.frenteActivo() && !P.pelotaAltaVigente(st)) && this.toqueEnArea()) ? (libre || rivalIdx == null ? "EL TOQUE: acomodate y pegá" : pct(tir) + "% · " + this.BAL.aguante.costo_tiro + " aguante · TOQUE") : (libre || rivalIdx == null ? desde : pct(tir) + "%") + " · " + this.BAL.aguante.costo_tiro + " aguante", bloqueada: !puedeT || tir.bloqueada, motivo: !puedeT ? "de tu campo no llega" : tir.motivo, cb: () => this.resolverTiro(false, rivalIdx, libre) }
+        E: { texto: "TIRO", sub: !puedeT ? null : (this.FLAGS.v8_tiro_comandos !== false && !(this.frenteActivo() && !P.pelotaAltaVigente(st)) && this.toqueEnArea()) ? (libre || rivalIdx == null ? "EL TOQUE: acomodate y pegá" : window.PampaDuel.lecturaDuelo(chance(tir)) + " · " + this.BAL.aguante.costo_tiro + " aguante · TOQUE") : libre || rivalIdx == null ? desde + " · " + this.BAL.aguante.costo_tiro + " aguante" : duelo(tir, this.BAL.aguante.costo_tiro), bloqueada: !puedeT || tir.bloqueada, motivo: !puedeT ? "de tu campo no llega" : tir.motivo, cb: () => this.resolverTiro(false, rivalIdx, libre) }
       },
       centro: unico || (listos ? {
         texto: "★ ESPECIAL", sub: listos + (listos === 1 ? " para usar" : " para elegir"),
@@ -3246,9 +3247,9 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this.materializarDuelo(st.mios[st.ctrl], false);   // tu marcador entra a cámara
     const acc = P.accionesDefensa(st);
     const A = id => acc.find(a => a.id === id) || { bloqueada: true, motivo: "no disponible", poder: 0, costo: 0 };
-    const pct = a => Math.round(window.PampaDuel.duelChance(a.poder, P.poderRival(st) + 4, this.BAL.duelo) * 100);
+    const chance = a => window.PampaDuel.duelChance(a.poder, P.poderRival(st) + 4, this.BAL.duelo);
     const qui = A("quite"), cor = A("corte"), blo = A("bloqueo");
-    const sub = a => a.bloqueada ? null : pct(a) + "% · " + a.costo + " aguante";
+    const sub = a => a.bloqueada ? null : window.PampaDuel.lecturaDuelo(chance(a)) + " · " + a.costo + " aguante · " + Math.round(chance(a) * 100) + "%";
     const yo = st.mios[st.ctrl];
     /* §6 literal: ATACANTE a la izquierda, defensor a la derecha */
     const izq = { j: rival, esRival: true, aguante: st.aguanteRival };

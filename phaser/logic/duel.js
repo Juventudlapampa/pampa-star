@@ -170,6 +170,14 @@
     });
   }
 
+  /* Auditoría jugando del 4/nov: "47% contra 47%" no decía qué convenía. La
+     carta del duelo dice primero, en palabras, cómo te para esa jugada contra
+     quien tenés enfrente; el porcentaje queda al final, en segundo plano. */
+  var LECTURAS = [[0.62, "le ganás"], [0.54, "con ventaja"], [0.465, "parejo"], [0.38, "te cuesta"], [0, "te gana"]];
+  function lecturaDuelo(chance) {
+    return LECTURAS.find(function (l) { return chance >= l[0]; })[1];
+  }
+
   return { clamp: clamp, duelChance: duelChance, resolveShot: resolveShot,
-    factorDistancia: factorDistancia, comprimir: comprimir };
+    factorDistancia: factorDistancia, comprimir: comprimir, lecturaDuelo: lecturaDuelo };
 });
