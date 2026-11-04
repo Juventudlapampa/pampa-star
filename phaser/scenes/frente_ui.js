@@ -236,7 +236,7 @@
             self.SFX && self.SFX.gloves && self.SFX.gloves();
             self.punch("¡ATAJASTE EL PENAL!", porque, 0x5bb8e8);
             if (self.tribunaSaltando) self.tribunaSaltando();
-            self.SFX && self.SFX.festejo && self.SFX.festejo(900);
+            self.SFX && self.SFX.crowd && self.SFX.crowd(1400, 150);
           }
         },
         cerrar: function () {

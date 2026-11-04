@@ -613,7 +613,7 @@
                 var sub = res.dividida ? "la sacó de puños · la dividida es " + (res.mia ? "nuestra" : "del rival") : self.porQueRemateRival(lectura, res) + eligio;
                 self.punch(tit, sub, 0x5bb8e8);
                 if (self.tribunaSaltando) self.tribunaSaltando();
-                self.SFX && self.SFX.festejo && self.SFX.festejo(900);
+                self.SFX && self.SFX.crowd && self.SFX.crowd(1200, 150);
               }
             },
             cerrar: function () {

@@ -844,7 +844,7 @@
       if (snd) {
         if (o.ofensiva && o.gol) { /* lo suena festejarGolPropio */ }
         else if (!o.ofensiva && o.gol) snd.golEnContra && snd.golEnContra();
-        else { snd.gloves(); if (!o.ofensiva) { snd.festejo && snd.festejo(1400); } }   // la atajada SE GRITA
+        else { snd.gloves(); if (!o.ofensiva) { snd.crowd && snd.crowd(1400, 150); } }   // la atajada sube el rumor; el festejo es del gol
       }
       if (esFiesta) { this.burst(W * 0.5, H * 0.4); if (!hastaExplosion) this.tribunaSaltando(); }   // V6 P5: la tribuna salta (la del gol, al estallar)
       this.relatar(o.ofensiva ? (o.gol ? "gol" : (o.bloqueado || o.res.outcome === "atajada" ? "atajada" : "afuera")) : (o.gol ? "gol_rival" : "arquero_mio"));

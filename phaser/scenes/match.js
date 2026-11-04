@@ -3208,7 +3208,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
         cb: () => {
           if (P.gastarEnvionPotencia(st)) {
             this.avisar("¡EQUIPO ENCENDIDO! (+bonus un rato)");
-            this.SFX && this.SFX.festejo(900);
+            this.SFX && this.SFX.crowd && this.SFX.crowd(900, 120);
           }
           volverCruz();
         }
