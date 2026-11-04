@@ -7004,3 +7004,14 @@ Dos trabas de la suite que la fila nueva tiene que respetar sin tocar tests: tec
 El server no respondía al arrancar; se levantó con preview_start en el puerto 8123, sin service workers ni caches previos (0 y 0), página cargada con ?v= nuevo y el arnés .claude/oido.js enganchado (OIDO con avanzar, estadoAudio, log, ver). Sin errores de consola en la carga ni en los dos intentos de partido. Ninguna pantalla de "Algo se trabó".
 El partido directo no arrancó: con registry masterPartido {Espejo de Sal, primera_b, 3} y scene.start('match') desde intro, la única escena activa seguía siendo intro (status 5) tras OIDO.avanzar(8000); con scene.stop('intro') más scene.start('match') la lista de escenas activas quedó vacía, sin excepción, y el registro del oído vacío (estadoAudio [], log []). Hay que ver si match espera un gesto, un dato del registry o si avanzar con tiempo virtual no corre el arranque.
 Sin partido no hubo goles ni música por estado para anotar. Queda para la próxima sesión repetir la humo con más de cinco minutos, arrancando por el camino normal (titulo → master → partido) antes del atajo por registry.
+
+## 4/nov: v24-1.0-epica, la historia de la carrera (pedido de Rodri: doble A, épica, jugadora)
+
+Auditoría jugando (.claude/tanda_1_0/AUDITORIA_AA_4NOV.md): la brecha más grande era que entre partidos no se contaba nada. Lo que entró:
+- Un capítulo por división, la primera vez que llegás (data/final.json "historia", logic/capitulos.js, scenes/capitulo_ui.js, flags.capitulos): la localidad, la ruta, te vinieron a ver y la prueba en Dársena Sur (club de Buenos Aires ficticio), el fichaje y la pensión, la convocatoria. Cada uno con una decisión que deja una mejora chica para siempre. Desde el fichaje la tabla del Nacional te nombra Dársena Sur y la del Mundial La Selección; tu club de la localidad sigue en Nito y la tribuna (6beff32, ffa78f8).
+- LA VUELTA: después de cada partido de la carrera, una línea de la vuelta a casa según el resultado, en la localidad o en la pensión (bf7c9ad).
+- Eventos de la semana por división: los de la localidad no salen en Buenos Aires; ocho nuevos de la pensión, el Regional y el Mundial (f5389ba).
+- JUGÁS COMO: Jugador o Jugadora en la pinta, con aviso de que las ilustraciones de jugadora están en camino; textos con marcadores de género (logic/genero.js) (a47e64c).
+- La intro nombra tu localidad, el menú tiene la calle de tierra detrás, TOCÁ PARA EMPEZAR más grande (89b0da5, 7957b15).
+- Partido: letra a 13 px reales en el teléfono, y los duelos dicen en palabras cómo te para cada opción (2c4f172, 584d380, 8ab5748). Los goles no se tocaron: el remate bien armado ya convierte 85%; falta un primer remate guiado por el Profe.
+Queda: las ~30 ilustraciones de jugadora, el remate guiado, retratos propios para el plantel, unificar los tres estilos de arte, y a 740x360 la lectura del duelo recorta el aguante.
