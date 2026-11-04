@@ -364,6 +364,9 @@
     }
     if (s.leyenda != null && !(esObjeto(s.leyenda) && esNumero(s.leyenda.defendidos))) { s.leyenda = { desde: entero(s.temporadaN) || 1, defendidos: 0 }; reparado.push("leyenda"); }
     if (s.final_visto != null && typeof s.final_visto !== "boolean") { s.final_visto = !!s.final_visto; reparado.push("final visto"); }
+    /* el primer EL TOQUE guiado por el Profe (4/nov, toque_ui.js profeDelToque).
+       Una carrera de antes no lo tiene y se lee como no visto: el save no se toca */
+    if (s.profeToque != null && typeof s.profeToque !== "boolean") { s.profeToque = !!s.profeToque; reparado.push("el Profe en EL TOQUE"); }
     ["golesTuyosTemporada", "ceremoniaVista"].forEach(function (k) {
       if (s[k] != null && !esNumero(s[k])) { delete s[k]; reparado.push(k); }
     });

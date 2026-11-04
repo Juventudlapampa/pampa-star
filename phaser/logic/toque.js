@@ -66,7 +66,9 @@
   /* jugador: { stats, aguanteFrac, pie } · cfg = balance.toque
      origen: "propia" para el SÚPER TIRO (pedido de Rodri del 22/oct): la
      pelota es tuya y sale de tus pies, te la acomodás y le pegás. Sin origen,
-     se sortea uno de cfg.origenes, como en el remate del área. */
+     se sortea uno de cfg.origenes, como en el remate del área.
+     amable: el primer remate guiado por el Profe (balance.toque.profe, 4/nov):
+     su tol multiplica la tolerancia de cada gesto. Sin amable, nada cambia */
   function crearJugada(o) {
     var c = o.cfg, r = rng(o.semilla), J = o.jugador, s = J.stats || {};
     var propia = o.origen === "propia";
@@ -94,7 +96,7 @@
       h: (T.h - p0.h + 0.5 * c.gravedad * tT * tT) / tT
     };
     return {
-      cfg: c, r: r, t: 0, tT: tT, T: T, origen: org,
+      cfg: c, r: r, t: 0, tT: tT, T: T, origen: org, amable: o.amable || null,
       tramos: tramos(p0, v, az, c), curva: az,
       jug: {
         x: jx,
@@ -158,7 +160,7 @@
     var b = bolaEn(e, g.tc), banda = bandaDeAltura(e, tec);
     var dh = b.h < banda[0] ? banda[0] - b.h : (b.h > banda[1] ? b.h - banda[1] : 0);
     var stat = j.stats[tec.stat] || 50;
-    var tol = tec.tol * (c.tol_stat[0] + stat * c.tol_stat[1]);
+    var tol = tec.tol * (c.tol_stat[0] + stat * c.tol_stat[1]) * (e.amable ? e.amable.tol : 1);
     var lados = tec.dz ? [j.lado, -j.lado] : [0];
     var mejor = null;
     lados.forEach(function (lado) {

@@ -1014,6 +1014,15 @@
   },
   "toque": {
     "_nota": "Playtest de Rodri del 20/oct, punto 5 (logic/toque.js + scenes/toque_ui.js). LA CANCHA del jugadón con el posicionamiento como mecánica: la pelota viene con su curva y su gravedad, te acomodás para que caiga en el pie hábil (o saltás si viene alta) y le pegás en el momento justo. El contacto se traduce a una zona para duel.resolveShot (zonas: bonus y fuera como las de logic/tiro.js). Se prende con flags.toque: el súper tiro y el remate adentro del área (area) pasan por acá; apagado, todo sigue como antes. Medidas en metros y segundos. La volea usa la pose del remate: pose_volea trae pintada una pelota de otro dibujo y las ilustraciones no se tocan.",
+    "profe": {
+      "_nota": "4/nov (BRECHAS 7 de la auditoría): el primer EL TOQUE de cada carrera, si remata quien juega, lo guía el Profe (su retrato de portraits_manifest y dos renglones). tol multiplica la tolerancia de cada gesto solo en ese intento (logic/toque.js, amable) y agranda el anillo en la misma medida; pre_s son los segundos con la pelota quieta para leerlo. Se marca en el save (profeToque) y no vuelve en la carrera. Medido con los lectores de toque.test.js y resolveShot (tiro 70 contra arquero 40), gol en el primer remate: leyendo a medias 42 de 100 sin el Profe y 60 con el Profe; leyendo bien 85 y 89; al azar 0,7 y 2,1. En el partido rápido no aparece: ahí queda la consigna larga del tutorial.",
+      "tol": 1.5,
+      "pre_s": 2.6,
+      "quien": "EL PROFE",
+      "mirar": "Mirá la SOMBRA de la pelota y llevá el ANILLO hasta donde va a caer.",
+      "pegar_tactil": "Cuando la pelota baja sobre el anillo, tocá ¡PEGALE!",
+      "pegar_teclado": "Cuando la pelota baja sobre el anillo, clic o ESPACIO."
+    },
     "cancha": {
       "L": 12,
       "D": 5
@@ -1516,6 +1525,8 @@
     "_toma_remate": "17/oct, pedido de Rodri: las animaciones 3D rompieron el juego. La toma del remate (scenes/toma_remate.js) queda APAGADA: vuelven la viñeta EL REMATE y, en el súper tiro, la carga y el plano del pie. El código sigue, no se borra todavía.",
     "toma_remate": false,
     "toque": true,
+    "_profe_toque": "4/nov, auditoría jugando (BRECHAS 7): con la opción marcada los partidos salen 0-0 y nadie enseña a leer EL TOQUE. El primer EL TOQUE de cada carrera lo guía el Profe, con la ventana más ancha (balance.toque.profe). false lo saca y el remate es el de siempre.",
+    "profe_toque": true,
     "_carrera_final": "25/oct, pedido de Rodri: el final de la carrera. Ascenso, título, descenso y título defendido con escena propia; después del Mundial, la segunda entrevista de Nito, TU CARRERA, los créditos y la elección entre SEGUIR COMO LEYENDA o NUEVA CARRERA (balance.final, data/final.json, scenes/ceremonia_ui.js). false vuelve al renglón del veredicto con NUEVA TEMPORADA, que repite el Mundial.",
     "carrera_final": true,
     "_capitulos": "4/nov, pedido de Rodri: la historia de la carrera. La primera vez que llegás a una división, antes de la tabla va su capítulo (data/final.json historia, scenes/capitulo_ui.js): la localidad, la ruta, la prueba en Buenos Aires, el fichaje y la convocatoria, cada uno con una decisión que deja una mejora chica para siempre. false: la tabla de siempre.",

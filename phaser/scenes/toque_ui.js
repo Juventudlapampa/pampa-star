@@ -26,14 +26,34 @@
       return { x: (sx - X0 + (z - D / 2) * SESGO) / PXM, z: z };
     },
 
+    /* 4/nov, auditoría (BRECHAS 7): el primer EL TOQUE de la carrera, si
+       remata quien juega, lo guía el Profe. Devuelve balance.toque.profe una
+       sola vez por carrera (queda profeToque en el save) o null. En el
+       partido rápido no hay carrera y no aparece. La carrera se lee y se
+       escribe como en match.anotarResultadoEnLaCarrera: la copia de la
+       sesión primero, y la marca va a los dos lados */
+    profeDelToque(j) {
+      if (!this.FLAGS.profe_toque || !j.esVos || !this._masterPartido) return null;
+      var mem = this.game.registry.get("masterSaveMemoria");
+      var crudo = window.PampaSaveMaster.crudoDeLaSesion(mem, function () { return localStorage.getItem("pampa_master_v1"); });
+      var sv = crudo ? JSON.parse(crudo) : null;
+      if (!sv || sv.profeToque) return null;
+      sv.profeToque = true;
+      var texto = JSON.stringify(sv);
+      try { localStorage.setItem("pampa_master_v1", texto); } catch (e) { /* bloqueado o lleno: queda la copia de la sesión */ }
+      if (typeof mem === "string" && mem) this.game.registry.set("masterSaveMemoria", texto);
+      return this.BAL.toque.profe;
+    },
+
     /* alFinal({ zona, texto, res }): la zona va a duel.resolveShot por el
        camino de siempre (ejDeLaSituacion o tiroPorComandos) */
     entrarToque(alFinal, origen) {
       var st = this.st, j = st.mios[st.ctrl], C = this.BAL.toque, T = window.PampaToque, self = this;
       this._toqueN = (this._toqueN || 0) + 1;
+      var guia = this.profeDelToque(j);
       var e = T.crearJugada({
         semilla: (st.golesMio * 31 + st.golesRival * 17 + this._toqueN) * 7919 + Math.floor(st.minuto * 100),
-        cfg: C, origen: origen,
+        cfg: C, origen: origen, amable: guia,
         jugador: { stats: j.stats, aguanteFrac: j.aguante / this.BAL.aguante.max, pie: T.pieDe(j) }
       });
       this.jugadonAbrir("· EL TOQUE · " + e.origen.n);
@@ -47,7 +67,7 @@
       /* teñir las poses ahora y no en el golpe (cada una cuesta su tirón) */
       [self.corridaDe ? self.corridaDe(j, false) : "corriendo", "recibiendo", "remate", "volea", "cabezazo", "chilena"].forEach(function (p) { self.poseDePlano(p, j, false); });
       var alta = e.T.h > C.tecnicas.volea.h[1], baja = e.T.h <= C.tecnicas.remate.h[1];
-      var tq = this._tq = { e: e, j: j, alFinal: alFinal, pre: 0.8, obj: null, teclado: false, ev: [], teclas: [], alta: alta, arq: arqT };
+      var tq = this._tq = { e: e, j: j, alFinal: alFinal, pre: guia ? guia.pre_s : 0.8, obj: null, teclado: false, ev: [], teclas: [], alta: alta, arq: arqT };
       tq.sombra = this.add.ellipse(0, 0, 32, 12, 0x000000, 0.4);
       tq.anillo = this.add.graphics();
       tq.marca = this.add.text(0, 0, alta ? "CABEZA" : (e.jug.pie === "izq" ? "PIE IZQ" : "PIE DER"),
@@ -77,13 +97,23 @@
       /* 20/oct, Rodri: nada decía qué hay que hacer con el anillo. La primera
          vez va grande y en dos renglones; después, corto. Ola 3: la primera
          vez de todas, guardada con el resto del tutorial (logic/tutorial.js) */
-      var primera = !!(this.cartelTutorial && this.cartelTutorial("toque", {}));
-      tq.consigna = this.add.text(W / 2, 104, primera
+      var primera = !guia && !!(this.cartelTutorial && this.cartelTutorial("toque", {}));
+      /* con el Profe, sus renglones van en el lugar de la consigna, al lado de su cara */
+      tq.consigna = guia ? this.add.text(W / 2 - 250, 96, guia.quien + "\n" + guia.mirar + "\n" + (tactil ? guia.pegar_tactil : guia.pegar_teclado),
+        { fontFamily: window.PF.texto, fontSize: "16px", color: "#f6efdc", stroke: "#0a1f13", strokeThickness: 5, lineSpacing: 2 })
+      : this.add.text(W / 2, 104, primera
         ? (otro ? "Acomodá a " + otro : "Acomodate") + " para que la SOMBRA de la pelota\ncaiga en el ANILLO " +
           (alta ? (otro ? "· viene alta: le da de CABEZA" : "· viene alta: le das de CABEZA") : (otro ? "de su PIE " : "de tu PIE ") + pie)
         : "la sombra de la pelota, en el anillo",
         { fontFamily: window.PF.texto, fontSize: primera ? "22px" : "16px", color: "#f6efdc", stroke: "#0a1f13", strokeThickness: 5, align: "center" }).setOrigin(0.5, 0);
       [info, tq.lectura, ayuda, tq.consigna].forEach(function (o) { self.cineContent.add(o); });
+      /* la cara del Profe: el cuadro de su retrato (portraits_manifest), como master.caraDeRelator */
+      if (guia && this.textures.exists("relator_profe")) {
+        var R = this.game.registry.get("portraits").relator.retratos.profe, tex = this.textures.get("relator_profe");
+        if (!tex.has("profe")) tex.add("profe", 0, R.cara[0], R.cara[1], R.cara[2], R.cara[2]);
+        tq.profe = this.add.image(W / 2 - 290, 96, "relator_profe", "profe").setOrigin(0.5, 0).setDisplaySize(64, 64);
+        this.cineContent.add(tq.profe);
+      }
       tq.abajo = [ayuda];
       /* con mouse el clic pega en cualquier lado: el botón solo atraía al
          jugador hacia la esquina, lejos de la pelota (revisión del 20/oct) */
@@ -236,9 +266,10 @@
       var pd = T.puntoDulce(e, tq.alta ? "cabezazo" : "remate", tq.alta ? 0 : j.lado), ps = this.toqueAPantalla(pd.x, pd.z, 0);
       tq.anillo.clear();
       tq.anillo.fillStyle(0xffffff, e.golpe ? 0 : 0.14);
-      tq.anillo.fillEllipse(ps.x, ps.y, 46 * ps.s, 18 * ps.s);
+      var ancho = e.amable ? e.amable.tol : 1;
+      tq.anillo.fillEllipse(ps.x, ps.y, 46 * ps.s * ancho, 18 * ps.s * ancho);
       tq.anillo.lineStyle(4, 0xffffff, e.golpe ? 0.3 : 0.95);
-      tq.anillo.strokeEllipse(ps.x, ps.y, 46 * ps.s, 18 * ps.s);
+      tq.anillo.strokeEllipse(ps.x, ps.y, 46 * ps.s * ancho, 18 * ps.s * ancho);
       tq.marca.setOrigin(0.5, 0).setPosition(ps.x, ps.y + 10 * ps.s);
       /* en el teléfono, si la marca cae debajo de ¡PEGALE! o de su renglón,
          va arriba del anillo, y si el anillo también está ahí, arriba de los dos */
@@ -268,6 +299,7 @@
       tq.resuelto = true;
       var zona = T.zonaDeContacto(res, C, !tq.j.esVos), texto = T.textoDeContacto(res, C, !tq.j.esVos);
       tq.anillo.clear(); tq.marca.setVisible(false); tq.mira.clear(); tq.consigna.setVisible(false);
+      if (tq.profe) tq.profe.setVisible(false);
       if (res.contacto) {
         /* revisión del 22/oct: la patada fuerte, como el resto de los remates */
         this.SFX && this.SFX.kickFuerte();
