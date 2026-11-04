@@ -255,7 +255,12 @@ function interactivosVisibles(s) {
   s.input.keyboard.emit("keydown-ENTER", { keyCode: 13, timeStamp: pulsada });
   assert(s.textos().indexOf("TU HISTORIA · 1 de 3") >= 0 && s.tocables().length === 4,
     "el ENTER apretado mientras se escribía no contesta: siguen la pregunta 1 y sus cuatro respuestas");
+  var gracia = s.game.registry.get("balance").piel.foco.gracia_ms;
   s.input.keyboard.emit("keydown-ENTER", { keyCode: 13, timeStamp: performance.now() });
+  s.input.keyboard.emit("keydown-SPACE", { keyCode: 32, timeStamp: performance.now() });
+  assert(s.textos().indexOf("TU HISTORIA · 1 de 3") >= 0 && s.tocables().length === 4,
+    "un ENTER o ESPACIO en los primeros " + gracia + " ms del cursor no contesta");
+  s.input.keyboard.emit("keydown-ENTER", { keyCode: 13, timeStamp: performance.now() + gracia + 1 });
   assert(s.textos().indexOf("TU HISTORIA · 2 de 3") >= 0, "con las respuestas a la vista, ENTER sí elige");
   console.log("[7] el ENTER que completa a Nito no elige respuesta");
 })();

@@ -849,7 +849,9 @@
       "contorno": 4,
       "color_contorno": 663315,
       "color_bloqueada": 14898750,
-      "depth": 950
+      "depth": 950,
+      "gracia_ms": 250,
+      "_gracia_ms": "4/nov: ENTER apenas termina de escribirse Nito elegía sin ver las respuestas. Un ENTER o ESPACIO apretado antes de que pasen estos ms desde que aparece el cursor no confirma."
     },
     "_foco": "EL CURSOR. Antes habia CUATRO navegaciones por teclado con cuatro resaltes caseros distintos, y cinco grupos de opciones sin navegacion ninguna: si soltabas el mouse, el juego no te contestaba. Ahora hay uno solo (logic/foco.js decide a donde va, scenes/foco_ui.js lo dibuja) y usa CUATRO canales para que nunca dependa del color: FORMA (escuadras de esquina, la marca de arcade), ELEVACION (el item se levanta: escala), PULSO (las escuadras respiran al mismo latido que el mundo, balance.pulso.latido_ms) y VOZ (SFX.ui). margen/largo/grosor son las escuadras; escala cuanto se levanta el item; ms lo que tarda el cursor en VIAJAR de un item al otro (viaja, no se teletransporta: es lo que hace que el ojo lo siga); pulso_min el piso del titileo (en MOVIMIENTO SUAVE no titila). contorno es lo que el trazo oscuro de abajo (color_contorno) pasa al claro: con el doble trazo el cursor se ve sobre un boton claro y sobre el pasto (revision jugando del 4/nov, ARRANCAR). color_bloqueada avisa que ahi no vas a poder, pero igual se puede enfocar — saltear las bloqueadas seria peor, el jugador no se enteraria de que existen."
   },

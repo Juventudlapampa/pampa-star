@@ -226,9 +226,11 @@
              en el paso del juego. Si Nito terminaba de escribir en ese mismo
              paso, el ENTER apretado para completar llegaba a las respuestas
              recién puestas y elegía la primera sin que se vieran. Una tecla
-             apretada antes de que existiera el cursor no confirma */
+             apretada antes de que existiera el cursor no confirma, ni una
+             apretada en los primeros piel.foco.gracia_ms: el ENTER que
+             completa llegaba apenas después y elegía sin dejar ver nada */
           var h = function (ev) {
-            if (ev && typeof ev.timeStamp === "number" && ev.timeStamp < nacio) return;
+            if (ev && typeof ev.timeStamp === "number" && ev.timeStamp < nacio + CF.gracia_ms) return;
             if (G.vivo && !(ev && ev.repeat)) G.activar();
           };
           self.input.keyboard.on("keydown-" + t, h);
