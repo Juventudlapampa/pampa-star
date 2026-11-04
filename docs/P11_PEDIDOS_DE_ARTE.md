@@ -56,6 +56,16 @@ es lo que decide si vale la pena.
 
 ---
 
+## PRIORIDAD 0b · NOVIEMBRE 2026: LA JUGADORA
+
+- **Dónde**: desde el 4/nov la pinta deja elegir JUGÁS COMO Jugador o Jugadora (logic/genero.js, flags.elegir_genero). Los textos ya acompañan, pero las ilustraciones de VOS son todas de varón.
+- **Hoy**: con Jugadora, la pinta avisa "Las ilustraciones de jugadora están en camino. Por ahora el partido usa las de siempre."
+- **Qué hace falta**: la misma pieza, el mismo encuadre, tamaño y estilo, el mismo kit celeste liso que se tiñe por pinta, sin marcas ni escudos reales, con el sufijo _jugadora en el nombre (pose_remate.webp pasa a pose_remate_jugadora.webp) en la misma carpeta. Pelo recogido o suelto según la variante; nada de rasgos exagerados.
+- **Las poses de VOS (24)**: remate, chilena, cabezazo, cabezazo_v2, tiro, volea, pase, pared, quite, barrida, bloqueo, gambeta_gana, gambeta_pierde, gambeta_encara, festejo, celebracion, cansado, de_espaldas, de_espaldas_sin_pelota, recibiendo, corriendo, corriendo_izq, y la corrida de cada pelo: rulos, melena, rapado, colorado, flequillo, mohicano, con su _izq (12 más). Total con las corridas: 36.
+- **Las caras del editor**: las 8 de assets/poses/caras/ (0 a 7), en versión jugadora, mismas proporciones para que el recorte del retrato no cambie.
+- **Orden sugerido**: primero corriendo y corriendo_izq (se ven todo el partido), festejo y tiro (cada gol), las 8 caras (pinta y retrato), y después el resto.
+- **Lo que hace el código cuando lleguen**: falta cablear que con save.genero "jugadora" se pida la variante _jugadora si existe en el manifest y, si no existe, la de siempre con el aviso. Es un lote chico una vez que estén las piezas.
+
 ## PRIORIDAD 1 · LO QUE HOY SE VE MAL POR FALTA DE ESTA PIEZA
 
 ### 1.1 · Retrato de NELDA
