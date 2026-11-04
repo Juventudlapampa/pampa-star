@@ -160,6 +160,11 @@ var PALABRAS_VIEJAS = /energ|molestia|cualidad|envi[oó]n|resistencia|f[ií]sico
   /* en el teléfono no se habla de teclas */
   var Tt = armarSemana(true).s.textos();
   assert(!Tt.some(function (x) { return /\bteclas?\b/i.test(x); }), "en el teléfono no se habla de teclas");
+  /* auditoría del 4/nov: el 4 y el 6 tapaban el comienzo de DESCANSAR y de
+     SALIR CON LA BARRA. Con teclado van del 1 al 6; en táctil, ninguno */
+  var numeros = function (T) { return T.filter(function (x) { return /^\d+( ·)?$/.test(x); }).join(" "); };
+  assert(numeros(t) === "1 2 3 4 5 6", "control: con teclado cada opción lleva su número de tecla (" + numeros(t) + ")");
+  assert(numeros(Tt) === "", "en el teléfono las tarjetas no llevan números de tecla (" + numeros(Tt) + ")");
   console.log("[3] la semana: 4 tarjetas, tecla 2 = ENTRENAR PASE, el momento, cambiar a DESCANSAR; sin palabras viejas");
 })();
 
