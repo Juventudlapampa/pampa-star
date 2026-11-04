@@ -60,7 +60,7 @@
     entrada:   { tema: "entrada_partido", n: "La entrada a la cancha" },
     partido:   { tema: "partido",       n: "El partido", alterna: "partido_alt" },
     partido_final: { tema: "partido_final", n: "El tramo final del segundo tiempo" },
-    gol_festejo:   { tema: "gol_festejo",   n: "El cierre del partido: ganaste o empataste" },
+    gol_festejo:   { tema: "gol_festejo",   n: "El cierre del partido: ganaste o empataste con goles" },
     derrota:       { tema: "derrota",       n: "El cierre del partido: perdiste" },
 
     /* --- los momentos que ANTES caían al sintetizador --- */
@@ -91,6 +91,14 @@
     return momento === null || Object.prototype.hasOwnProperty.call(MOMENTOS, momento);
   }
   function lista() { return Object.keys(MOMENTOS); }
+
+  /* el pitazo final: con la derrota el golpe en menor, con un triunfo o un
+     empate con goles el festejo, y un 0-0 no festeja: silencio de vestuario. */
+  function cierreDelPartido(golesMio, golesRival) {
+    if (golesMio < golesRival) return "derrota";
+    if (golesMio === 0 && golesRival === 0) return "silencio";
+    return "gol_festejo";
+  }
 
   /* qué tema de audio.json le toca a este momento, contando la alternancia.
      La alternancia es por FECHA (par/impar), nunca al azar: así dos fechas
@@ -205,7 +213,7 @@
 
   return {
     MOMENTOS: MOMENTOS,
-    existe: existe, lista: lista, temaDe: temaDe,
+    existe: existe, lista: lista, temaDe: temaDe, cierreDelPartido: cierreDelPartido,
     mapaCompleto: mapaCompleto, sinArchivo: sinArchivo, seguirPosesion: seguirPosesion,
     SIGUIENTES: SIGUIENTES, SIGUIENTES_CIERRE: SIGUIENTES_CIERRE, siguientes: siguientes
   };

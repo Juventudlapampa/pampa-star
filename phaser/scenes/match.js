@@ -1047,14 +1047,15 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this._musicaTrabada = true;
     const M = this.BAL.musica || {};
     const ms = M.final_ms != null ? M.final_ms : 2600;
-    if (ms > 0 && this.SFX && this.SFX.musicaTema) {
+    const cierre = window.PampaMusica.cierreDelPartido(this.st.golesMio, this.st.golesRival);
+    if (ms > 0 && this.SFX && this.SFX.musicaTema && cierre !== "silencio") {
       /* el tema de cierre: si hay uno declarado suena, si no baja el volumen */
       /* M2 · el cierre: el festejo suena una vez y después el silencio de
          vestuario. Antes pedía "final", que no existía en el mapa.
-         17/oct: si perdiste, el golpe en menor y no el acorde en mayor. */
+         17/oct: si perdiste, el golpe en menor y no el acorde en mayor.
+         4/nov: el tema lo elige logic/musica.js (cierreDelPartido). */
       this._musicaTrabada = false;
-      if (this.st.golesMio < this.st.golesRival) this.pedirMusica("derrota");
-      else this.pedirMusica("gol_festejo");
+      this.pedirMusica(cierre);
       this._musicaTrabada = true;
       this.time.delayedCall(ms, () => {
         this._musicaTrabada = false;
