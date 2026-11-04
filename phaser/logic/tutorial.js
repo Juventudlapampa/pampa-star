@@ -7,8 +7,10 @@
    GAMBETA quedaba "SIN AGUANTE" sin una palabra de por qué.
 
    Ahora cada cosa se explica UNA vez, en el momento en que pasa:
-     libre        al arrancar el primer partido: cómo se mueve, ACCIÓN y qué es
-                  cada forma del MAPA (círculo tu equipo, triángulo el rival)
+     libre        al arrancar el primer partido, solo cómo se mueve: un renglón
+     accion       la primera vez que tenés la pelota: ACCIÓN y qué hace (aviso)
+     leyenda      el primer PASE, cuando se elige en el MAPA: círculo tu
+                  equipo, triángulo el rival (aviso)
      duelo        el primer cruce con la pelota, en el título del menú
      duelo_def    el primer cruce defendiendo, en el título del menú
      sin_aguante  la primera vez que el menú tiene una jugada SIN AGUANTE
@@ -26,21 +28,25 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
-  var IDS = ["libre", "duelo", "duelo_def", "sin_aguante", "toque"];
+  var IDS = ["libre", "accion", "leyenda", "duelo", "duelo_def", "sin_aguante", "toque"];
 
   var TEXTOS = {
+    /* 4/nov, pedido de Rodri (auditoría, BRECHAS 13): eran tres renglones
+       largos antes del primer toque; al arrancar va solo cómo se mueve */
     libre: function (c) {
       var donde = c.split ? "en el MAPA de abajo" : "sobre la cancha";
-      var mover = c.tactil ? "Movés con el DEDO " + donde : "Movés con el MOUSE: clic " + donde + " (o con las flechas / WASD)";
-      var accion = "ACCIÓN abre el menú de jugadas" + (c.tactil ? "" : " (en teclado: ESPACIO)");
       /* revisión final del 23/oct: con el flujo prendido ya no se arrastra */
-      if (c.flujo) {
-        mover = "Quien lleva la pelota avanza SOLO: lo tuyo es decidir el pase, el centro o el tiro";
-        accion = c.tactil ? "El menú se abre solo; con el DEDO " + donde + " elegís por dónde va"
-          : "Con un clic " + donde + " o las flechas, por dónde va; con ESPACIO, el menú";
-      }
-      var leyenda = (c.split ? "En el MAPA" : "En la cancha") + ", el círculo es tu equipo y el triángulo, el rival";
-      return [mover, accion, leyenda].join("\n");
+      if (c.flujo) return c.tactil ? "Con el DEDO " + donde + " elegís por dónde va la pelota"
+        : "Con un clic " + donde + " o las flechas elegís por dónde va la pelota";
+      return c.tactil ? "Movés con el DEDO " + donde : "Movés con el MOUSE: clic " + donde + " (o con las flechas / WASD)";
+    },
+    accion: function (c) {
+      if (c.flujo) return "Quien lleva la pelota avanza SOLO: lo tuyo es decidir el pase, el centro o el tiro" +
+        (c.tactil ? ". El menú se abre solo" : ". Con ESPACIO abrís el menú");
+      return "ACCIÓN abre el menú de jugadas" + (c.tactil ? "" : " (en teclado: ESPACIO)");
+    },
+    leyenda: function (c) {
+      return (c.split ? "En el MAPA" : "En la cancha") + ", el círculo es tu equipo y el triángulo, el rival";
     },
     duelo: function (c) {
       return "¡" + c.rival + " te sale al cruce! Va a elegir en secreto: si adivina tu jugada, te la saca";
@@ -56,15 +62,15 @@
     toque: function () { return null; }
   };
 
-  /* qué cartel toca en este momento, o null. momento: "libre", "menu_ataque",
+  /* qué cartel toca en este momento, o null. momento: "libre", "accion",
+     "leyenda", "menu_ataque",
      "menu_defensa" o "toque". ctx: tactil, split, flujo, rival (el nombre, si hay
      cruce) y sinAguante (si el menú tiene una jugada SIN AGUANTE). */
   function cartel(momento, vistos, ctx) {
     vistos = vistos || {};
     ctx = ctx || {};
     var id = null;
-    if (momento === "libre") id = "libre";
-    else if (momento === "toque") id = "toque";
+    if (momento === "libre" || momento === "accion" || momento === "leyenda" || momento === "toque") id = momento;
     else if (momento === "menu_ataque" || momento === "menu_defensa") {
       var duelo = momento === "menu_ataque" ? "duelo" : "duelo_def";
       if (ctx.rival && !vistos[duelo]) id = duelo;

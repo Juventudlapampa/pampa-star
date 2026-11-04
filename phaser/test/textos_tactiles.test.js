@@ -100,8 +100,13 @@ function semanaDeLaFecha1(tactil) {
   /* revisión final del 23/oct, pedido de Rodri ("que fluya más en vez de
      correr con el cursor"): con el flujo, el tutorial ya no enseña a
      arrastrar; dice que avanza solo y que el DEDO elige por dónde */
-  assert(arranque.some(function (t) { return /^Quien lleva la pelota avanza SOLO/.test(t) && /con el DEDO/.test(t); }),
+  /* pedido de Rodri del 4/nov (auditoría, punto 13): la tarjeta del arranque
+     dice solo cómo moverse; "avanza SOLO" y ACCIÓN van en su aviso, con la
+     primera pelota, y la leyenda en el primer PASE */
+  assert(arranque.some(function (t) { return /^Con el DEDO en el MAPA de abajo elegís por dónde va la pelota$/.test(t); }),
     "control: se escribió el tutorial (" + arranque.filter(function (t) { return /DEDO/.test(t); }).join(" | ") + ")");
+  assert(!arranque.some(function (t) { return /avanza SOLO|círculo es tu equipo/.test(t); }),
+    "pedido de Rodri del 4/nov (auditoría, punto 13): al arrancar no se explica ACCIÓN ni la leyenda (" + arranque.filter(function (t) { return /SOLO|círculo/.test(t); }).join(" | ") + ")");
   /* la guía pegada al portador sale solo sin pantalla partida */
   var sinSplit = C.jugar(mp, { tactil: true, flags: { pantalla_partida: false } });
   assert(sinSplit.textos.indexOf("tocá la cancha para correr") >= 0 && malos(sinSplit.textos).length === 0,
@@ -114,6 +119,16 @@ function semanaDeLaFecha1(tactil) {
   var pase = P.textos.slice(n0);
   assert(pase.some(function (t) { return /tocá en el mapa a quién se la pasás/.test(t); }), "el PASE en el teléfono: \"tocá en el mapa a quién se la pasás\" (" + pase.join(" | ") + ")");
   assert(malos(pase).length === 0, "SÍNTOMA: el PASE se explica con teclas: " + malos(pase).join(" | "));
+  /* pedido de Rodri del 4/nov (auditoría, punto 13): la leyenda, que antes
+     iba en la tarjeta del arranque, sale en el primer PASE */
+  assert(pase.indexOf("En el MAPA, el círculo es tu equipo y el triángulo, el rival") >= 0,
+    "pedido de Rodri del 4/nov: el primer PASE dice la leyenda del MAPA (" + pase.join(" | ") + ")");
+  /* y ACCIÓN, con la primera pelota (en el juego lo dispara el update) */
+  var n2 = P.textos.length;
+  s.avisoTutorial("accion");
+  var acc = P.textos.slice(n2);
+  assert(acc.some(function (t) { return /^Quien lleva la pelota avanza SOLO/.test(t) && /El menú se abre solo/.test(t); }) && malos(acc).length === 0,
+    "pedido de Rodri del 4/nov: con la primera pelota, el aviso de ACCIÓN, sin teclas en el teléfono (" + acc.join(" | ") + ")");
   /* la corrida del jugadón y sus botones */
   var n1 = P.textos.length, st = s.st;
   var ri = st.rivales.findIndex(function (r) { return r.pos !== "ARQ"; });
@@ -127,12 +142,14 @@ function semanaDeLaFecha1(tactil) {
     "control: la corrida escribió su ayuda y su botón (" + jug.join(" | ") + ")");
   assert(malos(jug).length === 0, "SÍNTOMA: la corrida del jugadón habla de teclas: " + malos(jug).join(" | "));
   /* con teclado: las ayudas siguen */
+  /* el teléfono ya vio sus avisos: la PC arranca como un aparato nuevo */
+  delete C.ls.pampa_tutorial;
   var K = C.jugar(mp, { tactil: false });
   assert(K.textos.some(function (t) { return /flechas/.test(t); }) && K.textos.some(function (t) { return /ESPACIO/.test(t); }),
     "con teclado el tutorial sigue diciendo las flechas y el ESPACIO");
   /* 20/oct, Rodri: en la PC el primer paso decía "con el DEDO" */
   /* revisión final del 23/oct: con el flujo, el clic elige por dónde va */
-  assert(K.textos.some(function (t) { return /^Quien lleva la pelota avanza SOLO/.test(t) && /Con un clic/.test(t); }) && !K.textos.some(function (t) { return /DEDO/.test(t); }),
+  assert(K.textos.some(function (t) { return /^Con un clic en el MAPA de abajo o las flechas/.test(t); }) && !K.textos.some(function (t) { return /DEDO/.test(t); }),
     "en la PC el primer paso habla del mouse, no del dedo");
   /* revisión del 20/oct: con pantalla partida (la vista por defecto) un clic
      en la cancha de arriba no mueve, solo el MAPA (apuntar). El tutorial lo
@@ -140,22 +157,29 @@ function semanaDeLaFecha1(tactil) {
      tarjeta es una sola: lo que se fijaba del viejo paso 3 (el PASE con
      "clic" en la PC y "tocá" en el teléfono) lo dice ahora el menú del PASE */
   /* revisión final del 23/oct (pedido de Rodri, que fluya): la tarjeta
-     empieza por "avanza SOLO" y el segundo renglón dice por dónde se elige */
-  var tarjeta = function (J) { return J.textos.filter(function (t) { return /^Quien lleva la pelota avanza SOLO/.test(t); })[0] || ""; };
-  assert(K.s._split && tarjeta(K).split("\n")[1] === "Con un clic en el MAPA de abajo o las flechas, por dónde va; con ESPACIO, el menú" &&
+     dice por dónde se elige, sin enseñar a arrastrar */
+  /* pedido de Rodri del 4/nov (auditoría, punto 13): la tarjeta es un solo
+     renglón, cómo moverse; el ESPACIO va en el aviso de ACCIÓN y la leyenda
+     en el primer PASE (antes los tres iban juntos acá) */
+  var tarjeta = function (J) { return J.textos.filter(function (t) { return /elegís por dónde va la pelota$/.test(t); })[0] || ""; };
+  assert(K.s._split && tarjeta(K) === "Con un clic en el MAPA de abajo o las flechas elegís por dónde va la pelota" &&
     !K.textos.some(function (t) { return /clic sobre la cancha/.test(t); }),
-    "en la PC con pantalla partida, el paso 1 manda al MAPA de abajo, no a la cancha");
+    "en la PC con pantalla partida, el paso 1 manda al MAPA de abajo, no a la cancha (" + tarjeta(K) + ")");
   assert(K.textos.indexOf("clic o ENTER para seguir ▸") >= 0 && K.textos.indexOf("tocá para seguir ▸") < 0, "en la PC el tutorial dice \"clic o ENTER para seguir\"");
-  assert(!/[Tt]ocá/.test(tarjeta(K)) && /ESPACIO/.test(tarjeta(K)) && /círculo es tu equipo y el triángulo, el rival/.test(tarjeta(K)),
-    "en la PC la tarjeta no dice \"tocá\", nombra el ESPACIO y la leyenda del MAPA (" + tarjeta(K) + ")");
-  assert(tarjeta(P).split("\n")[1] === "El menú se abre solo; con el DEDO en el MAPA de abajo elegís por dónde va" && P.textos.indexOf("tocá para seguir ▸") >= 0,
-    "en el teléfono con pantalla partida, la tarjeta manda el DEDO al MAPA de abajo");
-  assert(/En el MAPA, el círculo es tu equipo y el triángulo, el rival/.test(tarjeta(P)) && !/ESPACIO|WASD|ENTER/.test(tarjeta(P)),
-    "en el teléfono la tarjeta dice la leyenda del MAPA y ninguna tecla (" + tarjeta(P) + ")");
+  assert(!/[Tt]ocá/.test(tarjeta(K)) && !/ESPACIO|círculo/.test(tarjeta(K)),
+    "pedido de Rodri del 4/nov: en la PC la tarjeta no dice \"tocá\" y deja el ESPACIO y la leyenda para su momento (" + tarjeta(K) + ")");
+  assert(tarjeta(P) === "Con el DEDO en el MAPA de abajo elegís por dónde va la pelota" && P.textos.indexOf("tocá para seguir ▸") >= 0,
+    "pedido de Rodri del 4/nov: en el teléfono con pantalla partida, la tarjeta es un renglón que manda el DEDO al MAPA de abajo (" + tarjeta(P) + ")");
+  assert(!/ESPACIO|WASD|ENTER/.test(tarjeta(P)), "en el teléfono la tarjeta no nombra teclas (" + tarjeta(P) + ")");
   var k0 = K.textos.length;
   K.s.limpiarMenu(); K.s.estado = "LIBRE"; K.s.iniciarPaseDirigido(null, true);
   var paseK = K.textos.slice(k0);
   assert(paseK.some(function (t) { return /ENTER/.test(t); }) && !paseK.some(function (t) { return /[Tt]ocá /.test(t); }), "y el PASE, las teclas, sin \"tocá\" (" + paseK.join(" | ") + ")");
+  assert(paseK.indexOf("En el MAPA, el círculo es tu equipo y el triángulo, el rival") >= 0, "pedido de Rodri del 4/nov: en la PC el primer PASE también dice la leyenda");
+  var k1 = K.textos.length;
+  K.s.avisoTutorial("accion");
+  assert(K.textos.slice(k1).some(function (t) { return /avanza SOLO/.test(t) && /Con ESPACIO abrís el menú/.test(t); }),
+    "pedido de Rodri del 4/nov: en la PC el aviso de ACCIÓN nombra el ESPACIO (" + K.textos.slice(k1).join(" | ") + ")");
   console.log("[2] el partido en el teléfono: guía, tutorial, PASE y jugadón sin teclas · con teclado siguen");
 })();
 

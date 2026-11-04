@@ -326,6 +326,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this._animIdle = null; this._corriendoDesde = 0; this._botePelota = 0;
     this._hin = null;
     this._hintEspacio = null;
+    this._tutAccion = true;   /* el aviso de ACCIÓN espera la primera pelota (update) */
     this._uiTocado = 0;
     /* TANDA 1.0 (L04) · LA PAUSA. Banderas y referencias del partido: la
        pausa pedida en la fecha 1 no puede abrirse sola en la fecha 2, y el
@@ -2634,9 +2635,16 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
   /* el cartel que toca en un menú o en EL TOQUE; mostrarlo es haberlo visto */
   cartelTutorial(momento, ctx) {
     if (!window.PampaTutorial) return null;
-    const c = window.PampaTutorial.cartel(momento, this.tutorialVistos(), Object.assign({ tactil: this.sys.game.device.input.touch, split: this._split }, ctx));
+    const c = window.PampaTutorial.cartel(momento, this.tutorialVistos(), Object.assign({ tactil: this.sys.game.device.input.touch, split: this._split, flujo: !!(window.PampaFlujo && window.PampaFlujo.activo(this.st)) }, ctx));
     if (c) this.marcarTutorial(c.id);
     return c;
+  }
+  /* 4/nov, pedido de Rodri (auditoría, BRECHAS 13): lo que no hace falta al
+     arrancar sale después, cuando aparece, en la columna de avisos y sin
+     frenar el juego. Se queda balance.tutorial.aviso_hold_ms */
+  avisoTutorial(momento) {
+    const c = this.cartelTutorial(momento);
+    if (c) this.avisar(c.texto, { clave: "tutorial", toque: true, hold: this.BAL.tutorial.aviso_hold_ms });
   }
   tutorialSiHaceFalta() {
     if (!this.FLAGS.e3_menus || !window.PampaTutorial) return;
@@ -2648,7 +2656,8 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     const c = window.PampaTutorial.cartel("libre", this.tutorialVistos(), { tactil, split: this._split, flujo });
     if (!c) return;
     const mapa = this._vista4 && !this._split ? null : { x: this.radar.x + this.radar.w / 2, y: this.radar.y + this.radar.h / 2, w: this.radar.w + 24, h: this.radar.h + 24 };
-    const ANILLOS = [mapa, { x: 838, y: 456, w: 210, h: 90 }];   /* R1: el botón de ACCIÓN está en 838 */
+    /* el botón de ACCIÓN ya no se señala acá: lo explica su aviso */
+    const ANILLOS = [mapa];
     this.estado = "TUTORIAL";
     this.st.modo = "congelado";
     const velo = this.add.rectangle(480, 270, 960, 540, 0x06120b, 0.55).setInteractive();
@@ -6089,6 +6098,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this.estado = "PASE";
     this.apartarTicker();   // L04b: la ayuda del pase va en la franja del ticker
     this._receptores = rs; this._recSel = 0;
+    this.avisoTutorial("leyenda");
     /* V7-1: el destino del pase se toca EN EL MAPA; sin split, sobre la cancha */
     const hx = this._split ? this.radar.x + this.radar.w / 2 : (this._vista4 ? 480 : this.radar.x + this.radar.w / 2);
     const hy = this._split ? this.radar.y - 14 : (this._vista4 ? 528 : this.radar.y - 26);
@@ -7256,6 +7266,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
        atrás del teléfono durante una escena, un menú o la Definición) entra
        acá: en el primer cuadro de LIBRE, antes de que corra un solo latido. */
     if (this._pausaPedida) { this.abrirPausa(); return; }
+    if (this._tutAccion && st.posesion === "mia") { this._tutAccion = false; this.avisoTutorial("accion"); }
 
     /* input de movimiento: con pelota movés al portador; SIN pelota movés a tu
        MARCADOR (lo leés en el radar por su anillo — perseguir drena aguante, §7) */
@@ -7507,7 +7518,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
            sin receptores son tres llamadas con el mismo texto) */
         return;
       }
-      const reg = { txt, clave, toque: !!op.toque, t: this.time.now };
+      const reg = { txt, clave, toque: !!op.toque, hold: op.hold, t: this.time.now };
       if (reg.toque) this._avisosCola.unshift(reg); else this._avisosCola.push(reg);
       /* tope de la cola: se cae el más viejo que NO contesta a un toque */
       while (this._avisosCola.length > A.colaMax) {
@@ -7553,7 +7564,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       wordWrap: { width: A.ancho }
     }).setOrigin(0, 1);
     this.hudLayer.add(t);
-    const reg = { txt, clave: (item && item.clave) || null, obj: t };
+    const reg = { txt, clave: (item && item.clave) || null, hold: item && item.hold, obj: t };
     this._avisos.push(reg);
     this.acomodarAvisos();
     this.programarFadeAviso(reg);
@@ -7561,7 +7572,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
   programarFadeAviso(reg) {
     const A = this.cfgAvisos(), t = reg.obj;
     this.tweens.add({
-      targets: t, alpha: 0, delay: A.hold, duration: A.fade,
+      targets: t, alpha: 0, delay: reg.hold || A.hold, duration: A.fade,
       onComplete: () => {
         const i = this._avisos ? this._avisos.indexOf(reg) : -1;
         if (i >= 0) this._avisos.splice(i, 1);
