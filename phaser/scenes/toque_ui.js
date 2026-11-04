@@ -122,6 +122,11 @@
       if (tactil) {
         tq.boton = this.jugadonBoton(W - 120, H - 34, 200, "¡PEGALE!", 0xffd84d, function () { self.toquePegar(); });
         var queHace = this.add.text(W - 120, H - 67, otro ? "le pega cuando llega" : "le pegás cuando llega", { fontFamily: window.PF.texto, fontSize: "14px", color: "#f6efdc", stroke: "#0a1f13", strokeThickness: 4 }).setOrigin(0.5, 1);
+        /* revisión jugando del 4/nov: con el Profe la pelota espera quieta y,
+           desde el CENTRO DE ESTE LADO, tapaba este renglón. Si la pelota de
+           la espera (34 px por su profundidad) lo pisa, el renglón sube arriba de ella */
+        var b0 = T.bolaEn(e, 0), p0 = this.toqueAPantalla(b0.x, b0.z, b0.h), r0 = 17 * p0.s, cq = queHace.getBounds();
+        if (p0.x + r0 > cq.left && p0.x - r0 < cq.right && p0.y + r0 > cq.top && p0.y - r0 < cq.bottom) queHace.setY(p0.y - r0 - 4);
         this.cineContent.add(queHace);
         tq.abajo.push(queHace);
         tq.zonaBoton = Phaser.Geom.Rectangle.Union(tq.boton.getBounds(), queHace.getBounds());

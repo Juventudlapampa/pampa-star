@@ -127,5 +127,69 @@ assert(visto.save.profeToque === true && visto.reparado.length === viejo.reparad
 const raro = SM.sanear(Object.assign({}, carrera, { profeToque: "sí" }), ids, {});
 assert(raro.save.profeToque === true && raro.reparado.indexOf("el Profe en EL TOQUE") >= 0, "una marca sin forma se repara");
 
+/* ---------- [4] en el teléfono la pelota de la espera no pisa "le pegás cuando llega" ----------
+   Revisión jugando del 4/nov: con el Profe la pelota espera quieta pre_s y,
+   cuando viene del CENTRO DE ESTE LADO, quedaba encima del renglón de
+   ¡PEGALE!. Medido con la letra que pone el teléfono (tamTexto) y la pelota
+   de 34 px por la escala de su profundidad, en los dos teléfonos de la
+   auditoría y con cada origen del sorteo */
+const MET = require("./_metricas.js");
+const PIEL = require(path.join(RAIZ, "logic", "piel.js"));
+function toqueEnElTelefono(f, minuto) {
+  const E = escena({ master: true, tactil: true }), s = E.s, W = E.W;
+  W.PF = { texto: BAL.tipografia.texto, display: BAL.tipografia.display };
+  W.Phaser.Geom.Rectangle.Union = function (a, b) {
+    const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y);
+    return { x: x, y: y, width: Math.max(a.right, b.right) - x, height: Math.max(a.bottom, b.bottom) - y };
+  };
+  W.Phaser.Geom.Rectangle.Overlaps = function () { return false; };
+  const crearTexto = s.add.text;
+  s.add.text = function (x, y, t, st) {
+    const o = crearTexto(x, y, t, st), px = PIEL.tamTexto(parseInt(st.fontSize, 10), f, BAL.legibilidad.telefono);
+    o.width = Math.ceil(MET.ancho(o.text.split("\n")[0], { fuente: "texto", px: px }) + o.text.length * BAL.tipografia.letras);
+    o.height = Math.round(px * 1.25) * o.text.split("\n").length;
+    return o;
+  };
+  const imagen = function (x, y) {
+    const o = s.add.rectangle(x, y, 0, 0); o.type = "Image";
+    o.setFlipX = o.setAngle = o.setTexture = o.setDisplaySize = function () { return o; };
+    return o;
+  };
+  s.add.image = imagen;
+  s.add.ellipse = function (x, y) { return s.add.rectangle(x, y, 0, 0); };
+  const graficos = s.add.graphics;
+  s.add.graphics = function () { const g = graficos(); g.fillEllipse = g.strokeEllipse = g.lineBetween = function () { return g; }; return g; };
+  s.cineContent = s.add.container();
+  s.cineContent.bringToTop = s.cineContent.moveTo = function () { };
+  s.cineBG = { clear: function () { } };
+  s.textures = { exists: function () { return false; } };
+  s.jugadonAbrir = function () { };
+  s.toqueFondo = function () { return imagen(0, 0); };
+  s.poseDePlano = function () { return "pose"; };
+  s.texPelota = function () { return { key: "pelota", esc: 1 }; };
+  s.jugadonBoton = function (x, y, w) { return s.add.rectangle(x, y, w, 54); };
+  s.st.mios = [{ esVos: true, nombre: "Rodri", stats: { tiro: 60, aereo: 60, velocidad: 60 }, aguante: BAL.aguante.max, pie: "der" }];
+  s.st.ctrl = 0; s.st.minuto = minuto;
+  s.entrarToque(function () { });
+  return s._tq;
+}
+(function () {
+  const vistos = {};
+  [[812, 375], [740, 360]].forEach(function (p) {
+    const f = PIEL.factorTexto(Math.min(p[0] / 960, p[1] / 540), BAL.legibilidad.telefono);
+    for (let m = 1; m <= 60; m++) {
+      const tq = toqueEnElTelefono(f, m + 0.37);
+      assert(tq.e.amable && tq.pre === G.pre_s, "el toque de la prueba es el guiado por el Profe");
+      const queHace = tq.abajo[1], r = 17 * tq.bola.scale, c = queHace.getBounds();
+      vistos[tq.e.origen.n] = 1;
+      const pisa = tq.bola.x + r > c.left && tq.bola.x - r < c.right && tq.bola.y + r > c.top && tq.bola.y - r < c.bottom;
+      assert(!pisa, "SÍNTOMA: en " + p.join("x") + " la pelota quieta del " + tq.e.origen.n + " pisa \"" + queHace.text + "\" (pelota " +
+        Math.round(tq.bola.x) + "," + Math.round(tq.bola.y) + " r " + r.toFixed(1) + ", renglón " + Math.round(c.left) + "-" + Math.round(c.right) + " x " + Math.round(c.top) + "-" + Math.round(c.bottom) + ")");
+    }
+  });
+  assert(Object.keys(vistos).length === C.origenes.length, "la prueba pasa por todos los orígenes (" + Object.keys(vistos).join(", ") + ")");
+  console.log("[4] en 812x375 y 740x360 la pelota de la espera no pisa el renglón de ¡PEGALE!");
+})();
+
 console.log(ok + " ok, " + mal + " mal");
 process.exit(mal ? 1 : 0);
