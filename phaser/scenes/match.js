@@ -220,6 +220,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this._jg = null; this._jgLogica = null;                  // V8 §3: la plataforma muere con la escena
     this._def = null;                                        // V6 §4: LA DEFINICIÓN muere con la escena
     this._cartas = null;                                     // D1: las cartas arrancan todas listas cada partido
+    this._carasPlantel = null;                               // punto 9: las caras del plantel se arman cada partido
     this.panelLayer = this.panelJug = this.panelPasto = this.panelTribuna = null;   // V7-1: el panel muere con la escena
     this.panelSil = null; this._panelPrev = null;
     /* ══════════════════════════════════════════════════════════════════
@@ -2456,6 +2457,23 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     let idx = (esMioElegido
       ? look.cara
       : (A.caraDelRoster ? A.caraDelRoster(j.nombre, esRival) : A.hashSemilla((j.nombre || "x") + (esRival ? "|r" : "|m")))) % CM.caras.length;
+    /* 4/nov, punto 9: en tu equipo nadie repite cara ni lleva la tuya
+       (logic/avatar.js, carasDelPlantel); se arma una vez por partido */
+    let tPeloPlantel = 0;
+    const companero = !esRival && !esMioElegido && this.st && this.st.mios.indexOf(j) >= 0;
+    if (companero) {
+      if (!this._carasPlantel) {
+        const fijos = this.st.mios.filter(m => m.esVos || m.esAmigo).map(m => {
+          const l = A.validarLook(m.look || {}), c = l.cara % CM.caras.length;
+          return { cara: c, tPelo: A.tintePeloValido(CM.caras[c], l.tPelo) ? l.tPelo : 0 };
+        });
+        const otros = this.st.mios.filter(m => !m.esVos && !m.esAmigo);
+        const asignadas = A.carasDelPlantel(CM.caras, otros.map(m => m.nombre), fijos);
+        this._carasPlantel = new Map(otros.map((m, q) => [m, asignadas[q]]));
+      }
+      const a = this._carasPlantel.get(j);
+      idx = a.cara; tPeloPlantel = a.tPelo;
+    }
     /* revisión final del 23/oct: en el cruce el rival tenía tu misma cara
        espejada. Si le toca la tuya, pasa a la siguiente en rotación */
     const vos = esRival && this.st ? this.st.mios.find(m => m.esVos) : null;
@@ -2472,7 +2490,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
        El RIVAL siempre lleva la camiseta teñida a naranja (identidad de bando). */
     const peloOk = A.tintePeloValido(cara, look.tPelo);
     const tPiel = esMioElegido ? look.tPiel : 0;
-    const tPelo = esMioElegido && peloOk ? look.tPelo : 0;
+    const tPelo = esMioElegido && peloOk ? look.tPelo : tPeloPlantel;
     const tCam = esMioElegido ? look.tCam : 0;
     const base = "cara_" + cara.id;
     if (!tPiel && !tPelo && !tCam && !esRival) return { base: base, clave: base, mapa: null };   // Original puro

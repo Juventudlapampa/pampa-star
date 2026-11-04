@@ -145,6 +145,40 @@
   function caraDelRoster(nombre, esRival) {
     return caraEnRotacion(hashSemilla((nombre || "x") + (esRival ? "|r" : "|m")) % MANIFEST.caras);
   }
+  /* auditoría del 4/nov, punto 9: el 4 tenía la misma cara que el 10. Las
+     caras de tu equipo dentro del plantel: cada nombre arranca en la suya
+     (caraDelRoster) y se corre solo si choca con una ocupada (vos, amigos u
+     otro del plantel que la tomó antes). Primero a otra ilustración en rotación, la menos
+     usada; si no alcanzan, la misma con otro color de pelo de los que la
+     cara admite. Determinista: los nombres se resuelven en orden alfabético,
+     así el orden del plantel no cambia nada. caras = caras_manifest.caras;
+     ocupadas = [{cara, tPelo}]. Devuelve [{cara, tPelo}] alineado a nombres. */
+  function carasDelPlantel(caras, nombres, ocupadas) {
+    var usadas = {}, porCara = {};
+    var marcar = function (o) { usadas[o.cara + "_" + o.tPelo] = true; porCara[o.cara] = (porCara[o.cara] || 0) + 1; };
+    (ocupadas || []).forEach(marcar);
+    var opciones = [];
+    caras.forEach(function (def, i) {
+      if (def.en_rotacion === false) return;
+      for (var t = 0; t <= CATALOGO.colores_pelo.length; t++) if (tintePeloValido(def, t)) opciones.push({ cara: i, tPelo: t });
+    });
+    var out = {}, orden = nombres.slice().sort();
+    orden.forEach(function (n) {
+      var propia = { cara: caraDelRoster(n, false) % caras.length, tPelo: 0 };
+      if (caras[propia.cara].en_rotacion !== false && !porCara[propia.cara]) { out[n] = propia; marcar(propia); }
+    });
+    orden.forEach(function (n) {
+      if (out[n]) return;
+      var libres = opciones.filter(function (o) { return !usadas[o.cara + "_" + o.tPelo]; });
+      libres.sort(function (a, b) {
+        return ((a.tPelo > 0) - (b.tPelo > 0)) || ((porCara[a.cara] || 0) - (porCara[b.cara] || 0)) ||
+          (hashSemilla(n + "|" + a.cara + "_" + a.tPelo) - hashSemilla(n + "|" + b.cara + "_" + b.tPelo));
+      });
+      out[n] = libres[0];
+      marcar(libres[0]);
+    });
+    return nombres.map(function (n) { return out[n]; });
+  }
   /* el stepper CARA del editor: un paso (d = -1 / +1) salteando las apagadas,
      como el de color de pelo saltea los tintes que una cara no admite */
   function ciclarCara(actual, d) {
@@ -395,7 +429,7 @@
     lookParaBloques: lookParaBloques, masCercano: masCercano,
     setCatalogoManifest: setCatalogoManifest, MANIFEST: MANIFEST,
     configDeCaras: configDeCaras, caraEnRotacion: caraEnRotacion,
-    caraDelRoster: caraDelRoster, ciclarCara: ciclarCara, lookDeVos: lookDeVos,
+    caraDelRoster: caraDelRoster, carasDelPlantel: carasDelPlantel, ciclarCara: ciclarCara, lookDeVos: lookDeVos,
     RAMPAS: RAMPAS, ZONAS: ZONAS, lutDeZona: lutDeZona, zonaDeMascara: zonaDeMascara,
     tenirZonas: tenirZonas, tintePeloValido: tintePeloValido
   };
