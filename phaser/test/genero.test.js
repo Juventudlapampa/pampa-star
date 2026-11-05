@@ -127,7 +127,9 @@ assert(JSON.stringify(SM.GENEROS) === JSON.stringify(G.GENEROS), "save_master va
   assert(BAL.flags.elegir_genero === true, "la perilla balance.flags.elegir_genero está prendida");
   assert(/\{ k: "genero", n: "JUGÁS COMO" \}/.test(ED), "la pinta tiene la fila JUGÁS COMO");
   assert(ED.indexOf("Las ilustraciones de jugadora están en camino. Por ahora el partido usa las de siempre.") >= 0 &&
-    /txtAvisoGenero\.setVisible\(this\.genero === "jugadora"\)/.test(ED), "con JUGADORA, la pinta avisa que las ilustraciones están en camino");
+    /* 4/nov noche: el aviso se apaga solo cuando están todas las variantes
+       (antes pedía setVisible con jugadora sin más; genero_arte.test.js [3]) */
+    /txtAvisoGenero\.setVisible\(this\.genero === "jugadora" && window\.PampaGenero\.faltanVariantes\(/.test(ED), "con JUGADORA, la pinta avisa que las ilustraciones están en camino mientras falte alguna");
   assert(/fontSize: "13px", color: "#ffd84d"[^\n]*txtAvisoGenero|txtAvisoGenero = this\.add\.text\([^\n]*fontSize: "13px"/.test(ED), "el aviso va a 13 px");
   assert(/genero: this\.genero \}/.test(ED) && /registry\.set\("generoElegido", this\.genero\)/.test(ED), "la pinta lo guarda con los avatares y lo pasa a la carrera");
   assert(/genero: window\.PampaGenero\.generoDe\(this\._generoDeLaCarrera\)/.test(MA), "la carrera nueva guarda el género elegido");

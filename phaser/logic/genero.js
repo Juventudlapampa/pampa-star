@@ -73,9 +73,55 @@
       c.hecho = resolverTodo(c.crudo, g);
       reg.set(k, c.hecho);
     });
+    Object.keys(ARTE).forEach(function (k) {
+      var actual = reg.get(k);
+      if (actual == null) return;
+      var c = crudos[k];
+      if (!c || c.hecho !== actual) c = crudos[k] = { crudo: actual, hecho: null };
+      c.hecho = conVariantes(c.crudo, ARTE[k], g);
+      reg.set(k, c.hecho);
+    });
     reg.set("generoCrudos", crudos);
     reg.set("genero", g);
     return g;
+  }
+
+  /* LAS ILUSTRACIONES DE JUGADORA (P11, prioridad 0b). Una pose de
+     data/poses_manifest.json o una cara de data/caras_manifest.json declara
+     su variante con "jugadora": "pose_remate_jugadora.webp" (misma carpeta).
+     Con jugadora, la copia del manifiesto que queda en el registry lleva ese
+     archivo en "archivo", y todo lo que arma rutas desde el registry (el
+     preload de cada escena, logic/carga.js) pide la variante sin saberlo.
+     Sin variante declarada, o con jugador, queda el manifiesto original: el
+     mismo objeto, el juego idéntico. ARTE: clave del registry -> dónde están
+     las entradas (poses.poses es un objeto por id, caras.caras una lista) */
+  var ARTE = { poses: "poses", caras: "caras" };
+  function conVariantes(man, campo, genero) {
+    var E = man && man[campo];
+    if (generoDe(genero) !== "jugadora" || !E) return man;
+    var ids = Object.keys(E).filter(function (id) { return E[id] && E[id].jugadora; });
+    if (!ids.length) return man;
+    var copia = Array.isArray(E) ? E.slice() : Object.assign({}, E);
+    ids.forEach(function (id) { copia[id] = Object.assign({}, E[id], { archivo: E[id].jugadora }); });
+    var out = Object.assign({}, man);
+    out[campo] = copia;
+    return out;
+  }
+
+  /* las ilustraciones de VOS que el juego usa y todavía no tienen su
+     variante: las poses del protagonista que se cargan (quien "heroe",
+     cargar no false) y las caras en rotación. Mientras haya alguna, la pinta
+     dice que están en camino. */
+  function faltanVariantes(poses, caras) {
+    var P = (poses && poses.poses) || {}, falta = [];
+    Object.keys(P).forEach(function (id) {
+      var p = P[id];
+      if (p && p.quien === "heroe" && p.cargar !== false && !p.jugadora) falta.push("pose " + id);
+    });
+    ((caras && caras.caras) || []).forEach(function (c) {
+      if (c && c.en_rotacion !== false && !c.jugadora) falta.push("cara " + c.id);
+    });
+    return falta;
   }
 
   /* las frases del origen guardadas en la carrera, otra vez desde lo que
@@ -99,6 +145,7 @@
     GENEROS: GENEROS, POR_DEFECTO: POR_DEFECTO, NOMBRES: NOMBRES, CLAVES: CLAVES,
     valido: valido, generoDe: generoDe, resolver: resolver, resolverTodo: resolverTodo,
     tieneMarcadores: tieneMarcadores, aplicarAlRegistro: aplicarAlRegistro,
-    rearmarFrasesDelOrigen: rearmarFrasesDelOrigen
+    rearmarFrasesDelOrigen: rearmarFrasesDelOrigen,
+    conVariantes: conVariantes, faltanVariantes: faltanVariantes
   };
 });

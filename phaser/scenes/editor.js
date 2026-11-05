@@ -104,8 +104,9 @@ window.PampaEditor = class PampaEditor extends Phaser.Scene {
     this.imgCara = this.add.image(250, 240, "__WHITE").setScale(1.5);
     this.imgCancha = null;
     this.txtLabel = this.add.text(210, 372, "", { fontFamily: window.PF.texto, fontSize: "13px", color: "#cfe9d4", align: "center", wordWrap: { width: 320 }, backgroundColor: "#0a1f13e6", padding: { x: 10, y: 6 } }).setOrigin(0.5);
-    /* las poses de jugadora todavía no están dibujadas: con JUGADORA se dice,
-       así nadie ve una jugadora con las poses de varón sin aviso */
+    /* mientras falte alguna ilustración de jugadora (logic/genero.js,
+       faltanVariantes), con JUGADORA se dice, así nadie ve una jugadora con
+       las poses de varón sin aviso; cuando estén todas, se apaga solo */
     this.txtAvisoGenero = this.add.text(210, 404, "Las ilustraciones de jugadora están en camino. Por ahora el partido usa las de siempre.", { fontFamily: window.PF.texto, fontSize: "13px", color: "#ffd84d", align: "center", wordWrap: { width: 340 }, backgroundColor: "#0a1f13e6", padding: { x: 10, y: 6 } }).setOrigin(0.5, 0).setVisible(false);
 
     /* ---- steppers (derecha) ----
@@ -436,7 +437,7 @@ window.PampaEditor = class PampaEditor extends Phaser.Scene {
     });
     /* solo las filas del set ACTIVO (v2 = cara + tintes con "Original") */
     if (this.filas.genero) this.filas.genero.setText(window.PampaGenero.NOMBRES[this.genero]);
-    this.txtAvisoGenero.setVisible(this.genero === "jugadora");
+    this.txtAvisoGenero.setVisible(this.genero === "jugadora" && window.PampaGenero.faltanVariantes(this.game.registry.get("poses"), this.CM).length > 0);
     if (this.filas.cara) this.filas.cara.setText(this.CM.caras[l.cara % this.CM.caras.length].n);
     if (this.filas.piel) this.filas.piel.setText(this._v2 ? nTin(l.tPiel, CAT.pieles) : r.piel.n);
     if (this.filas.corte) this.filas.corte.setText(r.corte.n);
