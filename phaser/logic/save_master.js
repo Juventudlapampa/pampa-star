@@ -415,7 +415,11 @@
       if (rt && rt.roto) return resultado(null, true, rt.roto);
       if (rt && !rehacer(division, rt.rehacer)) return resultado(null, true, rt.motivo);
     }
-    if (s.club !== t.miClub) { s.club = t.miClub; reparado.push("nombre de tu club"); }
+    /* 5/nov, cuarta auditoría: desde el fichaje (logic/capitulos.js) la tabla te
+       nombra con el club grande o la selección y tu club de la localidad sigue
+       en s.club; no es un save roto */
+    var fichado = esObjeto(s.fichaje) && (t.miClub === s.fichaje.grande || t.miClub === s.fichaje.seleccion);
+    if (!fichado && s.club !== t.miClub) { s.club = t.miClub; reparado.push("nombre de tu club"); }
 
     if (!sePuedeJugar(s, ids)) return resultado(null, true, "la temporada guardada no se puede jugar");
     return resultado(s, false);

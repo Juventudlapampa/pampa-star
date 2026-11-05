@@ -40,7 +40,8 @@
         titulos: F().titulosTexto((this.save.titulos || []).length),
         defendidos: def, defendidos_texto: def === 1 ? "1 título defendido" : def + " títulos defendidos",
         div: d.n, div_de: d.de, div_en: d.en, div_a: d.a,
-        prox: p.n, prox_de: p.de, prox_en: p.en, prox_a: p.a
+        prox: p.n, prox_de: p.de, prox_en: p.en, prox_a: p.a,
+        grande: ((this.game.registry.get("final") || {}).historia || {}).grande || ""
       };
     },
 
@@ -66,6 +67,10 @@
       var self = this, Fi = F();
       var fin = this.game.registry.get("final");
       var tipo = Fi.ceremoniaDe(v), C = fin.ceremonias[tipo];
+      /* 5/nov, cuarta auditoría: el título del Regional cobra la promesa del
+         capítulo de la prueba y el del Nacional no sube tu equipo al Mundial */
+      var propia = tipo === "titulo" && fin.historia && fin.historia.ceremonia && fin.historia.ceremonia[this.save.temporada.division];
+      if (propia) C = Object.assign({}, C, { bajada: propia.bajada, dice: propia.dice });
       var man = this.game.registry.get("poses") || {};
       var base = man.base || "assets/poses/";
       var faltan = 0;

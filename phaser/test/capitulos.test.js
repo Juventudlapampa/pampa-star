@@ -92,6 +92,24 @@ assert(CAP.vuelta.radio.sin_gol.map(x => C.poner(x, vlocal, CAP)).indexOf(radio(
 assert(CAP.vuelta.radio.gol.map(x => C.poner(x, vlocal, CAP)).indexOf(radio(1)) >= 0, "un gol tuyo");
 assert(radio(3).indexOf("3 goles") >= 0 && radio(3).indexOf("{") < 0, "varios goles, con el número");
 
+/* 5/nov, cuarta auditoría: al recargar, el save fichado conserva tu club de la localidad */
+const SM = require("../logic/save_master.js");
+const ids = Ma.DIVISIONES.map(x => x.id);
+const fichado = { v: SM.VERSION, club, pueblo: "Winifreda", division: "nacional", temporadaN: 4, titulos: [], fichaje: { grande: CAP.grande },
+  temporada: crear("nacional", CAP.grande) };
+const rf = SM.sanear(JSON.stringify(fichado), ids, { rivalesDe: d => DIV.divisiones[d].rivales });
+assert(rf.save && rf.save.club === club && rf.save.temporada.miClub === CAP.grande, "recargar no cambia tu club por el club grande (" + (rf.save && rf.save.club) + ")");
+
+/* 5/nov: las ceremonias de título del Regional y del Nacional dicen la historia */
+const FINj = json("data/final.json");
+["regional", "nacional"].forEach(dv => {
+  const c = CAP.ceremonia[dv];
+  assert(c && c.bajada && c.dice.length >= 1, "ceremonia propia de " + dv);
+  [c.bajada].concat(c.dice).forEach(x => assert(!/{(?!club}|pueblo}|grande})/.test(x), "marcador desconocido en " + dv + ": " + x));
+});
+assert(/{grande}/.test(CAP.ceremonia.regional.bajada) && /SELECCIÓN/.test(CAP.ceremonia.nacional.bajada), "el Regional cobra la promesa y el Nacional convoca");
+assert(!!FINj.ceremonias.titulo, "control: la ceremonia de título general sigue");
+
 /* una stat que no existe es un error claro, no se suma en silencio */
 let tiro = false;
 try { C.elegir({ division: "x" }, { capitulos: { x: { opciones: [{ efecto: { magia: 1 } }] } } }, 0); } catch (e) { tiro = /magia/.test(e.message); }
