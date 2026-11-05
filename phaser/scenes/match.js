@@ -7375,7 +7375,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     if (this.FLAGS.pulso !== false) {
       const PU = this.BAL.pulso || {};
       this._pulsoAcum = (this._pulsoAcum || 0) + delta;
-      const latido = PU.latido_ms || 380;
+      const latido = PU.latido_juego_ms;
       evs = [];
       if (this._pulsoAcum >= latido) {
         this._pulsoAcum -= latido;

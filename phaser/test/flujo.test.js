@@ -182,7 +182,7 @@ function partidoNuevo(bal, rng) {
 }
 
 /* ---------- 4) LA MEDICIÓN: partidos enteros, antes y después ---------- */
-const LATIDO = BAL.pulso.latido_ms, DT = BAL.pulso.dt_ms;
+const LATIDO = BAL.pulso.latido_juego_ms, DT = BAL.pulso.dt_ms;
 const ESCENA_MS = 3200;   // lo que tarda en promedio elegir y ver la jugada
 function jugar(activo, s) {
   const rng = semilla(s), bal = balCon(activo), st = partidoNuevo(bal, rng);
@@ -331,7 +331,10 @@ const linea = (n, m) => console.log("MEDIDA " + n + ": " + m.porMin.toFixed(1) +
   + " · con la pelota del rival, sin que pase nada: mediana " + m.medRival.toFixed(1) + " s, máximo " + m.maxRival.toFixed(1) + " s"
   + " · tiros libres a tiro por partido " + m.faltasTiro.toFixed(2) + " (de " + m.ocasionesTiro.toFixed(1) + " duelos a tiro) · penales a favor por partido " + m.penales.toFixed(2));
 linea("ANTES", antes); linea("DESPUÉS", despues);
-assert(despues.cadaSeg >= 3 && despues.cadaSeg <= 5, "con la pelota, una decisión cada 3 a 5 s de juego (" + despues.cadaSeg.toFixed(1) + ")");
+/* tercera auditoría del 4/nov: el piso bajó de 3 a 1,5 s. La espera en el
+   mapa sin nada que hacer se recortó con pulso.latido_juego_ms (la simulación
+   por latido es la misma), y este número se mide en reloj real */
+assert(despues.cadaSeg >= 1.5 && despues.cadaSeg <= 5, "con la pelota, una decisión cada 1,5 a 5 s de juego (" + despues.cadaSeg.toFixed(1) + ")");
 const topeReal = (BAL.flujo.cada_ms * LATIDO / DT + 2 * LATIDO) / 1000;
 assert(despues.maxConPelota <= topeReal, "con la pelota nunca pasan más de cada_ms sin decidir (" + despues.maxConPelota.toFixed(1) + " s, tope " + topeReal.toFixed(1) + ")");
 assert(despues.alguno > antes.alguno, "más jugadas con pase o centro (" + antes.alguno + "% → " + despues.alguno + "%)");

@@ -711,7 +711,8 @@
     "_DESCARTADA": "I2 · PRESS START 2P quedo DESCARTADA (decision de Rodri sobre la captura P9_C_press_start.png). Era la mas arcade, 8 bits puro, pero rompe la maqueta en dos lugares: el marcador con un rival de nombre largo ocupa casi todo el ancho de arriba, y 'GAMBETA-TIRO (quedan 2)' se parte en dos renglones y se sale de su carta. La fuente sigue en assets/fonts/ porque la usa el fallback de PF, pero NO es candidata: si alguna vez se vuelve a probar, hay que achicar antes esos dos textos."
   },
   "pulso": {
-    "_nota": "V8 EL PULSO - LA PERILLA DE VELOCIDAD ES ESTA: latido_ms = cadencia del tuc-tuc (mas ALTO = mas pausado; probá 380-500). dt_ms = cuanta simulacion corre cada latido (define el tamanio del tramo). El tercer dial es ritmo.saltos_vel_mult (velocidad del portador; 1.0 = pareja con el resto). flags.pulso=false = tiempo real viejo para comparar.",
+    "_nota": "V8 EL PULSO - LA PERILLA DE VELOCIDAD ES ESTA: latido_ms = cadencia del tuc-tuc (mas ALTO = mas pausado; probá 380-500). dt_ms = cuanta simulacion corre cada latido (define el tamanio del tramo). El tercer dial es ritmo.saltos_vel_mult (velocidad del portador; 1.0 = pareja con el resto). flags.pulso=false = tiempo real viejo para comparar. Tercera auditoría del 4/nov: latido_juego_ms es el latido con que corre el partido en el mapa (cada latido sigue simulando dt_ms, así que goles y reloj no cambian; solo se espera menos en pantalla: la ACCIÓN sin rival cerca bajó de 4,7 a 2,6 s). latido_ms queda para el pulso del cursor y la zancada del panel.",
+    "latido_juego_ms": 240,
     "latido_ms": 440,
     "dt_ms": 300
   },
