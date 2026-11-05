@@ -261,9 +261,13 @@
     st.cooldown = st.bal.ritmo.cooldown_encuentro_ms; st.modo = "juego";
     st._altaHasta = st._t + (st.bal.partido.alto_ventana_ms || 6000);
     var out = { win: true, pct: pct, zona: zona, caida: caida, desde: desde };
+    /* tercera auditoría del 4/nov (BRECHAS 2): si el centro es tuyo y el
+       compañero va de cabeza, el cabezazo se juega con EL TOQUE. Chilena,
+       palomita, volea y taco siguen siendo su firulete (pedido del 23/oct) */
     if (zona) {
       if (r.esVos) out.toque = origenToque(caida);
       else out.firulete = firuleteDe(st, caida, r, rng);
+      if (o.esVos && out.firulete === "cabezazo") { out.toque = origenToque(caida); delete out.firulete; }
     }
     return out;
   }
