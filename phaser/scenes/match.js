@@ -108,6 +108,8 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
           if (c.archivo && !this.textures.exists("cara_" + c.id)) this.load.image("cara_" + c.id, "../" + baseC + c.archivo);
         });
       }
+      /* P11 0b: con jugadora, las ilustraciones de VOS con su propia clave (logic/genero.js) */
+      if (window.PampaGenero) window.PampaGenero.pedirVariantesDeVos(this, this.game.registry.get("genero"));
     }
     /* V7-1 §3: las IDENTIDADES de corrida — manifest propio, cargado acá mismo
        (el loader acepta encolar imágenes al completarse el json); fallback
@@ -1826,10 +1828,11 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     const def = poses && poses.poses && poses.poses.corriendo;
     const ciclo = def && def.ciclo;
     if (!ciclo || !ciclo.cuadros || !ciclo.cuadros.length) return null;
-    if (!corriendo) return this.textures.exists("pose_corriendo_c0") ? "pose_corriendo_c0" : null;
     const ms = ciclo.ms || 120;
-    const i = Math.floor(this.time.now / ms) % ciclo.cuadros.length;
-    const k = "pose_corriendo_c" + i;
+    const i = corriendo ? Math.floor(this.time.now / ms) % ciclo.cuadros.length : 0;
+    /* el ciclo es de VOS: con jugadora, sus cuadros (ciclo.jugadora) */
+    const G = window.PampaGenero, k0 = "pose_corriendo_c" + i;
+    const k = G ? G.claveDeVos(k0, this.game.registry.get("genero"), c => this.textures.exists(c)) : k0;
     return this.textures.exists(k) ? k : null;
   }
   /* ══════════════════════════════════════════════════════════════════════
@@ -1913,7 +1916,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     /* VOS corriendo: el ciclo manda (salvo que tengas tintes, que van sobre la
        pose quieta — el ciclo teñido sería un bake por cuadro y no vale la pena).
        El ciclo tiene el pelo del clásico: con la corrida de otro pelo, no va */
-    if (p.j.esVos && corriendo && /^corriendo(_izq)?$/.test(id) && !this.poseHeroeTenida(p.j)) {
+    if (p.j.esVos && corriendo && /^corriendo(_izq)?$/.test(id) && !(this.poseHeroeTenida(p.j) && window.PampaAvatarArte.pedidoDeTinte(this, "corriendo", p.j.look))) {
       const c = this.cuadroDelCiclo(true);
       if (c) return c;
     }
@@ -2505,9 +2508,10 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     const tPiel = esMioElegido ? look.tPiel : 0;
     const tPelo = esMioElegido && peloOk ? look.tPelo : tPeloPlantel;
     const tCam = esMioElegido ? look.tCam : 0;
-    const base = "cara_" + cara.id;
+    /* P11 0b: solo VOS lleva la cara de jugadora (logic/genero.js) */
+    const base = !esRival && j.esVos && window.PampaGenero ? window.PampaGenero.claveDeVos("cara_" + cara.id, this.game.registry.get("genero"), k => this.textures.exists(k)) : "cara_" + cara.id;
     if (!tPiel && !tPelo && !tCam && !esRival) return { base: base, clave: base, mapa: null };   // Original puro
-    const key = "caraT_" + idx + "_" + tPiel + "_" + tPelo + "_" + tCam + (esRival ? "_r" : "");
+    const key = "caraT_" + idx + "_" + tPiel + "_" + tPelo + "_" + tCam + (esRival ? "_r" : "") + (base === "cara_" + cara.id ? "" : window.PampaGenero.SUFIJO);
     const mapa = window.PampaAvatarArte.mapaDeBusto(cara, { tPiel: tPiel, tPelo: tPelo, tCam: tCam }, CM, esRival);
     return { base: base, clave: key, mapa: mapa };
   }

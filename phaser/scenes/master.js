@@ -303,6 +303,9 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     if (generoElegido) this._generoDeLaCarrera = G.generoDe(generoElegido);
     if (this.save && generoElegido && G.generoDe(this.save) !== this._generoDeLaCarrera) { this.save.genero = this._generoDeLaCarrera; this.guardar(); }
     G.aplicarAlRegistro(this.game.registry, this.save || this._generoDeLaCarrera);
+    /* P11 0b: las ilustraciones de jugadora de VOS que falten, con su propia
+       clave; lo que se dibuje después ya las usa (poseConTuPinta) */
+    if (G.pedirVariantesDeVos(this, this.game.registry.get("genero"))) this.load.start();
     const vidaD = this.game.registry.get("vida");
     if (this.save && window.PampaFinal && vidaD && window.PampaFinal.migrarElecciones(this.save, vidaD.origen)) this.guardar();
     if (this.save && vidaD && G.rearmarFrasesDelOrigen(this.save, vidaD.origen)) this.guardar();

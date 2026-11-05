@@ -234,7 +234,7 @@ window.PampaEditor = class PampaEditor extends Phaser.Scene {
          entrevista lo usa tal cual (master.js, entrevistado) */
       btn(W / 2 + 170, 320, "▶ LISTO, A LA ENTREVISTA", 0x7ee08a, () => {
         this.guardar();
-        this.game.registry.set("bustoElegido", this._v2 ? this.bustoTenido(this.personajes[0].look) : null);
+        this.game.registry.set("bustoElegido", this._v2 ? this.bustoTenido(this.personajes[0].look, true) : null);
         this.irA("master");
       });
     } else {
@@ -315,6 +315,7 @@ window.PampaEditor = class PampaEditor extends Phaser.Scene {
     }
 
     this.refrescar();
+    this.bajarVariantesDeVos();
   }
 
   /* V7 §0.2: ¿este color de pelo vale para esta cara? (0 = Original vale siempre;
@@ -341,6 +342,7 @@ window.PampaEditor = class PampaEditor extends Phaser.Scene {
     if (campo === "genero") {
       this.genero = this.genero === "jugadora" ? "jugador" : "jugadora";
       this.refrescar();
+      this.bajarVariantesDeVos();
       return;
     }
     const A = window.PampaAvatar;
@@ -384,18 +386,28 @@ window.PampaEditor = class PampaEditor extends Phaser.Scene {
   }
   /* V7 §0.2: el busto elegido — SIN teñir si los tintes están en Original
      (la ilustración manda); teñido solo en lo elegido (cacheado por combinación) */
-  bustoTenido(look) {
-    const A = window.PampaAvatar, Arte = window.PampaAvatarArte;
+  /* las ilustraciones de jugadora que falten se bajan acá (al entrar y al
+     cambiar el género) y al llegar se redibuja: con su propia clave no
+     pisan las de siempre, y da igual qué se bajó antes */
+  bajarVariantesDeVos() {
+    if (!window.PampaGenero.pedirVariantesDeVos(this, this.genero)) return;
+    this.load.once("complete", () => this.refrescar());
+    this.load.start();
+  }
+  bustoTenido(look, esVos) {
+    const A = window.PampaAvatar, Arte = window.PampaAvatarArte, G = window.PampaGenero;
     const l = A.validarLook(look);
     const cara = this.CM.caras[l.cara % this.CM.caras.length];
     if (!cara || !this.textures.exists("cara_" + cara.id)) return null;
+    /* VOS con jugadora: la cara de jugadora si está bajada (logic/genero.js) */
+    const base = esVos ? G.claveDeVos("cara_" + cara.id, this.genero, k => this.textures.exists(k)) : "cara_" + cara.id;
     const tPelo = this.tinteValido(cara, l.tPelo) ? l.tPelo : 0;
-    if (!l.tPiel && !tPelo && !l.tCam) return "cara_" + cara.id;   // Original puro
-    const key = "caraT_" + l.cara + "_" + l.tPiel + "_" + tPelo + "_" + l.tCam;
+    if (!l.tPiel && !tPelo && !l.tCam) return base;   // Original puro
+    const key = "caraT_" + l.cara + "_" + l.tPiel + "_" + tPelo + "_" + l.tCam + (base === "cara_" + cara.id ? "" : G.SUFIJO);
     if (!this.textures.exists(key)) {
-      Arte.tenirImagen(this, "cara_" + cara.id, key, Arte.mapaDeBusto(cara, Object.assign({}, l, { tPelo: tPelo }), this.CM));
+      Arte.tenirImagen(this, base, key, Arte.mapaDeBusto(cara, Object.assign({}, l, { tPelo: tPelo }), this.CM));
     }
-    return this.textures.exists(key) ? key : "cara_" + cara.id;
+    return this.textures.exists(key) ? key : base;
   }
 
   refrescar() {
@@ -410,7 +422,7 @@ window.PampaEditor = class PampaEditor extends Phaser.Scene {
     const l = A.validarLook(p.look);
     if (this._v2) {
       /* EDITOR v2: el busto ilustrado TEÑIDO, grande — la cara que sos en todos lados */
-      const key = this.bustoTenido(p.look);
+      const key = this.bustoTenido(p.look, this.sel === 0);
       if (key) {
         this.imgCara.setTexture(key);
         this.imgCara.setScale(300 / this.imgCara.height).setPosition(190, 235);

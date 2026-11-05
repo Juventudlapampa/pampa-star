@@ -73,14 +73,6 @@
       c.hecho = resolverTodo(c.crudo, g);
       reg.set(k, c.hecho);
     });
-    Object.keys(ARTE).forEach(function (k) {
-      var actual = reg.get(k);
-      if (actual == null) return;
-      var c = crudos[k];
-      if (!c || c.hecho !== actual) c = crudos[k] = { crudo: actual, hecho: null };
-      c.hecho = conVariantes(c.crudo, ARTE[k], g);
-      reg.set(k, c.hecho);
-    });
     reg.set("generoCrudos", crudos);
     reg.set("genero", g);
     return g;
@@ -88,24 +80,49 @@
 
   /* LAS ILUSTRACIONES DE JUGADORA (P11, prioridad 0b). Una pose de
      data/poses_manifest.json o una cara de data/caras_manifest.json declara
-     su variante con "jugadora": "pose_remate_jugadora.webp" (misma carpeta).
-     Con jugadora, la copia del manifiesto que queda en el registry lleva ese
-     archivo en "archivo", y todo lo que arma rutas desde el registry (el
-     preload de cada escena, logic/carga.js) pide la variante sin saberlo.
-     Sin variante declarada, o con jugador, queda el manifiesto original: el
-     mismo objeto, el juego idéntico. ARTE: clave del registry -> dónde están
-     las entradas (poses.poses es un objeto por id, caras.caras una lista) */
-  var ARTE = { poses: "poses", caras: "caras" };
-  function conVariantes(man, campo, genero) {
-    var E = man && man[campo];
-    if (generoDe(genero) !== "jugadora" || !E) return man;
-    var ids = Object.keys(E).filter(function (id) { return E[id] && E[id].jugadora; });
-    if (!ids.length) return man;
-    var copia = Array.isArray(E) ? E.slice() : Object.assign({}, E);
-    ids.forEach(function (id) { copia[id] = Object.assign({}, E[id], { archivo: E[id].jugadora }); });
-    var out = Object.assign({}, man);
-    out[campo] = copia;
+     su variante con "jugadora": "pose_remate_jugadora.webp" (misma carpeta);
+     los cuadros de la corrida, con "jugadora": [...] adentro de "ciclo", uno
+     por cuadro. La variante se baja con su PROPIA clave (pose_remate__jugadora,
+     cara_clasico__jugadora, pose_corriendo_c0__jugadora): pose_<id> y
+     cara_<id> son también las de compañeros, amigos, plantel y rival, que
+     siguen con la de siempre. Solo lo que dibuja a VOS pregunta por
+     claveDeVos, y como la clave es otra, cambiar el género en la pinta no
+     choca con una textura ya bajada: se pide la que falta y se redibuja.
+     Sin variante declarada, o con jugador, no se baja nada de más y
+     claveDeVos devuelve la clave de siempre: el juego idéntico. */
+  var SUFIJO = "__jugadora";
+  /* lo que un preload pide de más con jugadora: [{ clave, ruta }] */
+  function variantesDeVos(poses, caras, genero) {
+    var out = [];
+    if (generoDe(genero) !== "jugadora") return out;
+    var P = (poses && poses.poses) || {}, bp = (poses && poses.base) || "assets/poses/";
+    Object.keys(P).forEach(function (id) {
+      var p = P[id];
+      if (!p || p.cargar === false) return;
+      if (p.jugadora) out.push({ clave: "pose_" + id + SUFIJO, ruta: "../" + bp + p.jugadora });
+      var cj = p.ciclo && p.ciclo.jugadora;
+      if (Array.isArray(cj)) cj.forEach(function (f, k) {
+        if (f) out.push({ clave: "pose_" + id + "_c" + k + SUFIJO, ruta: "../" + bp + f });
+      });
+    });
+    var bc = (caras && caras.base) || "assets/poses/caras/";
+    ((caras && caras.caras) || []).forEach(function (c) {
+      if (c && c.id && c.jugadora && c.en_rotacion !== false) out.push({ clave: "cara_" + c.id + SUFIJO, ruta: "../" + bc + c.jugadora });
+    });
     return out;
+  }
+  /* encola en el loader de una escena las que todavía no están; devuelve
+     cuántas (fuera de un preload, el que llama hace load.start) */
+  function pedirVariantesDeVos(scene, genero) {
+    var reg = scene.game.registry;
+    var nuevas = variantesDeVos(reg.get("poses"), reg.get("caras"), genero).filter(function (v) { return !scene.textures.exists(v.clave); });
+    nuevas.forEach(function (v) { scene.load.image(v.clave, v.ruta); });
+    return nuevas.length;
+  }
+  /* la clave con que se dibuja a VOS: la variante si es jugadora y ya está
+     bajada (existe: el textures.exists de la escena), si no la de siempre */
+  function claveDeVos(clave, genero, existe) {
+    return generoDe(genero) === "jugadora" && existe(clave + SUFIJO) ? clave + SUFIJO : clave;
   }
 
   /* las ilustraciones de VOS que el juego usa y todavía no tienen su
@@ -146,6 +163,6 @@
     valido: valido, generoDe: generoDe, resolver: resolver, resolverTodo: resolverTodo,
     tieneMarcadores: tieneMarcadores, aplicarAlRegistro: aplicarAlRegistro,
     rearmarFrasesDelOrigen: rearmarFrasesDelOrigen,
-    conVariantes: conVariantes, faltanVariantes: faltanVariantes
+    SUFIJO: SUFIJO, variantesDeVos: variantesDeVos, pedirVariantesDeVos: pedirVariantesDeVos, claveDeVos: claveDeVos, faltanVariantes: faltanVariantes
   };
 });

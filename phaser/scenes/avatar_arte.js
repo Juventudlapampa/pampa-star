@@ -799,7 +799,7 @@ window.PampaAvatarArte = (function () {
   }
   /* qué hay que teñir: { base, clave, mapa } o null si nada */
   function pedidoDeTinte(scene, id, lookCrudo) {
-    var A = window.PampaAvatar, base = "pose_" + id;
+    var A = window.PampaAvatar, base = claveDePoseDeVos(scene, id);
     if (!A || !scene || !scene.textures.exists(base)) return null;
     var pm = scene.game.registry.get("poses"), def = pm && pm.poses && pm.poses[id];
     if (!def || !def.tonos || !lookCrudo) return null;
@@ -808,11 +808,21 @@ window.PampaAvatarArte = (function () {
     if (!look) return null;
     var mapa = mapaDeTinte(Object.assign({ _id: id }, def), look, scene.game.registry.get("caras"));
     if (!mapa.length) return null;
-    return { base: base, clave: claveTenida(id, look, mapa.marcas), mapa: mapa };
+    return { base: base, clave: claveTenida(id, look, mapa.marcas) + (base === "pose_" + id ? "" : window.PampaGenero.SUFIJO), mapa: mapa };
   }
+  /* la pose de VOS: la de jugadora si se eligió y está bajada (logic/genero.js) */
+  function claveDePoseDeVos(scene, id) {
+    var G = window.PampaGenero;
+    return G ? G.claveDeVos("pose_" + id, scene.game.registry.get("genero"), function (k) { return scene.textures.exists(k); }) : "pose_" + id;
+  }
+  /* la pose de VOS con su pinta; sin tintes, la variante de jugadora si la
+     hay, o null (y el que llama pone la de siempre) */
   function poseTenida(scene, id, lookCrudo) {
     var P = pedidoDeTinte(scene, id, lookCrudo);
-    if (!P) return null;
+    if (!P) {
+      var v = claveDePoseDeVos(scene, id);
+      return v === "pose_" + id ? null : v;
+    }
     if (scene.textures.exists(P.clave)) return P.clave;
     try { tenirImagen(scene, P.base, P.clave, P.mapa); } catch (e) { return null; }
     return scene.textures.exists(P.clave) ? P.clave : null;
