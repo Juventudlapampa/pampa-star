@@ -537,7 +537,8 @@
     "remate_rival": {
       "_nota": "Pedido de Rodri del 25/oct: 'en 5 partidos no me hicieron goles'. En su temporada de la Primera B: 12 atajadas y 0 goles en contra en 9 partidos. Tu arquero llegaba a 88 (base más nivel, tanque y distancia) contra un remate de 64 fijo en todas las divisiones: atajaba 9 de cada 10. extra se suma a todo remate rival y por_tiro por cada punto de TIRO de quien patea sobre 50 (sus stats ya vienen escaladas por la división en master.aplicar, así que en las altas pega más).",
       "extra": 12,
-      "por_tiro": 0.2
+      "por_tiro": 0.2,
+      "_5nov": "Pedido de Rodri del 5/nov (que te ataquen, ver ataque_rival): con unos 6 remates del rival por partido en vez de 1 o 2, cada remate pega menos. extra bajó de 24 a 12 y por_tiro de 0.6 a 0.2 (medido en te_atacan.test.js: defendiendo bien, de 0.5 goles en contra en la Primera B a 1.3 en el Mundial)."
     },
     "ataque_rival": {
       "_nota": "Pedido de Rodri del 5/nov: 'que tenga adrenalina de que te ataquen también (no que vivamos en nuestra cancha)'. Con la pelota, el rival arma su ataque: el portador corre a vel_mult de ritmo.rival_con_pelota, cada pase_cada_ms se la da al compañero más adelantado que esté a menos de pase_radio_px, al menos pase_adelanta_px más cerca de tu arco y sin uno de los tuyos a menos de pase_marca_px; pasando busca_area_desde (fracción del ancho) se cierra al medio a busca_area_cierra por segundo. Los tuyos le salen solos (el cruce, flujo.defensa) recién cuando entra a zona_cruce (fracción del ancho desde tu arco); antes solo lo cruzás si movés vos al marcador. defensa_bonus se suma (o se resta) a tu QUITE, CORTE y BLOQUEO contra su ataque: es lo que pesa el rival según la división. division pisa cualquiera de estas por división (Master). activo false = como antes.",
@@ -563,6 +564,7 @@
       "_nota": "Pedido de Rodri del 25/oct: 'el arquero tiene que elegir puños, atrapar, súper atajada, y que se cargue % de más acierto, y que dependa de qué tan bueno sea lo del otro'. Cuando te rematan, antes del cine elegís con tu arquero (scenes/escenas_v9.js, preguntarArquero; la lógica en logic/partido.js, eleccionArquero y duelAtajada). La fuerza del remate va de 0 (ataque de fuerza_desde) a 1 (fuerza_desde + fuerza_escala); el ataque es el del remate rival de siempre (remate_rival) menos por_angulo si le pega cerrado (el seno del ángulo contra el eje del arco pasa angulo_desde). ATRAPARLA pierde atrapar_por_fuerza de poder con la fuerza toda; DE PUÑOS es el despeje de siempre (8 más que atrapar) y suma punos_por_fuerza; SÚPER ATAJADA suma super_bonus y le saca super_costo de aguante a tu arquero (sin ese aguante no se ofrece). espera_ms: los botones responden recién ahí, como la súper defensa (ESPACIO venía apretado). activo:false = sin pregunta, tu arquero ataja como antes.",
       "activo": true,
       "fuerza_desde": 68,
+      "_fuerza_5nov": "Bajó de 80 a 68 con remate_rival.extra (24 a 12, pedido del 5/nov): el remate que antes contaba como fuerte lo sigue siendo.",
       "fuerza_escala": 24,
       "angulo_desde": 0.55,
       "por_angulo": 10,
