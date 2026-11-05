@@ -3623,6 +3623,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       /* la matriz manda: primero zafar del BLOQUEO del defensor (con su megacosa si vino) */
       const megaR = this._megaRival; this._megaRival = null;
       const acc = P.accionesAtaque(st).find(a => a.id === "tiro");
+      this.olvidarRelatoViejo();
       const r = P.resolverDuelo(st, { accion: "tiro", poder: acc ? acc.poder : 50, costo: 0, bonusRival: megaR ? megaR.bonus : 0 });
       if (megaR) st.aguanteRival = Math.max(0, st.aguanteRival - megaR.aguante * (this.BAL.aguante.cpu_factor_costo || 1));
       if (!r.win) {
@@ -5895,6 +5896,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this.estado = "RESOLUCION";
     const pateador = st.mios[st.ctrl], receptor = st.mios[rec.idx];
     const nombre = receptor.esVos ? "VOS" : String(receptor.nombre || "").toUpperCase();
+    this.olvidarRelatoViejo();
     const res = FLU.resolverCentro(st, rec.idx, rec.pct);
     const despues = () => {
       if (!res.win) { this.relatar("corte"); return; }
@@ -6221,6 +6223,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
   confirmarPase(rec, alVacio) {
     const st = this.st, P = window.PampaPartido;
     this._receptores = null;
+    this.olvidarRelatoViejo();
     /* foto ANTES de resolver: origen, destino y el rival que puede cortarla */
     const origen = { x: st.mios[st.ctrl].x, y: st.mios[st.ctrl].y };
     const destino = { x: st.mios[rec.idx].x, y: st.mios[rec.idx].y };

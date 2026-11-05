@@ -103,10 +103,12 @@ console.log("[1] el renglón dice el último duelo (" + pares + " pares)");
   s2.estado = "TUTORIAL"; s2.anunciarEnTicker("FICHA", null, { prioridad: true });
   s2.olvidarRelatoViejo();
   assert(s2._relPendiente === "FICHA", "[2] olvidar la frase vieja no se lleva la ficha de la semana");
-  ["resolverAccionAtaque", "resolverAccionDefensa"].forEach(m => {
+  /* el pase y el centro ganados no relatan: si no olvidaran, la frase vieja volvía */
+  [["resolverAccionAtaque", "P.resolverDuelo("], ["resolverAccionDefensa", "P.resolverDuelo("], ["resolverTiro", "P.resolverDuelo("],
+    ["confirmarPase", "P.resolverPase"], ["confirmarCentro", "FLU.resolverCentro("]].forEach(([m, hasta]) => {
     const i = SRC_M.indexOf("  " + m + "(");
-    const cuerpo = SRC_M.slice(i, SRC_M.indexOf("P.resolverDuelo(", i));
-    assert(i > 0 && /this\.olvidarRelatoViejo\(\);/.test(cuerpo), "[2] " + m + " olvida la frase vieja antes de resolver");
+    const cuerpo = SRC_M.slice(i, SRC_M.indexOf(hasta, i));
+    assert(i > 0 && /this\.olvidarRelatoViejo\(\);/.test(cuerpo), "[2] " + m + " olvida la frase vieja antes de resolver (" + hasta + ")");
   });
 })();
 console.log("[2] cada duelo limpia el renglón");
