@@ -884,6 +884,8 @@
       "C": [480, 395, 180, 46],
       "SW": [268, 450, 180, 44],
       "_SW": "23/oct: CENTRO / AL AIRE de balance.flujo, abajo de PASE (también es un pase). Va de 178 a 358: después del retrato de la izquierda (llega a 175, medido a 960x540) y antes de PARED (365).",
+      "SE": [690, 450, 176, 44],
+      "_SE": "Tercera auditoría del 4/nov: SEGUIR corriendo, abajo de TIRO. Estaba arriba a la derecha, fuera del racimo. Va de 602 a 778: después de PARED (595) y antes del retrato de la derecha (782).",
       "aire": 12,
       "lista": { "x": [332, 628], "y": [340, 395, 450, 505], "w": 290, "h": 44 },
       "pase": { "x": 845, "y0": 356, "paso": 50, "w": 200, "h": 40 }

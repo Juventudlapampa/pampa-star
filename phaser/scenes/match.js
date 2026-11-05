@@ -2973,7 +2973,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
         const solo = k === cfg.lista.length - 1 && k % 2 === 0;
         return ["L" + k, op, [solo ? 480 : LI.x[k % 2], LI.y[Math.floor(k / 2)], LI.w, LI.h]];
       })
-      : ["N", "S", "W", "E", "SW"].map(dir => [dir, cfg.opciones[dir], CZ[dir]]);
+      : ["N", "S", "W", "E", "SW", "SE"].map(dir => [dir, cfg.opciones[dir], CZ[dir]]);
     const geo = {};
     lugares.forEach(([dir, op, caja]) => {
       if (!op) return;
@@ -3003,12 +3003,19 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       }
       const subTxt = op.bloqueada ? (op.motivo || "no disponible") : op.sub;
       rotulos(x, y, w, op.texto, subTxt, op.bloqueada ? "#b9c3bc" : "#0a1f13", op.bloqueada ? "#f6efdc" : "#365a41");
-      if (!op.bloqueada) {
-        r.setInteractive({ useHandCursor: true });
-        /* 20/oct, Rodri: elegir con el dedo o el mouse no sonaba (el cursor
-           se mueve callado); con teclado ya sonaba "confirmar" */
-        r.on("pointerdown", (p, xx, yy, ev) => { ev && ev.stopPropagation && ev.stopPropagation(); this._uiTocado = this.time.now; this.SFX && this.SFX.ui && this.SFX.ui("confirmar"); op.cb(); });
-      }
+      r.setInteractive({ useHandCursor: !op.bloqueada });
+      /* 20/oct, Rodri: elegir con el dedo o el mouse no sonaba (el cursor
+         se mueve callado); con teclado ya sonaba "confirmar". Tercera
+         auditoría del 4/nov: la rayada, al tocarla, suena el no y dice por qué */
+      r.on("pointerdown", (p, xx, yy, ev) => {
+        ev && ev.stopPropagation && ev.stopPropagation(); this._uiTocado = this.time.now;
+        if (op.bloqueada) {
+          this.SFX && this.SFX.ui && this.SFX.ui("bloqueado");
+          this.avisar("✗ " + (op.motivo || "no disponible"), { clave: "motivo", toque: true });
+          return;
+        }
+        this.SFX && this.SFX.ui && this.SFX.ui("confirmar"); op.cb();
+      });
       this._menuBtns[dir] = r;
     });
     /* opción del CENTRO (tu carta, o el especial cuando está disponible) */
@@ -3024,17 +3031,6 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     /* en la grilla, VOLVER es una opción más de la lista (el ✕ de arriba a la
        derecha se monta sobre el retrato del rival) */
     if (cfg.volver) this._menuVolver = cfg.volver;
-    /* Pedido de Rodri del 17/oct: el ✕ dice qué hace (cfg.salida). Va pegado
-       al borde derecho y mide lo que mide su palabra. */
-    if (cfg.salida) {
-      const vt = this.add.text(0, 297, cfg.salida[0], { fontFamily: window.PF.display, fontSize: px, color: "#0a1f13" }).setOrigin(0.5);
-      const vs = this.add.text(0, 317, cfg.salida[1], { fontFamily: window.PF.texto, fontSize: px, color: "#365a41" }).setOrigin(0.5);
-      const vw = Math.ceil(Math.max(vt.width, vs.width)) + 4 * CZ.aire;
-      vt.x = vs.x = 952 - vw / 2;
-      const v = this.add.rectangle(vt.x, 306, vw, 48, 0xdcd6c2, 0.95).setStrokeStyle(2, 0x0a1f13).setInteractive({ useHandCursor: true });
-      this.menuLayer.add([v, vt, vs]);
-      v.on("pointerdown", (p, xx, yy, ev) => { ev && ev.stopPropagation && ev.stopPropagation(); this._uiTocado = this.time.now; cfg.volver(); });
-    }
     /* ══════════════════════════════════════════════════════════════════════
        LA CRUZ, CON EL MISMO CURSOR QUE EL RESTO DEL JUEGO.
 
@@ -3064,7 +3060,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
          y medirlos ahora es medirlos en vuelo. Acá sabemos exactamente dónde
          van a quedar: balance.legibilidad.cruz. */
       const caja = ([bx, by, bw, bh]) => ({ x: bx - bw / 2, y: by - bh / 2, w: bw, h: bh });
-      (cfg.lista ? Object.keys(geo) : ["N", "W", "E", "S", "SW"]).forEach(dir => {
+      (cfg.lista ? Object.keys(geo) : ["N", "W", "E", "S", "SW", "SE"]).forEach(dir => {
         const r = this._menuBtns[dir], op = this._menuOps[dir];
         if (!r || !op) return;
         items.push({
@@ -3161,6 +3157,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       : L.cerca > 0.8 ? "de frente" : L.cerca < 0.35 ? "desde lejos" : L.defensores === 1 ? "con 1 adelante" : "media distancia";
     const receptores = P.receptoresPase(st);
     const FLU = window.PampaFlujo && window.PampaFlujo.activo(st) ? window.PampaFlujo : null;
+    const seguir = () => { if (FLU) FLU.seguir(st); this.reanudarLibre(); };
     const aereo = FLU ? FLU.receptorAereo(st) : null;
     const tituloFlujo = this._tituloFlujo; this._tituloFlujo = null;
     const izq = { j: st.mios[st.ctrl], aguante: st.mios[st.ctrl].aguante };
@@ -3270,6 +3267,9 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
         /* 20/oct, Rodri: adentro del área el remate lo decide EL TOQUE. Con un
            defensor al cruce, resolverTiro juega antes el duelo del bloqueo: ahí
            van el porcentaje de zafar y el aguante, y EL TOQUE como paso que sigue */
+        /* tercera auditoría del 4/nov: SEGUIR corriendo va con las demás,
+           abajo de TIRO (era un ✕ suelto arriba a la derecha) */
+        SE: libre ? { texto: "✕ SEGUIR", sub: "corriendo", fondo: 0xdcd6c2, cb: seguir } : null,
         E: { texto: "TIRO", sub: !puedeT ? null : (this.FLAGS.v8_tiro_comandos !== false && !(this.frenteActivo() && !P.pelotaAltaVigente(st)) && this.toqueEnArea()) ? (libre || rivalIdx == null ? "EL TOQUE: acomodate y pegá" : window.PampaDuel.lecturaDuelo(chance(tir)) + ", " + this.BAL.aguante.costo_tiro + " aguante · TOQUE") : libre || rivalIdx == null ? desde + " · " + this.BAL.aguante.costo_tiro + " aguante" : duelo(tir, this.BAL.aguante.costo_tiro), bloqueada: !puedeT || tir.bloqueada, motivo: !puedeT ? "de tu campo no llega" : tir.motivo, cb: () => this.resolverTiro(false, rivalIdx, libre) }
       },
       centro: unico || (listos ? {
@@ -3281,8 +3281,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
           volver: volverCruz
         })
       } : null),
-      volver: libre ? () => { if (FLU) FLU.seguir(st); this.reanudarLibre(); } : null,
-      salida: libre ? ["✕ SEGUIR", "corriendo"] : null
+      volver: libre ? seguir : null
     });
   }
   /* En defensa, las tres de siempre en el lugar de la acción que le ganan:
