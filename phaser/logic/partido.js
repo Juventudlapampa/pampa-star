@@ -351,6 +351,7 @@
           var r = st.rivales[o.i];
           if (r.pos === "ARQ") return false;
           if (esSaltos(bal) && r.x < ctrl.x - 40) return false;   // quedó atrás: fuera de la jugada
+          if (r._superadoHasta > st._t) return false;   // le ganaste un duelo: sigue pagando
           return true;
         })
         .sort(function (a, b) { return a.d - b.d; }).slice(0, R.persecutores);
@@ -881,8 +882,10 @@
       var lado = c.y >= dejado.y ? 1 : -1;
       c.y = clamp(c.y + lado * (AV.costado_px != null ? AV.costado_px : 40) * (0.4 + holgura), 20, st.H - 20);
     }
-    if (rivalIdx != null && st.rivales[rivalIdx])
+    if (rivalIdx != null && st.rivales[rivalIdx]) {
       st.rivales[rivalIdx].x = clamp(st.rivales[rivalIdx].x + sep * 0.8, 20, st.W - 20);   // queda pagando, atrás
+      if (st.bal.flujo && st.bal.flujo.activo) st.rivales[rivalIdx]._superadoHasta = st._t + st.bal.partido.superado_ms;
+    }
     st.cooldown = st.bal.ritmo.cooldown_encuentro_ms; st.modo = "juego";
     reacomodar(st);
   }

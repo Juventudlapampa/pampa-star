@@ -87,7 +87,7 @@
   function rivalQueSeAcerca(st, F) {
     var c = st.mios[st.ctrl], mejor = -1, md = F.radio_aviso;
     st.rivales.forEach(function (r, i) {
-      if (r.pos === "ARQ" || r.x < c.x - 10) return;
+      if (r.pos === "ARQ" || r.x < c.x - 10 || r._superadoHasta > st._t) return;
       var d = dist(r.x, r.y, c.x, c.y);
       if (d < md) { md = d; mejor = i; }
     });
