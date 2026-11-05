@@ -933,7 +933,16 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       }
       return;
     }
+    /* tercera auditoría del 4/nov: la frase que la cruz apartó sin leer salía
+       en el cuadro siguiente encima de la nueva ("¡Lo sentó en el pasto!"
+       después de "¡TE LEYERON!"). La nueva la reemplaza; la ficha sigue */
+    if (this._relPendiente && !this._relPendientePrio) this._relPendiente = null;
     this._pintarRelato(linea, prio);
+  }
+  /* al resolver un duelo, lo que esperaba del duelo anterior ya no es noticia:
+     también cuando la resolución no relata (mostrarResolucion) */
+  olvidarRelatoViejo() {
+    if (this._relPendiente && !this._relPendientePrio) this._relPendiente = null;
   }
   _pintarRelato(linea, prio) {
     if (!this.tickerTxt) return;
@@ -3353,6 +3362,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     const st = this.st, P = window.PampaPartido;
     /* Feel B6: si el rival vino con megacosa, pega en este duelo (y la paga) */
     const megaR = this._megaRival; this._megaRival = null;
+    this.olvidarRelatoViejo();
     const r = P.resolverDuelo(st, { accion: a.id, poder: a.poder, costo: a.costo, bonusRival: megaR ? megaR.bonus : 0 });
     if (megaR) st.aguanteRival = Math.max(0, st.aguanteRival - megaR.aguante * (this.BAL.aguante.cpu_factor_costo || 1));
     /* ANIME B (P2): la GAMBETA se VE — el que encara en pose, el que queda atrás */
@@ -3453,6 +3463,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
   resolverAccionDefensa(a) {
     const st = this.st, P = window.PampaPartido;
     const rivalJ = st.rivales[st.portadorRival];
+    this.olvidarRelatoViejo();
     const r = P.resolverDuelo(st, { accion: a.id, poder: a.poder, costo: a.costo });
     /* ANIME B (P2): las dos variantes defensivas de la gambeta — te la hacen / la defendés */
     if (r.win) {
@@ -3749,7 +3760,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
         gana: gol,
         poseFinalProta: gol ? "festejo" : undefined,
         titulo: gol ? (tirador.esVos ? "¡GOOOL DE " + NOM[id] + "!" : "¡" + NOM[id] + " DE " + String(tirador.nombre).toUpperCase() + "!") : d.titulo,
-        sub: gol ? (tirador.esVos ? "" : "el " + tirador.numero + " · ") + (id === "chilena" ? "el momento más épico del potrero · " + fb : fb) : d.sub + " · " + fb,
+        sub: gol ? (tirador.esVos ? "" : "el " + tirador.numero + " · ") + (id === "chilena" ? "el momento más épico del potrero · " + fb : fb) : fb.charAt(0).toUpperCase() + fb.slice(1) + ". " + d.sub,
         color: d.color,
         /* el contacto en la revelación; lo que pasó, un instante después */
         sfx: "kick", alRevelar: () => d.sentir(),
@@ -4806,7 +4817,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
         gana: gol,
         poseFinalProta: gol ? "festejo" : "tiro",
         titulo: gol && mega ? grito : d.titulo,
-        sub: gol ? (tirador.esVos ? "" : "el " + tirador.numero + " · ") + fb : d.sub + " · " + fb,
+        sub: gol ? (tirador.esVos ? "" : "el " + tirador.numero + " · ") + fb : fb.charAt(0).toUpperCase() + fb.slice(1) + ". " + d.sub,
         color: d.color,
         /* el contacto en la revelación, y lo que pasó un instante después:
            antes la patada sonaba al decidir (cuadro 0, sin escena) y el
