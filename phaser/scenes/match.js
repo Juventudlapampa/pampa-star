@@ -325,7 +325,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this._receptores = null; this._recSel = 0;
     this.viajeState = null;
     this._dolly = null;
-    this._animIdle = null; this._corriendoDesde = 0; this._botePelota = 0;
+    this._animIdle = null; this._corriendoDesde = 0; this._botePelota = 0; this._pelotaViaja = null; this._pelotaVista = null;
     this._hin = null;
     this._hintEspacio = null;
     this._tutAccion = true;   /* el aviso de ACCIÓN espera la primera pelota (update) */
@@ -6652,8 +6652,9 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
         g.strokeRect(x - lado / 2, y - lado / 2, lado, lado);
       });
     }
-    /* pelota: ROMBO blanco con borde negro, arriba de todo */
-    const bx = mx(st.pelota.x), by = my(st.pelota.y);
+    /* pelota: ROMBO blanco con borde negro, arriba de todo (en el pase del rival, la que viaja: verPelota) */
+    const pel = this._pelotaViaja ? this._pelotaVista : st.pelota;
+    const bx = mx(pel.x), by = my(pel.y);
     g.fillStyle(0xffffff, 1);
     g.fillPoints([{ x: bx, y: by - 5 }, { x: bx + 4, y: by }, { x: bx, y: by + 5 }, { x: bx - 4, y: by }], true);
     g.lineStyle(1.5, 0x000000, 1);
@@ -7325,6 +7326,25 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this.target = this._vista4 ? this.aSim(w.x, w.y) : { x: this.fx(w.x / this.SX), y: w.y / this.SY };
   }
 
+  /* 5/nov: cuando el rival se la pasa (logic/partido.js paseRival) la pelota
+     cambiaba de pie en un solo latido, hasta 280 px de salto. Ahora viaja
+     ataque_rival.pase_viaje_ms, nunca más que un latido: el latido siguiente
+     corta el viaje y la deja donde dice la lógica. Viaja la pelota que SE VE
+     (_pelotaVista, en coordenadas de la simulación), la que usan el sprite del
+     mapa y el rombo del radar, que en pantalla partida es la única a la vista.
+     En MOVIMIENTO SUAVE el recorrido es el mismo; no lleva efectos. */
+  verPelota(latio, desde) {
+    const st = this.st;
+    if (latio && this._pelotaViaja) { this._pelotaViaja.remove(); this._pelotaViaja = null; }
+    if (desde) {
+      this._pelotaVista = { x: desde.x, y: desde.y };
+      const ms = Math.min(window.PampaPartido.ataqueRival(st).pase_viaje_ms, this.BAL.pulso.latido_juego_ms);
+      this._pelotaViaja = this.tweens.add({ targets: this._pelotaVista, x: st.pelota.x, y: st.pelota.y, duration: ms, ease: "Sine.easeOut", onComplete: () => { this._pelotaViaja = null; } });
+      return;
+    }
+    if (!this._pelotaViaja) this._pelotaVista = st.pelota;
+  }
+
   /* ============================== UPDATE ============================== */
   update(time, delta) {
     const st = this.st, P = window.PampaPartido;
@@ -7418,7 +7438,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
        un simulador moderno. El input vale el que está apretado AL latido. Flag `pulso`
        apagado = el tiempo real viejo, solo para comparar. La sim pura
        (logic/partido.js) no cambia: el pulso es CÓMO se la invoca. */
-    let evs;
+    let evs, latio = false, paseDesde = null;
     if (this.FLAGS.pulso !== false) {
       const PU = this.BAL.pulso || {};
       this._pulsoAcum = (this._pulsoAcum || 0) + delta;
@@ -7427,12 +7447,16 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       if (this._pulsoAcum >= latido) {
         this._pulsoAcum -= latido;
         if (this._pulsoAcum > latido) this._pulsoAcum = 0;   // tras una pausa larga, un solo latido
+        const portAntes = st.posesion === "rival" ? st.portadorRival : -1, pelAntes = { x: st.pelota.x, y: st.pelota.y };
         evs = P.tick(st, PU.dt_ms || 300, input);
+        latio = true;
+        if (portAntes >= 0 && st.posesion === "rival" && st.portadorRival !== portAntes && st._paseRivalT === st._t) paseDesde = pelAntes;
         if (input) this._pulsoMovioHasta = this.time.now + latido + 80;   // el bob del panel no se corta entre latidos
       }
     } else {
       evs = P.tick(st, delta, input);
     }
+    this.verPelota(latio, paseDesde);
     let aviso = null;
     for (const ev of evs) {
       /* FEEL B1: los cruces se ANUNCIAN con un beat de tensión ANTES del menú
@@ -7526,8 +7550,8 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     }
     if (!this._split) {
       this.sprPortador.setPosition(wx, wy);
-      const wb = this.aRender(st.pelota.x, st.pelota.y);
-      this.sprPelota.setPosition(wb.x, wb.y + 34 - (this._botePelota || 0)).setScale(1.6 * this.escalaEn(st.pelota.y));
+      const pv = this._pelotaVista, wb = this.aRender(pv.x, pv.y);
+      this.sprPelota.setPosition(wb.x, wb.y + 34 - (this._botePelota || 0)).setScale(1.6 * this.escalaEn(pv.y));
       this.marker.setText("▼ " + (p.j.esVos ? "VOS" : (p.j.nombre || "").toUpperCase().slice(0, 10)))
         .setPosition(wx, wy - 62);
     }
