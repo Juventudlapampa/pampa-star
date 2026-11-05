@@ -64,6 +64,24 @@ if (ef) {
   assert(callados === 1, "los globos de la tribuna que estaban se callan");
 }
 
+/* 5/nov: si el HUD no vuelve nunca (el partido terminó en el cine), a los 4 s el cartel arranca igual */
+if (ef) {
+  var M2 = eval("({" + ef + "})");
+  var r2 = { tweens: [], frenos: [], eventos: [] };
+  var s3 = Object.assign({}, { FLAGS: { e6_cine: true }, BAL: BAL, nombreRival: "Rescoldo FC",
+    st: { W: 1000, H: 600, golesMio: 1, golesRival: 0, goleador: 2, mios: [{}, {}, { nombre: "Juan", numero: 9 }] },
+    aRender: function (x, y) { return { x: x, y: y }; }, add: { particles: pieza, rectangle: pieza, text: pieza },
+    mundoLayer: { add: function () {} }, hudLayer: { visible: false, add: function () {} }, cameras: { main: { ignore: function () {} } },
+    time: { now: 20000, delayedCall: function () {}, addEvent: function (cfg) { var e = { cfg: cfg, quitado: false, remove: function () { e.quitado = true; } }; r2.eventos.push(e); return e; } },
+    tweens: { add: function (t) { r2.tweens.push(t); } }, SFX: { festejo: function () {}, crowd: function () {}, golEnContra: function () {} },
+    pedirMusica: function () {}, frenarJuego: function (ms) { r2.frenos.push(ms); }, msV: function (x) { return x; } });
+  M2.efectoGol.call(s3, false);
+  s3.time.now = 23900; r2.eventos[0].cfg.callback();
+  assert(r2.frenos.length === 0, "a los 3,9 s sin HUD sigue esperando");
+  s3.time.now = 24000; r2.eventos[0].cfg.callback();
+  assert(r2.eventos[0].quitado && r2.frenos.length === 1, "a los 4 s sin HUD el cartel arranca igual y el juego no queda frenado");
+}
+
 var rel = cuerpo(MATCH, "relatar(situacion, ctx) {");
 assert(rel.length > 0, "match.js tiene relatar");
 if (rel) {

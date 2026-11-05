@@ -5903,8 +5903,11 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     if (this.hudLayer.visible !== false) { arrancar(); return; }
     this._frenado = true;
     this._cartelGolHasta = Infinity;
+    /* con tope: si el HUD no vuelve (el partido terminó en el cine), el cartel
+       arranca igual a los 4 s y el juego no queda frenado para siempre */
+    const tope = this.time.now + 4000;
     const espera = this.time.addEvent({ delay: 50, loop: true, callback: () => {
-      if (!this.hudLayer.visible) return;
+      if (!this.hudLayer.visible && this.time.now < tope) return;
       espera.remove();
       arrancar();
     } });
