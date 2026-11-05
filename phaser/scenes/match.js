@@ -337,6 +337,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this._pausaModo = null;      // el st.modo que se congeló al abrir la pausa
     this._frenado = false;       // frenarJuego: el gol o el entretiempo tienen el partido quieto
     this._saqueHasta = 0;        // sacarDelMedio: hasta qué st._t no abre decisiones el flujo
+    this._cartelGolHasta = 0;    // efectoGol: hasta cuándo el relato y la tribuna esperan al cartel
     this._btnPausa = null;
     this._salidaFinal = null;    // la salida principal de la pantalla final (atrás, Enter)
   }
@@ -742,6 +743,8 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
      se consumían solas — la jugada de peligro, en la práctica, NUNCA se veía.
      Ahora si la capa está apagada la frase ESPERA y sale cuando vuelve. */
   relatar(situacion, ctx) {
+    const esperaCartel = this._cartelGolHasta - this.time.now;
+    if (esperaCartel > 0) { this.time.delayedCall(Math.min(esperaCartel, 250), () => this.relatar(situacion, ctx)); return; }
     /* N1 · LOS DOS DE LA TRIBUNA. Se enganchan acá, al mismo evento que el
        relator, porque es el único lugar donde el partido ya avisa que pasó
        algo. Pero NO dicen lo mismo: el relator le habla al que juega y estos
@@ -5883,11 +5886,28 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this.hudLayer.add(piezas);
     this.cameras.main.ignore(piezas);
     piezas.forEach(p => p.setAlpha(0));
-    this.tweens.add({ targets: piezas, alpha: 1, duration: 250 });
-    this.tweens.add({ targets: enContra ? der : izq, scale: 1.35, duration: 260, delay: 400, yoyo: true, ease: "Sine.easeInOut" });
-    this.tweens.add({ targets: piezas, alpha: 0, delay: ms - 400, duration: 400, onComplete: () => piezas.forEach(p => p.destroy()) });
     if (!enContra) this.pedirMusica("gol_festejo");
-    this.frenarJuego(ms);
+    /* revisión en pantalla del 5/nov: el gol explota adentro del cine y el
+       HUD vuelve 1,4 s después; el cartel se veía 1,7 s de 3,5. Si el HUD
+       está apagado, el partido queda quieto y el reloj del cartel arranca
+       cuando vuelve. Mientras está, el relato y la tribuna esperan (relatar)
+       y los globos que ya estaban se callan */
+    const arrancar = () => {
+      this._cartelGolHasta = this.time.now + ms;
+      if (window.PampaTribunaUI && window.PampaTribunaUI.callar) window.PampaTribunaUI.callar(this);
+      this.tweens.add({ targets: piezas, alpha: 1, duration: 250 });
+      this.tweens.add({ targets: enContra ? der : izq, scale: 1.35, duration: 260, delay: 400, yoyo: true, ease: "Sine.easeInOut" });
+      this.tweens.add({ targets: piezas, alpha: 0, delay: ms - 400, duration: 400, onComplete: () => piezas.forEach(p => p.destroy()) });
+      this.frenarJuego(ms);
+    };
+    if (this.hudLayer.visible !== false) { arrancar(); return; }
+    this._frenado = true;
+    this._cartelGolHasta = Infinity;
+    const espera = this.time.addEvent({ delay: 50, loop: true, callback: () => {
+      if (!this.hudLayer.visible) return;
+      espera.remove();
+      arrancar();
+    } });
   }
   /* ============ 23/oct · QUE EL PARTIDO FLUYA (logic/flujo.js) ============
      La decisión que abre el flujo: con un rival encima es el cruce de
