@@ -399,6 +399,13 @@
       };
       return M[res.motivo] || "";
     },
+    /* tercera auditoría del 4/nov: perder porque te leyeron la repetición
+       tiene su cartel en la escena, no un pedazo del renglón chico */
+    siTeTienenVisto(res, d) {
+      var leido = res && (res.matriz === "leyeron" || res.matriz === "teEngano");
+      if (!leido || res.win || !res.repetida) return d;
+      return { titulo: "¡TE TIENEN VISTO!", sub: "venís haciendo siempre lo mismo · pelota rival" };
+    },
     /* el sub de la escena: lo que pasó + por qué, sin repetirse ni quedar vacío */
     subConPorQue(base, res) {
       var p = this.porQueDuelo(res);

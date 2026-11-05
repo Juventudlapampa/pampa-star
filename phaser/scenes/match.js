@@ -3138,10 +3138,19 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
      especial va junto atrás de un solo botón, ★ ESPECIAL, en el centro, que
      aparece solo cuando hay algo para usar. Seguir corriendo es el ✕.
      ══════════════════════════════════════════════════════════════════════ */
+  /* tercera auditoría del 4/nov: el aviso ANTES de que te lean, con la cruz
+     abierta y tiempo para cambiar (logic/partido.js, teEstudian) */
+  avisarSiTeEstudian(lado, rival) {
+    const acc = window.PampaPartido.teEstudian(this.st, lado);
+    if (!acc) return;
+    const art = acc === "gambeta" || acc === "pared" ? "la " : "el ";
+    this.avisar(String(rival.nombre || "El rival").toUpperCase() + " te está estudiando: ya te vio dos veces " + art + acc.toUpperCase());
+  }
   abrirMenuAtaque(rivalIdx, libre) {
     const st = this.st, P = window.PampaPartido;
     const rival = rivalIdx != null ? st.rivales[rivalIdx] : null;
     if (rival) this.materializarDuelo(rival, true);
+    if (rival) this.avisarSiTeEstudian("ataque", rival);
     const acc = P.accionesAtaque(st);
     const A = id => acc.find(a => a.id === id) || { bloqueada: true, motivo: "no disponible", poder: 0, costo: 0 };
     const chance = a => window.PampaDuel.duelChance(a.poder, P.poderRival(st), this.BAL.duelo);
@@ -3296,6 +3305,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     const st = this.st, P = window.PampaPartido;
     const rival = st.rivales[st.portadorRival];
     this.materializarDuelo(st.mios[st.ctrl], false);   // tu marcador entra a cámara
+    if (rival) this.avisarSiTeEstudian("defensa", rival);
     const acc = P.accionesDefensa(st);
     const A = id => acc.find(a => a.id === id) || { bloqueada: true, motivo: "no disponible", poder: 0, costo: 0 };
     const chance = a => window.PampaDuel.duelChance(a.poder, P.poderRival(st) + 4, this.BAL.duelo);
@@ -3448,8 +3458,10 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
           rival: { j: st.mios[st.ctrl], esRival: false, anim: "pase" },
           poseRival: "pared",
           gana: true, color: 0xe3503e, sfx: "choque",
-          titulo: r.matriz === "leyeron" ? "¡TE LEYERON LA PARED!" : "¡TE CORTARON LA PARED!",
-          sub: r.matriz === "leyeron" ? "sabían que la devolvían · pelota rival" : "se metió en el medio del 1-2 · pelota rival",
+          ...this.siTeTienenVisto(r, {
+            titulo: r.matriz === "leyeron" ? "¡TE LEYERON LA PARED!" : "¡TE CORTARON LA PARED!",
+            sub: r.matriz === "leyeron" ? "sabían que la devolvían · pelota rival" : "se metió en el medio del 1-2 · pelota rival"
+          }),
           alFinal: () => this.relatar("pared_lose")
         });
         return;
@@ -3463,8 +3475,10 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
           pose: "gambeta_pierde",                              // ARTE 2: el trastabille
           rival: { j: rivalJ, esRival: true, anim: "pase" },
           gana: false, color: 0xe3503e, sfx: "choque",
-          titulo: r.matriz === "leyeron" ? "¡TE LEYERON!" : "TE LA SACARON",
-          sub: r.matriz === "leyeron" ? "el quite estaba preparado · pelota rival" : "se plantó justo · pelota rival",
+          ...this.siTeTienenVisto(r, {
+            titulo: r.matriz === "leyeron" ? "¡TE LEYERON!" : "TE LA SACARON",
+            sub: r.matriz === "leyeron" ? "el quite estaba preparado · pelota rival" : "se plantó justo · pelota rival"
+          }),
           alFinal: () => this.relatar("gambeta_lose")
         });
         return;
@@ -3590,7 +3604,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
              sacó del pie) y en el corte; en el quite fallado quedaste parado. */
           poseRival: a.id === "quite" ? "corriendo" : "barrida",
           gana: true, color: 0xe3503e, sfx: "whoosh",
-          titulo: t.ti, sub: this.subConPorQue(t.su, r),
+          ...this.siTeTienenVisto(r, { titulo: t.ti, sub: this.subConPorQue(t.su, r) }),
           alFinal: () => this.relatar("defensa_lose")
         });
         return;
@@ -3647,8 +3661,10 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
              para esto. */
           const rivalJ = rivalIdx != null ? st.rivales[rivalIdx] : null;
           this.escenaDelBloqueo(rivalJ, {
-            titulo: r.matriz === "leyeron" ? "¡TE LO LEYERON!" : "¡TE LO TAPARON!",
-            sub: r.matriz === "leyeron" ? "Sabían que ibas a patear." : "Se le tiró encima. Pelota del rival.",
+            ...this.siTeTienenVisto(r, {
+              titulo: r.matriz === "leyeron" ? "¡TE LO LEYERON!" : "¡TE LO TAPARON!",
+              sub: r.matriz === "leyeron" ? "Sabían que ibas a patear." : "Se le tiró encima. Pelota del rival."
+            }),
             desenlace: "despeje",
             relato: r.matriz === "leyeron" ? "bloqueo_leido" : "bloqueo"
           });

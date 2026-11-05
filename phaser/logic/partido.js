@@ -711,6 +711,16 @@
     var m = (st.repeticion = st.repeticion || { ataque: {}, defensa: {} })[lado];
     Object.keys(m).forEach(function (k) { m[k] *= 1 - olvido; });
     m[accion] = (m[accion] || 0) + 1;
+    var u = (st.ultimas = st.ultimas || { ataque: [], defensa: [] })[lado];
+    u.push(accion);
+    if (u.length > 2) u.shift();
+  }
+  /* tercera auditoría del 4/nov: EL AVISO ANTES. Con las dos últimas de ese
+     lado iguales, la que te están estudiando (o null). Sólo lee: la lectura
+     de la CPU sigue siendo la de repeticion() */
+  function teEstudian(st, lado) {
+    var u = leeCfg(st) && st.ultimas && st.ultimas[lado];
+    return u && u.length === 2 && u[0] === u[1] ? u[0] : null;
   }
   /* lo que te tienen leído de ese lado y cuánto se corren (k de 0 a peso_max), o null */
   function repeticion(st, lado) {
@@ -1489,7 +1499,7 @@
     saqueArquero: saqueArquero,   // A4: atajada y afuera dejan la pelota en el arquero rival
     saqueLargoPct: saqueLargoPct, saqueLargo: saqueLargo,
     opcionesArquero: opcionesArquero, resolverAtajada: resolverAtajada, eleccionArquero: eleccionArquero,
-    repeticion: repeticion, pesosCPU: pesosCPU,
+    repeticion: repeticion, pesosCPU: pesosCPU, teEstudian: teEstudian,
     cambiarA: cambiarA, cambiarAlMasCercano: cambiarAlMasCercano,
     poderRival: poderRival, rendido: rendido, masCercanoAPelota: masCercanoAPelota,
     mejorMarcador: mejorMarcador, segPorMinuto: segPorMinuto,
