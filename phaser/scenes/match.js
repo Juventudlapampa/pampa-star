@@ -333,6 +333,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
        botón ⏸ muere con la escena (mismo molde que _radarTuArco). */
     this._pausaPedida = false;   // se pidió en una jugada: se abre al volver a LIBRE
     this._pausaModo = null;      // el st.modo que se congeló al abrir la pausa
+    this._frenado = false;       // frenarJuego: el gol o el entretiempo tienen el partido quieto
     this._btnPausa = null;
     this._salidaFinal = null;    // la salida principal de la pantalla final (atrás, Enter)
   }
@@ -2714,7 +2715,19 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this.cameras.main.ignore([banda, t, m, c]);
     /* la cancha se da vuelta a la vista: medio segundo de giro y ya está */
     this.tweens.add({ targets: c, scaleX: { from: 0.2, to: 1 }, duration: 420, ease: "Back.easeOut" });
-    this.tweens.add({ targets: [banda, t, m, c], alpha: 0, delay: 2100, duration: 500, onComplete: () => { banda.destroy(); t.destroy(); m.destroy(); c.destroy(); } });
+    this.tweens.add({ targets: [banda, t, m, c], alpha: 0, delay: this.msV(this.BAL.pausa_juego.entretiempo_ms) - 500, duration: 500, onComplete: () => { banda.destroy(); t.destroy(); m.destroy(); c.destroy(); } });
+  }
+  /* tercera auditoría del 4/nov: el entretiempo y el gol frenan el partido.
+     Mientras dura, update no corre latidos ni abre duelos (el saque ya puso
+     st.modo en "juego": por eso el freno es de la escena y no de la lógica) */
+  frenarJuego(ms, alSeguir) {
+    this._frenado = true;
+    this.time.delayedCall(ms, () => {
+      this._frenado = false;
+      this.SFX && this.SFX.whistle();
+      this.musicaDelJuego();
+      if (alSeguir) alSeguir();
+    });
   }
   onBotonAccion() {
     const st = this.st, P = window.PampaPartido;
@@ -7279,6 +7292,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
        atrás del teléfono durante una escena, un menú o la Definición) entra
        acá: en el primer cuadro de LIBRE, antes de que corra un solo latido. */
     if (this._pausaPedida) { this.abrirPausa(); return; }
+    if (this._frenado) { this.dibujarRadar(); this.refrescarHUD(); return; }
     if (this._tutAccion && st.posesion === "mia") { this._tutAccion = false; this.avisoTutorial("accion"); }
 
     /* input de movimiento: con pelota movés al portador; SIN pelota movés a tu
@@ -7372,7 +7386,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
         else { const res = P.resolverAtajada(st, Math.random() < 0.5 ? "atajar" : "despejar"); aviso = res.golRival ? "GOL DE " + this.nombreRival : "¡La sacó tu arquero!"; }
       }
       else if (ev.tipo === "entretiempo") {
-        P.entretiempo(st); this.transicionEntretiempo(); this.relatar("entretiempo");
+        P.entretiempo(st); this.transicionEntretiempo(); this.frenarJuego(this.msV(this.BAL.pausa_juego.entretiempo_ms)); this.relatar("entretiempo");
         aviso = "ENTRETIEMPO. Saca " + this.nombreRival;
         this.callarTribunaPorAviso();
         /* V9 §8+§10: el 2T ARRANCA de verdad — se anuncia el cambio de lado */
