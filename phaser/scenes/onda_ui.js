@@ -16,7 +16,7 @@
                sacudón corto de cámara;
      revelar   corte seco al plano del resultado, la pelota que sale para el
                que se la queda y la tribuna en primer plano con la hinchada
-               grabada: brazos arriba con el rumor (el festejo si bloqueaste
+               grabada: brazos arriba con el rumor (más largo si bloqueaste
                un tiro), o las manos en la cabeza con el "uhhh".
 
    Lo único que suma tiempo es el cuadro de impacto (balance.onda.impacto_ms);
@@ -175,7 +175,8 @@
     var S = sc.SFX;
     if (!S) return;
     if (!aFavor) { S.afuera(); return; }          // el "uhhh"
-    if (jugada === "bloqueo") S.festejo(700);       // le tapaste un tiro: es casi un atajadón
+    /* el bloqueo es casi un atajadón: sube el rumor como las atajadas; el festejo es del gol */
+    if (jugada === "bloqueo") S.crowd(1400, 150);
     else S.crowd(900, 120);
   }
 

@@ -5,8 +5,8 @@
    tribuna un atajadón sonaba igual que un gol. Ahora esas jugadas suben el
    rumor (SFX.crowd) y el festejo queda en efectoGol (el gol del partido) y
    en el plano del gol de la intro.
-   Fuera de la cuenta: onda_ui.js, cuyo bloqueo ganado pide el festejo por
-   contrato de onda.test.js (ver el informe de la tanda).
+   Auditoría del 4/nov noche: el bloqueo ganado de onda_ui.js también pasó
+   al rumor (onda.test.js [3] lo pide así), y ese archivo entra en la cuenta.
    node phaser/test/festejo_solo_gol.test.js */
 "use strict";
 var fs = require("fs"), path = require("path");
@@ -29,7 +29,7 @@ function metodoEn(txt, i) {
 }
 
 var PERMITIDOS = { "match.js": ["efectoGol"], "intro.js": ["p7"] };
-fs.readdirSync(DIR).filter(function (f) { return /\.js$/.test(f) && f !== "onda_ui.js"; }).forEach(function (f) {
+fs.readdirSync(DIR).filter(function (f) { return /\.js$/.test(f); }).forEach(function (f) {
   var txt = fs.readFileSync(path.join(DIR, f), "utf8").replace(/\r\n/g, "\n");
   llamadas(txt).forEach(function (i) {
     var met = metodoEn(txt, i), linea = txt.slice(0, i).split("\n").length;
@@ -37,6 +37,9 @@ fs.readdirSync(DIR).filter(function (f) { return /\.js$/.test(f) && f !== "onda_
       f + ":" + linea + " pide el festejo de tribuna en " + (met || "?") + (PERMITIDOS[f] ? "" : " (este archivo no tiene goles que festejar)"));
   });
 });
+var ONDA = fs.readFileSync(path.join(DIR, "onda_ui.js"), "utf8");
+assert(llamadas(ONDA).length === 0 && /jugada === "bloqueo"\) S\.crowd\(/.test(ONDA),
+  "onda_ui.js: el bloqueo ganado sube el rumor (SFX.crowd), sin festejo");
 /* y el gol sigue festejando */
 var M = fs.readFileSync(path.join(DIR, "match.js"), "utf8").replace(/\r\n/g, "\n");
 var ef = llamadas(M).filter(function (i) { return metodoEn(M, i) === "efectoGol"; });

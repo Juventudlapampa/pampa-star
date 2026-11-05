@@ -163,15 +163,17 @@ function figura(sc, x) { var f = sc.add.image(x, 280); sc.cineContent.add(f); re
   B.O.impacto(B.sc, hB, { sp: spB, sr: srB, choque: false, alTerminar: function () {} });
   assert(B.reg.shakes.length === 0, "la gambeta ganada no es un choque: sin sacudón de la onda");
 
-  /* el bloqueo ganado festeja; lo que sale contra vos, el "uhhh" */
+  /* el bloqueo ganado sube el rumor; lo que sale contra vos, el "uhhh".
+     Auditoría del 4/nov noche: el festejo es solo del gol (antes esta
+     aserción pedía "festejo" para el bloqueo; ver festejo_solo_gol.test.js) */
   var C = armar(o), spC = figura(C.sc, 288), srC = figura(C.sc, 691);
   var hC = C.O.entrada(C.sc, { jugada: "bloqueo", flujo: -1, tNombre: 120, aFavor: true });
   C.O.revelar(C.sc, hC, { sp: spC, sr: srC, soltar: false });
   var D = armar(o), spD = figura(D.sc, 288), srD = figura(D.sc, 691);
   var hD = D.O.entrada(D.sc, { jugada: "gambeta", flujo: -1, tNombre: 120, aFavor: false });
   D.O.revelar(D.sc, hD, { sp: spD, sr: srD, soltar: false });
-  assert(C.reg.sfx.join(",") === "festejo" && D.reg.sfx.join(",") === "afuera",
-    "bloqueo ganado: festejo; jugada en contra: el uhhh (dio " + C.reg.sfx.join(",") + " / " + D.reg.sfx.join(",") + ")");
+  assert(C.reg.sfx.join(",") === "crowd" && D.reg.sfx.join(",") === "afuera",
+    "bloqueo ganado: el rumor; jugada en contra: el uhhh (dio " + C.reg.sfx.join(",") + " / " + D.reg.sfx.join(",") + ")");
 
   /* reducir movimiento: sin sacudón, sin impacto, sin nada que corra */
   var R = armar(o, true), spR = figura(R.sc, 288), srR = figura(R.sc, 691);
