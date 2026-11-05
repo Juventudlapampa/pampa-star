@@ -99,12 +99,17 @@
       var cuerpo = this.add.text(24, 128, "", { fontFamily: window.PF.display, fontSize: window.PampaPiel.nivel(1), color: CREMA, wordWrap: { width: colTexto }, lineSpacing: 10 }).setOrigin(0, 0);
       var k = 0, etapa = "cortes", seguir = [];
 
-      /* segunda auditoría del 4/nov: cuando habla el Profe se ve su cara, como en la previa */
+      /* segunda auditoría del 4/nov: cuando habla el Profe se ve su cara, como en
+         la previa; Nito, con su retrato de la entrevista (personaje_nito) */
       var cara = null;
       var mostrarCorte = function () {
         var c = cap.cortes[k];
         if (cara) { cara.destroy(); cara = null; }
         if (c.quien === "profe") cara = self.caraDeRelator(44, 106, 40, "profe");
+        if (c.quien === "nito" && self.textures.exists("personaje_nito")) {
+          cara = self.add.image(44, 106, "personaje_nito");
+          cara.setScale(40 / cara.height);
+        }
         quien.setX(cara ? 72 : 24);
         quien.setText(QUIEN[c.quien] || "");
         self.escribir(cuerpo, txt(c.texto), c.quien === "relato" ? "semana" : c.quien);
