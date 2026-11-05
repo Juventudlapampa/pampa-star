@@ -2942,11 +2942,16 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     /* en el teléfono la letra crece: el título va más a lo ancho y, si llega
        sobre los retratos (desde y 315, hasta x 178), sube a dejarlos libres;
        el nombre del panel (10 · VOS, a la izquierda) queda a la vista. Con
-       dos renglones tampoco baja de la carta de arriba de la cruz (4/nov) */
+       dos renglones tampoco baja de la carta de arriba de la cruz (4/nov).
+       5/nov, en pantalla: el título apoyaba justo en la carta y las escuadras
+       del cursor (foco_ui), que se abren afuera de la carta levantada, le
+       tapaban la primera y la última palabra. El techo es la punta de las
+       escuadras, que queda arriba de los retratos (313) */
     const pn = this.panelNombre && this.panelNombre.visible ? this.panelNombre.getBounds() : null;
     if (pn && tit.getBounds().x < pn.right + 6) tit.setWordWrapWidth(2 * (480 - pn.right - 8));
     const bTit = tit.getBounds();
-    const cartaN = this.BAL.legibilidad.cruz.N, techo = bTit.x < 178 ? 313 : cartaN[1] - cartaN[3] / 2;
+    const cartaN = this.BAL.legibilidad.cruz.N, F = this.BAL.piel.foco;
+    const techo = Math.floor(cartaN[1] - cartaN[3] / 2 - F.margen - cartaN[3] * (F.escala - 1) / 2 - (F.grosor + F.contorno) / 2);
     if (bTit.bottom > techo) tit.y -= bTit.bottom - techo;
     this.menuLayer.add([strip, tit]);
     if (cfg.izq) this.retratoPanel(104, cfg.izq.j, !!cfg.izq.esRival, cfg.izq.aguante);
