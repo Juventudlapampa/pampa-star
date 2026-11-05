@@ -514,6 +514,11 @@ function partidoNuevo(rng, balDe) {
   var balDos = JSON.parse(JSON.stringify(bal));
   balDos.ritmo.cruce_def.por_posesion = 2; balDos.ritmo.cruce_def.salto_al_remate = false;
   balUna.ritmo.cruce_def.salto_al_remate = false;
+  /* pedido de Rodri del 5/nov (que te ataquen): con partido.ataque_rival el
+     rival combina y los tuyos le salen recién en tu campo, así que esta jugada
+     armada a mano (un portador que corre derecho desde x 900) se prueba con
+     el ataque del rival apagado; lo nuevo lo mide te_atacan.test.js */
+  balDos.partido.ataque_rival.activo = false; balUna.partido.ataque_rival.activo = false;
   var dos = mitadDeCancha(balDos), una = mitadDeCancha(balUna);
   ok(dos.length === 3 && /^cruz/.test(dos[0]) && /^cruz/.test(dos[1]) && dos[2] === "rivalTira",
     "si perdés la cruz en la mitad de la cancha, sale la segunda línea antes del tiro (" + dos.join(", ") + ")");

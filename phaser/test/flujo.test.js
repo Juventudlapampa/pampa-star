@@ -110,12 +110,19 @@ function partidoNuevo(bal, rng) {
   const bal = balCon(true), st = partidoNuevo(bal, semilla(4));
   const D = bal.flujo.defensa;
   st.posesion = "rival"; st.modo = "juego"; st.portadorRival = 8; st.esperaRival = 0; st.cooldown = 9e9;
+  /* pedido de Rodri del 5/nov (que te ataquen): el cruce sale recién en tu
+     campo (partido.ataque_rival.zona_cruce). Antes esta jugada era con el
+     portador en x 600, en su campo; ahora en x 420, ya en el tuyo */
   const pr = st.rivales[8];
   pr.x = 600; pr.y = 340;
   st.mios.forEach(j => { if (j.pos !== "ARQ") { j.x = 900; j.y = 40; } });
   const cerca = st.mios[6]; cerca.x = 470; cerca.y = 300;
   const lejos = st.mios[2]; lejos.x = 300; lejos.y = 340;
   assert(F.chequear(st) === null, "al cambiar de dueño no decide en el acto");
+  st._t += D.cada_ms * 2;
+  assert(F.chequear(st) === null, "en su campo no le sale nadie: arma su ataque (zona_cruce)");
+  pr.x = 420; cerca.x = 290; lejos.x = 150;
+  st._flujoUlt = st._t;
   const t0 = st._t;
   let d = null;
   while (!d && st._t - t0 < D.cada_ms + 1000) { st._t += 100; d = F.chequear(st); }

@@ -160,6 +160,31 @@
     return mejor;
   }
 
+  /* 5/nov, Rodri: "que tenga adrenalina de que te ataquen también (no que
+     vivamos en nuestra cancha)". Las perillas del ataque del rival con las de
+     su división encima, o null si está apagado. balance.partido.ataque_rival */
+  function ataqueRival(st) {
+    var AT = st.bal.partido.ataque_rival;
+    if (!AT || !AT.activo) return null;
+    return Object.assign({}, AT, (AT.division || {})[st._master && st._master.division] || {});
+  }
+  /* el rival combina: el portador se la da al compañero más adelantado y libre */
+  function paseRival(st, AT) {
+    if (st._t - (st._paseRivalT || 0) < AT.pase_cada_ms) return;
+    var pr = st.rivales[st.portadorRival], mejor = -1, ma = AT.pase_adelanta_px;
+    st.rivales.forEach(function (j, i) {
+      if (i === st.portadorRival || j.pos === "ARQ") return;
+      var adelanta = pr.x - j.x;
+      if (adelanta < ma || dist(j.x, j.y, pr.x, pr.y) > AT.pase_radio_px) return;
+      var libre = st.mios.every(function (m) { return m.pos === "ARQ" || dist(m.x, m.y, j.x, j.y) >= AT.pase_marca_px; });
+      if (libre) { ma = adelanta; mejor = i; }
+    });
+    if (mejor < 0) return;
+    st._paseRivalT = st._t;
+    st.portadorRival = mejor;
+    st._salidor = -1;
+  }
+
   /* ---------- el TICK del modo juego ---------- */
   function tick(st, dtMs, input) {
     if (st.modo !== "juego") return [];
@@ -224,8 +249,9 @@
        seguidilla de menús. Perillas en balance.ritmo.cruce_def. */
     var CD = R.cruce_def || {}, salidor = -1;
     var velSal = V.posicionales_por_segundo * (CD.vel_mult || 1.3);
-    if (st.posesion === "mia") { st._crucesDef = 0; st._salidor = -1; }
-    else if (CD.activo !== false && st.cooldown === 0 && (st._crucesDef || 0) < (CD.por_posesion || 1)) {
+    var AT = ataqueRival(st), zonaCruce = AT ? st.W * AT.zona_cruce : st.W;
+    if (st.posesion === "mia") { st._crucesDef = 0; st._salidor = -1; st._paseRivalT = st._t; }
+    else if (CD.activo !== false && st.cooldown === 0 && (st._crucesDef || 0) < (CD.por_posesion || 1) && st.rivales[st.portadorRival].x < zonaCruce) {
       var prc = st.rivales[st.portadorRival];
       var velRc = V.rival_con_pelota * (esSaltos(bal) ? (V.saltos_vel_mult || 2.4) : 1);
       var puedeSalir = function (j, i) {
@@ -417,9 +443,11 @@
       else {
         /* R1: el rival con pelota también va a saltos — no lo alcanzás corriéndolo,
            lo esperás con el marcador bien parado (la ceguera lo vuelve una adivinanza) */
-        var velR = V.rival_con_pelota * (esSaltos(bal) ? (V.saltos_vel_mult || 2.4) : 1);
+        var velR = V.rival_con_pelota * (esSaltos(bal) ? (V.saltos_vel_mult || 2.4) : 1) * (AT ? AT.vel_mult : 1);
         pr.x = clamp(pr.x - velR * dt, 20, st.W - 20);
-        pr.y = clamp(pr.y + Math.sin(pr.x * 0.02) * 26 * dt, 20, st.H - 20);
+        if (AT && pr.x < st.W * AT.busca_area_desde) pr.y += (st.H / 2 - pr.y) * Math.min(1, AT.busca_area_cierra * dt);
+        else pr.y = clamp(pr.y + Math.sin(pr.x * 0.02) * 26 * dt, 20, st.H - 20);
+        if (AT) { paseRival(st, AT); pr = st.rivales[st.portadorRival]; }
       }
       st.pelota.x += (pr.x - 12 - st.pelota.x) * Math.min(1, dt * 10);
       st.pelota.y += (pr.y - st.pelota.y) * Math.min(1, dt * 10);
@@ -427,8 +455,9 @@
       /* encuentro defensivo: TU marcador lo alcanzó, o le salió al cruce
          uno de los tuyos que estaba adelante (con el tope de salidas) */
       if (st.cooldown === 0) {
-        var quien = dist(ctrl.x, ctrl.y, pr.x, pr.y) < R.radio_encuentro ? st.ctrl : -1;
-        if (quien < 0 && CD.activo !== false && (st._crucesDef || 0) < (CD.por_posesion || 1)) {
+        var lejos = pr.x >= zonaCruce, mueve = !!(input && (input.dx || input.dy));
+        var quien = (!lejos || mueve) && dist(ctrl.x, ctrl.y, pr.x, pr.y) < R.radio_encuentro ? st.ctrl : -1;
+        if (quien < 0 && !lejos && CD.activo !== false && (st._crucesDef || 0) < (CD.por_posesion || 1)) {
           var dq = R.radio_encuentro;
           st.mios.forEach(function (j, i) {
             if (j.pos === "ARQ" || j.x > pr.x + 8) return;
@@ -667,6 +696,9 @@
        cuenta. balance.ritmo.cruce_def.bonus_decisiva */
     var CD = st.bal.ritmo.cruce_def || {};
     var dec = CD.bonus_decisiva && (st._crucesDef || 0) >= (CD.por_posesion || 1) ? CD.bonus_decisiva : 0;
+    /* 5/nov: lo que pesa el ataque del rival según su división (ataque_rival.defensa_bonus) */
+    var AT = ataqueRival(st);
+    if (AT) dec += AT.defensa_bonus;
     return conBonusVida(st, [
       { id: "quite", n: "QUITE", ico: "", costo: A.costo_quite, poder: statCtrl(st, "fisico") + dec, bloqueada: rend, motivo: rend ? "SIN AGUANTE" : null },
       { id: "corte", n: "CORTE DE PASE", ico: "", costo: A.costo_corte, poder: statCtrl(st, "velocidad") + dec, bloqueada: false },
@@ -1491,6 +1523,7 @@
 
   return {
     crearPartido: crearPartido, tick: tick, kickoff: kickoff,
+    ataqueRival: ataqueRival,
     bonusVida: bonusVida, multVida: multVida, bonusAccion: bonusAccion,
     quiteDe: quiteDe, nivelArqueroDe: nivelArqueroDe, techoAguante: techoAguante,
     saltoReloj: saltoReloj, chequearTiempo: chequearTiempo, entretiempo: entretiempo,

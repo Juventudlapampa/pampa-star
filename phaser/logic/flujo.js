@@ -134,8 +134,10 @@
     var D = F.defensa;
     if (!D || !D.activo) return null;
     if ((st._crucesDef || 0) !== st._flujoCruces) { st._flujoCruces = st._crucesDef || 0; st._flujoUlt = st._t; }
+    var pr = st.rivales[st.portadorRival], R = st.bal.ritmo, mejor = -1, md = D.alcance_px, AT = P.ataqueRival(st);
     if (st._t - st._flujoUlt < D.cada_ms || (st._crucesDef || 0) >= D.tope) return null;
-    var pr = st.rivales[st.portadorRival], R = st.bal.ritmo, mejor = -1, md = D.alcance_px;
+    /* 5/nov: el rival arma su ataque y los tuyos le salen en tu campo (ataque_rival.zona_cruce) */
+    if (AT && pr.x >= st.W * AT.zona_cruce) return null;
     st.mios.forEach(function (j, i) {
       if (j.pos === "ARQ" || j.x > pr.x) return;
       if (st._perdioHasta && st._t < st._perdioHasta && i === st._perdioIdx) return;

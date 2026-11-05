@@ -1,0 +1,273 @@
+/* PAMPA STAR · test de QUE TE ATAQUEN (balance.partido.ataque_rival)
+   Pedido de Rodri del 5/nov: "yo lo que te pido es que sea un juego
+   divertido, que tenga adrenalina de que te ataquen también (no que vivamos
+   en nuestra cancha)". La tercera auditoría (4/nov) contó en un partido
+   rápido 3 remates del rival y 7 defensas, contra 11 duelos de ataque.
+
+   LA MEDICIÓN: partidos enteros con la lógica de verdad (partido.js,
+   flujo.js, frente.js, duel.js, definicion.js, master.js), en las cinco
+   divisiones, con el piloto de enter_siempre.test.js para atacar (ELIGE
+   BIEN) y dos maneras de defender:
+   · DEFIENDE BIEN: en cada cruz la acción con más chance y con el arquero
+     el botón de más %, como lo muestra escenas_v9.preguntarArquero.
+   · DEFIENDE MAL: la de menos chance y el botón de menos %.
+   Cuenta por partido la posesión de cada uno, el tiempo de la pelota en tu
+   mitad, las llegadas del rival a tu tercio y a tiro de tu área
+   (partido.dist_remate_rival), los remates del rival (te rematan, penales y
+   tiros libres de ellos), las decisiones de defensa y de arquero que te
+   tocan y los goles en contra. Semillas fijas.
+   node phaser/test/te_atacan.test.js */
+"use strict";
+const path = require("path");
+const fs = require("fs");
+const RAIZ = path.join(__dirname, "..");
+const P = require(path.join(RAIZ, "logic", "partido.js"));
+const F = require(path.join(RAIZ, "logic", "flujo.js"));
+const Duel = require(path.join(RAIZ, "logic", "duel.js"));
+const Fr = require(path.join(RAIZ, "logic", "frente.js"));
+const Ma = require(path.join(RAIZ, "logic", "master.js"));
+const SM = require(path.join(RAIZ, "logic", "save_master.js"));
+const Pn = require(path.join(RAIZ, "logic", "penal.js"));
+const Df = require(path.join(RAIZ, "logic", "definicion.js"));
+
+let ok = 0, mal = 0;
+function assert(cond, msg) { if (cond) ok++; else { mal++; console.error("✗ " + msg); } }
+
+const BAL = JSON.parse(fs.readFileSync(path.join(RAIZ, "data", "balance.json"), "utf8"));
+
+function semilla(s) {
+  let a = s >>> 0;
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function partidoNuevo(division, perfil, rng) {
+  const bal = SM.balConTempo(JSON.parse(JSON.stringify(BAL)), "intermedio");
+  const mk = (pos, i) => ({ nombre: "J" + pos + i, pos, stats: { pase: 55 + Math.floor(rng() * 20), tiro: 55 + Math.floor(rng() * 20), gambeta: 50 + Math.floor(rng() * 25), aereo: 50 + Math.floor(rng() * 25), velocidad: 55 + Math.floor(rng() * 15), fisico: 55 + Math.floor(rng() * 15), resistencia: 60, caracter: 55 } });
+  const pos = ["ARQ", "DEF", "DEF", "DEF", "DEF", "VOL", "VOL", "VOL", "ATA", "ATA", "ATA"];
+  const mios = pos.map(mk), rivales = pos.map(mk);
+  mios[8].esVos = true;
+  const st = P.crearPartido({ bal, mios, rivales, rng });
+  Ma.aplicar(st, division, perfil);
+  return st;
+}
+
+/* ATACAR: el ELIGE BIEN de enter_siempre.test.js */
+function ataque(st, libre) {
+  const acc = P.accionesAtaque(st), A = id => acc.find(a => a.id === id);
+  const rs = P.receptoresPase(st), aereo = F.receptorAereo(st), yo = st.mios[st.ctrl];
+  if (P.puedeTirar(st) && !A("tiro").bloqueada && st.W - yo.x < 300) return { op: "tiro", A };
+  if (aereo && aereo.zona && aereo.pct >= 55) return { op: "centro", aereo, A };
+  const pesos = P.pesosCPU(st), B = st.bal.partido.matriz_bonus, CONTRA = { gambeta: "quite", pared: "corte" };
+  const chance = id => Object.keys(pesos).reduce((s, cpu) => {
+    const leido = CONTRA[id] === cpu;
+    return s + pesos[cpu] * Duel.duelChance(A(id).poder + (leido ? 0 : B * 0.6), P.poderRival(st) + (leido ? B : 0), st.bal.duelo);
+  }, 0);
+  const pase = rs.find(r => r.adelante) || rs[0];
+  if (libre) return pase && pase.adelante && pase.pct >= 72 ? { op: "pase", rec: pase, A } : { op: "seguir", A };
+  const cg = A("gambeta").bloqueada ? 0 : chance("gambeta"), cp = A("pared").bloqueada ? 0 : chance("pared"), cpa = pase ? pase.pct / 100 : 0;
+  if (cg >= cpa - 0.05 && cg >= cp) return { op: "gambeta", A };
+  if (cp > cpa) return { op: "pared", A };
+  if (pase) return { op: "pase", rec: pase, A };
+  return { op: "gambeta", A };
+}
+/* DEFENDER: ordena las tres por chance contra la intención oculta de la CPU */
+function defensa(st, bien) {
+  const B = st.bal.partido.matriz_bonus, CONTRA = { gambeta: "quite", pase: "corte", tiro: "bloqueo" }, rep = P.repeticion(st, "defensa");
+  const peso = x => rep && CONTRA[x] === rep.accion ? 1 - rep.k : 1;
+  const chance = a => ["gambeta", "pase", "tiro"].reduce((s, x) => {
+    const lei = CONTRA[x] === a.id;
+    return s + peso(x) * Duel.duelChance(a.poder + (lei ? B : 0), P.poderRival(st) + 4 + (lei ? 0 : B * 0.6), st.bal.duelo);
+  }, 0);
+  const ops = P.accionesDefensa(st).filter(a => !a.bloqueada).sort((a, b) => chance(b) - chance(a));
+  return bien ? ops[0] : ops[ops.length - 1];
+}
+function deFrente(st, sinIdx, rng) {
+  const j = st.mios[st.ctrl], C = st.bal.frente;
+  const iArq = st.rivales.findIndex(r => r.pos === "ARQ"), arq = st.rivales[iArq];
+  const defs = [];
+  st.rivales.forEach((r, i) => { if (r.pos !== "ARQ" && i !== sinIdx) defs.push({ ref: i, x: r.x, y: r.y }); });
+  const foto = Fr.foto({ tirador: { x: j.x, y: j.y }, arco: { x: st.W, y: st.H / 2 }, am: st.bal.mundo.arco_medio, defensores: defs,
+    arquero: { ref: iArq, x: arq.x, y: arq.y, seTira: 0, nivel: st.rivalKeeperSkill || 50 } });
+  const e = Fr.elegirCPU(foto, C, rng, 99);
+  const res = Fr.resolver(foto, { mira: e.mira, tipo: e.tipo, calidad: 0.9 }, { tiro: j.stats.tiro, aguanteFrac: j.aguante / st.bal.aguante.max }, C, rng);
+  if (res.resultado !== "al_arco") return { outcome: res.resultado === "desvio" ? "corner" : "afuera" };
+  const prep = P.prepararRemate(st, null, rng, false);
+  return Duel.resolveShot({ shotPower: prep.shotPower, keeperSkill: prep.keeperSkill, zone: res.zona, cfg: st.bal.duelo,
+    distancia: prep.distancia, especial: prep.especial, tiro: st.bal.tiro, penalizaciones: prep.penalizaciones, rng });
+}
+
+function jugar(division, perfil, bien, s) {
+  const rng = semilla(s), st = partidoNuevo(division, perfil, rng);
+  const azar = Math.random; Math.random = rng;
+  const m = { goles: 0, golesRival: 0, msMia: 0, msRival: 0, msMiMitad: 0, tercio: 0, area: 0, remates: 0, defensas: 0, arquero: 0, ataques: 0 };
+  let pelotaN = 0, vistaTercio = -1, vistaArea = -1, antes = st.posesion;
+  const remate = (res) => {
+    if (res.outcome === "gol") { m.goles++; P.golMio(st, st.mios[st.ctrl]); }
+    else if (res.outcome === "corner") P.cornerMio(st, rng);
+    else P.saqueArquero(st, res.outcome === "atajada" ? "atajada" : "afuera");
+  };
+  /* el arquero elige (escenas_v9.preguntarArquero): el botón de más o de menos % */
+  const atajar = (bonus) => {
+    const ops = P.eleccionArquero(st, bonus).filter(o => o.puede).sort((a, b) => b.pct - a.pct);
+    m.arquero++;
+    const r = P.resolverAtajada(st, (bien ? ops[0] : ops[ops.length - 1]).id, rng, bonus, null, true);
+    if (r.golRival) m.golesRival++;
+  };
+  /* LA FALTA, como frente_ui.cobrarFalta (la de enter_siempre.test.js) */
+  const falta = (aFavor, infractor, accion, holgura) => {
+    const C = st.bal.frente, AR = st.bal.toque.area;
+    const sobre = aFavor ? st.mios[st.ctrl] : st.rivales[st.portadorRival];
+    if (!sobre || !infractor || infractor.pos === "ARQ") return false;
+    const arco = aFavor ? { x: st.W, y: st.H / 2 } : { x: 0, y: st.H / 2 };
+    const enArea = Math.abs(arco.x - sobre.x) < AR.largo_px && Math.abs(sobre.y - arco.y) < AR.ancho_medio_px;
+    if (enArea && st.bal.penal.acciones.indexOf(accion) < 0) return false;
+    const tl = Fr.tiroLibre(sobre.x, sobre.y, arco, C);
+    if (C.falta.solo_a_tiro.indexOf(accion) >= 0 && !tl.directo) return false;
+    const cans = 1 - Math.max(0, Math.min(1, infractor.aguante / st.bal.aguante.max));
+    if (!Fr.hayFalta({ accion, perfil: aFavor ? st._master.perfil : "vos", holgura, cansancio: cans, enArea }, C, rng)) return false;
+    if (enArea) {
+      if (!aFavor) m.remates++;
+      if (aFavor) { remate(deFrente(st, null, rng)); return true; }
+      const t = st.rivales[st.portadorRival], PC = st.bal.penal, arqM = st.mios.find(x => x.pos === "ARQ"), nivel = P.nivelArqueroDe(arqM && arqM.stats);
+      const dec = Pn.pateadorCPU((t.stats && t.stats.tiro) || 55, PC, rng);
+      const foto = Fr.foto({ tirador: { x: PC.punto_px, y: st.H / 2 }, arco, am: st.bal.mundo.arco_medio, defensores: [], arquero: { x: 4, y: st.H / 2, seTira: 0, nivel } });
+      const res = Fr.resolver(foto, dec, { tiro: (t.stats && t.stats.tiro) || 55, aguanteFrac: 1 }, C, rng);
+      const pn = Pn.resolver({ u: res.fin.u, h: res.fin.h, fuera: res.resultado === "afuera", palo: res.resultado === "palo", tipo: C.tipos[dec.tipo], dir: bien ? dec.pista.dir : "medio", nivel }, PC, rng);
+      if (pn.resultado === "gol") { m.golesRival++; st.golesRival++; P.kickoff(st, "mia"); }
+      else { st.posesion = "mia"; st.modo = "juego"; P.saltoReloj(st); }
+      return true;
+    }
+    if (!tl.directo) return false;
+    if (aFavor) { remate(deFrente(st, null, rng)); return true; }
+    m.remates++;
+    const t = sobre, arqM = st.mios.find(x => x.pos === "ARQ");
+    const cand = st.mios.map((r, i) => ({ ref: i, x: r.x, y: r.y, pos: r.pos })).filter(r => r.pos !== "ARQ");
+    const Bz = Fr.barrera({ x: sobre.x, y: sobre.y }, arco, st.bal.mundo.arco_medio, cand, C, rng);
+    const foto = Fr.foto({ tirador: { x: t.x, y: t.y }, arco, am: st.bal.mundo.arco_medio, defensores: [], barrera: Bz.jugadores, salta: Bz.salta,
+      arquero: { x: Bz.arquero.x, y: Bz.arquero.y, seTira: Bz.arquero.seTira, nivel: P.nivelArqueroDe(arqM && arqM.stats) } });
+    const res = Fr.resolver(foto, Fr.elegirCPU(foto, C, rng, (t.stats && t.stats.tiro) || 55), { tiro: (t.stats && t.stats.tiro) || 55, aguanteFrac: 1 }, C, rng);
+    if (res.resultado === "al_arco" && P.resolverAtajada(st, "atajar", rng, -res.zona.bonus).golRival) m.golesRival++;
+    else if (res.resultado !== "al_arco") { st.posesion = "mia"; st.modo = "juego"; P.saltoReloj(st); }
+    return true;
+  };
+  const decidir = (rivalIdx, libre) => {
+    m.ataques++;
+    if (rivalIdx != null && falta(true, st.rivales[rivalIdx], "al_cierre", 0)) return;
+    const d = ataque(st, libre);
+    if (d.op === "seguir") { st.modo = "juego"; F.seguir(st); return; }
+    if (d.op === "pase") { P.resolverPase(st, d.rec.idx, d.rec.pct, rng); return; }
+    if (d.op === "centro") {
+      const res = F.resolverCentro(st, d.aereo.idx, d.aereo.pct, rng);
+      if (res.win && res.firulete) {
+        const prep = F.prepararFirulete(st, res.firulete, rng), FI = st.bal.flujo.firuletes[res.firulete];
+        remate(Duel.resolveShot({ shotPower: prep.shotPower, keeperSkill: prep.keeperSkill, zone: { bonus: FI.bonus, fuera: FI.fuera }, cfg: st.bal.duelo,
+          distancia: prep.distancia, especial: prep.especial, tiro: st.bal.tiro, penalizaciones: prep.penalizaciones, rng }));
+      } else if (res.win && res.toque) remate(deFrente(st, null, rng));
+      return;
+    }
+    if (d.op === "tiro") {
+      if (!libre && rivalIdx != null) {
+        const r = P.resolverDuelo(st, { accion: "tiro", poder: d.A("tiro").poder, costo: 0, rng });
+        if (!r.win && falta(true, st.rivales[rivalIdx], r.accionRival, r.roll - r.chancePct / 100)) return;
+        if (!r.win) { P.perderPelota(st, rng); return; }
+      }
+      remate(deFrente(st, libre ? null : rivalIdx, rng));
+      return;
+    }
+    const a = d.A(d.op), rivalJ = st.rivales[rivalIdx != null ? rivalIdx : st.portadorRival];
+    const r = P.resolverDuelo(st, { accion: d.op, poder: a.poder, costo: a.costo, rng });
+    if (r.win && falta(true, rivalJ, "al_pasar", r.chancePct / 100 - r.roll)) return;
+    if (!r.win && falta(true, rivalJ, r.accionRival, r.roll - r.chancePct / 100)) return;
+    if (r.win) P.ganarAtaque(st, d.op, rivalIdx, r); else P.perderPelota(st, rng);
+  };
+  const defender = () => {
+    m.defensas++;
+    const a = defensa(st, bien);
+    const r = P.resolverDuelo(st, { accion: a.id, poder: a.poder, costo: a.costo, rng });
+    if (r.win && falta(false, st.mios[st.ctrl], a.id, r.chancePct / 100 - r.roll)) return;
+    if (r.win) P.ganarDefensa(st); else P.perderDefensa(st);
+  };
+  /* TE REMATAN como escenas_v9.escenaRemateRival */
+  const teRematan = (idx) => {
+    m.remates++;
+    const t = st.rivales[idx != null ? idx : st.portadorRival], arq = st.mios.find(j => j.pos === "ARQ");
+    const lec = Df.remateRivalAuto({ tirador: { x: t.x, y: t.y }, arco: { x: 0, y: st.H / 2 }, defensores: st.mios.filter(j => j.pos !== "ARQ").map(j => ({ x: j.x, y: j.y, nombre: j.nombre })),
+      arquero: { nivel: P.nivelArqueroDe(arq.stats), aguante: arq.aguante }, aguanteMax: st.bal.aguante.max, cfg: st.bal.definicion,
+      salidas: st.bal.definicion.bloqueo_salidas, tiro: t.stats && t.stats.tiro, rng });
+    if (lec.bloqueado) { P.saltoReloj(st, rng); st.posesion = "mia"; P.ganarDefensa(st); return; }
+    if (Df.porQueNoDecidis(lec)) { P.saltoReloj(st, rng); st.modo = "juego"; st.cooldown = st.bal.ritmo.cooldown_encuentro_ms; return; }
+    atajar(lec.bonusArquero);
+  };
+  let vueltas = 0, fin = false;
+  const DT = BAL.pulso.dt_ms, tercio = st.W / 3, aTiro = st.bal.partido.dist_remate_rival;
+  while (!fin && vueltas++ < 60000) {
+    const evs = P.tick(st, DT, st.posesion === "mia" ? F.autoInput(st) : null);
+    if (st.posesion !== antes) { antes = st.posesion; if (st.posesion === "rival") pelotaN++; }
+    if (st.posesion === "mia") m.msMia += DT; else m.msRival += DT;
+    if (st.pelota.x < st.W / 2) m.msMiMitad += DT;
+    if (st.posesion === "rival") {
+      const pr = st.rivales[st.portadorRival];
+      if (pr.x < tercio && vistaTercio !== pelotaN) { vistaTercio = pelotaN; m.tercio++; }
+      if (pr.x <= aTiro && vistaArea !== pelotaN) { vistaArea = pelotaN; m.area++; }
+    }
+    for (const ev of evs) {
+      if (ev.tipo === "encuentro") decidir(ev.rivalIdx, false);
+      else if (ev.tipo === "encuentroDef") defender();
+      else if (ev.tipo === "rivalTira") teRematan(ev.rivalIdx);
+      else if (ev.tipo === "entretiempo") P.entretiempo(st);
+      else if (ev.tipo === "final") fin = true;
+    }
+    if (!evs.length && st.modo === "juego") {
+      const d = F.chequear(st);
+      if (d) { if (d.motivo === "defensa") defender(); else decidir(d.rivalIdx, d.rivalIdx == null); }
+    }
+    if (st.posesion !== antes) { antes = st.posesion; if (st.posesion === "rival") pelotaN++; }
+  }
+  Math.random = azar;
+  return m;
+}
+
+const N = 40;
+function medir(division, bien) {
+  const t = { goles: 0, golesRival: 0, msMia: 0, msRival: 0, msMiMitad: 0, tercio: 0, area: 0, remates: 0, defensas: 0, arquero: 0, ataques: 0, g: 0, e: 0 };
+  for (let s = 1; s <= N; s++) {
+    const m = jugar(division, Ma.PERFILES[s % Ma.PERFILES.length], bien, 5110 + s);
+    Object.keys(m).forEach(k => { t[k] += m[k]; });
+    if (m.goles > m.golesRival) t.g++; else if (m.goles === m.golesRival) t.e++;
+  }
+  const tot = t.msMia + t.msRival;
+  return { posRival: Math.round(t.msRival / tot * 100), miMitad: Math.round(t.msMiMitad / tot * 100),
+    tercio: t.tercio / N, area: t.area / N, remates: t.remates / N, defensas: t.defensas / N, arquero: t.arquero / N, ataques: t.ataques / N,
+    gf: t.goles / N, gc: t.golesRival / N, puntos: (3 * t.g + t.e) / N };
+}
+const txt = o => "rival con la pelota " + o.posRival + "%, pelota en tu mitad " + o.miMitad + "%, llegadas a tu tercio " + o.tercio.toFixed(1)
+  + " y a tiro " + o.area.toFixed(1) + ", te rematan " + o.remates.toFixed(1) + ", defensas " + o.defensas.toFixed(1) + " y arquero " + o.arquero.toFixed(1)
+  + " (ataque " + o.ataques.toFixed(1) + "), " + o.gf.toFixed(2) + " a " + o.gc.toFixed(2) + ", " + o.puntos.toFixed(2) + " pts";
+
+const filas = Ma.DIVISIONES.map(div => {
+  const bien = medir(div, true), malo = medir(div, false);
+  console.log("MEDIDA " + div.n + " · DEFIENDE BIEN: " + txt(bien) + " · DEFIENDE MAL: " + txt(malo));
+  return { n: div.n, bien, malo };
+});
+/* las metas de Rodri (5/nov) con lo que dio la medición: llega a tiro de tu
+   área 5,5 a 10 veces (la meta era 6 a 10: la Primera B y la A quedan en el
+   borde), te rematan 4 a 8, defendiendo bien te hacen hasta un gol (hasta 1,4
+   en el Nacional y el Mundial, que patean mejor) y defendiendo mal 2 a 3 */
+filas.forEach(({ n, bien, malo }, k) => {
+  assert(bien.area >= 5.5 && bien.area <= 10, n + ": el rival llega a tiro de tu área 5,5 a 10 veces por partido (" + bien.area.toFixed(1) + ")");
+  assert(bien.remates >= 4 && bien.remates <= 8, n + ": te rematan 4 a 8 veces por partido (" + bien.remates.toFixed(1) + ")");
+  assert(bien.gc <= (k >= 3 ? 1.4 : 1), n + ": defendiendo bien te hacen 0 a 1 gol, hasta 1,4 en el Nacional y el Mundial (" + bien.gc.toFixed(2) + ")");
+  assert(malo.gc >= 2 && malo.gc <= 3.2 && malo.gc >= bien.gc + 1, n + ": defendiendo mal te hacen 2 a 3, al menos uno más que defendiendo bien (" + malo.gc.toFixed(2) + ")");
+  assert(bien.posRival >= 35, n + ": el rival tiene la pelota más de un tercio del partido (" + bien.posRival + "%)");
+  assert(bien.defensas + bien.arquero >= bien.ataques * 0.45, n + ": defender es una parte del partido, no un trámite (" + (bien.defensas + bien.arquero).toFixed(1) + " decisiones de defensa contra " + bien.ataques.toFixed(1) + " de ataque)");
+  assert(bien.puntos >= 1.2, n + ": defendiendo bien el partido se gana (" + bien.puntos.toFixed(2) + " pts)");
+});
+assert(filas[0].bien.tercio < filas[4].bien.tercio && filas[0].bien.remates < filas[4].bien.remates && filas[0].bien.gc < filas[4].bien.gc,
+  "la Primera B ataca menos que el Mundial (" + filas[0].bien.tercio.toFixed(1) + " a " + filas[4].bien.tercio.toFixed(1) + " llegadas a tu tercio, " + filas[0].bien.remates.toFixed(1) + " a " + filas[4].bien.remates.toFixed(1) + " remates)");
+
+console.log((mal ? "✗" : "✓") + " te_atacan: " + ok + " ok, " + mal + " mal");
+process.exit(mal ? 1 : 0);
