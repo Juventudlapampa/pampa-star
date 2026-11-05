@@ -334,6 +334,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this._pausaPedida = false;   // se pidió en una jugada: se abre al volver a LIBRE
     this._pausaModo = null;      // el st.modo que se congeló al abrir la pausa
     this._frenado = false;       // frenarJuego: el gol o el entretiempo tienen el partido quieto
+    this._saqueHasta = 0;        // sacarDelMedio: hasta qué st._t no abre decisiones el flujo
     this._btnPausa = null;
     this._salidaFinal = null;    // la salida principal de la pantalla final (atrás, Enter)
   }
@@ -729,6 +730,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       ? window.PampaRelator.crear(this.game.registry.get("relatos") || {}, {})
       : null;
     this.relatar("saque", { rival: this.nombreRival });
+    this.frenarJuego(this.msV(this.BAL.pausa_juego.saque_ms));
     /* §8: el rival tiene identidad — que se sepa a qué juega */
     if (this._perfilRival) this.avisar(this.nombreRival + " juega " + this._perfilRival.n);
   }
@@ -2726,8 +2728,18 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       this._frenado = false;
       this.SFX && this.SFX.whistle();
       this.musicaDelJuego();
-      if (alSeguir) alSeguir();
+      if (alSeguir) alSeguir(); else this.sacarDelMedio();
     });
+  }
+  /* brecha 10 de la tercera auditoría: después del pitazo del saque del
+     medio (arranque, segundo tiempo, cada gol) la pelota corre un respiro
+     sin duelos: el cooldown frena los cruces de la lógica y _saqueHasta el
+     chequeo del flujo. En ms de simulación (st._t), así el freno no lo gasta */
+  sacarDelMedio() {
+    const st = this.st, ms = this.BAL.pausa_juego.respiro_saque_ms;
+    st.cooldown = Math.max(st.cooldown, ms);
+    this._saqueHasta = st._t + ms;
+    this.avisar(st.posesion === "mia" ? "Saque del medio: sacás vos" : "Saque del medio: saca " + this.nombreRival);
   }
   onBotonAccion() {
     const st = this.st, P = window.PampaPartido;
@@ -7440,7 +7452,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       }
       else if (ev.tipo === "final") this.finDelPartido();
     }
-    if (!evs.length && this.estado === "LIBRE" && window.PampaFlujo) {
+    if (!evs.length && this.estado === "LIBRE" && window.PampaFlujo && st._t >= this._saqueHasta) {
       const dec = window.PampaFlujo.chequear(st);
       if (dec) this.decisionDelFlujo(dec);
     }
