@@ -295,7 +295,18 @@
     return "despeje";                                        // se la llevó puesta: es de ellos
   }
 
+  /* brecha 8 de la tercera auditoría: "un te rematan se resolvió solo y
+     otro me dio el arquero, sin regla visible". La regla: todo remate que
+     llega a tu arco lo decidís con tu arquero; se resuelve solo cuando no
+     llega, porque lo bloqueó o lo tocó un defensor, la barrera o la súper
+     defensa. null = decidís; si no, la línea que lo explica en pantalla */
+  function porQueNoDecidis(l) {
+    if (!(l.superDefensa || l.bloqueado || l.salida === "queda_atacante")) return null;
+    return "No llegó al arco: con tu arquero elegís solo los remates al arco";
+  }
+
   return {
+    porQueNoDecidis: porQueNoDecidis,
     ZONAS: ZONAS, zona: zona, distZonas: distZonas, eleccionCPU: eleccionCPU,
     remateAuto: remateAuto, desenlaceBloqueo: desenlaceBloqueo,   // A3: la misma ley para los dos arcos
     conSuperDefensa: conSuperDefensa,                             // L04b: el envión lleno bloquea un remate

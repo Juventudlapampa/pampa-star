@@ -476,7 +476,7 @@
         lectura = D.conSuperDefensa(lectura, st.mios.find(function (x) { return x.esVos; }) || null);
       }
       /* la toca y no alcanza: no llega al arco y sigue siendo del rival */
-      var frena = lectura.bloqueado || lectura.salida === "queda_atacante";
+      var noDecidis = D.porQueNoDecidis(lectura), frena = !!noDecidis;
       /* 25/oct: el viaje del cine sale de donde pateó (match.js, lugarDelViaje) */
       st.remateDesde = { x: tirador.x, y: tirador.y, rival: true };
       /* 25/oct, Rodri: EL ARQUERO ELIGE. Si nadie la bloquea, antes del cine
@@ -668,6 +668,11 @@
             : lectura.salida === "bloquea_mismo" ? "puso el cuerpo y se quedó con la pelota"
             : "puso el cuerpo en la línea · pelota nuestra", 0x7ee08a);
         if (!res.quedaRival && self.tribunaSaltando) self.tribunaSaltando();
+        /* donde aparece la pregunta del arquero, por qué esta vez no salió */
+        self.cineContent.add(self.add.text(700, 110, noDecidis, {
+          fontFamily: window.PF.texto, fontSize: "15px", color: "#f6efdc", align: "center",
+          backgroundColor: "#0a1f13dd", padding: { x: 8, y: 4 }, wordWrap: { width: 400 }
+        }).setOrigin(0.5));
       };
       var cerrarYa = function () {
         if (esc.cerrado) return; esc.cerrado = true;
