@@ -95,7 +95,10 @@
       }
       this.add.text(24, 52, cap.rotulo, { fontFamily: window.PF.display, fontSize: window.PampaPiel.nivel(2), color: ORO }).setOrigin(0, 0);
       var colTexto = Math.round(W * 0.56);
-      var quien = this.add.text(24, 104, "", { fontFamily: window.PF.texto, fontSize: "13px", color: ORO }).setOrigin(0, 0);
+      /* 5/nov, en pantalla: con la cara a y 106 y el nombre desde y 104, en el
+         teléfono los dos quedaban pegados a la primera línea del cuerpo (y 128).
+         Cara y nombre van centrados en y 102: 6 px de aire abajo */
+      var quien = this.add.text(24, 102, "", { fontFamily: window.PF.texto, fontSize: "13px", color: ORO }).setOrigin(0, 0.5);
       var cuerpo = this.add.text(24, 128, "", { fontFamily: window.PF.display, fontSize: window.PampaPiel.nivel(1), color: CREMA, wordWrap: { width: colTexto }, lineSpacing: 10 }).setOrigin(0, 0);
       var k = 0, etapa = "cortes", seguir = [];
 
@@ -105,9 +108,9 @@
       var mostrarCorte = function () {
         var c = cap.cortes[k];
         if (cara) { cara.destroy(); cara = null; }
-        if (c.quien === "profe") cara = self.caraDeRelator(44, 106, 40, "profe");
+        if (c.quien === "profe") cara = self.caraDeRelator(44, 102, 40, "profe");
         if (c.quien === "nito" && self.textures.exists("personaje_nito")) {
-          cara = self.add.image(44, 106, "personaje_nito");
+          cara = self.add.image(44, 102, "personaje_nito");
           cara.setScale(40 / cara.height);
         }
         quien.setX(cara ? 72 : 24);
