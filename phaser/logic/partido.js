@@ -715,11 +715,14 @@
     u.push(accion);
     if (u.length > 2) u.shift();
   }
-  /* tercera auditoría del 4/nov: EL AVISO ANTES. Con las dos últimas de ese
-     lado iguales, la que te están estudiando (o null). Sólo lee: la lectura
-     de la CPU sigue siendo la de repeticion() */
+  /* tercera auditoría del 4/nov: EL AVISO ANTES. La que te están estudiando
+     (o null): la que repeticion() ya tiene leída, o la que elegiste las dos
+     últimas veces de ese lado, un paso antes de que la lean. Sólo lee */
   function teEstudian(st, lado) {
-    var u = leeCfg(st) && st.ultimas && st.ultimas[lado];
+    if (!leeCfg(st)) return null;
+    var rep = repeticion(st, lado);
+    if (rep) return rep.accion;
+    var u = st.ultimas && st.ultimas[lado];
     return u && u.length === 2 && u[0] === u[1] ? u[0] : null;
   }
   /* lo que te tienen leído de ese lado y cuánto se corren (k de 0 a peso_max), o null */

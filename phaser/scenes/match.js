@@ -3144,7 +3144,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     const acc = window.PampaPartido.teEstudian(this.st, lado);
     if (!acc) return;
     const art = acc === "gambeta" || acc === "pared" ? "la " : "el ";
-    this.avisar(String(rival.nombre || "El rival").toUpperCase() + " te está estudiando: ya te vio dos veces " + art + acc.toUpperCase());
+    this.avisar(String(rival.nombre || "El rival").toUpperCase() + " te está estudiando " + art + acc.toUpperCase());
   }
   abrirMenuAtaque(rivalIdx, libre) {
     const st = this.st, P = window.PampaPartido;

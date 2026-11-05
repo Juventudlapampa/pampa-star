@@ -404,7 +404,7 @@
     siTeTienenVisto(res, d) {
       var leido = res && (res.matriz === "leyeron" || res.matriz === "teEngano");
       if (!leido || res.win || !res.repetida) return d;
-      return { titulo: "¡TE TIENEN VISTO!", sub: "venís haciendo siempre lo mismo · pelota rival" };
+      return { titulo: "¡TE VIERON VENIR!", sub: "venís haciendo siempre lo mismo · pelota rival" };
     },
     /* el sub de la escena: lo que pasó + por qué, sin repetirse ni quedar vacío */
     subConPorQue(base, res) {
