@@ -759,7 +759,9 @@
     "_vinieta": "Playtest del 20/oct (punto 4): el relato chico 'ni te enterás'. ticker_px: el tamaño de los comentarios comunes (eran 13). fuertes: las situaciones que salen en VIÑETA grande con la cara del relator, a la izquierda del panel de escena, sobre la tribuna (la cara de x 15 a 117, el globo de x 134 a 330 y de y 104 a 280: la figura del panel arranca en x 348), con corte seco al entrar y al salir. vinieta_ms: cuánto queda. La cara sale de portraits_manifest.relator.",
     "ticker_px": 16,
     "fuertes": ["gol", "gol_rival", "atajada", "arquero_mio", "palo", "final"],
-    "vinieta_ms": 3400
+    "vinieta_ms": 3400,
+    "_corte": "Auditoría del 4/nov, brecha 6: perder un pase de 69 a 76% y que encima el relato se burle. Un pase, centro o pared especial cortado con un porcentaje mostrado desde corte_mala_suerte_desde se cuenta como mala suerte (relatos.json corte_mala_suerte) y la tribuna no lo comenta.",
+    "corte_mala_suerte_desde": 65
   },
   "dialogo": {
     "_doc": "Playtest del 20/oct (punto 3): los diálogos del Master (entrevista, evento de la semana, previa de la fecha) aparecen letra por letra; un toque los completa. ms_letra: cada cuánto sale una letra. La VOZ es la muestra de madera de la interfaz (ui_mover) más aguda o más grave según quién habla (rate) y bajita (gain); piso_voz_ms es el mínimo entre dos golpes, así que con 30 ms por letra suena una de cada dos y no hace metralla. vuelta: el tono sube y baja un poco cada tres letras. corte_ms: a los cuántos ms se apaga cada golpe.",

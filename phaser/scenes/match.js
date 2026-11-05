@@ -5691,8 +5691,8 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
         etiqueta: "· la pared especial ·",
         prota: { j: st.rivales[st.portadorRival], esRival: true, anim: "pase" }, rival: null,
         gana: true, color: 0xe3503e, sfx: "choque",
-        titulo: "¡CORTARON LA PARED!", sub: "leyeron la devolución de " + nom,
-        alFinal: () => this.relatar("corte")
+        titulo: "¡CORTARON LA PARED!", sub: "la devolución de " + nom + " no llegó · salía " + r.pct + " de cada 100",
+        alFinal: () => this.relatar(r.pct >= this.BAL.relator.corte_mala_suerte_desde ? "corte_mala_suerte" : "corte")
       });
       return;
     }
@@ -5916,7 +5916,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this.olvidarRelatoViejo();
     const res = FLU.resolverCentro(st, rec.idx, rec.pct);
     const despues = () => {
-      if (!res.win) { this.relatar("corte"); return; }
+      if (!res.win) { this.relatar(res.pct >= this.BAL.relator.corte_mala_suerte_desde ? "corte_mala_suerte" : "corte"); return; }
       if (res.toque) { this.entrarToque(t => { this._toqueRemate = t; this.tiroPorComandos(null); }, res.toque); return; }
       if (res.firulete) this.dispararFirulete(res.firulete);
     };
@@ -6268,7 +6268,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       res = P.resolverPase(st, rec.idx, rec.pct);
       /* 23/oct, Rodri: "AHORA JUGÁS: VOS" se leía raro. Dice quién la tiene */
       const rj = st.mios[st.ctrl];
-      texto = res.win ? (rj.esVos ? "¡LA TENÉS VOS!" : "LA TIENE " + rj.nombre.toUpperCase()) : "¡INTERCEPTADO!\nLeyeron el pase.";
+      texto = res.win ? (rj.esVos ? "¡LA TENÉS VOS!" : "LA TIENE " + rj.nombre.toUpperCase()) : "¡CORTADO!\nSalía " + res.pct + " de cada 100 y esta no.";
     }
     /* B2 · DISPARADOR 1 · EL PASE LARGO. La distancia ya está: es la que
        separa origen de destino, que se calcularon arriba para saber quién
@@ -6337,7 +6337,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
             : (alVacio ? "¡NO LLEGÓ!" : "¡CORTADO!"),
           sub: this.porQuePase(res, cortJ, alVacio, win),
           alFinal: () => {
-            if (!win) this.relatar("corte");
+            if (!win) this.relatar(res.pct >= this.BAL.relator.corte_mala_suerte_desde ? "corte_mala_suerte" : "corte");
             this.estado = "LIBRE";
           }
         });

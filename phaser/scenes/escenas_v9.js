@@ -416,6 +416,9 @@
     porQuePase(res, cortador, alVacio, win) {
       var m = res && res.motivo;
       if (!win) {
+        /* auditoría del 4/nov, brecha 6: con el porcentaje alto, mala suerte y no error */
+        if (res && res.pct >= this.BAL.relator.corte_mala_suerte_desde)
+          return (cortador ? "la tocó con la punta" : "se desvió en el camino") + " · salía " + res.pct + " de cada 100 · pelota rival";
         if (m === "tapado" || cortador) return "estaba parado en la línea de pase · pelota rival";
         if (m === "largo") return "la puso demasiado larga · pelota rival";
         if (m === "ajustado") return "por centímetros · pelota rival";

@@ -72,12 +72,20 @@
    "Quiso el caño y le quedó la pierna atrás. A recuperar."
   ],
   "corte": [
-   "¡Cortada! Le leyeron el pase de punta a punta.",
-   "Esa iba con nombre y apellido, y se la devoraron en el camino.",
-   "El pase quedó corto y {rival} dijo gracias.",
-   "Estaba parado justo ahí. Pase leído, pelota perdida.",
-   "Ese pase lo vio venir todo el mundo, hasta el alambrado.",
-   "Le tiró la pierna y la sacó al lateral del pensamiento."
+   "¡Cortada! {rival} estaba en la línea del pase.",
+   "Iba con nombre y apellido y {rival} la cruzó en el camino.",
+   "El pase quedó corto y la recupera {rival}.",
+   "Había un rival parado justo ahí. Pelota perdida.",
+   "Era un pase difícil y esta vez no pasó.",
+   "Le tiró la pierna y la mandó al lateral."
+  ],
+  "corte_mala_suerte": [
+   "Mala suerte: el pase era bueno y {rival} la tocó con la punta.",
+   "Bien elegido y bien pegado, y la punta de un botín la desvió.",
+   "Ese pase sale casi siempre. Esta vez, no.",
+   "La rozó {rival} con la punta del pie. A volver a intentarlo.",
+   "Pase limpio que se desvió en una pierna. Así es el fútbol.",
+   "Estaba bien jugada. {rival} la sacó por centímetros."
   ],
   "gol": [
    "¡GOOOL! ¡GRITALO, {pueblo}!",
