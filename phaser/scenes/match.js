@@ -5818,7 +5818,6 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this.mundoLayer.add(e);
     e.explode(26);
     this.time.delayedCall(900, () => e.destroy());
-    this.sacudir(this.cameras.main, 240, 0.011);
     /* oct 2026: la RED ya no suena acá. Esto es la explosión, que llega
        después del silencio; la red es el impacto y la toca quien muestra la
        pelota entrando (festejarGolPropio, el gol rival de escenas_v9). Cuando
@@ -5827,6 +5826,30 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     if (this.SFX) { if (enContra) this.SFX.crowd(600); else this.SFX.festejo(); }
     /* el arpegio sintetizado del gol se fue el 17/oct (sonaba a consola vieja): el festejo grabado es el grito */
     if (enContra) this.time.delayedCall(90, () => this.SFX && this.SFX.golEnContra && this.SFX.golEnContra());
+    /* tercera auditoría del 4/nov: el gol se festeja con el partido quieto.
+       El cartel dice GOL y quién lo hizo (Rodri es daltónico: el color solo
+       no alcanza), el número que cambió salta una vez y el saque del medio
+       espera a que se vaya. Sin sacudida ni rebote. El gol en contra va
+       sobrio: sin tema y frena menos. */
+    const G = this.BAL.pausa_juego, ms = this.msV(enContra ? G.gol_en_contra_ms : G.gol_ms), j = st.mios[st.goleador];
+    const quien = enContra ? "DE " + String(this.nombreRival || "EL RIVAL").toUpperCase()
+      : String(j.nombre || "").toUpperCase() + (j.esVos ? " · VOS" : " · EL " + j.numero);
+    const letra = (px, color) => ({ fontFamily: window.PF.display, fontSize: px + "px", color: color });
+    const banda = this.add.rectangle(480, 200, 960, 136, 0x0a1f13, 0.92);
+    const tit = this.add.text(480, 158, enContra ? "GOL" : "¡GOL!", letra(enContra ? 28 : 44, enContra ? "#f6efdc" : "#ffd84d")).setOrigin(0.5);
+    const nom = this.add.text(480, 204, quien, letra(16, "#f6efdc")).setOrigin(0.5);
+    const izq = this.add.text(464, 242, "VOS " + st.golesMio, letra(18, "#f6efdc")).setOrigin(1, 0.5);
+    const guion = this.add.text(480, 242, "-", letra(18, "#f6efdc")).setOrigin(0.5);
+    const der = this.add.text(496, 242, st.golesRival + " " + this.nombreRival, letra(18, "#f6efdc")).setOrigin(0, 0.5);
+    const piezas = [banda, tit, nom, izq, guion, der];
+    this.hudLayer.add(piezas);
+    this.cameras.main.ignore(piezas);
+    piezas.forEach(p => p.setAlpha(0));
+    this.tweens.add({ targets: piezas, alpha: 1, duration: 250 });
+    this.tweens.add({ targets: enContra ? der : izq, scale: 1.35, duration: 260, delay: 400, yoyo: true, ease: "Sine.easeInOut" });
+    this.tweens.add({ targets: piezas, alpha: 0, delay: ms - 400, duration: 400, onComplete: () => piezas.forEach(p => p.destroy()) });
+    if (!enContra) this.pedirMusica("gol_festejo");
+    this.frenarJuego(ms);
   }
   /* ============ 23/oct · QUE EL PARTIDO FLUYA (logic/flujo.js) ============
      La decisión que abre el flujo: con un rival encima es el cruce de

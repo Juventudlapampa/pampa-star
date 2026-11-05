@@ -317,7 +317,7 @@
              cancha se mira a lo largo. */
           self.quizasProfundo && self.quizasProfundo("saque", {}, { rival: false });
         };
-        self.time.delayedCall(self.msV(1600), probar);
+        self.time.delayedCall(self.msV(self.BAL.pausa_juego.gol_ms), probar);
       };
       /* EL IMPACTO: la red, en el mismo cuadro en que la pelota la toca */
       this.SFX && this.SFX.net && this.SFX.net();

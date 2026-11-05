@@ -716,8 +716,10 @@
     "dt_ms": 300
   },
   "pausa_juego": {
-    "_nota": "Tercera auditoría del 4/nov: momentos en que el partido se frena (scenes/match.js frenarJuego). Mientras dura no corren latidos ni se abren duelos; al soltar suena el pitazo. entretiempo_ms = lo que dura el cartel del ENTRETIEMPO (el segundo tiempo arranca recién cuando se va).",
-    "entretiempo_ms": 2600
+    "_nota": "Tercera auditoría del 4/nov: momentos en que el partido se frena (scenes/match.js frenarJuego). Mientras dura no corren latidos ni se abren duelos; al soltar suena el pitazo. entretiempo_ms = lo que dura el cartel del ENTRETIEMPO (el segundo tiempo arranca recién cuando se va). gol_ms = desde la explosión del gol propio hasta el saque del medio (cartel GOL con el nombre, marcador, tribuna y gol_festejo). gol_en_contra_ms = lo mismo para el gol del rival, en versión sobria.",
+    "entretiempo_ms": 2600,
+    "gol_ms": 3500,
+    "gol_en_contra_ms": 2400
   },
   "ia": {
     "_nota": "V8 §2 LA IA DE LOS 21 (sobre el pulso): cada puesto hace lo suyo según la situación. def_colchon = px que el DEF se guarda ENTRE la pelota y su arco al defender; def_apoyo = cuánto sube el DEF en ataque; vol_sigue = cuánto sigue el VOL a la pelota (0-1); ata_descuelga = cuánto se adelanta el ATA a recibir; ata_baja = cuánto baja el ATA a defender; ata_abre = apertura a las bandas al ofrecerse. ia.v8=false = la elasticidad vieja, solo para comparar.",
