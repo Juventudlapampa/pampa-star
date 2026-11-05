@@ -5850,7 +5850,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
        sobrio: sin tema y frena menos. */
     const G = this.BAL.pausa_juego, ms = this.msV(enContra ? G.gol_en_contra_ms : G.gol_ms), j = st.mios[st.goleador];
     const quien = enContra ? "DE " + String(this.nombreRival || "EL RIVAL").toUpperCase()
-      : String(j.nombre || "").toUpperCase() + (j.esVos ? " · VOS" : " · EL " + j.numero);
+      : "DE " + String(j.nombre || "").toUpperCase() + (j.esVos ? "" : " · EL " + j.numero);
     const letra = (px, color) => ({ fontFamily: window.PF.display, fontSize: px + "px", color: color });
     const banda = this.add.rectangle(480, 200, 960, 136, 0x0a1f13, 0.92);
     const tit = this.add.text(480, 158, enContra ? "GOL" : "¡GOL!", letra(enContra ? 28 : 44, enContra ? "#f6efdc" : "#ffd84d")).setOrigin(0.5);
