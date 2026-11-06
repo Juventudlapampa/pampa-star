@@ -33,7 +33,12 @@
         "goles": [
           "Nito, en la radio: «¡{goles} goles! ¡Hay que comprar más cinta para el grabador!»"
         ],
-        "sin_gol": [
+        "_del_equipo": "5/nov: un partido con goles del equipo y ninguno tuyo no dice que no hubo gol ni promete el tuyo como si nadie hubiera gritado (lo vio la revisión en pantalla con un gol de un compañero).",
+      "del_equipo": [
+        "Nito, en la radio de {pueblo}: «Hoy no te tocó hacerlo, pero acá se gritó cada gol del equipo».",
+        "En la radio, Nito grita el resultado y dice que tu gol está al caer."
+      ],
+      "sin_gol": [
           "En la radio, Nito dice que el domingo que viene se grita tu gol.",
           "Nito, en la radio de {pueblo}: «Hoy no hubo gol, pero se vio quién la pide»."
         ]

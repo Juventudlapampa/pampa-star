@@ -76,10 +76,11 @@
     return poner(lista[((save.temporadaN | 0) * 31 + (t.fecha | 0)) % lista.length], save, data);
   }
 
-  /* lo que dice la radio de tu localidad: tus goles del partido */
+  /* lo que dice la radio de tu localidad: tus goles del partido, y si no
+     hiciste ninguno, si el equipo hizo alguno */
   function lineaDeRadio(save, data, res) {
     var r = data.vuelta.radio, g = res.golesVos | 0;
-    var lista = g >= 2 ? r.goles : g === 1 ? r.gol : r.sin_gol;
+    var lista = g >= 2 ? r.goles : g === 1 ? r.gol : (res.golesMio | 0) > 0 ? r.del_equipo : r.sin_gol;
     var t = save.temporada || {};
     return poner(lista[((save.temporadaN | 0) * 7 + (t.fecha | 0)) % lista.length], save, data).replace("{goles}", g);
   }

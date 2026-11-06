@@ -91,6 +91,13 @@ const radio = (g) => C.lineaDeRadio(vlocal, CAP, { golesMio: g, golesRival: 0, g
 assert(CAP.vuelta.radio.sin_gol.map(x => C.poner(x, vlocal, CAP)).indexOf(radio(0)) >= 0, "sin gol tuyo, la radio dice que va a llegar");
 assert(CAP.vuelta.radio.gol.map(x => C.poner(x, vlocal, CAP)).indexOf(radio(1)) >= 0, "un gol tuyo");
 assert(radio(3).indexOf("3 goles") >= 0 && radio(3).indexOf("{") < 0, "varios goles, con el número");
+/* 5/nov, revisión en pantalla: el gol lo hizo un compañero y la radio decía "se grita tu gol" */
+const delEquipo = C.lineaDeRadio(vlocal, CAP, { golesMio: 1, golesRival: 0, golesVos: 0 });
+assert(CAP.vuelta.radio.del_equipo.map(x => C.poner(x, vlocal, CAP)).indexOf(delEquipo) >= 0 && !/hoy no hubo gol|se grita tu gol/i.test(delEquipo), "gol del equipo y ninguno tuyo: la radio grita el del equipo (" + delEquipo + ")");
+for (let f = 0; f < 6; f++) {
+  const vf = Object.assign({}, vlocal, { temporada: Object.assign({}, vlocal.temporada, { fecha: f }) });
+  assert(!/hoy no hubo gol|se grita tu gol/i.test(C.lineaDeRadio(vf, CAP, { golesMio: 2, golesRival: 1, golesVos: 0 })), "en ninguna fecha un partido con goles del equipo dice que no hubo gol (fecha " + f + ")");
+}
 
 /* 5/nov, cuarta auditoría: al recargar, el save fichado conserva tu club de la localidad */
 const SM = require("../logic/save_master.js");
