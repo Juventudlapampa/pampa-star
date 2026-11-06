@@ -211,7 +211,10 @@ assert(gl.leyenda && gl.temporadaN === 6 && gl.division === "mundial" && gl.titu
 e = escena(); e.create();
 assert(e.textos().some(t => /EL MUNDIAL · LEYENDA · TEMPORADA 6/.test(t)), "la tabla de la leyenda lo dice arriba");
 
-/* un ascenso: la ceremonia del título, con lo que cambia, y SEGUIR vuelve a la tabla */
+/* un ascenso: la ceremonia del título, con lo que cambia. 5/nov, cuarta
+   auditoría (brecha 4): SEGUIR ya no vuelve a una tabla que repetía
+   "¡CAMPEÓN! SUBÍS A..." con NUEVA TEMPORADA; cierra la temporada como ese
+   botón y deja el mismo guardado */
 const a = carrera([0, 0, 0]);
 jugar(a, 3, 0, 1);
 A.store.pampa_master_v1 = JSON.stringify(a);
@@ -221,13 +224,28 @@ const tx = e.textos();
 assert(tx.indexOf("CAMPEÓN DE LA PRIMERA B") >= 0 && tx.indexOf("▲ SUBÍS A LA PRIMERA A") >= 0 && tx.some(t => t === "▲ Los rivales juegan un 16% mejor y los arqueros atajan más"), "la ceremonia del título: titular, ascenso y lo que cambia, en palabras y con un solo número (pedido de Rodri del 25/oct)");
 assert(!tx.some(t => /^[▲▼] [A-ZÁÉÍÓÚ ]+: /.test(t)) && tx.some(t => /^NELDA: /.test(t)), "la tribuna de la ceremonia va con el nombre y sin ▲ ni ▼, que ahí dicen subir y bajar (revisión del 25/oct)");
 tocarTexto(e, "▶ SEGUIR");
-assert(e._restarts === 1, "SEGUIR vuelve a la tabla");
+assert(e._restarts === 1, "SEGUIR cierra y vuelve a armar el Master");
+const porSeguir = A.store.pampa_master_v1;
+const a2 = JSON.parse(porSeguir);
+assert(a2.division === "primera_a" && a2.historial.length === 1 && a2.golesTuyosTemporada === 0 && a2.ceremoniaVista === undefined, "SEGUIR cierra con historial y la ceremonia queda para la próxima");
 e = escena(); e.create();
-assert(e.textos().indexOf("▶ NUEVA TEMPORADA") >= 0 && e.textos().indexOf("CAMPEÓN DE LA PRIMERA B") < 0, "en la tabla la ceremonia no se repite y está NUEVA TEMPORADA");
+assert(e.textos().indexOf("CAMPEÓN DE LA PRIMERA B") < 0 && e.textos().indexOf("¡CAMPEÓN! SUBÍS A LA PRIMERA A") < 0, "después de SEGUIR no hay tabla que repita el título");
+assert(require("../logic/capitulos.js").pendiente(a2, FIN.historia) === FIN.historia.capitulos.primera_a, "y lo que abre el Master es el capítulo de la Primera A (vistaTemporada lo pone antes de la tabla)");
+/* el camino viejo (un save que ya tenía la ceremonia vista): la tabla dice a
+   dónde subís con el artículo (revisión del 25/oct) y NUEVA TEMPORADA deja
+   exactamente el mismo guardado que SEGUIR */
+A.store.pampa_master_v1 = JSON.stringify(Object.assign(JSON.parse(JSON.stringify(a)), { ceremoniaVista: a.temporadaN }));
+e = escena(); e.create();
+assert(e.textos().indexOf("▶ NUEVA TEMPORADA") >= 0 && e.textos().indexOf("CAMPEÓN DE LA PRIMERA B") < 0, "con la ceremonia vista, la tabla no la repite y está NUEVA TEMPORADA");
 assert(e.textos().indexOf("¡CAMPEÓN! SUBÍS A LA PRIMERA A") >= 0, "la tabla dice a dónde subís con el artículo, como la ceremonia (revisión del 25/oct: decía SUBÍS A EL MUNDIAL)");
 tocarTexto(e, "▶ NUEVA TEMPORADA");
-const a2 = JSON.parse(A.store.pampa_master_v1);
-assert(a2.division === "primera_a" && a2.historial.length === 1 && a2.golesTuyosTemporada === 0 && a2.ceremoniaVista === undefined, "NUEVA TEMPORADA cierra con historial y la ceremonia queda para la próxima");
+assert(A.store.pampa_master_v1 === porSeguir, "SEGUIR en la ceremonia y NUEVA TEMPORADA en la tabla dejan el mismo guardado");
+/* atrás en la ceremonia no cierra la temporada: vuelve a la tabla */
+A.store.pampa_master_v1 = JSON.stringify(a);
+e = escena(); e.create(); e.teclas("ENTER");
+e._atrasVista();
+const aAtras = JSON.parse(A.store.pampa_master_v1);
+assert(aAtras.division === "primera_b" && aAtras.ceremoniaVista === a.temporadaN && !aAtras.historial.length, "atrás en la ceremonia deja la temporada abierta para NUEVA TEMPORADA");
 
 /* volver de un partido con dos goles tuyos: TU CARRERA los cuenta */
 const cg = carrera([0, 0, 0]);

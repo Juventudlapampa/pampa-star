@@ -110,7 +110,13 @@
       var datos = this.datosDeCeremonia(v);
       var festejo = tipo !== "descenso";
       this.vaciarVista();
-      this._atrasVista = function () { seguir(); };
+      /* atrás no cierra la temporada: vuelve a la tabla, que la cierra con NUEVA TEMPORADA */
+      this._atrasVista = function () {
+        if (k < cortes.length) { saltar(); return; }
+        self.save.ceremoniaVista = self.save.temporadaN;
+        self.guardar();
+        self.scene.restart();
+      };
       if (this.fondoDelMaster) this.fondoDelMaster();
       var vuelta = Fi.vueltaDeCeremonia(this.save, tipo);
       var elegir = function (lista) { return lista && lista.length ? lista[vuelta % lista.length] : null; };
@@ -135,10 +141,18 @@
       var cortes = [], k = 0, ev = null, botonSeguir = null, finGlobo = 0;
       var seguir = function () {
         if (k < cortes.length) { saltar(); return; }
-        self.save.ceremoniaVista = self.save.temporadaN;
+        /* 5/nov, cuarta auditoría: entre la ceremonia y el capítulo la tabla
+           repetía "¡CAMPEÓN! SUBÍS A..." con NUEVA TEMPORADA, un clic sin nada
+           nuevo. SEGUIR cierra la temporada como ese botón y abre lo que sigue */
+        if (tipo === "gloria") {
+          self.save.ceremoniaVista = self.save.temporadaN;
+          self.guardar();
+          self.vistaCierre(v);
+          return;
+        }
+        Fi.cerrarTemporada(self.T, self.save, v, self.Ma.DIVISIONES, { crear: function (d, n) { return self.temporadaNueva(d, n); } });
         self.guardar();
-        if (tipo === "gloria") self.vistaCierre(v);
-        else self.scene.restart();
+        self.scene.restart();
       };
       var siguiente = function () {
         if (k >= cortes.length) return;
