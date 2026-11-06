@@ -390,29 +390,40 @@
       var vida = this.game.registry.get("vida") || {};
       var el = this.save.origen && this.save.origen.elecciones;
       var donde = el && vida.origen && vida.origen[0] && vida.origen[0].opciones[el[0]];
-      this.add.text(W / 2, 58, r.club + (donde ? " · aprendiste: " + donde.corto : ""), {
-        fontFamily: window.PF.texto, fontSize: "15px", color: CREMA }).setOrigin(0.5);
+      var cab = this.add.text(W / 2, 50, r.club + (donde ? " · aprendiste: " + donde.corto : ""), {
+        fontFamily: window.PF.texto, fontSize: "15px", color: CREMA }).setOrigin(0.5, 0);
+      /* 5/nov, cuarta auditoría: los capítulos que viviste, lo que emociona,
+         van antes que los números, uno por renglón */
+      var yC = Math.ceil(cab.getBounds().bottom) + 10;
+      if (r.capitulos.length) {
+        var caps = this.add.text(W / 2, yC, r.capitulos.join("\n"), { fontFamily: window.PF.texto, fontSize: "15px", color: CREMA, align: "center", lineSpacing: 3, wordWrap: { width: 860 } }).setOrigin(0.5, 0);
+        yC = Math.ceil(caps.getBounds().bottom) + 12;
+      }
 
+      /* y la camiseta con que se jugó cada temporada (logic/final.js, equipo) */
       var COLS = [
-        { n: "TEMP.", x: 96, d: 1 }, { n: "DIVISIÓN", x: 110, d: 0 }, { n: "PUESTO", x: 300, d: 1 },
-        { n: "PTS", x: 350, d: 1 }, { n: "G-E-P", x: 440, d: 1 }, { n: "GF-GC", x: 520, d: 1 },
-        { n: "TUS GOLES", x: 620, d: 1 }, { n: "", x: 640, d: 0 }
+        { n: "TEMP.", x: 60, d: 1 }, { n: "DIVISIÓN", x: 72, d: 0 }, { n: "CAMISETA", x: 205, d: 0 }, { n: "PUESTO", x: 420, d: 1 },
+        { n: "PTS", x: 465, d: 1 }, { n: "G-E-P", x: 545, d: 1 }, { n: "GF-GC", x: 625, d: 1 },
+        { n: "TUS GOLES", x: 725, d: 1 }, { n: "", x: 740, d: 0 }
       ];
-      var y0 = 92;
+      var y0 = yC, Pi = window.PampaPiel;
       COLS.forEach(function (c) { self.add.text(c.x, y0, c.n, { fontFamily: window.PF.texto, fontSize: "13px", color: "#f6c11d" }).setOrigin(c.d, 0); });
-      var MAX = 12, filas = r.filas.slice(-MAX);
+      /* las filas que entran entre el encabezado y los totales, sin pisar el botón */
+      var MAX = Math.max(1, Math.floor((H - 150 - (y0 + 22)) / 22)), filas = r.filas.slice(-MAX);
       filas.forEach(function (f, i) {
         var y = y0 + 22 + i * 22;
         var marca = f.gloria ? "★ CAMPEÓN DEL MUNDO" : f.defendido ? "★ DEFENDIDO" : f.asciende ? "★ CAMPEÓN ▲ SUBISTE"
           : f.campeon ? "★ CAMPEÓN" : f.desciende ? "▼ BAJASTE" : "";
-        var vals = f.soloTitulo
-          ? [String(f.temporada), f.divisionN, "", "", "", "", "", "★ CAMPEÓN (sin la tabla anotada)"]
-          : [String(f.temporada), f.divisionN, f.puesto + "º", String(f.pts), f.g + "-" + f.e + "-" + f.p, f.gf + "-" + f.gc,
-            typeof f.golesTuyos === "number" ? String(f.golesTuyos) : "—", marca];
+        var camiseta = Pi && Pi.nombreCorto ? Pi.nombreCorto(f.equipo, 16) : String(f.equipo).toUpperCase();
         var est = { fontFamily: window.PF.texto, fontSize: "15px", color: f.campeon ? ORO : CREMA, fontStyle: f.campeon ? "bold" : "normal" };
+        var vals = f.soloTitulo
+          ? [String(f.temporada), f.divisionN, camiseta]
+          : [String(f.temporada), f.divisionN, camiseta, f.puesto + "º", String(f.pts), f.g + "-" + f.e + "-" + f.p, f.gf + "-" + f.gc,
+            typeof f.golesTuyos === "number" ? String(f.golesTuyos) : "—", marca];
         COLS.forEach(function (c, k) { if (vals[k]) self.add.text(c.x, y, vals[k], est).setOrigin(c.d, 0); });
+        if (f.soloTitulo) self.add.text(COLS[3].x - 30, y, "★ CAMPEÓN (sin la tabla anotada)", est);
       });
-      var yT = y0 + 22 + Math.max(1, filas.length) * 22 + 14;
+      var yT = y0 + 22 + Math.max(1, filas.length) * 22 + 12;
       var totales = "★ " + Fi.titulosTexto(r.titulos) + " · " + r.temporadas + (r.temporadas === 1 ? " temporada" : " temporadas")
         + " · " + r.golesEquipo + " goles de tu equipo · " + r.golesTuyos + " tuyos";
       this.add.text(W / 2, yT, totales, { fontFamily: window.PF.texto, fontSize: "15px", fontStyle: "bold", color: ORO, backgroundColor: "#0a1f13cc", padding: { x: 8, y: 4 } }).setOrigin(0.5, 0);
@@ -420,12 +431,7 @@
       if (r.filas.length > MAX) notas.push("Se ven las últimas " + MAX + " de " + r.filas.length + ".");
       if (r.temporadasSinAnotar > 0) notas.push((r.temporadasSinAnotar === 1 ? "Una temporada se jugó" : r.temporadasSinAnotar + " temporadas se jugaron") + " antes de que el juego anotara la tabla: de esas quedan los títulos.");
       if (r.golesSinAnotar) notas.push("Tus goles se cuentan desde que el juego empezó a anotarlos.");
-      /* los capítulos que viviste, uno por renglón, abajo de los totales */
       var yN = yT + 34;
-      if (r.capitulos.length) {
-        var caps = this.add.text(W / 2, yN, r.capitulos.join("\n"), { fontFamily: window.PF.texto, fontSize: "13px", color: CREMA, align: "center", lineSpacing: 4, wordWrap: { width: 820 } }).setOrigin(0.5, 0);
-        yN = caps.y + caps.height + 8;
-      }
       if (notas.length) this.add.text(W / 2, yN, notas.join(" "), { fontFamily: window.PF.texto, fontSize: "13px", color: CREMA, align: "center", wordWrap: { width: 820 } }).setOrigin(0.5, 0);
       var b = this.boton(W / 2, H - 40, 300, "▶ CRÉDITOS", 0xffd84d, function () { self.vistaCreditos(v); });
       if (this.grupoFoco) this.grupoFoco([{ obj: b, cb: function () { self.vistaCreditos(v); } }], { inicial: 0 });

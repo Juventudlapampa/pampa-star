@@ -193,6 +193,18 @@ while (e.textos().indexOf("TU CARRERA") < 0 && vueltas++ < 40) { e.leerHastaElFi
 const enCarrera = e.textos();
 assert(enCarrera.indexOf("TU CARRERA") >= 0 && enCarrera.some(t => /CAMPEÓN DEL MUNDO/.test(t)), "después de Nito, TU CARRERA con la fila de la gloria");
 assert(enCarrera.some(t => /aprendiste: Con mi hermano mayor$/.test(t)), "TU CARRERA dice dónde aprendiste, con el rótulo de la entrevista y sin comillas (pedido del 25/oct: la cita es la de Nito)");
+/* 5/nov, cuarta auditoría (brecha 6): con capítulos y fichaje, cada fila
+   dice su camiseta y los capítulos van antes que los números */
+const gH = JSON.parse(JSON.stringify(g));
+gH.capitulos = {}; ids.forEach((d, i) => { gH.capitulos[d] = { eleccion: 0, temporadaN: i + 1 }; });
+gH.fichaje = { grande: FIN.historia.grande, seleccion: FIN.historia.seleccion };
+const eH = (function () { const st = A.store.pampa_master_v1; A.store.pampa_master_v1 = JSON.stringify(gH); const x = escena(); x.create(); A.store.pampa_master_v1 = st; return x; })();
+eH.vistaTuCarrera(Fi.veredicto(T, eH.save, ids, cfgP));
+const enH = eH.children.list.filter(x => x.type === "Text" && x.scene);
+const yDe = re => (enH.find(x => re.test(x.text)) || {}).y;
+assert(["BAGUAL WINIFREDA", "DÁRSENA SUR", "LA SELECCIÓN"].every(n => enH.some(x => x.text === n)), "TU CARRERA: la camiseta de cada temporada (" + enH.filter(x => x.x === 205).map(x => x.text).join(",") + ")");
+assert(yDe(/La Primera B · La localidad/) < yDe(/^TEMP\.$/), "los capítulos van antes que la grilla de números");
+assert(enH.every(x => x.y < eH.scale.height - 62 || /CRÉDITOS/.test(x.text)), "nada de TU CARRERA baja hasta el botón");
 e.teclas("ENTER");
 const enCreditos = e.textos();
 assert(enCreditos.indexOf("CRÉDITOS") >= 0 && enCreditos.some(t => /Subsecretaría de Juventudes/.test(t)) && enCreditos.some(t => /Phaser 3\.80\.1/.test(t)), "los créditos de la página");
