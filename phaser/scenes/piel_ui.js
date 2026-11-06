@@ -732,7 +732,7 @@
       if (!load || typeof load.on !== "function") return null;
       var SC = (window.Phaser && Phaser.Scenes) || {};
       var LOADING = SC.LOADING != null ? SC.LOADING : 3;
-      var objs = null, activa = true;
+      var objs = null, activa = true, tope = 0;
       var titulo = ("Cargando " + (que || "") ).trim().toUpperCase() + "…";
       function cargando() { return !!(self.sys && self.sys.settings && self.sys.settings.status === LOADING); }
       function cartel() {
@@ -782,7 +782,9 @@
         if (!cargando() || !load.list || !load.list.size) return;
         mostrar(0);
       }
-      function alProgreso(v) { if (activa && cargando()) mostrar(v); }
+      /* revisión jugando del 5/nov noche: el partido suma archivos mientras
+         baja y el número volvía de 94% a 64%. El avance a la vista no retrocede */
+      function alProgreso(v) { if (activa && cargando()) { tope = Math.max(tope, v || 0); mostrar(tope); } }
       function terminar() {
         if (!activa) return;
         activa = false;
