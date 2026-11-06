@@ -511,7 +511,9 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       if (sem && sem.cuatro !== undefined) {
         const k = sem.entrena && sem.entrena.stat;
         if (k && vos && vos.stats && vos.stats[k] != null) vos.stats[k] = Phaser.Math.Clamp(vos.stats[k] + sem.entrena.mas, 20, 99);
-        this.st.animoGrande = sem.grande || 0;
+        /* 5/nov: el ÁNIMO del hecho de la semana ya está en animoGrande (arriba);
+           la semana de cuatro lo pisaba y el hecho no llegaba a la cancha */
+        this.st.animoGrande = (this.st.animoGrande || 0) + (sem.grande || 0);
         this._vioAlRival = !!sem.espiado;
         this._llegadaRelato = window.PampaSemana.relatoDeLaLlegada(sem);
         this._estrellaIdx = this._estrellaNombre ? this.st.rivales.findIndex(j => j.nombre === this._estrellaNombre) : -1;
@@ -1682,7 +1684,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       const ms = window.PampaPersp.frenoDelCorte(accion, V);
       if (window.PampaFeel.hitstop) window.PampaFeel.hitstop(this, ms);
     }
-    this.SFX && this.SFX.whoosh && this.SFX.whoosh();
+    if (!(this._cartelGolHasta > this.time.now)) this.SFX && this.SFX.whoosh && this.SFX.whoosh();
     this._profUltimo = accion;
     return true;
   }
@@ -2726,7 +2728,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this.hudLayer.add([banda, t, m, c]);
     this.cameras.main.ignore([banda, t, m, c]);
     /* la cancha se da vuelta a la vista: medio segundo de giro y ya está */
-    this.tweens.add({ targets: c, scaleX: { from: 0.2, to: 1 }, duration: 420, ease: "Back.easeOut" });
+    this.tweens.add({ targets: c, scaleX: { from: 0.2, to: 1 }, duration: 420, ease: this.movimientoSuave() ? "Sine.easeOut" : "Back.easeOut" });
     this.tweens.add({ targets: [banda, t, m, c], alpha: 0, delay: this.msV(this.BAL.pausa_juego.entretiempo_ms) - 500, duration: 500, onComplete: () => { banda.destroy(); t.destroy(); m.destroy(); c.destroy(); } });
   }
   /* tercera auditoría del 4/nov: el entretiempo y el gol frenan el partido.
@@ -3288,7 +3290,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
           cb: () => this.resolverAccionAtaque(gam, rivalIdx)
         },
         W: {
-          texto: "PASE", sub: "elegís a quién", bloqueada: !receptores.length, motivo: "SIN COMPAÑERO CERCA",
+          texto: "PASE", sub: "elegís a quién", bloqueada: !receptores.length, motivo: receptores.length ? null : "SIN COMPAÑERO CERCA",
           cb: () => this.iniciarPaseDirigido(rivalIdx, libre)
         },
         S: { texto: "PARED", sub: par.bloqueada ? null : duelo(par, par.costo), bloqueada: par.bloqueada, motivo: par.motivo, cb: () => this.resolverAccionAtaque(par, rivalIdx) },
@@ -3297,7 +3299,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
         SW: FLU ? {
           texto: aereo && aereo.zona ? "CENTRO" : "AL AIRE",
           sub: aereo ? "a " + (st.mios[aereo.idx].esVos ? "VOS" : String(st.mios[aereo.idx].nombre || "").toUpperCase()) + " · " + aereo.pct + "%" : null,
-          bloqueada: !aereo, motivo: "NADIE PARA RECIBIRLA",
+          bloqueada: !aereo, motivo: aereo ? null : "NADIE PARA RECIBIRLA",
           cb: () => this.confirmarCentro(aereo)
         } : null,
         /* 20/oct, Rodri: adentro del área el remate lo decide EL TOQUE. Con un
@@ -5420,7 +5422,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     }) : null;
     if (!onda) this.lineasVelocidad(W / 2, H * 0.45, 0.9, rivProta ? 0xff8a50 : 0xffd84d);
     this.destello(this.uiCam, 90, 255, 255, 220);
-    const snd = this.SFX; snd && snd.whoosh && snd.whoosh();
+    const snd = this.SFX; if (!(this._cartelGolHasta > this.time.now)) snd && snd.whoosh && snd.whoosh();
     /* pose → SILENCIO → DESENLACE → volver (todo por delayedCall, idempotente:
        V6 R4 el SKIP —un toque durante la escena— adelanta a la revelación y cierra) */
     const tPose = this.msV(((F.entrada_ms || 420) + (F.pose_ms || 650)) * multR);
@@ -6334,7 +6336,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     /* la cámara acompaña a la pelota en su viaje */
     const durVuelo = alVacio ? 850 : 650;
     cam.pan(wB.x, wB.y, durVuelo + (peligro ? 700 : 150), "Sine.easeInOut", true);
-    snd && snd.whoosh();
+    if (!(this._cartelGolHasta > this.time.now)) snd && snd.whoosh();
     const bola = this.sprPelota;
     bola.setPosition(wA.x, wA.y);
     const cerrar = () => {
@@ -6406,7 +6408,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     /* EL MOMENTO: la pelota llega al cruce… suspenso… y recién ahí se revela */
     this.time.delayedCall(tMedio + silencio, () => {
       if (win) {
-        snd && snd.whoosh();
+        if (!(this._cartelGolHasta > this.time.now)) snd && snd.whoosh();
         this.tweens.add({ targets: bola, x: wB.x, y: wB.y + 34, duration: Math.round(durVuelo * 0.45), ease: "Sine.easeOut" });
         if (this.sprDuelo) this.tweens.add({ targets: this.sprDuelo, alpha: 0.5, angle: 18, duration: 300 });   // se lanzó y pasó de largo
       } else {

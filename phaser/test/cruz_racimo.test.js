@@ -84,5 +84,18 @@ var CZ = BAL.legibilidad.cruz;
   console.log("[2] SEGUIR va con las demás");
 })();
 
+/* [3] revisión jugando del 5/nov: AL AIRE decía "a MATEO · 68%" y a la vez
+   traía "NADIE PARA RECIBIRLA". El motivo va solo con la opción rayada */
+(function () {
+  var E = escena(), s = E.s;
+  ataque(s, null, true);
+  ["W", "SW"].forEach(function (d) {
+    var op = s._menuOps[d];
+    if (!op) return;
+    assert(op.bloqueada ? !!op.motivo : op.motivo == null, "[3] " + op.texto + ": motivo solo si está rayada (bloqueada " + !!op.bloqueada + ", motivo " + op.motivo + ")");
+  });
+  console.log("[3] la opción abierta no trae motivo de cerrada");
+})();
+
 console.log((mal ? "✗" : "✓") + " cruz_racimo: " + ok + " ok, " + mal + " mal");
 process.exit(mal ? 1 : 0);

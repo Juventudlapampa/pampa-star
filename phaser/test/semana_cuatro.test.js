@@ -232,6 +232,10 @@ var PALABRAS_VIEJAS = /energ|molestia|cualidad|envi[oó]n|resistencia|f[ií]sico
   assert(vosDe(base).aguante > vosDe(pase).aguante, "DESCANSAR: llegás con más aguante (" + vosDe(base).aguante + " contra " + vosDe(pase).aguante + ")");
   var barra = C.jugar(mpCon("barra", null));
   assert(barra.s.st.animoGrande === 6 && pase.s.st.animoGrande === 2, "el ánimo de la semana llega al partido (barra +" + barra.s.st.animoGrande + ", sin barra +" + pase.s.st.animoGrande + ")");
+  /* 5/nov: el ÁNIMO del hecho de la semana se suma al de la semana de cuatro (antes lo pisaba) */
+  var mpHecho = mpCon("barra", null); mpHecho.mod = { eventoId: "prueba", opcion: "", frase: "", mod: { animo: 20 } };
+  var conHecho = C.jugar(mpHecho), masHecho = Math.round(20 * K.grande_por_punto);
+  assert(masHecho > 0 && conHecho.s.st.animoGrande === 6 + masHecho, "el ánimo del hecho de la semana llega al partido junto con la barra (+" + conHecho.s.st.animoGrande + ")");
   var ver = C.jugar(mpCon("ver_rival", null)), s = ver.s;
   assert(s._vioAlRival === true && base.s._vioAlRival === false, "VER AL RIVAL prende el mapa; las otras no");
   assert(s._estrellaIdx >= 0 && s.st.rivales[s._estrellaIdx].nombre === estrella.nombre, "la estrella que nombró la previa queda marcada (" + estrella.nombre + ")");

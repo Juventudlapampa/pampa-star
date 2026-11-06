@@ -55,5 +55,8 @@ assert(/this\.frenarJuego\(this\.msV\(this\.BAL\.pausa_juego\.entretiempo_ms\)\)
 var trans = cuerpo(MATCH, "transicionEntretiempo() {");
 assert(/pausa_juego\.entretiempo_ms/.test(trans), "el cartel del entretiempo se va cuando se suelta el partido (misma perilla)");
 
+/* [4] revisión en pantalla del 5/nov: con MOVIMIENTO SUAVE el ⇄ CAMBIO DE LADO entra sin rebote */
+assert(/ease: this\.movimientoSuave\(\) \? "Sine\.easeOut" : "Back\.easeOut"/.test(trans), "con MOVIMIENTO SUAVE el cartel del cambio de lado entra sin Back.easeOut");
+
 console.log("\nentretiempo_frena: " + ok + " ok, " + mal + " mal");
 process.exit(mal ? 1 : 0);

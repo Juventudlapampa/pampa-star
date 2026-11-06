@@ -90,5 +90,14 @@ assert(b.r.festejo === 0 && b.r.musica.indexOf("gol_festejo") < 0 && b.r.sacudid
 var fest = cuerpo(V9, "festejarGolPropio(opts) {");
 assert(/self\.msV\(self\.BAL\.pausa_juego\.gol_ms\)/.test(fest), "el saque del medio se relata cuando se va el cartel (pausa_juego.gol_ms)");
 
+/* [4] revisión jugando del 5/nov: sonó un whoosh con el cartel del gol a la vista.
+   Los whoosh de match.js esperan a que se vaya el cartel (_cartelGolHasta),
+   salvo el del viaje del remate, que es el cine que lleva al gol */
+var whooshes = MATCH.split("\n").filter(function (l) { return /whoosh\(\)/.test(l) && !/^\s*(\/\*|\*)/.test(l); });
+var sinEspera = whooshes.filter(function (l) { return l.indexOf("this._cartelGolHasta > this.time.now") < 0; });
+var viaje = cuerpo(MATCH, "planoViaje() {");
+assert(whooshes.length >= 5 && sinEspera.length === 1 && viaje.indexOf(sinEspera[0].trim()) >= 0,
+  "los whoosh de match.js esperan al cartel del gol, salvo el del viaje del remate (" + whooshes.length + " en total, " + sinEspera.length + " sin espera)");
+
 console.log("\ngol_frena: " + ok + " ok, " + mal + " mal");
 process.exit(mal ? 1 : 0);
