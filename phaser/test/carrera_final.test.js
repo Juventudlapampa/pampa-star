@@ -279,6 +279,8 @@ assert(imgs().length === nImgs, "llegar dos veces no dibuja dos veces");
 const fa = Fi.filaDeTemporada(T, a, Fi.veredicto(T, a, ids, cfgP));
 const numA = Fi.poner(FIN.numeros.texto, fa) + " " + Fi.poner(FIN.numeros.tuyos, { goles: fa.golesTuyos });
 assert(fa.golesTuyos > 1 && tx.indexOf(numA) >= 0, "la ceremonia dice el número de la temporada con tus goles (" + numA + ")");
+const uno = Fi.poner(FIN.numeros.texto, { pj: 18, g: 1, e: 0, p: 17, gf: 1, gc: 40 });
+assert(!/\b1 (ganados|goles|partidos)\b/.test(uno) && uno.indexOf("{") < 0, "con una sola victoria o un solo gol no sale un plural roto (" + uno + ")");
 const conPoseDe = (genero, existe) => {
   A.store.pampa_master_v1 = JSON.stringify(Object.assign(JSON.parse(JSON.stringify(a)), genero ? { genero } : {}));
   const es = escena();
@@ -309,6 +311,10 @@ e = escena(); e.create(); e.teclas("ENTER");
 e._atrasVista();
 const aAtras = JSON.parse(A.store.pampa_master_v1);
 assert(aAtras.division === "primera_b" && aAtras.ceremoniaVista === a.temporadaN && !aAtras.historial.length, "atrás en la ceremonia deja la temporada abierta para NUEVA TEMPORADA");
+A.store.pampa_master_v1 = JSON.stringify(a);
+e = escena(); e.create(); e.teclas("ENTER"); e.teclas("ESC");
+const aEsc = JSON.parse(A.store.pampa_master_v1);
+assert(aEsc.division === "primera_b" && aEsc.ceremoniaVista === a.temporadaN && !aEsc.historial.length, "ESC en la ceremonia hace lo mismo que atrás");
 
 /* volver de un partido con dos goles tuyos: TU CARRERA los cuenta */
 const cg = carrera([0, 0, 0]);
@@ -328,6 +334,27 @@ e.textures.exists = function () { return true; };
 e.sys.settings.status = 3;
 e.create(); e.teclas("ENTER");
 assert(e.textos().indexOf("▼ BAJÁS A LA PRIMERA B") >= 0 && e.textos().some(t => /^■ Lo que destrabaste se queda/.test(t)) && !e._destellos, "la ceremonia del descenso: sin destello y con lo que conservás");
+
+/* 5/nov, cuarta auditoría: en el teléfono acostado (740x360, el lienzo a 640)
+   el renglón de números de la ceremonia y la columna CAMISETA no pisan nada */
+const AT = M.armar({ logicaExtra: ["phaser/logic/final.js", "phaser/logic/capitulos.js"], escena: "phaser/scenes/ceremonia_ui.js", lienzo: 640 });
+["final", "megacosas", "relatos", "tribuna"].forEach(k => AT.reg.set(k, { final: FIN, megacosas: MEGA, relatos: json("data/relatos.json"), tribuna: json("data/tribuna.json") }[k]));
+AT.reg.set("poses", json("data/poses_manifest.json"));
+const escT = () => { const x = AT.nueva(); x.destello = () => true; x.load = { image() { }, once(n, fn) { }, start() { } }; return x; };
+AT.store.pampa_master_v1 = JSON.stringify(a);
+let et = escT(); et.create(); et.teclas("ENTER");
+const bx = o => o.getBounds();
+const tT = et.children.list.filter(x => x.type === "Text" && x.scene);
+const seguirT = tT.find(x => x.text === "▶ SEGUIR");
+const finListaT = Math.max(...tT.filter(x => x.x === 346).map(x => bx(x).bottom));
+assert(seguirT && finListaT < bx(seguirT).y, "teléfono: la lista de la ceremonia termina arriba de SEGUIR (" + Math.round(finListaT) + " contra " + (seguirT && Math.round(bx(seguirT).y)) + ")");
+AT.store.pampa_master_v1 = JSON.stringify(gH);
+et = escT(); et.create(); et.vistaTuCarrera(Fi.veredicto(T, et.save, ids, cfgP));
+const filasT = {};
+et.children.list.filter(x => x.type === "Text" && x.scene && x.y > 150 && x.y < 400).forEach(x => { (filasT[x.y] = filasT[x.y] || []).push(bx(x)); });
+const pisadas = [];
+Object.keys(filasT).forEach(y => { const r = filasT[y].sort((p, q) => p.x - q.x); for (let i = 1; i < r.length; i++) if (r[i].x < r[i - 1].right - 0.5) pisadas.push(y); if (r[r.length - 1].right > 960.5) pisadas.push(y + " (afuera)"); });
+assert(Object.keys(filasT).length >= 5 && pisadas.length === 0, "teléfono: en TU CARRERA ninguna columna pisa a la siguiente ni se sale del ancho (" + pisadas.join(", ") + ")");
 
 console.log((mal ? "✗" : "✓") + " carrera_final: " + ok + " bien, " + mal + " mal");
 process.exit(mal ? 1 : 0);

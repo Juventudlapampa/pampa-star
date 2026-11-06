@@ -288,7 +288,7 @@
         var finLista = window.PampaPiel.apilarSiPisa(renglones, 2) + 4;
         if (finLista > yl - 8 + caja.height) caja.setSize(caja.width, finLista - (yl - 8));
         botonSeguir = self.boton(W - 190, H - 34, 320, tipo === "gloria" ? "▶ A LA RADIO" : "▶ SEGUIR", festejo ? 0xffd84d : 0x7ee08a, seguir);
-        if (self.grupoFoco) self.grupoFoco([{ obj: botonSeguir, cb: seguir }], { inicial: 0, volver: seguir });
+        if (self.grupoFoco) self.grupoFoco([{ obj: botonSeguir, cb: seguir }], { inicial: 0, volver: self._atrasVista });
         if (self.vestirPendientes) self.vestirPendientes();
       });
 
