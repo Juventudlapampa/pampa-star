@@ -886,8 +886,11 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     /* L04: detrás del velo de la PAUSA tampoco se lee: espera a SEGUIR */
     /* L04b: con la cruz (MENU) o el pase dirigido (PASE) abiertos, tampoco:
        su título va en la misma franja (ver apartarTicker) */
+    /* revisión jugando del 5/nov noche: el gol del cine relata antes de que
+       arranque el cartel; la viñeta de Pichi quedaba pendiente y salía al
+       volver el HUD, encima de ¡GOL!. Mientras dura el cartel, espera */
     return this.estado !== "TUTORIAL" && this.estado !== "PAUSA" &&
-      this.estado !== "MENU" && this.estado !== "PASE";
+      this.estado !== "MENU" && this.estado !== "PASE" && !(this._cartelGolHasta > this.time.now);
   }
   /* ══════════════════════════════════════════════════════════════════════
      L04b · EL TÍTULO DEL MENÚ Y EL TICKER VIVÍAN EN LA MISMA FRANJA.
