@@ -3491,6 +3491,11 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     /* L08c: con la tabla dibujada y quieta, las poses vestidas del partido */
     const VS = (this.game.registry.get("balance") || {}).vestidas || {};
     this.time.delayedCall(VS.espera_tabla_ms != null ? VS.espera_tabla_ms : 700, () => this.prepararVestidas());
+    /* 5/nov, cuarta auditoría: antes de la última fecha, el arte de las
+       ceremonias, para que ninguna espere con "..." al terminar */
+    const finD = this.game.registry.get("final");
+    if (FIN && finD && T.ultimaFecha(t) && !T.terminada(t) && this.pedirArteDeCeremonia
+      && this.pedirArteDeCeremonia(Object.keys(finD.ceremonias).map(k => finD.ceremonias[k].pose))) this.load.start();
   }
 
   /* ══════════════════════════════════════════════════════════════════════

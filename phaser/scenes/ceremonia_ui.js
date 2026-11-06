@@ -60,9 +60,35 @@
       return [{ marca: "▶", texto: Fi.poner(C.sigue, datos) }];
     },
 
+    /* el arte de la ceremonia que todavía no está: las poses pedidas, la
+       tribuna y la hinchada. Lo encola y devuelve cuántas; el que llama hace
+       load.start. La usan la ceremonia y la tabla de la última fecha */
+    pedirArteDeCeremonia: function (poses) {
+      var self = this, man = this.game.registry.get("poses") || {};
+      var base = man.base || "assets/poses/";
+      var faltan = 0;
+      var pedir = function (clave, ruta) {
+        if (self.textures.exists(clave) || !ruta) return;
+        self.load.image(clave, "../" + ruta);
+        faltan++;
+      };
+      poses.forEach(function (id) {
+        var pz = man.poses && man.poses[id];
+        pedir("pose_" + id, pz && pz.archivo ? base + pz.archivo : null);
+      });
+      var tr = man.fondos && man.fondos.tribuna;
+      pedir("fondo_tribuna", tr && tr.archivo ? base + tr.archivo : null);
+      var H = man.hinchada;
+      if (H && Array.isArray(H.siluetas)) H.siluetas.forEach(function (s) { pedir("pose_" + s.id, (H.base || base) + s.archivo); });
+      return faltan;
+    },
+
     /* ══════════════════════════════════════════════════════════════════════
-       LA CEREMONIA. La tribuna, tu pose y las caras se piden recién acá (la
-       tabla no las carga: se ven una vez por temporada). */
+       LA CEREMONIA. La tabla de la última fecha ya pidió su arte; después de
+       un partido está todo (el partido baja las poses y la tribuna).
+       5/nov, cuarta auditoría: si falta algo (se recargó la página con la
+       temporada terminada) la ceremonia ya no espera con "..." sobre el
+       fondo: se arma enseguida y la tribuna y tu pose entran al llegar. */
     vistaCeremonia: function (v) {
       var self = this, Fi = F();
       var fin = this.game.registry.get("final");
@@ -71,34 +97,16 @@
          capítulo de la prueba y el del Nacional no sube tu equipo al Mundial */
       var propia = tipo === "titulo" && fin.historia && fin.historia.ceremonia && fin.historia.ceremonia[this.save.temporada.division];
       if (propia) C = Object.assign({}, C, { bajada: propia.bajada, dice: propia.dice });
-      var man = this.game.registry.get("poses") || {};
-      var base = man.base || "assets/poses/";
-      var faltan = 0;
-      var pedir = function (clave, ruta) {
-        if (self.textures.exists(clave) || !ruta) return;
-        self.load.image(clave, "../" + ruta);
-        faltan++;
-      };
-      var pz = man.poses && man.poses[C.pose];
-      pedir("pose_" + C.pose, pz && pz.archivo ? base + pz.archivo : null);
-      var tr = man.fondos && man.fondos.tribuna;
-      pedir("fondo_tribuna", tr && tr.archivo ? base + tr.archivo : null);
-      var H = man.hinchada;
-      if (H && Array.isArray(H.siluetas)) H.siluetas.forEach(function (s) { pedir("pose_" + s.id, (H.base || base) + s.archivo); });
-      this.vaciarVista();
-      this._atrasVista = function () { self.scene.restart(); };
-      if (this.fondoDelMaster) this.fondoDelMaster();
+      var poses = [C.pose];
+      /* y el capítulo que abre SEGUIR: su pose y el fondo de la localidad (scenes/capitulo_ui.js) */
+      var cap = tipo === "titulo" && fin.historia && fin.historia.capitulos && fin.historia.capitulos[v.proximaDivision];
+      if (cap && cap.pose) poses.push(cap.pose);
+      var faltan = this.pedirArteDeCeremonia(poses);
+      if (cap && !this.textures.exists("i_pueblo")) { this.load.image("i_pueblo", "../assets/ui/fondo_pueblo.webp"); faltan++; }
       this.pedirMusica(tipo === "descenso" ? "derrota" : "hype");
-      if (!faltan) { this.vistaCeremoniaArmada(v, tipo, C); return; }
-      /* la carga termina después: vale si la escena sigue corriendo y no se
-         pidió otra ceremonia entretanto (un restart arranca la suya) */
-      var pedido = this._ceremoniaPedida = (this._ceremoniaPedida | 0) + 1;
-      var CORRIENDO = (window.Phaser && Phaser.Scenes && Phaser.Scenes.RUNNING) || 5;
-      var armar = function () {
-        if (self._ceremoniaPedida === pedido && self.sys.settings.status === CORRIENDO) self.vistaCeremoniaArmada(v, tipo, C);
-      };
-      this.add.text(this.scale.width / 2, this.scale.height / 2, "...", { fontFamily: window.PF.texto, fontSize: "19px", color: CREMA }).setOrigin(0.5);
-      this.load.once("complete", armar);
+      var rellenar = this.vistaCeremoniaArmada(v, tipo, C);
+      if (!faltan) return;
+      this.load.once("complete", rellenar);
       this.load.start();
     },
 
@@ -121,24 +129,37 @@
       var vuelta = Fi.vueltaDeCeremonia(this.save, tipo);
       var elegir = function (lista) { return lista && lista.length ? lista[vuelta % lista.length] : null; };
 
-      /* fondo: la tribuna a lo ancho, la hinchada abajo y un velo para leer */
-      if (this.textures.exists("fondo_tribuna")) {
-        var fondo = this.add.image(W / 2, H / 2, "fondo_tribuna");
+      /* fondo: la tribuna a lo ancho, la hinchada abajo y un velo para leer.
+         Van por debajo de todo (profundidad negativa): si llegan tarde, entran
+         detrás de lo que ya está */
+      var conTribuna = false;
+      var ponerTribuna = function () {
+        if (conTribuna || !self.textures.exists("fondo_tribuna")) return;
+        conTribuna = true;
+        var fondo = self.add.image(W / 2, H / 2, "fondo_tribuna").setDepth(-5);
         fondo.setScale(Math.max(W / fondo.width, H / fondo.height));
-      }
-      var man = this.game.registry.get("poses") || {};
-      var sil = ((man.hinchada || {}).siluetas || []).filter(function (s) { return self.textures.exists("pose_" + s.id); });
-      var cuantas = festejo ? 6 : 2;
-      for (var h = 0; h < Math.min(cuantas, sil.length * 2); h++) {
-        var s = sil[(h + vuelta) % sil.length];
-        var im = this.add.image(70 + h * ((W - 140) / Math.max(1, cuantas - 1)), H + 10, "pose_" + s.id).setOrigin(0.5, 1);
-        im.setScale(150 / im.height);
-        if (h % 2) im.setFlipX(true);
-      }
-      this.add.rectangle(0, 0, W, H, 0x06120b, festejo ? 0.5 : 0.7).setOrigin(0, 0);
+        var man = self.game.registry.get("poses") || {};
+        var sil = ((man.hinchada || {}).siluetas || []).filter(function (s) { return self.textures.exists("pose_" + s.id); });
+        var cuantas = festejo ? 6 : 2;
+        for (var h = 0; h < Math.min(cuantas, sil.length * 2); h++) {
+          var s = sil[(h + vuelta) % sil.length];
+          var im = self.add.image(70 + h * ((W - 140) / Math.max(1, cuantas - 1)), H + 10, "pose_" + s.id).setOrigin(0.5, 1).setDepth(-4);
+          im.setScale(150 / im.height);
+          if (h % 2) im.setFlipX(true);
+        }
+        self.add.rectangle(0, 0, W, H, 0x06120b, festejo ? 0.5 : 0.7).setOrigin(0, 0).setDepth(-3);
+      };
+      ponerTribuna();
 
-      this.add.text(W - 16, 14, C.rotulo, { fontFamily: window.PF.texto, fontSize: "13px", color: CREMA, backgroundColor: "#0a1f13cc", padding: { x: 6, y: 3 } }).setOrigin(1, 0);
-      var cortes = [], k = 0, ev = null, botonSeguir = null, finGlobo = 0;
+      var rotulo = this.add.text(W - 16, 14, C.rotulo, { fontFamily: window.PF.texto, fontSize: "13px", color: CREMA, backgroundColor: "#0a1f13cc", padding: { x: 6, y: 3 } }).setOrigin(1, 0);
+      var cortes = [], k = 0, ev = null, botonSeguir = null, finGlobo = 0, conPose = false;
+      var ponerPose = function () {
+        var clave = self.poseConTuPinta(C.pose);
+        if (conPose || !clave) return;
+        conPose = true;
+        var p = self.add.image(160, H - 6, clave).setOrigin(0.5, 1);
+        p.setScale(360 / p.height);
+      };
       var seguir = function () {
         if (k < cortes.length) { saltar(); return; }
         /* 5/nov, cuarta auditoría: entre la ceremonia y el capítulo la tabla
@@ -180,11 +201,7 @@
 
       /* CORTE 2 · tu pose y el relator */
       cortes.push(function () {
-        var clave = self.poseConTuPinta(C.pose);
-        if (clave) {
-          var p = self.add.image(160, H - 6, clave).setOrigin(0.5, 1);
-          p.setScale(360 / p.height);
-        }
+        ponerPose();
         var REL = self.game.registry.get("relatos") || {};
         var rel = (REL.relatores || []).filter(function (r) { return r.id === C.relator; })[0];
         var dice = Fi.poner(elegir(C.dice) || "", datos);
@@ -264,6 +281,12 @@
       this.atajo("ENTER", function () { if (k < cortes.length) saltar(); });
       this.atajo("SPACE", function () { if (k < cortes.length) saltar(); });
       siguiente();
+      /* lo que llega tarde vale mientras esta ceremonia siga a la vista */
+      return function () {
+        if (!rotulo.scene) return;
+        ponerTribuna();
+        if (k >= 2) ponerPose();
+      };
     },
 
     /* ══════════════════════════════════════════════════════════════════════

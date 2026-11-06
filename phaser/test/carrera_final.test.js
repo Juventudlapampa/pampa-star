@@ -245,6 +245,33 @@ assert(e.textos().indexOf("▶ NUEVA TEMPORADA") >= 0 && e.textos().indexOf("CAM
 assert(e.textos().indexOf("¡CAMPEÓN! SUBÍS A LA PRIMERA A") >= 0, "la tabla dice a dónde subís con el artículo, como la ceremonia (revisión del 25/oct: decía SUBÍS A EL MUNDIAL)");
 tocarTexto(e, "▶ NUEVA TEMPORADA");
 assert(A.store.pampa_master_v1 === porSeguir, "SEGUIR en la ceremonia y NUEVA TEMPORADA en la tabla dejan el mismo guardado");
+/* 5/nov, cuarta auditoría (brecha 8): sin el arte bajado la ceremonia no
+   espera con "..." sobre el fondo; se arma y la tribuna y la pose entran al llegar */
+A.store.pampa_master_v1 = JSON.stringify(a);
+e = escena();
+e.load.start = function () { };
+e.create();
+assert(e.textos().indexOf("CAMPEÓN DE LA PRIMERA B") >= 0 && e.textos().indexOf("...") < 0, "sin el arte, la ceremonia sale enseguida y sin \"...\"");
+e.teclas("ENTER");
+const imgs = () => e.children.list.filter(x => x.type === "Image" && x.scene).map(x => x.textureKey);
+assert(imgs().indexOf("fondo_tribuna") < 0, "control: la tribuna todavía no llegó");
+e.textures.exists = function () { return true; };
+e._alCargar();
+assert(imgs().indexOf("fondo_tribuna") >= 0 && imgs().some(k => /^pose_festejo/.test(k || "")), "al llegar el arte entran la tribuna y tu pose (" + imgs().join(",") + ")");
+const nImgs = imgs().length;
+e._alCargar();
+assert(imgs().length === nImgs, "llegar dos veces no dibuja dos veces");
+
+/* y la tabla de la última fecha ya lo pide */
+const ult = carrera([0, 0, 0]);
+while (!T.ultimaFecha(ult.temporada)) T.jugarFecha(ult.temporada, 3, 0);
+A.store.pampa_master_v1 = JSON.stringify(ult);
+e = escena();
+const pedidas = [];
+e.load.image = function (k) { pedidas.push(k); };
+e.create();
+assert(["fondo_tribuna", "pose_festejo", "pose_cansado", "pose_celebracion"].every(k => pedidas.indexOf(k) >= 0), "la tabla de la última fecha pide el arte de las ceremonias (" + pedidas.join(",") + ")");
+
 /* atrás en la ceremonia no cierra la temporada: vuelve a la tabla */
 A.store.pampa_master_v1 = JSON.stringify(a);
 e = escena(); e.create(); e.teclas("ENTER");
