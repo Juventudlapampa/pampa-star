@@ -160,7 +160,7 @@ assert(/arrancarCon\([^)]*ambientes, final\)/.test(IDX), "y arrancar le pasa el 
 
 /* ── 8 · las vistas reales del Master, en la escena de mentira ── */
 const M = require("./_escena_de_mentira.js");
-const A = M.armar({ logicaExtra: ["phaser/logic/final.js"], escena: "phaser/scenes/ceremonia_ui.js" });
+const A = M.armar({ logicaExtra: ["phaser/logic/final.js", "phaser/logic/capitulos.js"], escena: "phaser/scenes/ceremonia_ui.js" });
 ["final", "megacosas", "relatos", "tribuna"].forEach(k => A.reg.set(k, { final: FIN, megacosas: MEGA, relatos: json("data/relatos.json"), tribuna: json("data/tribuna.json") }[k]));
 A.reg.set("poses", json("data/poses_manifest.json"));
 function escena() {
@@ -200,6 +200,11 @@ assert(enCreditos.indexOf("▶ SEGUIR COMO LEYENDA") >= 0 && enCreditos.indexOf(
 /* revisión del 25/oct: un ENTER de más al pasar desde TU CARRERA elegía la leyenda */
 assert(enCreditos.indexOf("◀ TU CARRERA") >= 0 && e._foco && e._foco.i === 0, "en los créditos el cursor arranca en ◀ TU CARRERA y no en SEGUIR COMO LEYENDA");
 assert(!enCreditos.some(t => /a confirmar|confirma la Subsecretaría/.test(t)), "los créditos no muestran notas internas de licencias");
+/* 5/nov, cuarta auditoría (brecha 7): antes de los nombres, la localidad y las camisetas */
+const iRec = enCreditos.indexOf("La carrera que salió de Winifreda"), iClub = enCreditos.indexOf(club);
+assert(iRec >= 0 && iClub > iRec && iClub < enCreditos.indexOf("UN JUEGO DE"), "los créditos abren con la localidad y tu club, antes de los nombres");
+const rotEl = e.children.list.find(x => x.type === "Text" && x.text === FIN.eleccion.rotulo && x.scene);
+assert(rotEl && rotEl.y <= e.scale.height - 100, "el recorrido no empuja la elección sobre los botones (rótulo en y " + (rotEl && rotEl.y) + ")");
 /* volver a la tabla sin elegir: el botón lleva al cierre, no a otra temporada */
 e = escena(); e.create();
 assert(e.textos().indexOf("▶ EL CIERRE DE TU CARRERA") >= 0 && e.textos().indexOf("▶ NUEVA TEMPORADA") < 0, "en la tabla, el Mundial ganado ofrece EL CIERRE y no NUEVA TEMPORADA");

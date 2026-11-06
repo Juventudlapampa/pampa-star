@@ -47,6 +47,13 @@ assert(tc.capitulos.length === 5, "TU CARRERA: una línea por capítulo vivido (
 assert(tc.capitulos[1] === "La Primera A · La ruta: jugaste donde hizo falta", "la línea de la Primera A, tal cual (" + tc.capitulos[1] + ")");
 assert(tc.capitulos[4] === "El Mundial · La convocatoria: te llevaste la camiseta de " + club, "la del Mundial pone tu club (" + tc.capitulos[4] + ")");
 
+/* 5/nov, cuarta auditoría: cada temporada con su camiseta y el recorrido sin repetir */
+const conHist = vivir(carrera(), todas);
+conHist.historial = Ma.DIVISIONES.map((d, i) => ({ temporada: i + 1, division: d.id, puesto: 1, pj: 1, g: 1, e: 0, p: 0, gf: 1, gc: 0, pts: 3, golesTuyos: 1, campeon: true }));
+const tcH = Fi.tuCarrera(T, conHist, Ma.DIVISIONES, null, FIN);
+assert(tcH.filas.map(f => f.equipo).join("|") === [club, club, club, H.grande, H.seleccion].join("|"), "TU CARRERA: tu club hasta el fichaje, el grande en el Nacional y la selección en el Mundial (" + tcH.filas.map(f => f.equipo).join("|") + ")");
+assert(tcH.recorrido.map(r => r.equipo).join("|") === [club, H.grande, H.seleccion].join("|") && tcH.recorrido[1].division === "nacional", "el recorrido, en orden y sin repetir");
+
 /* ── un solo capítulo vivido: se pregunta ese ── */
 const media = vivir(carrera(), { primera_b: 1, primera_a: 0, regional: 0, nacional: 0 });
 const charlaMedia = Fi.segundaEntrevista(media, VIDA.origen, ENT, FIN.cierre, null, H).map(l => l.texto);

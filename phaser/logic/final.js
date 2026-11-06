@@ -305,13 +305,21 @@
         capitulos.push(G.resolver(n.charAt(0).toUpperCase() + n.slice(1) + " · " + l.titulo + ": " + poner(texto, { club: save.club }), save));
       });
     }
+    /* 5/nov, cuarta auditoría: con qué camiseta se jugó cada temporada (tu
+       club, el grande desde el fichaje, la selección en el Mundial), y el
+       recorrido sin repetir, en el orden en que se vivió: { equipo, division }
+       con la primera división que jugó con esa camiseta */
+    var Cap = typeof window !== "undefined" && window.PampaCapitulos ? window.PampaCapitulos : require("./capitulos.js");
+    var recorrido = [];
+    filas = filas.map(function (f) {
+      var d = divDe(divs, f.division), equipo = Cap.equipoDe(save, f.division);
+      if (!recorrido.some(function (x) { return x.equipo === equipo; })) recorrido.push({ equipo: equipo, division: f.division });
+      return Object.assign({}, f, { divisionN: d ? d.n : f.division, equipo: equipo });
+    });
     return {
-      pueblo: save.pueblo || null, club: save.club,
+      pueblo: save.pueblo || null, club: save.club, recorrido: recorrido,
       deDonde: (save.origen && save.origen.frases && save.origen.frases[0]) || null,
-      filas: filas.map(function (f) {
-        var d = divDe(divs, f.division);
-        return Object.assign({}, f, { divisionN: d ? d.n : f.division });
-      }),
+      filas: filas,
       titulos: titulosConEsta(save, v),
       temporadas: temporadas,
       temporadasSinAnotar: Math.max(0, temporadas - conDatos),

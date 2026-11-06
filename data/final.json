@@ -462,6 +462,8 @@
   },
   "creditos": {
     "rotulo": "CRÉDITOS",
+    "_recorrido": "5/nov, cuarta auditoría: después de 'Es el viento, Tuli' los créditos caían en frío. Antes de los nombres, la localidad y cada camiseta de la carrera con su escudo (el ilustrado para tu club, el de código para los demás, como en la tabla).",
+    "recorrido": "La carrera que salió de {pueblo}",
     "lineas": [
       { "rubro": "Un juego de", "texto": "la Subsecretaría de Juventudes de La Pampa" },
       { "rubro": "Motor", "texto": "Phaser 3.80.1, licencia MIT" },

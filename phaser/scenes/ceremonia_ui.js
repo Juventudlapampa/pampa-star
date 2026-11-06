@@ -405,7 +405,18 @@
       this.pedirMusica("opening");
       if (!this.save.final_visto) { this.save.final_visto = true; this.guardar(); }
       this.add.text(W / 2, 30, cr.rotulo, { fontFamily: window.PF.display, fontSize: "19px", color: ORO }).setOrigin(0.5);
-      var y = 64;
+      /* la localidad y cada camiseta de la carrera, con el escudo de la tabla */
+      var rec = Fi.tuCarrera(this.T, this.save, this.Ma.DIVISIONES, v, fin).recorrido;
+      var tRec = this.add.text(W / 2, 54, Fi.poner(cr.recorrido, { pueblo: this.save.pueblo || "La Pampa" }), { fontFamily: window.PF.texto, fontSize: "15px", color: CREMA }).setOrigin(0.5, 0);
+      var paso = 250, x0 = W / 2 - (rec.length - 1) * paso / 2, yE = Math.ceil(tRec.getBounds().bottom) + 24;
+      var nombres = rec.map(function (r, i) {
+        if (window.PampaEscudosUI && window.PampaEscudos) {
+          var rivales = ((self.DIV.divisiones[r.division] || {}).rivales) || [];
+          window.PampaEscudosUI.dibujar(self, x0 + i * paso, yE, 34, window.PampaEscudosUI.deClub(self, r.equipo, [r.equipo].concat(rivales), r.division));
+        }
+        return self.add.text(x0 + i * paso, yE + 22, r.equipo, { fontFamily: window.PF.texto, fontSize: "15px", fontStyle: "bold", color: ORO, align: "center", wordWrap: { width: paso - 16 } }).setOrigin(0.5, 0);
+      });
+      var y = Math.ceil(Math.max.apply(null, nombres.map(function (t) { return t.getBounds().bottom; }).concat([yE + 22]))) + 18;
       cr.lineas.forEach(function (l) {
         var rubro = self.add.text(W / 2, y, l.rubro.toUpperCase(), { fontFamily: window.PF.texto, fontSize: "13px", color: "#f6c11d" }).setOrigin(0.5, 0);
         var t = self.add.text(W / 2, y + 17, l.texto, { fontFamily: window.PF.texto, fontSize: "15px", color: CREMA, align: "center", wordWrap: { width: 780 } }).setOrigin(0.5, 0);
