@@ -36,6 +36,7 @@
       var self = this;
       this._vueltaDe = res;
       if (this.textures.exists("i_pueblo")) { this.vistaVueltaArmada(res); return; }
+      this.vaciarVista();
       this.load.image("i_pueblo", "../assets/ui/fondo_pueblo.webp");
       this.load.once("complete", function () { self.vistaVueltaArmada(res); });
       this.load.start();
