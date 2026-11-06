@@ -29,7 +29,8 @@
     return String(texto)
       .replace(/\{club\}/g, save.club || "tu club")
       .replace(/\{pueblo\}/g, save.pueblo || "tu localidad")
-      .replace(/\{grande\}/g, grande);
+      .replace(/\{grande\}/g, grande)
+      .replace(/\{seleccion\}/g, (save.fichaje && save.fichaje.seleccion) || data.seleccion || "");
   }
 
   /* la decisión: se anota, deja su mejora para siempre y, si el capítulo

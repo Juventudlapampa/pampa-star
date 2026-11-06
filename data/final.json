@@ -17,7 +17,7 @@
       "nacional": {
         "bajada": "▲ TE CONVOCAN A LA SELECCIÓN",
         "dice": [
-          "¡Campeón del Nacional con {club}! ¡Y ahora la lista de la selección tiene un nombre de {pueblo}!",
+          "¡Campeón del Nacional con {club}! ¡Y ahora la lista de {seleccion} tiene un nombre de {pueblo}!",
           "¡Levantaste la copa del Nacional! ¡En {pueblo} ya preparan la tele grande para el Mundial!"
         ]
       }
@@ -243,7 +243,7 @@
           },
           {
             "quien": "nito",
-            "texto": "¡Desde {pueblo} a la selección! Lo dije en esta radio la primera vez que te nombré, aunque esa vez dije mal tu apellido."
+            "texto": "¡Desde {pueblo} a {seleccion}! Lo dije en esta radio la primera vez que te nombré, aunque esa vez dije mal tu apellido."
           },
           {
             "quien": "profe",
@@ -253,7 +253,7 @@
         "pregunta": "Antes de viajar, ¿qué te llevás de {pueblo}?",
         "opciones": [
           {
-            "texto": "La camiseta de {club}, abajo de la de la selección",
+            "texto": "La camiseta de {club}, abajo de la de {seleccion}",
             "efecto": {
               "resistencia": 2
             },
@@ -267,7 +267,7 @@
             "cierre": "La ponés en la funda del celular. Es lo primero que ves antes de cada partido."
           }
         ],
-        "epilogo": "Desde esta temporada jugás para la selección. {club} te espera a la vuelta."
+        "epilogo": "Desde esta temporada jugás para {seleccion}. {club} te espera a la vuelta."
       }
     }
   },
@@ -437,14 +437,14 @@
     "_capitulos": "4/nov, pedido de Rodri: cerrar el arco de la historia. Antes de cerrar la libretita, Nito cita lo que decidiste en el fichaje y en la convocatoria (historia.capitulos, el texto de la opción elegida en save.capitulos). Un capítulo que la carrera no vivió no se pregunta. carrera: la línea de cada capítulo vivido en TU CARRERA, una por opción (logic/final.js).",
     "capitulos": {
       "nacional": {
-        "nito": "La primera noche en la pensión de {grande} te mandé un mensaje para saber cómo estabas. Me contestaste: «{eleccion}» ¿Cómo terminó esa noche?",
+        "nito": "La primera noche en la pensión de {grande} te mandé un mensaje para saber cómo estabas. Me contestaste: «{eleccion}». ¿Cómo terminó esa noche?",
         "vos": [
           "Hablamos hasta tarde. En casa me contaron que había helado y que el Profe mandaba saludos. Colgué cansad{o|a} y me dormí enseguida.",
           "Encontré una canchita de cemento a tres cuadras. Volví cada noche que pude, con la misma gente jugando hasta tarde."
         ]
       },
       "mundial": {
-        "nito": "Antes de viajar con {seleccion} me mostraste el bolso. Arriba de todo iba esto: «{eleccion}» ¿Dónde quedó?",
+        "nito": "Antes de viajar con {seleccion} me mostraste el bolso. Arriba de todo iba esto: «{eleccion}». ¿Dónde quedó?",
         "vos": [
           "Colgada en el vestuario de {club}, al lado de la puerta. La tocan antes de salir en cada partido de la Primera B.",
           "Sigue en la funda del celular, gastada en las puntas. La cancha de {club} se ve igual."

@@ -41,7 +41,8 @@
         defendidos: def, defendidos_texto: def === 1 ? "1 título defendido" : def + " títulos defendidos",
         div: d.n, div_de: d.de, div_en: d.en, div_a: d.a,
         prox: p.n, prox_de: p.de, prox_en: p.en, prox_a: p.a,
-        grande: ((this.game.registry.get("final") || {}).historia || {}).grande || ""
+        grande: ((this.game.registry.get("final") || {}).historia || {}).grande || "",
+        seleccion: ((this.game.registry.get("final") || {}).historia || {}).seleccion || ""
       };
     },
 

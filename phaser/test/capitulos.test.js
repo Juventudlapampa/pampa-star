@@ -105,8 +105,14 @@ const FINj = json("data/final.json");
 ["regional", "nacional"].forEach(dv => {
   const c = CAP.ceremonia[dv];
   assert(c && c.bajada && c.dice.length >= 1, "ceremonia propia de " + dv);
-  [c.bajada].concat(c.dice).forEach(x => assert(!/{(?!club}|pueblo}|grande})/.test(x), "marcador desconocido en " + dv + ": " + x));
+  /* 5/nov, brecha 9: {seleccion} entra a los conocidos (la ceremonia y capitulos.poner lo resuelven) */
+  [c.bajada].concat(c.dice).forEach(x => assert(!/{(?!club}|pueblo}|grande}|seleccion})/.test(x), "marcador desconocido en " + dv + ": " + x));
 });
+assert(C.poner("jugás para {seleccion}", { club }, CAP) === "jugás para " + CAP.seleccion, "capitulos.poner resuelve {seleccion}");
+/* el nombre de la selección va igual en los capítulos, la tabla y el cierre: sin "la selección" suelta en el relato */
+assert(!/[^{]\bla selección\b/.test(JSON.stringify(CAP.capitulos) + JSON.stringify(CAP.ceremonia) + JSON.stringify(FINj.cierre)), "en el relato la selección se nombra con {seleccion}, como en la tabla");
+/* las citas de Nito de los capítulos: punto entre la comilla y la pregunta */
+Object.keys(FINj.cierre.capitulos).forEach(dv => assert(/«\{eleccion\}»\. ¿/.test(FINj.cierre.capitulos[dv].nito), "la cita de " + dv + " cierra con punto antes de la pregunta"));
 assert(/{grande}/.test(CAP.ceremonia.regional.bajada) && /SELECCIÓN/.test(CAP.ceremonia.nacional.bajada), "el Regional cobra la promesa y el Nacional convoca");
 assert(!!FINj.ceremonias.titulo, "control: la ceremonia de título general sigue");
 
