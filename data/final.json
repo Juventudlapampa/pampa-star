@@ -278,6 +278,14 @@
     "nacional": { "n": "el Nacional", "de": "del Nacional", "en": "en el Nacional", "a": "al Nacional" },
     "mundial": { "n": "el Mundial", "de": "del Mundial", "en": "en el Mundial", "a": "al Mundial" }
   },
+  "_numeros": "5/nov, cuarta auditoría: la ceremonia dice el número de la temporada debajo del titular (logic/final.js filaDeTemporada). Tus goles van solo si la temporada los anotó y fue alguno.",
+  "numeros": {
+    "texto": "{pj} partidos, {g} ganados, {gf} goles a favor y {gc} en contra.",
+    "tuyo": "Uno fue tuyo.",
+    "tuyos": "{goles} fueron tuyos."
+  },
+  "_aviso_jugadora": "PLAN_VIERNES: una jugadora no se muestra con las poses de siempre sin aviso. Sale debajo de tu pose mientras no esté su variante (logic/genero.js claveDeVos).",
+  "aviso_jugadora": "Las ilustraciones de jugadora están en camino. Por ahora se ve la de siempre.",
   "ceremonias": {
     "titulo": {
       "rotulo": "FIN DE TEMPORADA · TÍTULO",

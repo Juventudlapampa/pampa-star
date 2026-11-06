@@ -262,6 +262,25 @@ const nImgs = imgs().length;
 e._alCargar();
 assert(imgs().length === nImgs, "llegar dos veces no dibuja dos veces");
 
+/* brecha 5: el número de la temporada debajo del titular, y la jugadora sin
+   su ilustración ve la de siempre con aviso (PLAN_VIERNES) */
+const fa = Fi.filaDeTemporada(T, a, Fi.veredicto(T, a, ids, cfgP));
+const numA = Fi.poner(FIN.numeros.texto, fa) + " " + Fi.poner(FIN.numeros.tuyos, { goles: fa.golesTuyos });
+assert(fa.golesTuyos > 1 && tx.indexOf(numA) >= 0, "la ceremonia dice el número de la temporada con tus goles (" + numA + ")");
+const conPoseDe = (genero, existe) => {
+  A.store.pampa_master_v1 = JSON.stringify(Object.assign(JSON.parse(JSON.stringify(a)), genero ? { genero } : {}));
+  const es = escena();
+  es.textures.exists = existe;
+  es.sys.settings.status = 3;
+  es.create(); es.teclas("ENTER");
+  return { conPose: es.children.list.some(x => x.type === "Image" && x.scene && x.textureKey === "pose_festejo"), aviso: es.textos().indexOf(FIN.aviso_jugadora) >= 0 };
+};
+const sinVariante = k => !/__jugadora$/.test(k);
+const jdor = conPoseDe(null, sinVariante), jdora = conPoseDe("jugadora", sinVariante), conVar = conPoseDe("jugadora", () => true);
+assert(jdor.conPose && !jdor.aviso, "como jugador: la pose y sin aviso");
+assert(jdora.conPose && jdora.aviso, "como jugadora sin su ilustración: la de siempre, con el aviso");
+assert(!conVar.aviso, "como jugadora con pose_festejo__jugadora bajada: sin aviso");
+
 /* y la tabla de la última fecha ya lo pide */
 const ult = carrera([0, 0, 0]);
 while (!T.ultimaFecha(ult.temporada)) T.jugarFecha(ult.temporada, 3, 0);

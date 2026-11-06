@@ -153,13 +153,20 @@
       ponerTribuna();
 
       var rotulo = this.add.text(W - 16, 14, C.rotulo, { fontFamily: window.PF.texto, fontSize: "13px", color: CREMA, backgroundColor: "#0a1f13cc", padding: { x: 6, y: 3 } }).setOrigin(1, 0);
-      var cortes = [], k = 0, ev = null, botonSeguir = null, finGlobo = 0, conPose = false;
+      var fin = this.game.registry.get("final");
+      var cortes = [], k = 0, ev = null, botonSeguir = null, finGlobo = 0, finNumeros = 0, conPose = false;
       var ponerPose = function () {
         var clave = self.poseConTuPinta(C.pose);
         if (conPose || !clave) return;
         conPose = true;
         var p = self.add.image(160, H - 6, clave).setOrigin(0.5, 1);
         p.setScale(360 / p.height);
+        /* PLAN_VIERNES: una jugadora sin su ilustración ve la de siempre con aviso */
+        var G = window.PampaGenero, gen = self.game.registry.get("genero"), base = "pose_" + C.pose;
+        if (G.generoDe(gen) === "jugadora" && G.claveDeVos(base, gen, function (x) { return self.textures.exists(x); }) === base) {
+          self.add.text(160, H - 12, fin.aviso_jugadora, { fontFamily: window.PF.texto, fontSize: "13px", color: ORO, align: "center",
+            wordWrap: { width: 280 }, backgroundColor: "#0a1f13e6", padding: { x: 8, y: 5 } }).setOrigin(0.5, 1);
+        }
       };
       var seguir = function () {
         if (k < cortes.length) { saltar(); return; }
@@ -197,6 +204,16 @@
           fontFamily: window.PF.texto, fontSize: "19px", fontStyle: "bold", color: CREMA,
           stroke: OSCURO, strokeThickness: 4
         }).setOrigin(0.5);
+        /* el número de la temporada, con tus goles si se anotaron */
+        var N = fin.numeros, f = Fi.filaDeTemporada(self.T, self.save, v);
+        var dato = Fi.poner(N.texto, f);
+        if (f.golesTuyos === 1) dato += " " + N.tuyo;
+        else if (f.golesTuyos > 1) dato += " " + Fi.poner(N.tuyos, { goles: f.golesTuyos });
+        var tN = self.add.text(W / 2, 140, dato, {
+          fontFamily: window.PF.texto, fontSize: "15px", color: CREMA, backgroundColor: "#0a1f13cc", padding: { x: 6, y: 2 },
+          align: "center", wordWrap: { width: W - 80 }
+        }).setOrigin(0.5, 0);
+        finNumeros = Math.ceil(tN.getBounds().bottom);
         if (festejo) self.destello(self.cameras.main, 70, 255, 255, 255);
       });
 
@@ -206,7 +223,7 @@
         var REL = self.game.registry.get("relatos") || {};
         var rel = (REL.relatores || []).filter(function (r) { return r.id === C.relator; })[0];
         var dice = Fi.poner(elegir(C.dice) || "", datos);
-        var xg = 330, yg = 166;
+        var xg = 330, yg = Math.max(166, finNumeros + 10);
         if (rel && self.textures.exists("relatores")) {
           var marco = self.add.graphics();
           marco.fillStyle(0x0e2a1a, 1); marco.fillRect(xg - 2, yg - 2, 72, 72);
