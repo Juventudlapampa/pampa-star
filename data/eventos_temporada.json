@@ -346,7 +346,7 @@
      "efecto": {
       "gambeta": 5
      },
-     "frase_relator": "Lo dejás para la próxima y jugás suelto, sin nervios encima.",
+     "frase_relator": "Lo dejás para el domingo que viene. Sin nadie a quien cuidar en la tribuna, jugás suelt{o|a} y te animás a encarar.",
      "vuelta": {
       "gano": "En la cena le contás el partido a tu hermanito jugada por jugada. El domingo que viene va con vos.",
       "perdio": "Tu hermanito te espera despierto. No pregunta el resultado: pregunta si el domingo que viene lo llevás."

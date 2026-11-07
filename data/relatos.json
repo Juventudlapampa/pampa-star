@@ -31,6 +31,8 @@
    "id": "delfina",
    "nombre": "Delfina Roldán",
    "estilo": "previa con mate, cercana",
+   "_presentacion": "7/nov, quinta auditoría: la primera vez que da la previa en la carrera se presenta (logic/dialogo.js previaDeLaFecha). Sin palabras de previa_fecha.no_repetir.",
+   "presentacion": "Mucho gusto, soy Delfina Roldán. La previa te la cuento yo una fecha sí y otra no, mano a mano con el Profe.",
    "previa": [
     "Buenas tardes desde General Pico, con el mate recién cebado.",
     "Hoy juega la promesa que se vino a probar a Santa Rosa.",

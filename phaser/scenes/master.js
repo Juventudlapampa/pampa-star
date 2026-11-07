@@ -1943,7 +1943,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     const pv = D.previaDeLaFecha({
       rival, division: this.save.division, roster: this.game.registry.get("roster"),
       previa: REL.previa_fecha, relatores: REL.relatores, perfil: this.Ma.perfilRival(rival).n,
-      puesto: puesto + "º", fecha: t.fecha, hash: D.hash
+      puesto: puesto + "º", fecha: t.fecha, temporadaN: this.save.temporadaN, hash: D.hash
     });
     this.vaciarVista();
     this._atrasVista = () => alSeguir();

@@ -172,6 +172,10 @@
     var conPrevia = o.relatores.filter(function (r) { return r.previa && r.previa.length; });
     var rel = conPrevia[(o.fecha | 0) % conPrevia.length];
     poner(de(rel.previa, 3));
+    /* 7/nov, quinta auditoría: Delfina Roldán daba la previa de la fecha 2 sin
+       decir quién era. La primera vez que habla en la carrera (temporada 1, la
+       fecha en que le toca por primera vez) abre con su "presentacion" */
+    if (rel.presentacion && o.temporadaN === 1 && (o.fecha | 0) === conPrevia.indexOf(rel)) paginas.unshift(rel.presentacion);
     return { relator: rel.id, nombre: rel.nombre, paginas: paginas, estrella: est ? est.id : null, localidad: loc };
   }
 
