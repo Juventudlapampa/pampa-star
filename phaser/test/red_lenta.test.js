@@ -295,7 +295,7 @@ function instalado(ins, que) {
   var mundoE = { caches: M.crearCaches(), red: M.crearRed(), reloj: M.crearReloj(), mensajes: [] };
   var We = M.cargar(SW, mundoE);
   instalado(await We.instalar(), "[e]"); await We.activar();
-  var cara = "assets/poses/caras/cara_colorado.png";
+  var cara = "assets/poses/caras/cara_colorado.webp";
   var crudaCara = fs.readFileSync(path.join(RAIZ, cara));
   mundoE.red.limpiar();
   mundoE.red.colgar[cara] = "a_mano";
@@ -311,7 +311,7 @@ function instalado(ins, que) {
   assert(re1.status === 200 && re1.buf.equals(crudaCara) && re2.status === 200 && re2.buf.equals(crudaCara), "cuando llega, los dos pedidos reciben la cara entera");
   assert(mundoE.caches.claves("pampa-assets").some(function (k) { return k.indexOf(cara + "?h=") === 0; }), "y queda en la caché");
   /* una descarga en vuelo que FALLA: el que esperaba la pide él */
-  var otra = "assets/poses/caras/cara_melena.png";
+  var otra = "assets/poses/caras/cara_melena.webp";
   mundoE.red.limpiar();
   mundoE.red.colgar[otra] = "a_mano";
   var e3 = We.pedir(otra);

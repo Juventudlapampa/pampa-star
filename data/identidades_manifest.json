@@ -6,7 +6,7 @@
     {
       "id": "jugador_rulos",
       "n": "El de los rulos",
-      "archivo": "jugador_rulos.png",
+      "archivo": "jugador_rulos.webp",
       "equipo": "mio",
       "dorsal": 7,
       "numero": { "caja": [0.4178, 0.1952, 0.5604, 0.3274], "sin_tocar": [0.4178, 0.1952], "centro": [0.4945, 0.2602], "alto": 0.1527, "ancho": 0.0794, "inclinacion": 45.3, "trazo": 0.15, "linea": "#050f18", "_nota": "El 7 no da eje (la pata tuerce la mancha): la inclinación es la del 8 del colorado, que es el mismo cuerpo y la misma caja." },
@@ -29,7 +29,7 @@
     {
       "id": "jugador_largo",
       "n": "El melenudo",
-      "archivo": "jugador_largo.png",
+      "archivo": "jugador_largo.webp",
       "equipo": "mio",
       "dorsal": 11,
       "numero": { "caja": [0.4178, 0.2081, 0.5621, 0.3516], "sin_tocar": [0.4178, 0.2081], "centro": [0.4866, 0.277], "alto": 0.1393, "ancho": 0.0845, "inclinacion": 41.4, "trazo": 0.157, "linea": "#091923" },
@@ -52,7 +52,7 @@
     {
       "id": "jugador_rapado",
       "n": "El rapado",
-      "archivo": "jugador_rapado.png",
+      "archivo": "jugador_rapado.webp",
       "equipo": "mio",
       "dorsal": 9,
       "numero": { "caja": [0.4245, 0.2065, 0.552, 0.329], "sin_tocar": [0.4245, 0.2065], "centro": [0.4899, 0.2672], "alto": 0.1409, "ancho": 0.0686, "inclinacion": 43.8, "trazo": 0.181, "linea": "#051019" },
@@ -75,7 +75,7 @@
     {
       "id": "jugador_colorado",
       "n": "El colorado",
-      "archivo": "jugador_colorado.png",
+      "archivo": "jugador_colorado.webp",
       "equipo": "mio",
       "dorsal": 8,
       "numero": { "caja": [0.4245, 0.2065, 0.552, 0.329], "sin_tocar": [0.4245, 0.2065], "centro": [0.4869, 0.2668], "alto": 0.1402, "ancho": 0.0675, "inclinacion": 45.3, "trazo": 0.183, "linea": "#1e1c1c" },
@@ -96,7 +96,7 @@
     {
       "id": "rival_flequillo",
       "n": "El del flequillo",
-      "archivo": "rival_flequillo.png",
+      "archivo": "rival_flequillo.webp",
       "equipo": "rival",
       "dorsal": 10,
       "tonos": {
@@ -116,7 +116,7 @@
     {
       "id": "rival_mohicano",
       "n": "El del mohicano",
-      "archivo": "rival_mohicano.png",
+      "archivo": "rival_mohicano.webp",
       "equipo": "rival",
       "dorsal": 5,
       "tonos": {

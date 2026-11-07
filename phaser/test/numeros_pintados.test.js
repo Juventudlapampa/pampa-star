@@ -42,8 +42,9 @@ assert(ESP.dibujado === 10 && CAMPOS.every(c => ESP[c] != null), "[1] la pose de
 console.log("[1] " + mios.length + " identidades tuyas con su número medido, y la pose de espaldas");
 
 /* [2] sobre el dibujo de verdad: la caja agarra el número entero y
-   borrarNumero lo saca (el 8 del colorado y el 10 de la espalda) */
-[["jugador_colorado (el 8)", "assets/poses/identidades/jugador_colorado.png", MAN.identidades.find(d => d.id === "jugador_colorado").numero, 1500],
+   borrarNumero lo saca (el 8 del colorado y el 10 de la espalda).
+   7/nov: el colorado se carga en webp; acá se lee su PNG de fuente (mismo lienzo) */
+[["jugador_colorado (el 8)", "assets/_fuente/poses/jugador_colorado.png", MAN.identidades.find(d => d.id === "jugador_colorado").numero, 1500],
  ["de espaldas (el 10)", "assets/_fuente/poses/pose_de_espaldas_sin_pelota.png", ESP, 20000]].forEach(([n, f, num, min]) => {
   const img = PNG.leer(fs.readFileSync(path.join(RAIZ, f)));
   const z = HALO.cajaDeNumero(num, img.ancho, img.alto, 0, 0);

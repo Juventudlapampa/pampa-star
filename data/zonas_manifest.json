@@ -3,7 +3,7 @@
  "_doc": "Generado por herramientas/mascaras_zonas.py (no se edita a mano). Por textura: la ilustración (fuente), su tamaño, la máscara de zonas (gris: 80 pelo, 160 piel, 240 camiseta), los tonos base usados y, por zona, la luz medida [sombra, base, brillo] en luminancia 0-255 y la rampa ORIGINAL de esa ilustración (los colores de esos tres puntos). El teñido (logic/avatar.js, lutDeZona) lleva cada luminancia a la rampa del color elegido.",
  "imagenes": {
   "cara_clasico": {
-   "fuente": "assets/poses/caras/cara_clasico.png",
+   "fuente": "assets/poses/caras/cara_clasico.webp",
    "mascara": "assets/mascaras/cara_clasico.png",
    "tam": [
     706,
@@ -57,7 +57,7 @@
    }
   },
   "cara_rulos": {
-   "fuente": "assets/poses/caras/cara_rulos.png",
+   "fuente": "assets/poses/caras/cara_rulos.webp",
    "mascara": "assets/mascaras/cara_rulos.png",
    "tam": [
     706,
@@ -111,7 +111,7 @@
    }
   },
   "cara_melena": {
-   "fuente": "assets/poses/caras/cara_melena.png",
+   "fuente": "assets/poses/caras/cara_melena.webp",
    "mascara": "assets/mascaras/cara_melena.png",
    "tam": [
     706,
@@ -165,7 +165,7 @@
    }
   },
   "cara_rapado": {
-   "fuente": "assets/poses/caras/cara_rapado.png",
+   "fuente": "assets/poses/caras/cara_rapado.webp",
    "mascara": "assets/mascaras/cara_rapado.png",
    "tam": [
     711,
@@ -205,7 +205,7 @@
    }
   },
   "cara_colorado": {
-   "fuente": "assets/poses/caras/cara_colorado.png",
+   "fuente": "assets/poses/caras/cara_colorado.webp",
    "mascara": "assets/mascaras/cara_colorado.png",
    "tam": [
     697,
@@ -259,7 +259,7 @@
    }
   },
   "cara_flequillo": {
-   "fuente": "assets/poses/caras/cara_flequillo.png",
+   "fuente": "assets/poses/caras/cara_flequillo.webp",
    "mascara": "assets/mascaras/cara_flequillo.png",
    "tam": [
     708,
@@ -313,7 +313,7 @@
    }
   },
   "cara_mohicano": {
-   "fuente": "assets/poses/caras/cara_mohicano.png",
+   "fuente": "assets/poses/caras/cara_mohicano.webp",
    "mascara": "assets/mascaras/cara_mohicano.png",
    "tam": [
     706,

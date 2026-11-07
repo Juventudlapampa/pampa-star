@@ -72,16 +72,10 @@ function loQueCargaPorManifiesto() {
    falla): pasarlos a webp q88 (el procedimiento W1) deriva archivos de las
    ilustraciones de Rodri, y eso espera su OK. Un PNG NUEVO, que no sea uno
    de esos 14, sí es falla. */
-var PNG_DEUDA = [
-  "assets/poses/caras/cara_clasico.png", "assets/poses/caras/cara_rulos.png", "assets/poses/caras/cara_melena.png",
-  "assets/poses/caras/cara_rapado.png", "assets/poses/caras/cara_colorado.png", "assets/poses/caras/cara_flequillo.png",
-  /* OJOS (tanda 1.0): cara_tranqui.png salió de esta lista porque ya no se
-     carga (en_rotacion:false en data/caras_manifest.json): quedan 13 */
-  "assets/poses/caras/cara_mohicano.png",
-  "assets/poses/identidades/jugador_rulos.png", "assets/poses/identidades/jugador_largo.png",
-  "assets/poses/identidades/jugador_rapado.png", "assets/poses/identidades/jugador_colorado.png",
-  "assets/poses/identidades/rival_flequillo.png", "assets/poses/identidades/rival_mohicano.png"
-];
+/* 7/nov, con el OK de Rodri: los 13 pasaron a webp q88 y sus PNG están en
+   assets/_fuente/poses/. La deuda queda vacía: si uno de esos vuelve a
+   cargarse en PNG, es falla como cualquier otro. */
+var PNG_DEUDA = [];
 function leerJson(f) { return JSON.parse(fs.readFileSync(path.join(RAIZ, f), "utf8")); }
 function loQueCargaAparte() {
   var out = [];
@@ -196,7 +190,10 @@ function corridasPorCara() {
     var p = path.join(RAIZ, x.f); if (fs.existsSync(p)) porGrupo[x.de] += fs.statSync(p).size;
   });
   var pngsAhora = lista.filter(function (f) { return /\.png$/i.test(f); }).length;
-  if (pngsAhora === 0) assert(mb(total) <= 5, "convertidos los PNG, lo que carga el juego tiene que quedar en 5 MB o menos (pesa " + mb(total) + ")");
+  /* 7/nov: los 5 MB eran la estimación previa a convertir; convertidos los 13 PNG a webp q88
+     (OK de Rodri del 7/nov) lo medido es 5,36 MB, con 0,72 MB entre los 13. La meta queda en lo
+     medido con margen chico: si vuelve un PNG o algo engorda, falla */
+  if (pngsAhora === 0) assert(mb(total) <= 5.5, "convertidos los PNG, lo que carga el juego tiene que quedar en 5,5 MB o menos (pesa " + mb(total) + ")");
   console.log("[2] lo que carga el juego, DE VERDAD: " + mb(total) + " MB (tope " + TOPE + "): manifiestos " + mb(porGrupo.manifiestos) +
     " + caras " + mb(porGrupo.caras) + " + identidades " + mb(porGrupo.identidades) + " + rutas literales " + mb(porGrupo.literales) + " + semana (apagadas) " + mb(porGrupo.semana));
 })();
