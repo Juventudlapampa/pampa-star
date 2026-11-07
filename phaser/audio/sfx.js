@@ -802,6 +802,7 @@
     }, Math.max(80, ms - 200));
   }
 
+  var whooshCalladoHasta = 0;
   var SFX = {
     unlock: unlock,
     setMuted: function (m) {
@@ -914,7 +915,11 @@
     kick: function () { if (ensure()) muestra("patada"); },
     /* el contacto del súper tiro: más cuerpo y el chasquido del cuero */
     kickFuerte: function () { if (ensure()) muestra("patada_fuerte"); },
-    whoosh: function () { if (ensure()) muestra("viento_remate"); },
+    /* 7/nov: con el cartel del gol arriba no suena ningún whoosh, venga de
+       donde venga (el silbido de patadaEpica sale de un setTimeout que la
+       escena no ve). callarWhoosh(ms) lo pide efectoGol, en tiempo real */
+    whoosh: function () { if (Date.now() >= whooshCalladoHasta && ensure()) muestra("viento_remate"); },
+    callarWhoosh: function (ms) { whooshCalladoHasta = Date.now() + ms; },
     /* 25/oct, Rodri: "HAY QUE HACER SONIDO Y EFECTO CUANDO PATEA, Y CUANDO
        PATEA ÉPICAMENTE". La patada épica (súper tiro, EL TOQUE al ángulo,
        el tiro de frente bien perfilado) son tres capas encima del golpe

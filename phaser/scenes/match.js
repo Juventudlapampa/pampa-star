@@ -5899,6 +5899,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
        y los globos que ya estaban se callan */
     const arrancar = () => {
       this._cartelGolHasta = this.time.now + ms;
+      if (this.SFX && this.SFX.callarWhoosh) this.SFX.callarWhoosh(ms);
       if (window.PampaTribunaUI && window.PampaTribunaUI.callar) window.PampaTribunaUI.callar(this);
       this.tweens.add({ targets: piezas, alpha: 1, duration: 250 });
       this.tweens.add({ targets: enContra ? der : izq, scale: 1.35, duration: 260, delay: 400, yoyo: true, ease: "Sine.easeInOut" });
