@@ -769,13 +769,19 @@
     return k > 0 ? { accion: top, k: k } : null;
   }
   /* defiendo: la intención oculta de la CPU, pareja entre las tres si no te leyó */
+  var TRES_CPU = ["gambeta", "pase", "tiro"];
+  function pesosAtaqueCPU(st) {
+    var rep = repeticion(st, "defensa");
+    var w = TRES_CPU.map(function (a) { return rep && CONTRA[a] === rep.accion ? (1 - rep.k) / 3 : 1 / 3; });
+    var tot = w[0] + w[1] + w[2];
+    return w.map(function (x) { return x / tot; });
+  }
   function ataqueCPU(st, rng) {
-    var tres = ["gambeta", "pase", "tiro"], rep = repeticion(st, "defensa"), r = rng();
-    if (!rep) return tres[Math.floor(r * 3)];
-    var w = tres.map(function (a) { return CONTRA[a] === rep.accion ? (1 - rep.k) / 3 : 1 / 3; });
-    var tot = w[0] + w[1] + w[2], acc = 0;
-    for (var i = 0; i < 3; i++) { acc += w[i] / tot; if (r < acc) return tres[i]; }
-    return tres[2];
+    var r = rng();
+    if (!repeticion(st, "defensa")) return TRES_CPU[Math.floor(r * 3)];
+    var w = pesosAtaqueCPU(st), acc = 0;
+    for (var i = 0; i < 3; i++) { acc += w[i]; if (r < acc) return TRES_CPU[i]; }
+    return TRES_CPU[2];
   }
 
   /* ---------- V6 §2 R3: el MEDIDOR DE ENVIÓN (mérito acumulado, no reflejo) ----------
@@ -823,6 +829,43 @@
     return "parejo";
   }
 
+  /* LA CHANCE REAL DEL DUELO. Decisión de Rodri del 7/nov: el % dice la
+     verdad. La cruz mostraba duelChance(poder, poderRival) sin la adivinanza,
+     el aguante ni el envión (medido el 5/nov: gambeta 75,1 mostrado, 84,7
+     salido). Esta función la usan la cruz y resolverDuelo, así no se pueden
+     separar. La adivinanza es azar oculto: el % es su valor esperado, con los
+     pesos con que elige la CPU (corridos si te leyó la repetición).
+     Devuelve { chance, ramas: { accionRival: { p, chance, matriz } } }. */
+  function chanceDuelo(st, opts) {
+    var bal = st.bal, B = bal.partido.matriz_bonus;
+    var base = (opts.poder != null ? opts.poder : st.posesion === "mia"
+      ? statCtrl(st, opts.accion === "tiro" ? "tiro" : opts.accion === "gambeta" ? "gambeta" : "pase") : 50)
+      + bonusAguante(st) + (envionActivo(st) ? (envionCfg(st).potencia_bonus || 10) : 0);
+    var ramas = {}, chance = 0;
+    var rama = function (accionRival, p, atk, def, matriz) {
+      var c = Duel.duelChance(atk, def, bal.duelo);
+      ramas[accionRival] = { p: p, chance: c, matriz: matriz };
+      chance += p * c;
+    };
+    if (st.posesion === "mia") {
+      var def = poderRival(st) + (opts.bonusRival || 0), pesos = pesosCPU(st), claves = Object.keys(pesos), acum = 0;
+      claves.forEach(function (k, i) {
+        var hasta = i === claves.length - 1 ? 1 : Math.min(1, acum + pesos[k]);
+        var p = Math.max(0, hasta - acum);
+        acum = hasta;
+        if (CONTRA[opts.accion] === k) rama(k, p, base, def + B, "leyeron");
+        else rama(k, p, base + B * 0.6, def, "zafaste");
+      });
+    } else {
+      var atkRiv = poderRival(st) + 4, w = pesosAtaqueCPU(st);
+      TRES_CPU.forEach(function (k, i) {
+        if (CONTRA[k] === opts.accion) rama(k, w[i], base + B, atkRiv, "leiste");
+        else rama(k, w[i], base, atkRiv + B * 0.6, "teEngano");
+      });
+    }
+    return { chance: chance, ramas: ramas };
+  }
+
   /* duelo del encuentro (ataque MÍO vs defensa CPU, o al revés) */
   function resolverDuelo(st, opts) {
     var rng = opts.rng || Math.random, bal = st.bal, B = bal.partido.matriz_bonus;
@@ -832,18 +875,17 @@
     /* V9 §7: el aguante entra ANTES de gastar — se guarda para poder contarlo */
     var bA = bonusAguante(st);
     var fracRival = clamp((st.aguanteRival || 0) / bal.aguante.max, 0, 1);
+    /* la chance sale de chanceDuelo antes de gastar y de anotar: la misma que mostró la cruz */
+    var real = chanceDuelo(st, opts), rama;
     var chance = 0, roll = 1, aporte = null, repetida = false;
     if (st.posesion === "mia") {
       var repA = repeticion(st, "ataque");
       accionRival = eleccionCPU(st, rng);
       anotarEleccion(st, "ataque", opts.accion);
-      var atk = (opts.poder != null ? opts.poder : statCtrl(st, opts.accion === "tiro" ? "tiro" : opts.accion === "gambeta" ? "gambeta" : "pase")) + bA + envBonus;
-      var def = poderRival(st);
-      if (CONTRA[opts.accion] === accionRival) { def += B; matriz = "leyeron"; repetida = !!repA && repA.accion === opts.accion; }   // te adivinaron
-      else { atk += B * 0.6; matriz = "zafaste"; }                                  // esquivaste la marca equivocada
-      def += opts.bonusRival || 0;   // Feel B6: la megacosa defensiva del rival pega acá
+      rama = real.ramas[accionRival]; matriz = rama.matriz;
+      if (matriz === "leyeron") repetida = !!repA && repA.accion === opts.accion;   // te adivinaron
       gastar(st, "mio", opts.costo || 0); gastar(st, "rival", (bal.aguante["costo_" + accionRival] || bal.aguante.max * 0.06));
-      chance = Duel.duelChance(atk, def, bal.duelo);
+      chance = rama.chance;
       roll = rng();
       win = roll < chance;
       aporte = { aguante: bA, envion: envBonus, matriz: matriz === "leyeron" ? -B : B * 0.6, megaRival: -(opts.bonusRival || 0), rivalFrac: fracRival };
@@ -852,12 +894,10 @@
       var repD = repeticion(st, "defensa");
       accionRival = ataqueCPU(st, rng);
       anotarEleccion(st, "defensa", opts.accion);
-      var defMio = (opts.poder != null ? opts.poder : 50) + bA + envBonus;
-      var atkRiv = poderRival(st) + 4;
-      if (CONTRA[accionRival] === opts.accion) { defMio += B; matriz = "leiste"; }  // le adivinaste la intención
-      else { atkRiv += B * 0.6; matriz = "teEngano"; repetida = !!repD && repD.accion === opts.accion; }
+      rama = real.ramas[accionRival]; matriz = rama.matriz;   // leiste: le adivinaste la intención
+      if (matriz === "teEngano") repetida = !!repD && repD.accion === opts.accion;
       gastar(st, "mio", opts.costo || 0); gastar(st, "rival", (bal.aguante["costo_" + accionRival] || bal.aguante.max * 0.06));
-      chance = Duel.duelChance(defMio, atkRiv, bal.duelo);
+      chance = rama.chance;
       roll = rng();
       win = roll < chance;
       aporte = { aguante: bA, envion: envBonus, matriz: matriz === "leiste" ? B : -B * 0.6, megaRival: 0, rivalFrac: fracRival };
@@ -1529,7 +1569,7 @@
     saltoReloj: saltoReloj, chequearTiempo: chequearTiempo, entretiempo: entretiempo,
     accionesAtaque: accionesAtaque, accionesDefensa: accionesDefensa,
     receptorAlVacio: receptorAlVacio, resolverPaseAlVacio: resolverPaseAlVacio, esperarDefensa: esperarDefensa,
-    resolverDuelo: resolverDuelo, ganarAtaque: ganarAtaque, perderPelota: perderPelota,
+    resolverDuelo: resolverDuelo, chanceDuelo: chanceDuelo, ganarAtaque: ganarAtaque, perderPelota: perderPelota,
     ganarDefensa: ganarDefensa, perderDefensa: perderDefensa,
     receptoresPase: receptoresPase, resolverPase: resolverPase,
     riesgoLinea: riesgoLinea, motivoDuelo: motivoDuelo,

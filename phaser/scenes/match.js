@@ -3182,7 +3182,8 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     if (rival) this.avisarSiTeEstudian("ataque", rival);
     const acc = P.accionesAtaque(st);
     const A = id => acc.find(a => a.id === id) || { bloqueada: true, motivo: "no disponible", poder: 0, costo: 0 };
-    const chance = a => window.PampaDuel.duelChance(a.poder, P.poderRival(st), this.BAL.duelo);
+    /* decisión de Rodri del 7/nov: el % es el que resuelve (adivinanza, aguante, envión, megacosa del rival) */
+    const chance = a => P.chanceDuelo(st, { accion: a.id, poder: a.poder, bonusRival: this._megaRival ? this._megaRival.bonus : 0 }).chance;
     const duelo = (a, costo) => window.PampaDuel.lecturaDuelo(chance(a)) + ", " + costo + " aguante · " + Math.round(chance(a) * 100) + "%";
     const megaListo = this.megaDisponible(), puedeT = P.puedeTirar(st);
     const gam = A("gambeta"), par = A("pared"), tir = A("tiro");
@@ -3281,7 +3282,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
        es ese botón, sin grilla; la grilla vuelve si se prende otro */
     const unico = especiales.length === 1 && especiales[0].superTiro ? especiales[0] : null;
     this.abrirMenuCruz({
-      titulo: tut ? tut.texto : rival ? "¡" + (rival.nombre || "el rival").toUpperCase() + " te sale al cruce! (eligen en secreto: quite>gambeta · corte>pase · bloqueo>tiro)" : (tituloFlujo || "¿Qué hacés? (✕ o ESC = seguir corriendo)"),
+      titulo: tut ? tut.texto : rival ? "¡" + (rival.nombre || "el rival").toUpperCase() + " te sale al cruce! (eligen en secreto: quite>gambeta · corte>pared · bloqueo>tiro; el % depende de cómo lea el rival)" : (tituloFlujo || "¿Qué hacés? (✕ o ESC = seguir corriendo)"),
       izq, der,
       opciones: {
         N: {
@@ -3337,7 +3338,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     if (rival) this.avisarSiTeEstudian("defensa", rival);
     const acc = P.accionesDefensa(st);
     const A = id => acc.find(a => a.id === id) || { bloqueada: true, motivo: "no disponible", poder: 0, costo: 0 };
-    const chance = a => window.PampaDuel.duelChance(a.poder, P.poderRival(st) + 4, this.BAL.duelo);
+    const chance = a => P.chanceDuelo(st, { accion: a.id, poder: a.poder }).chance;
     const qui = A("quite"), cor = A("corte"), blo = A("bloqueo");
     const sub = a => a.bloqueada ? null : window.PampaDuel.lecturaDuelo(chance(a)) + ", " + a.costo + " aguante · " + Math.round(chance(a) * 100) + "%";
     const yo = st.mios[st.ctrl];
@@ -3379,7 +3380,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     const listos = especiales.filter(o => !o.bloqueada).length;
     const tut = this.cartelTutorial("menu_defensa", { rival: this.nombreRival, sinAguante: acc.some(a => a.motivo === "SIN AGUANTE") });
     this.abrirMenuCruz({
-      titulo: tut ? tut.texto : "¡" + this.nombreRival + " avanza! Adivinale la intención (solo ves TUS números)",
+      titulo: tut ? tut.texto : "¡" + this.nombreRival + " avanza! Adivinale la intención (el % depende de qué elija)",
       izq, der,
       opciones: {
         N: { texto: "QUITE", sub: sub(qui), bloqueada: qui.bloqueada, motivo: qui.motivo, cb: () => this.resolverAccionDefensa(qui) },
