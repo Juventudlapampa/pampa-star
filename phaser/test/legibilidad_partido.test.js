@@ -225,7 +225,7 @@ SITUACIONES.forEach(function (sit) {
   s.abrirMenuAtaque(null, true);
   var t = textos(s).filter(function (o) { return /TOQUE|zafar/.test(o.text); })[0];
   var CE = CZ.E;
-  assert(s.toqueEnArea() && t && t.text === "EL TOQUE: acomodate y pegá" && t.width <= CE[2] - 2 * CZ.aire,
+  assert(s.toqueEnArea() && t && /* 7/nov: con " · " para que el teléfono lo corte en EL TOQUE ([10]) */ t.text === "EL TOQUE · acomodate y pegá" && t.width <= CE[2] - 2 * CZ.aire,
     "en el área y sin marca, el TIRO dice EL TOQUE entero, sin recortar (" + (t && t.text) + ", " + (t && Math.round(t.width)) + " de " + (CE[2] - 2 * CZ.aire) + ")");
   /* pedido de Rodri del 20/oct, revisado: con un defensor al cruce el duelo
      del bloqueo se juega ANTES de EL TOQUE (resolverTiro), así que el TIRO
@@ -239,7 +239,8 @@ SITUACIONES.forEach(function (sit) {
      zafar · 90 aguante" sin duelo que zafar, y se leía como la chance de
      gol. Sin marca dice desde dónde pateás; con un defensor al cruce, el
      porcentaje del duelo con su bloqueo, como GAMBETA y PARED */
-  var costo = " · " + s.BAL.aguante.costo_tiro + " aguante";
+  /* 7/nov: el aguante va primero; en el teléfono lo que se corta es desde dónde ([10]) */
+  var costo = s.BAL.aguante.costo_tiro + " aguante · ";
   var subTiro = function () { return textos(s).filter(function (o) { return Math.abs(o.x - CE[0]) < 1 && o.y > CE[1] && /aguante|TOQUE/.test(o.text); })[0]; };
   var desdes = ["media distancia", "desde lejos", "de frente", "sin ángulo", "con 1 adelante"];
   [[st.W - A.largo_px - 140, st.H / 2], [st.W - A.largo_px - 40, st.H / 2], [st.W / 2 + 40, st.H / 2], [st.W - 40, 40]].forEach(function (p) {
@@ -249,7 +250,7 @@ SITUACIONES.forEach(function (sit) {
     s.abrirMenuAtaque(null, true);
     var w = subTiro();
     assert(!s.toqueEnArea() && w && w.text.indexOf("zafar") < 0 && w.text.indexOf("%") < 0 && w.width <= CE[2] - 2 * CZ.aire &&
-      desdes.concat(["con 2 adelante", "con 3 adelante"]).some(function (d) { return w.text === d + costo; }),
+      desdes.concat(["con 2 adelante", "con 3 adelante"]).some(function (d) { return w.text === costo + d; }),
       "SÍNTOMA: afuera del área y sin marca, el TIRO dice un porcentaje de zafar (" + (w && w.text) + " en x " + p[0] + ")");
   });
   s.limpiarMenu();
@@ -478,6 +479,22 @@ function contrasteProt(a, b) {
     assert(sub && DUELO.test(sub.text) && largo <= CZ.N[2] - 2 * CZ.aire,
       p.join("x") + ": GAMBETA dice la lectura, el aguante y el porcentaje enteros (" + (sub && sub.text) + "; con la lectura de cinco letras, " + largo + " de " + (CZ.N[2] - 2 * CZ.aire) + ")");
     console.log("    " + p.join("x") + " (letra a " + px + "): lectura y aguante en " + peor + " de " + (CZ.W[2] - 2 * CZ.aire) + " · GAMBETA entera en " + largo + " de " + (CZ.N[2] - 2 * CZ.aire));
+    /* 7/nov: el TIRO sin marca decía "media distancia · 90 aguante" y en el
+       teléfono quedaba "media distancia", sin el aguante; en el área, "EL
+       TOQUE: acomodate y pegá" no tenía por dónde cortarse y se salía del
+       botón. Medido en cada lugar desde donde se patea */
+    var CE = CZ.E, A2 = s.BAL.toque.area, st2 = s.st, i2 = vos(s), tiros = [];
+    [[st2.W - A2.largo_px - 140, st2.H / 2], [st2.W - A2.largo_px - 40, st2.H / 2], [st2.W / 2 + 40, st2.H / 2], [st2.W - 40, 40], [st2.W - A2.largo_px / 2, st2.H / 2]].forEach(function (q) {
+      s.limpiarMenu();
+      st2.ctrl = i2; st2.posesion = "mia"; st2.mios[i2].esVos = true; st2.mios[i2].aguante = 1000;
+      st2.mios[i2].x = q[0]; st2.mios[i2].y = q[1];
+      s.abrirMenuAtaque(null, true);
+      var w = textos(s).filter(function (o) { return Math.abs(o.x - CE[0]) < 1 && o.y > CE[1] && /aguante|TOQUE|adelante|ángulo|frente|lejos|distancia/.test(o.text); })[0];
+      tiros.push(w && w.text);
+      assert(w && w.width <= CE[2] - 2 * CZ.aire && (s.toqueEnArea() ? /TOQUE/.test(w.text) : new RegExp("(^| )" + AG.costo_tiro + " aguante").test(w.text)),
+        p.join("x") + ": el TIRO sin marca entra en su botón y no pierde el aguante (" + (w && w.text) + ", " + (w && w.width) + " de " + (CE[2] - 2 * CZ.aire) + " en x " + q[0] + ")");
+    });
+    console.log("    " + p.join("x") + " TIRO sin marca: " + tiros.join(" | "));
   });
 })();
 
