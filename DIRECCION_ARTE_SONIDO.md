@@ -192,7 +192,7 @@ la historia). Esta es la regla entera. Los datos viven en
 
 | Mundo | Dónde | Fondo | Velo | Figuras |
 |---|---|---|---|---|
-| PINTADO | intro, menú, OPCIONES, carga con línea, capítulo, LA VUELTA | la calle de tierra pintada (`i_pueblo`) | #06120B a 0,72 (menú 0,55 para que se lea el logo; carga 0,62) | poses anime quietas |
+| PINTADO | intro, aviso de girar el celular (index.html), menú, OPCIONES, carga con línea, capítulo, LA VUELTA | la calle de tierra pintada (`i_pueblo`) | #06120B a 0,72 (menú 0,55 para que se lea el logo; carga 0,62) | poses anime quietas |
 | JUEGO | ARMÁ TU CARRERA, entrevista, tabla, previa, semana, hecho de la semana, TU PUESTO, ceremonias, cierre, TU CARRERA, créditos, editor | radial de la piel y la cancha de la división desenfocada (`fondoDelMaster`) | el degradé horneado en la cancha de la división | poses y retratos anime |
 | CANCHA | el partido, el cine del remate, el toque, la definición | lo arma cada escena (cancha, pinturas del cine, tribuna) | los velos de cada momento, #06120B | pixel chico en la cancha y la toma del remate; poses anime en las escenas grandes |
 
