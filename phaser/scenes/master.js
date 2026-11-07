@@ -2500,7 +2500,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
        corrida con la mitad izquierda vacía. Sin pose va al medio y a lo ancho */
     const fx = op ? PX + 72 : PX, fw = op ? PW - 168 : PW - 28;
     const tFranja = this.add.text(fx, PY - 18, op ? "ESTA FECHA, EN LA CANCHA VAS A TENER" : "TODAVÍA NO ELEGISTE · así llegás", { fontFamily: window.PF.display, fontSize: "13px", color: "#ffd84d" }).setOrigin(0.5);
-    const rFranja = this.add.text(fx, PY + 10, S.renglonesDeLaCancha(lc).join(" · "), { fontFamily: window.PF.texto, fontSize: "15px", color: "#f6efdc", align: "center", wordWrap: { width: fw - 22 } }).setOrigin(0.5);
+    const rFranja = this.add.text(fx, PY + 10, S.renglonesDeLaCancha(lc).join(" · ") + (lc.deLaSemana ? " · DE LA SEMANA: " + lc.deLaSemana : ""), { fontFamily: window.PF.texto, fontSize: "15px", color: "#f6efdc", align: "center", wordWrap: { width: fw - 22 } }).setOrigin(0.5);
     /* en el teléfono lo de la cancha va en dos renglones: la franja crece */
     const PH = Math.max(84, Math.ceil(window.PampaPiel.separarRenglones(tFranja, rFranja, 2) + 24));
     if (PH > 84) { const corre = PY - (tFranja.getBounds().y + rFranja.getBounds().bottom) / 2; tFranja.y += corre; rFranja.y += corre; }

@@ -151,7 +151,9 @@ var PALABRAS_VIEJAS = /energ|molestia|cualidad|envi[oó]n|resistencia|f[ií]sico
   assert(s.save.eleccion.id === "entrenar", "con el momento a la vista, otra tecla no cambia nada");
   s.correrTimers();
   var t2 = s.textos();
-  assert(t2.indexOf("+8 de PASE esta fecha, +1 para siempre · AGUANTE al " + (K.llegada_base) + "% · ÁNIMO 60: +2 en las jugadas grandes") >= 0,
+  /* 7/nov, pedido de Rodri: la franja suma en palabras el hecho de la semana (ver [9]) */
+  var mdS = s.save.modFecha, hechoS = mdS && mdS.mod ? " · DE LA SEMANA: " + require("../logic/dialogo.js").bajadaDeEfecto(mdS.mod) : "";
+  assert(t2.indexOf("+8 de PASE esta fecha, +1 para siempre · AGUANTE al " + (K.llegada_base) + "% · ÁNIMO 60: +2 en las jugadas grandes" + hechoS) >= 0,
     "arriba queda lo que vas a tener en la cancha (" + t2.filter(function (x) { return /AGUANTE al/.test(x); }).join(" | ") + ")");
   assert(t2.indexOf("✓ ENTRENAR") >= 0 && t2.indexOf("▶ JUGAR LA FECHA") >= 0, "la elegida lleva la marca con palabra y el botón dice JUGAR LA FECHA");
   s.teclas("FOUR");
@@ -323,6 +325,32 @@ var PALABRAS_VIEJAS = /energ|molestia|cualidad|envi[oó]n|resistencia|f[ií]sico
   sv.temporada.fecha = 40; S.elegirCuatro(sv, "descansar", null); S.cerrarSemanaCuatro(sv, CFG);
   assert(sv.mejoras.gambeta === K.entrenar_siempre_tope && !sv.mejoras.tiro, "DESCANSAR no deja nada para siempre");
   console.log("[8] entrenar deja algo: GAMBETA +" + sv.mejoras.gambeta + " con tope " + K.entrenar_siempre_tope + " · " + S.textoEntrena(otra));
+})();
+
+/* ---------- [9] EL HECHO DE LA SEMANA, DICHO (7/nov) ----------
+   "Así llegás" y "¡Llegás con...!" no decían lo que trae save.modFecha.
+   Va en palabras, con la bajada del evento, y los números no cambian */
+(function () {
+  var D = require("../logic/dialogo.js");
+  var sv = { temporadaN: 1, temporada: { fecha: 2 }, animo: 60, desgaste: 10 };
+  var sin = S.enLaCancha(sv, { id: "barra" }, CFG);
+  sv.modFecha = { eventoId: "prueba", opcion: "", frase: "", mod: { animo: 5, tiro: 2 } };
+  var con = S.enLaCancha(sv, { id: "barra" }, CFG);
+  assert(sin.deLaSemana == null && con.deLaSemana === D.bajadaDeEfecto(sv.modFecha.mod), "enLaCancha dice el hecho de la semana con su bajada (" + con.deLaSemana + ")");
+  assert(con.aguantePct === sin.aguantePct && con.animo === sin.animo && con.grande === sin.grande &&
+    S.renglonesDeLaCancha(con).join("|") === S.renglonesDeLaCancha(sin).join("|"), "los números no cambian");
+  S.elegirCuatro(sv, "barra", null);
+  var ll = S.cerrarSemanaCuatro(sv, CFG).llega, rel = S.relatoDeLaLlegada(ll);
+  assert(/^¡Llegás con .+, y de la semana, más ÁNIMO, más TIRO!$/.test(rel), "¡Llegás con...! dice el hecho de la semana (" + rel + ")");
+  var x = { temporadaN: 1, temporada: { fecha: 0 }, animo: 60, desgaste: 0 };
+  S.elegirCuatro(x, "descansar", null); S.cerrarSemanaCuatro(x, CFG);
+  assert(S.relatoDeLaLlegada(x.semanaResumen).indexOf("de la semana") < 0, "sin hecho, el relato queda como estaba");
+
+  var X = armarSemana(false), s = X.s, md = s.save.modFecha;
+  assert(md && md.mod && Object.keys(md.mod).length, "control: la semana trae un hecho con efecto");
+  var franja = s.textos().filter(function (t) { return /^AGUANTE al \d+%/.test(t) && t.indexOf(" · ") > 0; })[0];
+  assert(franja && franja.indexOf(" · DE LA SEMANA: " + D.bajadaDeEfecto(md.mod)) > 0, "la franja de LA SEMANA dice el hecho de la semana (" + franja + ")");
+  console.log("[9] el hecho de la semana, dicho: " + rel);
 })();
 
 console.log(mal ? "✗ " + mal + " FALLARON (" + ok + " ok)" : "✓ semana_cuatro: " + ok + " ok");

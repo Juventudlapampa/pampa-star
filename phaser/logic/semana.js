@@ -516,7 +516,12 @@
        Lo que no entra en el ánimo va a las jugadas grandes */
     var sobra = C.barra_sobra_a_grande ? Math.max(0, conBarra - 100) : 0;
     var sinDescanso = clamp(Math.round(C.llegada_base - (save.desgaste || 0) * C.llegada_por_desgaste), 0, 100);
+    /* 7/nov: el hecho de la semana (save.modFecha) viaja a la cancha y acá no
+       se decía. Va en palabras, con la bajada del evento; los números no cambian */
+    var mod = save.modFecha && save.modFecha.mod;
+    var D = typeof window !== "undefined" && window.PampaDialogo ? window.PampaDialogo : require("./dialogo.js");
     return {
+      deLaSemana: mod && Object.keys(mod).length ? D.bajadaDeEfecto(mod) : null,
       id: id,
       entrena: id === "entrenar" ? entrenaCon(save, eleccion.que, C) : null,
       aguantePct: id === "descansar" ? C.llegada_descanso : sinDescanso,
@@ -543,7 +548,8 @@
     if (ll.entrena) partes.push("+" + ll.entrena.mas + " de " + ll.entrena.stat.toUpperCase());
     partes.push("el aguante al " + Math.round(ll.aguanteFrac * 100) + "%");
     partes.push("el ánimo en " + ll.animo);
-    return "¡Llegás con " + partes.slice(0, -1).join(", ") + " y " + partes[partes.length - 1] + "!";
+    return "¡Llegás con " + partes.slice(0, -1).join(", ") + " y " + partes[partes.length - 1] +
+      (ll.deLaSemana ? ", y de la semana, " + ll.deLaSemana : "") + "!";
   }
   /* cerrar con la elección: lo que viaja a la cancha, una vez por fecha igual
      que cerrarSemana. Entrenar deja su +1 para siempre en save.mejoras, que
@@ -569,7 +575,7 @@
       aguanteFrac: lc.aguantePct / 100,
       envionInicial: clamp(Math.round(envionMax * (lc.animo / 100) * (cfg.envion_frac != null ? cfg.envion_frac : 0.5)), 0, envionMax),
       lectura: 0,
-      entrena: lc.entrena, animo: lc.animo, grande: lc.grande, espiado: lc.espiado,
+      entrena: lc.entrena, animo: lc.animo, grande: lc.grande, espiado: lc.espiado, deLaSemana: lc.deLaSemana,
       renglones: renglonesDeLaCancha(lc),
       resumen: "Esta fecha: " + renglonesDeLaCancha(lc).join(" · ")
     };
