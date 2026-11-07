@@ -84,6 +84,32 @@
       return img;
     },
 
+    /* LA REGLA DE ESTILOS (balance.estilo_por_vista, 7/nov). La vista se
+       nombra ("master.vistaSemana") y recibe el fondo y el velo de su mundo.
+       Si el mundo cambia dentro de la misma escena, el pasaje: fundido corto
+       desde el velo. La primera vista de cada escena no lo lleva: ya entra
+       con el fundido de la transición entre escenas. */
+    fondoDeEstilo: function (vista) {
+      var EV = this.game.registry.get("balance").estilo_por_vista;
+      var v = EV.vistas[vista];
+      if (!v) throw new Error("estilo_por_vista: la vista " + vista + " no declara su estilo");
+      var E = EV.estilos[v.estilo];
+      var W = this.scale.width, H = this.scale.height;
+      var velo = window.PampaPiel.num(EV.pasaje.velo);
+      if (this._mundo && this._mundo !== v.estilo && this.game.registry.get("movimiento") !== "suave") {
+        this.cameras.main.fadeIn(EV.pasaje.fundido_ms, (velo >> 16) & 255, (velo >> 8) & 255, velo & 255);
+      }
+      this._mundo = v.estilo;
+      if (E.fondo === "division") this.fondoDelMaster();
+      if (E.fondo === "pintura" && this.textures.exists(E.pintura)) {
+        var f = this.add.image(W / 2, H, E.pintura).setOrigin(0.5, 1);
+        f.setScale(Math.max(W / f.width, H / f.height));
+      }
+      var alfa = v.velo_alpha != null ? v.velo_alpha : E.velo_alpha;
+      if (alfa > 0) this.add.rectangle(0, 0, W, H, velo, alfa).setOrigin(0, 0);
+      return v.estilo;
+    },
+
     /* ---------- P7 · LA BALDOSA ESPEJADA ----------
        La tribuna se repite en horizontal y se ve la costura donde el techo se
        corta en seco. El PNG (1280x720) es una ILUSTRACIÓN EN PERSPECTIVA: el
@@ -689,6 +715,7 @@
          pantalla quedaba sin poder salir. Se limpia aca, que es lo primero que
          corre en cada create(). */
       this._yendo = false;
+      this._mundo = null;
       /* L06: si el cartel de la página ("PAMPA STAR · cargando… NN%") sigue
          a la vista, se va con la primera pantalla que abre (lo saca la
          intro; esto es por si se arranca por otra) */
@@ -751,7 +778,8 @@
             var f = self.add.image(480, 270, "i_pueblo").setDepth(99988);
             f.setScale(Math.max(960 / f.width, 540 / f.height));
             var velo = self.add.graphics().setDepth(99989);
-            velo.fillStyle(0x0a1f13, 0.62); velo.fillRect(0, 0, 960, 540);
+            var EV = self.game.registry.get("balance").estilo_por_vista;
+            velo.fillStyle(window.PampaPiel.num(EV.pasaje.velo), EV.vistas["piel.barraDeCarga"].velo_alpha); velo.fillRect(0, 0, 960, 540);
             var dice = self.add.text(480, 330, linea, {
               fontFamily: window.PF.texto, fontSize: "16px", color: P.texto || "#f6efdc",
               align: "center", wordWrap: { width: 720 }

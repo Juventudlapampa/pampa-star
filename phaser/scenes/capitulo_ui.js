@@ -22,12 +22,9 @@
 
     /* LA VUELTA (4/nov, auditoría): después del pitazo, una línea de la vuelta
        a casa antes de la tabla. Una vez por resultado: _vueltaDe lo marca */
-    /* segunda auditoría del 4/nov: de la tabla a la historia había un corte seco;
-       ahora un fundido corto desde el verde oscuro del juego (con MOVIMIENTO SUAVE, corte) */
-    entrarALaHistoria: function () {
-      if (this.game.registry.get("movimiento") === "suave") return;
-      this.cameras.main.fadeIn(450, 6, 18, 11);
-    },
+    /* segunda auditoría del 4/nov: de la tabla a la historia había un corte seco.
+       El fundido entre mundos ahora es el pasaje de fondoDeEstilo (scenes/piel_ui.js,
+       balance.estilo_por_vista), igual en las dos direcciones */
 
     /* revisión en pantalla del 5/nov: LA VUELTA era verde liso y el capítulo
        lleva la calle pintada detrás; las dos son la misma historia y usan la
@@ -46,15 +43,10 @@
       var self = this, C = window.PampaCapitulos;
       var data = (this.game.registry.get("final") || {}).historia;
       var W = this.scale.width, H = this.scale.height;
-      this.entrarALaHistoria();
+      var EP = this.game.registry.get("balance").estilo_por_vista.estilos.pintado;
       this.vaciarVista();
       this._atrasVista = function () { self.vistaTemporada(); };
-      if (this.fondoDelMaster) this.fondoDelMaster();
-      if (this.textures.exists("i_pueblo")) {
-        var f = this.add.image(W / 2, H, "i_pueblo").setOrigin(0.5, 1);
-        f.setScale(Math.max(W / f.width, H / f.height));
-      }
-      this.add.rectangle(0, 0, W, H, 0x06120b, 0.72).setOrigin(0, 0);
+      this.fondoDeEstilo("master.vistaVueltaArmada");
       this.add.text(24, 52, data.vuelta.rotulo, { fontFamily: window.PF.display, fontSize: window.PampaPiel.nivel(2), color: ORO }).setOrigin(0, 0);
       /* revisión del 4/nov: el marcador nombra a los dos equipos (la fecha ya avanzó: el partido es el de la anterior).
          5/nov: a 17 px y en el mismo crema del cuerpo se perdía; va a 20 px en su
@@ -65,7 +57,7 @@
       /* revisión jugando del 4/nov: en el teléfono la letra crece y, a 0,7 del
          ancho y con 10 de interlínea, la línea de la tabla caía debajo del
          botón. Sin pose al costado, el texto usa todo el ancho */
-      var cuerpo = this.add.text(24, Math.max(128, marcador.y + marcador.height + 10), "", { fontFamily: window.PF.display, fontSize: window.PampaPiel.nivel(1), color: CREMA, wordWrap: { width: W - 48 }, lineSpacing: 4 }).setOrigin(0, 0);
+      var cuerpo = this.add.text(24, Math.max(128, marcador.y + marcador.height + 10), "", { fontFamily: window.PF[EP.cuerpo_con], fontSize: EP.cuerpo_px + "px", color: CREMA, wordWrap: { width: W - 48 }, lineSpacing: 4 }).setOrigin(0, 0);
       var seguir = function () { if (!self.completarEscritura()) self.vistaTemporada(); };
       var t = this.save.temporada;
       this.escribir(cuerpo, C.lineaDeVuelta(this.save, data, res) + "\n\n" + C.lineaDeRadio(this.save, data, res) + "\n\n" + C.lineaDeTabla(data, this.T.posiciones(t), t.miClub), "semana");
@@ -95,18 +87,13 @@
       var data = (this.game.registry.get("final") || {}).historia;
       var W = this.scale.width, H = this.scale.height;
       var txt = function (s) { return C.poner(s, self.save, data); };
-      this.entrarALaHistoria();
+      var EP = this.game.registry.get("balance").estilo_por_vista.estilos.pintado;
       this.vaciarVista();
       this._atrasVista = function () { self.irA("titulo"); };
-      if (this.fondoDelMaster) this.fondoDelMaster();
       /* 4/nov, auditoría (tres estilos de arte sin regla): la pintura de la
          intro queda para la historia, como un recuerdo detrás de cada capítulo */
-      if (this.textures.exists("i_pueblo")) {
-        var f = this.add.image(W / 2, H, "i_pueblo").setOrigin(0.5, 1);
-        f.setScale(Math.max(W / f.width, H / f.height));
-      }
+      this.fondoDeEstilo("master.vistaCapituloArmada");
       this.pedirMusica("espera");
-      this.add.rectangle(0, 0, W, H, 0x06120b, 0.72).setOrigin(0, 0);
       /* 5/nov: en el Regional y el Mundial la pose es la tuya (quien "heroe"). Una
          jugadora ve su variante si está bajada; si no, la de siempre con el
          mismo aviso que la ceremonia (logic/genero.js claveDeVos) */
@@ -128,7 +115,7 @@
          teléfono los dos quedaban pegados a la primera línea del cuerpo (y 128).
          Cara y nombre van centrados en y 102: 6 px de aire abajo */
       var quien = this.add.text(24, 102, "", { fontFamily: window.PF.texto, fontSize: "13px", color: ORO }).setOrigin(0, 0.5);
-      var cuerpo = this.add.text(24, 128, "", { fontFamily: window.PF.display, fontSize: window.PampaPiel.nivel(1), color: CREMA, wordWrap: { width: colTexto }, lineSpacing: 10 }).setOrigin(0, 0);
+      var cuerpo = this.add.text(24, 128, "", { fontFamily: window.PF[EP.cuerpo_con], fontSize: EP.cuerpo_px + "px", color: CREMA, wordWrap: { width: colTexto }, lineSpacing: 10 }).setOrigin(0, 0);
       var k = 0, etapa = "cortes", seguir = [];
 
       /* segunda auditoría del 4/nov: cuando habla el Profe se ve su cara, como en
@@ -216,6 +203,10 @@
   window.PampaMasterScene.prototype.vistaTemporada = function () {
     var B = this.game.registry.get("balance") || {};
     if (this._ultimo && this._vueltaDe !== this._ultimo && B.flags && B.flags.capitulos && window.PampaCapitulos) { this.vistaVuelta(this._ultimo); return; }
+    /* 7/nov: de LA VUELTA a la tabla quedaban la calle pintada, el velo y el
+       texto de la vuelta debajo de la tabla. Se vacía y entra la cancha de la
+       división con el pasaje entre mundos */
+    if (this._mundo === "pintado") { this.vaciarVista(); this.fondoDeEstilo("master.vistaTemporada"); }
     return tablaSinVuelta.apply(this, arguments);
   };
   window.PampaMasterScene.envolverVistas(["vistaVuelta", "vistaVueltaArmada", "vistaCapitulo", "vistaCapituloArmada"]);

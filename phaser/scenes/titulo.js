@@ -81,12 +81,8 @@ window.PampaTitulo = class PampaTitulo extends Phaser.Scene {
     const W = this.scale.width, H = this.scale.height;
     /* 4/nov, auditoría: el menú era negro liso. Detrás va la calle de tierra
        de la intro (64 KB, casi siempre ya bajada por la intro), con un velo
-       para leer */
-    if (this.textures.exists("i_pueblo")) {
-      const f = this.add.image(W / 2, H, "i_pueblo").setOrigin(0.5, 1);
-      f.setScale(Math.max(W / f.width, H / f.height));
-      this.add.rectangle(0, 0, W, H, 0x06120b, 0.55).setOrigin(0, 0);
-    }
+       para leer (balance.estilo_por_vista) */
+    this.fondoDeEstilo("titulo.vistaMenu");
     /* el logo a la izquierda y las opciones a la derecha: la columna de
        botones queda bajo la mano derecha en el teléfono apaisado */
     if (this.textures.exists("d_logo")) {
@@ -265,6 +261,8 @@ window.PampaTitulo = class PampaTitulo extends Phaser.Scene {
   vistaOpciones() {
     this._vista = "opciones";
     this.vaciar();
+    /* 7/nov: OPCIONES es parte del menú y va con su misma calle pintada */
+    this.fondoDeEstilo("titulo.vistaOpciones");
     const W = this.scale.width, H = this.scale.height;
     const titulo = this.add.text(40, 34, "OPCIONES", { fontFamily: window.PF.display, fontSize: window.PampaPiel.nivel(1), color: "#ffd84d" }).setOrigin(0, 0.5);
     const filas = this.filasDeOpciones();

@@ -126,7 +126,7 @@
         self.guardar();
         self.scene.restart();
       };
-      if (this.fondoDelMaster) this.fondoDelMaster();
+      this.fondoDeEstilo("master.vistaCeremoniaArmada");
       var vuelta = Fi.vueltaDeCeremonia(this.save, tipo);
       var elegir = function (lista) { return lista && lista.length ? lista[vuelta % lista.length] : null; };
 
@@ -329,7 +329,7 @@
       var vida = this.game.registry.get("vida") || {};
       this.vaciarVista();
       this._atrasVista = function () { self.scene.restart(); };
-      if (this.fondoDelMaster) this.fondoDelMaster();
+      this.fondoDeEstilo("master.vistaCierre");
       this.pedirMusica("espera");
       var lineas = Fi.segundaEntrevista(this.save, vida.origen, E, fin.cierre, v, fin.historia);
       this.add.text(W / 2, 34, fin.cierre.rotulo, { fontFamily: window.PF.display, fontSize: "13px", color: ORO }).setOrigin(0.5);
@@ -391,7 +391,7 @@
       var W = this.scale.width, H = this.scale.height;
       this.vaciarVista();
       this._atrasVista = function () { self.scene.restart(); };
-      if (this.fondoDelMaster) this.fondoDelMaster();
+      this.fondoDeEstilo("master.vistaTuCarrera");
       this.pedirMusica("opening");
       var r = Fi.tuCarrera(this.T, this.save, this.Ma.DIVISIONES, v, this.game.registry.get("final"));
       this.add.text(W / 2, 30, "TU CARRERA", { fontFamily: window.PF.display, fontSize: "19px", color: ORO }).setOrigin(0.5);
@@ -459,7 +459,7 @@
       var bal = this.game.registry.get("balance") || {};
       this.vaciarVista();
       this._atrasVista = function () { self.vistaTuCarrera(v); };
-      if (this.fondoDelMaster) this.fondoDelMaster();
+      this.fondoDeEstilo("master.vistaCreditos");
       this.pedirMusica("opening");
       if (!this.save.final_visto) { this.save.final_visto = true; this.guardar(); }
       this.add.text(W / 2, 30, cr.rotulo, { fontFamily: window.PF.display, fontSize: "19px", color: ORO }).setOrigin(0.5);

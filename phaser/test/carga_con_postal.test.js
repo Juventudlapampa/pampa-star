@@ -36,6 +36,7 @@ function escena(hayPueblo) {
   var dib = [];
   var s = {
     load: load, sys: { settings: { status: 3 } }, events: { once: function () { }, off: function () { } },
+    game: { registry: { get: function (k) { return k === "balance" ? JSON.parse(leer("phaser/data/balance.json")) : null; } } },
     textures: { exists: function (k) { return hayPueblo && k === "i_pueblo"; } },
     add: {
       text: function (x, y, t, st) { var o = objeto("Text", { estilo: st }); o.setText(t); dib.push(o); return o; },

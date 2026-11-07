@@ -178,6 +178,8 @@ var CRUZA_A_PROPOSITO = {
     prueba: ["foco_ui.js", /self\._focoShutdown = false;/] },
   "_enHitstop": { motivo: "feel_ui lo apaga en el mismo setTimeout que lo prende (dura milisegundos)",
     prueba: ["feel_ui.js", /sc\._enHitstop = false;/] },
+  "_mundo": { motivo: "el mundo de la última vista (estilo_por_vista) lo vacía entrarDesdeNegro(), lo primero que corre en create()",
+    prueba: ["piel_ui.js", /entrarDesdeNegro: function \(\) \{[\s\S]{0,900}this\._mundo = null;/] },
   "_faltanPoses": { motivo: "registro de desarrollo: avisa UNA vez por pose faltante y por sesión en la consola; cruzar es a propósito" }
 };
 

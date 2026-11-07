@@ -311,6 +311,9 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     if (this.save && vidaD && G.rearmarFrasesDelOrigen(this.save, vidaD.origen)) this.guardar();
     /* ARTE: con la partida leída ya se sabe la división: su cancha va de fondo */
     if (this.fondoDeLaDivision) { try { this.fondoDeLaDivision(); } catch (e) { /* queda el radial */ } }
+    /* la tabla y ARMÁ TU CARRERA abren sobre este fondo: el mundo del juego
+       (balance.estilo_por_vista), para que el capítulo entre con su pasaje */
+    this._mundo = "juego";
 
     /* ¿volvemos de un partido de la fecha? el resultado viene por el registry.
        (§4 inline: scene.restart() reusa la instancia — _ultimo se limpia acá
@@ -689,7 +692,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     this.vaciarVista();
     this._atrasVista = () => this.scene.restart();   // L04: atrás = SEGUIR, a la tabla
     /* ARTE: el radial y la cancha de tu división (cine_arte.js) */
-    if (this.fondoDelMaster) this.fondoDelMaster(); else this.fondoDePiel();
+    this.fondoDeEstilo("master.vistaBorrarCarrera");
 
     this.add.text(W / 2, 60, "¿EMPEZAR OTRA CARRERA?", {
       fontFamily: window.PF.display, fontSize: "18px", color: "#e3503e" }).setOrigin(0.5);
@@ -800,7 +803,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
   vistaSaveRoto(motivo) {
     const W = this.scale.width, H = this.scale.height;
     this.vaciarVista();
-    if (this.fondoDelMaster) this.fondoDelMaster(); else this.fondoDePiel();
+    this.fondoDeEstilo("master.vistaSaveRoto");
     /* ✗ + palabras: el rojo solo no dice nada (Rodri es daltónico). El
        título no repite la frase de abajo (revisión L03: decía lo mismo dos
        veces seguidas y se leía como un error de armado) */
@@ -924,7 +927,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     const codigo = C.exportar(this.save);
     this.vaciarVista();
     this._atrasVista = () => this.scene.restart();   // L04: como ◀ VOLVER A LA TABLA
-    if (this.fondoDelMaster) this.fondoDelMaster(); else this.fondoDePiel();
+    this.fondoDeEstilo("master.vistaCodigo");
     this.add.text(W / 2, 46, "CÓDIGO DE CARRERA", { fontFamily: window.PF.display, fontSize: "16px", color: "#ffd84d" }).setOrigin(0.5);
     /* revisión L03: PEGAR UN CÓDIGO está en elegir club, que no aparece si el
        teléfono ya tiene una carrera; ahí está en ✕ empezar otra carrera */
@@ -1563,7 +1566,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     this._atrasVista = paso > 0
       ? () => this.vistaOrigen(divId, paso - 1, elegidas.slice(0, paso - 1))
       : () => this.scene.restart();
-    if (this.fondoDelMaster) this.fondoDelMaster();   // ARTE: vaciarVista se lleva el fondo
+    this.fondoDeEstilo("master.vistaOrigen");   // ARTE: vaciarVista se lleva el fondo
     this.pedirMusica("espera");
     /* segunda auditoría del 4/nov noche: después de la tercera respuesta Nito
        cortaba en seco a TU PUESTO. El paso que sigue a la última pregunta es
@@ -1939,7 +1942,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     });
     this.vaciarVista();
     this._atrasVista = () => alSeguir();
-    if (this.fondoDelMaster) this.fondoDelMaster();
+    this.fondoDeEstilo("master.vistaPrevia");
     this.add.text(W / 2, 16, "LA PREVIA · fecha " + ((t.fecha | 0) + 1), { fontFamily: window.PF.texto, fontSize: window.PampaPiel.nivel(3), color: "#f6efdc", backgroundColor: "#0a1f13cc", padding: { x: 6, y: 2 } }).setOrigin(0.5);
     const tR = this.add.text(W / 2, 50, "contra " + rival.toUpperCase(), { fontFamily: window.PF.display, fontSize: window.PampaPiel.nivel(1), color: "#f6efdc" }).setOrigin(0.5);
     if (window.PampaEscudosUI && window.PampaEscudos) {
@@ -2142,7 +2145,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     /* L04: atrás = a la tabla. Lo elegido ya está en el save (guardar() en
        cada ranura): JUGAR LA FECHA vuelve a esta misma semana */
     this._atrasVista = () => this.scene.restart();
-    if (this.fondoDelMaster) this.fondoDelMaster();   // ARTE: vaciarVista se lleva el fondo
+    this.fondoDeEstilo("master.vistaSemana");   // ARTE: vaciarVista se lleva el fondo
 
     /* E · el PRINCIPAL de esta pantalla es contra quién jugás: es para lo que
        te estás preparando. El título de la pantalla pasa a apoyo. */
@@ -2462,7 +2465,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     this._semRival = rival; this._semJugar = alJugar;
     this.vaciarVista();
     this._atrasVista = () => this.scene.restart();
-    if (this.fondoDelMaster) this.fondoDelMaster();
+    this.fondoDeEstilo("master.vistaSemanaCuatro");
     const W = this.scale.width;
     const el = S.eleccionDeLaFecha(this.save), lc = S.enLaCancha(this.save, el, cfg);
     const semL1 = this.add.text(W / 2, 16, "LA SEMANA · fecha " + ((this.save.temporada.fecha | 0) + 1), { fontFamily: window.PF.texto, fontSize: window.PampaPiel.nivel(3), color: "#f6efdc", backgroundColor: "#0a1f13cc", padding: { x: 6, y: 2 } }).setOrigin(0.5);
@@ -2998,7 +3001,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     /* L04: atrás = a la tabla; el evento quedó anotado con su fecha
        (eventoDeLaFecha) y vuelve el mismo, sin sortear otro */
     this._atrasVista = () => this.scene.restart();
-    if (this.fondoDelMaster) this.fondoDelMaster();   // ARTE: vaciarVista se lleva el fondo
+    this.fondoDeEstilo("master.vistaEvento");   // ARTE: vaciarVista se lleva el fondo
     /* E · acá el PRINCIPAL es lo que pasó: el resto es marco. */
     this.add.text(W / 2, 44, "LA SEMANA", { fontFamily: window.PF.texto, fontSize: window.PampaPiel.nivel(3), color: "#f6efdc", backgroundColor: "#0a1f13cc", padding: { x: 6, y: 2 } }).setOrigin(0.5);
     const tEv = this.add.text(W / 2, 140, ev.texto, { fontFamily: window.PF.display, fontSize: window.PampaPiel.nivel(1), color: "#f6efdc", align: "center", wordWrap: { width: 800 }, lineSpacing: 10 }).setOrigin(0.5);
@@ -3037,7 +3040,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
           if (!frase) { alSeguir(); return; }
           this.vaciarVista();
           this._atrasVista = () => this.scene.restart();
-          if (this.fondoDelMaster) this.fondoDelMaster();
+          this.fondoDeEstilo("master.vistaEvento");
           this.add.text(W / 2, 44, "LA SEMANA", { fontFamily: window.PF.texto, fontSize: window.PampaPiel.nivel(3), color: "#f6efdc", backgroundColor: "#0a1f13cc", padding: { x: 6, y: 2 } }).setOrigin(0.5);
           this.add.text(W / 2, 100, "ELEGISTE: " + o.texto, { fontFamily: window.PF.display, fontSize: "13px", color: "#ffd84d", align: "center", wordWrap: { width: 760 } }).setOrigin(0.5);
           const tF = this.add.text(W / 2, H / 2 - 20, window.PampaGenero.resolver(frase, this.save), { fontFamily: window.PF.display, fontSize: window.PampaPiel.nivel(1), color: "#f6efdc", align: "center", wordWrap: { width: 800 }, lineSpacing: 10 }).setOrigin(0.5);
@@ -3137,7 +3140,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     const W = this.scale.width, H = this.scale.height, PU = window.PampaPuesto, cfg = this.cfgDelPuesto();
     const primeraVez = PU.falta(this.save, cfg);
     this.vaciarVista();
-    if (this.fondoDelMaster) this.fondoDelMaster(); else this.fondoDePiel();
+    this.fondoDeEstilo("master.vistaPuesto");
     const salir = primeraVez ? () => this.irA("titulo") : () => this.scene.restart();
     this._atrasVista = puesto ? () => this.vistaPuesto() : salir;
     const items = [];

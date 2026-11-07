@@ -735,6 +735,44 @@
     "_LAS_DOS_CANDIDATAS": "I2 · QUEDAN DOS, y las dos estan cableadas: fuentes en assets/fonts/, @font-face en phaser/index.html y precache en sw.js. Para cambiar, pega el par display/texto de abajo aca arriba y recarga. No hay que tocar codigo ni pedir nada. Capturas del mismo cuadro (marcador arriba, carteles del menu abajo, mismo minuto, mismo rival) en .claude/shots/P9_A_archivo_black.png y P9_B_bowlby_one.png. || A · ARCHIVO BLACK + PIXELIFY (PUESTA) — display: \"'Archivo Black','Pixelify Sans',sans-serif\" · texto: \"'Pixelify Sans','VT323',monospace\". La mas compacta y la que mejor entra; el display es de palo seco muy negro y angosto, asi que un nombre de rival largo entra sin achicar. || B · BOWLBY ONE + VT323 — display: \"'Bowlby One','Pixelify Sans',sans-serif\" · texto: \"'VT323','Pixelify Sans',monospace\". El display tiene mas cara de afiche de potrero, mas redondo y gordo (~5% mas ancho). OJO con el cuerpo: VT323 se ve mas fino y mas chico que Pixelify, y ya venimos con deuda de legibilidad en telefono, asi que si se elige esta conviene subir un punto los textos de cuerpo.",
     "_DESCARTADA": "I2 · PRESS START 2P quedo DESCARTADA (decision de Rodri sobre la captura P9_C_press_start.png). Era la mas arcade, 8 bits puro, pero rompe la maqueta en dos lugares: el marcador con un rival de nombre largo ocupa casi todo el ancho de arriba, y 'GAMBETA-TIRO (quedan 2)' se parte en dos renglones y se sale de su carta. La fuente sigue en assets/fonts/ porque la usa el fallback de PF, pero NO es candidata: si alguna vez se vuelve a probar, hay que achicar antes esos dos textos."
   },
+  "estilo_por_vista": {
+    "_nota": "LA REGLA DE ESTILOS (7/nov, auditorías del 4/nov: tres estilos sin regla y dos juegos pegados). Cada vista dice a qué mundo pertenece y fondoDeEstilo (scenes/piel_ui.js) le pone el fondo y el velo de ese mundo. PINTADO = la historia y la puerta del juego: la calle de tierra pintada (i_pueblo) bajo el velo verde oscuro. JUEGO = la carrera: el radial de la piel y la cancha de la división desenfocada (fondoDelMaster), con poses y retratos anime encima. CANCHA = el partido en pixel chico y sus escenas grandes; esas escenas arman su fondo solas y acá solo se declaran. El PASAJE entre dos mundos dentro de la misma escena es un fundido corto desde el velo (fundido_ms); con MOVIMIENTO SUAVE es corte. Entre escenas manda piel.transicion. velo_alpha de la vista pisa al del estilo: el menú va a 0,55 para que se vea el logo. Letra: titulo_con = familia de rótulos, cuerpo_con = familia de todo texto largo (window.PF). La regla escrita está en DIRECCION_ARTE_SONIDO.md, sección LA REGLA DE ESTILOS.",
+    "_deuda": "los retratos de Nito y del Profe (relator_*) siguen en pixel chico dentro del mundo del juego, donde las figuras son anime: piden arte nuevo, que esta tanda no dibuja",
+    "pasaje": { "velo": "#06120B", "fundido_ms": 450 },
+    "estilos": {
+      "pintado": { "fondo": "pintura", "pintura": "i_pueblo", "velo_alpha": 0.72, "titulo_con": "display", "cuerpo_con": "texto", "cuerpo_px": 17 },
+      "juego": { "fondo": "division", "velo_alpha": 0, "titulo_con": "display", "cuerpo_con": "texto" },
+      "cancha": { "fondo": "cancha", "velo_alpha": 0, "titulo_con": "display", "cuerpo_con": "texto" }
+    },
+    "vistas": {
+      "intro.p1": { "estilo": "pintado" },
+      "titulo.vistaMenu": { "estilo": "pintado", "velo_alpha": 0.55 },
+      "titulo.vistaOpciones": { "estilo": "pintado" },
+      "piel.barraDeCarga": { "estilo": "pintado", "velo_alpha": 0.62 },
+      "master.vistaCapituloArmada": { "estilo": "pintado" },
+      "master.vistaVueltaArmada": { "estilo": "pintado" },
+      "editor.create": { "estilo": "juego" },
+      "master.vistaElegir": { "estilo": "juego" },
+      "master.vistaOrigen": { "estilo": "juego" },
+      "master.vistaTemporada": { "estilo": "juego" },
+      "master.vistaPrevia": { "estilo": "juego" },
+      "master.vistaSemana": { "estilo": "juego" },
+      "master.vistaSemanaCuatro": { "estilo": "juego" },
+      "master.vistaEvento": { "estilo": "juego" },
+      "master.vistaPuesto": { "estilo": "juego" },
+      "master.vistaCodigo": { "estilo": "juego" },
+      "master.vistaBorrarCarrera": { "estilo": "juego" },
+      "master.vistaSaveRoto": { "estilo": "juego" },
+      "master.vistaCeremoniaArmada": { "estilo": "juego" },
+      "master.vistaCierre": { "estilo": "juego" },
+      "master.vistaTuCarrera": { "estilo": "juego" },
+      "master.vistaCreditos": { "estilo": "juego" },
+      "match.create": { "estilo": "cancha" },
+      "match.fondoCine": { "estilo": "cancha" },
+      "match.toqueFondo": { "estilo": "cancha" },
+      "match.defFondo": { "estilo": "cancha" }
+    }
+  },
   "pulso": {
     "_nota": "V8 EL PULSO - LA PERILLA DE VELOCIDAD ES ESTA: latido_ms = cadencia del tuc-tuc (mas ALTO = mas pausado; probá 380-500). dt_ms = cuanta simulacion corre cada latido (define el tamanio del tramo). El tercer dial es ritmo.saltos_vel_mult (velocidad del portador; 1.0 = pareja con el resto). flags.pulso=false = tiempo real viejo para comparar. Tercera auditoría del 4/nov: latido_juego_ms es el latido con que corre el partido en el mapa (cada latido sigue simulando dt_ms, así que goles y reloj no cambian; solo se espera menos en pantalla: la ACCIÓN sin rival cerca bajó de 4,7 a 2,6 s). latido_ms queda para el pulso del cursor y la zancada del panel.",
     "latido_juego_ms": 240,

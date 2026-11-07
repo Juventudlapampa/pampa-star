@@ -82,6 +82,8 @@ function armar(opts) {
   /* los UMD dejan su global en `self` (que acá es el contexto): se pasan a window */
   Object.keys(ctx).forEach(function (k) { if (/^Pampa/.test(k)) window[k] = ctx[k]; });
   vm.runInContext(leer(opts.foco || "phaser/scenes/foco_ui.js"), ctx, { filename: "foco_ui.js" });
+  /* la regla de estilos (fondoDeEstilo) es la de verdad; el resto de la piel queda en stubs */
+  vm.runInContext(leer("phaser/scenes/piel_ui.js"), ctx, { filename: "piel_ui.js" });
   vm.runInContext(leer(opts.master || "phaser/scenes/master.js"), ctx, { filename: "master.js" });
   /* otra escena en vez del Master (la pantalla de título): opts.escena es el
      archivo, opts.clase su global y opts.key su clave de Phaser */
@@ -123,7 +125,8 @@ function armar(opts) {
     s.scale = { width: 960, height: 540 };
     /* get: una textura con todos sus cuadros (la cara del relator de la previa) */
     s.textures = { exists: function () { return false; }, get: function () { return { has: function () { return true; }, add: function () { } }; } };
-    s.cameras = { main: { setBackgroundColor: function () { return this; } } };
+    s._fundidos = [];
+    s.cameras = { main: { setBackgroundColor: function () { return this; }, fadeIn: function () { s._fundidos.push([].slice.call(arguments)); return this; } } };
     /* L09 (textos-tactiles): el Master pregunta si hay pantalla táctil para
        no mostrar teclas en el teléfono; opts.tactil es el teléfono */
     s.sys = { settings: { status: 5 }, game: { device: { input: { touch: !!opts.tactil } } } };
@@ -278,6 +281,7 @@ function armar(opts) {
     s.fondoDePiel = function () { };
     s.fondoDelMaster = function () { };
     s.fondoDeLaDivision = function () { };
+    s.fondoDeEstilo = window.PampaPielUI.fondoDeEstilo;
     s.vestirPendientes = function () { return 0; };
     s.pisoTactil = function (o) { return o; };
     s.pedirMusica = function () { };

@@ -174,3 +174,66 @@ Con eso el Mundial y el ascenso van a sentirse enormes sin traicionar al juego.
 
 *Nada de esto se integró: documento de decisión. Cuando se elija dirección,
 el detalle de implementación va a la biblia de arte y al módulo de audio.*
+
+---
+
+# LA REGLA DE ESTILOS (7/nov/2026)
+
+Las auditorías del 4/nov marcaron tres estilos de arte sin regla y dos
+juegos pegados: el capítulo y el menú en pintura sepia con letra negrita, la
+tabla, Nito, la semana y la vuelta sobre la cancha con letra de máquina, y un
+corte seco entre los dos. El 4/nov quedó una regla parcial (la pintura es de
+la historia). Esta es la regla entera. Los datos viven en
+`phaser/data/balance.json`, bloque `estilo_por_vista`; el código la aplica con
+`fondoDeEstilo("escena.vista")` (`phaser/scenes/piel_ui.js`) y la fija
+`phaser/test/estilo_por_vista.test.js`.
+
+## Tres mundos
+
+| Mundo | Dónde | Fondo | Velo | Figuras |
+|---|---|---|---|---|
+| PINTADO | intro, menú, OPCIONES, carga con línea, capítulo, LA VUELTA | la calle de tierra pintada (`i_pueblo`) | #06120B a 0,72 (menú 0,55 para que se lea el logo; carga 0,62) | poses anime quietas |
+| JUEGO | ARMÁ TU CARRERA, entrevista, tabla, previa, semana, hecho de la semana, TU PUESTO, ceremonias, cierre, TU CARRERA, créditos, editor | radial de la piel y la cancha de la división desenfocada (`fondoDelMaster`) | el degradé horneado en la cancha de la división | poses y retratos anime |
+| CANCHA | el partido, el cine del remate, el toque, la definición | lo arma cada escena (cancha, pinturas del cine, tribuna) | los velos de cada momento, #06120B | pixel chico en la cancha y la toma del remate; poses anime en las escenas grandes |
+
+- La pintura digital es solo para la historia y la puerta del juego. Ninguna
+  vista del mundo del juego ni de la cancha dibuja `i_pueblo` (lo controla el
+  test).
+- El anime es el estilo de las figuras en los dos mundos de afuera de la
+  cancha y en las escenas grandes del partido.
+- El pixel chico queda para la cancha y la toma del remate.
+
+## Letra
+
+- Rótulos, marcador y títulos de escena: `window.PF.display`.
+- Todo texto largo, de la historia o de la tabla: `window.PF.texto`, la misma
+  familia en los tres mundos. El cuerpo del capítulo y de LA VUELTA pasó de
+  `PF.display` a `PF.texto` a 17 px (`estilos.pintado.cuerpo_px`).
+- No se agregan fuentes: las familias salen de `balance.tipografia`.
+
+## El pasaje entre mundos
+
+- Dentro de una misma escena, cuando la vista nueva es de otro mundo que la
+  anterior, la cámara entra con un fundido de 450 ms desde #06120B
+  (`pasaje.fundido_ms`). Vale en las dos direcciones: de la tabla al capítulo
+  o a LA VUELTA, y de LA VUELTA a la tabla.
+- Con MOVIMIENTO SUAVE el pasaje es corte.
+- Entre escenas manda `piel.transicion` (200 + 240 ms desde #060F0A, el borde
+  del radial). Son dos capas distintas y cada una tiene su test.
+- De LA VUELTA a la tabla quedaban la calle pintada, el velo y el texto de la
+  vuelta debajo de la tabla. Ahora la vista se vacía y entra la cancha de la
+  división.
+
+## Cómo se suma una vista
+
+1. Declararla en `estilo_por_vista.vistas` con su mundo
+   (`"master.vistaNueva": { "estilo": "juego" }`).
+2. Llamar `this.fondoDeEstilo("master.vistaNueva")` después de
+   `vaciarVista()`, en ese mismo método.
+3. Correr `bash test.sh`: el test avisa si falta la declaración, si el fondo
+   se pide desde otro método o si la pintura aparece fuera de la historia.
+
+## Deuda
+
+Los retratos de Nito y del Profe siguen en pixel chico dentro del mundo del
+juego. Piden arte nuevo; el test lo muestra como DEUDA hasta que se dibujen.
