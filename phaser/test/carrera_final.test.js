@@ -273,6 +273,35 @@ assert(imgs().indexOf("fondo_tribuna") >= 0 && imgs().some(k => /^pose_festejo/.
 const nImgs = imgs().length;
 e._alCargar();
 assert(imgs().length === nImgs, "llegar dos veces no dibuja dos veces");
+/* 7/nov: lo que llega tarde no salta: entra con un fundido corto (el de
+   volver de una pantalla, piel.transicion.entrada_ms); con MOVIMIENTO SUAVE,
+   corte; y lo que ya estaba al armar entra sin fundido */
+const FUNDE = BAL.piel.transicion.entrada_ms;
+const fundidos = es => [].concat(...es._tweens.filter(t => t.cfg.alpha === 1 && t.cfg.duration === FUNDE).map(t => [].concat(t.cfg.targets)));
+const deTextura = (es, re) => es.children.list.filter(x => x.type === "Image" && x.scene && re.test(x.textureKey || ""));
+const tardeT = deTextura(e, /^fondo_tribuna$/), tardeP = deTextura(e, /^pose_festejo/);
+assert(FUNDE > 0 && FUNDE <= 400 && tardeT.length === 1 && tardeP.length === 1 &&
+  tardeT.concat(tardeP).every(x => fundidos(e).indexOf(x) >= 0 && x.alpha === 0),
+  "la tribuna y tu pose que llegan tarde entran con un fundido de " + FUNDE + " ms desde 0");
+const tardeDe = mov => {
+  A.reg.set("movimiento", mov);
+  A.store.pampa_master_v1 = JSON.stringify(a);
+  const es = escena();
+  es.load.start = function () { };
+  es.create(); es.teclas("ENTER");
+  es.textures.exists = function () { return true; };
+  es._alCargar();
+  A.reg.delete("movimiento");
+  return es;
+};
+const suave = tardeDe("suave");
+assert(fundidos(suave).length === 0 && deTextura(suave, /^fondo_tribuna$/).length === 1 && deTextura(suave, /^fondo_tribuna$/)[0].alpha !== 0,
+  "con MOVIMIENTO SUAVE el arte que llega tarde entra con corte, sin fundido");
+A.store.pampa_master_v1 = JSON.stringify(a);
+const yaEstaba = escena();
+yaEstaba.textures.exists = function () { return true; };
+yaEstaba.create(); yaEstaba.teclas("ENTER");
+assert(deTextura(yaEstaba, /^fondo_tribuna$/).length === 1 && fundidos(yaEstaba).length === 0, "con el arte ya bajado la ceremonia se arma sin fundido");
 
 /* brecha 5: el número de la temporada debajo del titular, y la jugadora sin
    su ilustración ve la de siempre con aviso (PLAN_VIERNES) */

@@ -133,11 +133,18 @@
       /* fondo: la tribuna a lo ancho, la hinchada abajo y un velo para leer.
          Van por debajo de todo (profundidad negativa): si llegan tarde, entran
          detrás de lo que ya está */
-      var conTribuna = false;
+      var conTribuna = false, tarde = false;
+      /* 7/nov: lo que llega tarde entra con un fundido corto, el de volver de
+         una pantalla (piel.transicion.entrada_ms); con MOVIMIENTO SUAVE, corte */
+      var entrar = function (objs) {
+        if (!tarde || self.game.registry.get("movimiento") === "suave") return;
+        objs.forEach(function (o) { o.setAlpha(0); });
+        self.tweens.add({ targets: objs, alpha: 1, duration: bal.piel.transicion.entrada_ms, ease: "Sine.easeOut" });
+      };
       var ponerTribuna = function () {
         if (conTribuna || !self.textures.exists("fondo_tribuna")) return;
         conTribuna = true;
-        var fondo = self.add.image(W / 2, H / 2, "fondo_tribuna").setDepth(-5);
+        var fondo = self.add.image(W / 2, H / 2, "fondo_tribuna").setDepth(-5), nuevos = [fondo];
         fondo.setScale(Math.max(W / fondo.width, H / fondo.height));
         var man = self.game.registry.get("poses") || {};
         var sil = ((man.hinchada || {}).siluetas || []).filter(function (s) { return self.textures.exists("pose_" + s.id); });
@@ -147,8 +154,10 @@
           var im = self.add.image(70 + h * ((W - 140) / Math.max(1, cuantas - 1)), H + 10, "pose_" + s.id).setOrigin(0.5, 1).setDepth(-4);
           im.setScale(150 / im.height);
           if (h % 2) im.setFlipX(true);
+          nuevos.push(im);
         }
-        self.add.rectangle(0, 0, W, H, 0x06120b, festejo ? 0.5 : 0.7).setOrigin(0, 0).setDepth(-3);
+        nuevos.push(self.add.rectangle(0, 0, W, H, 0x06120b, festejo ? 0.5 : 0.7).setOrigin(0, 0).setDepth(-3));
+        entrar(nuevos);
       };
       ponerTribuna();
 
@@ -161,6 +170,7 @@
         conPose = true;
         var p = self.add.image(160, H - 6, clave).setOrigin(0.5, 1);
         p.setScale(360 / p.height);
+        entrar([p]);
         /* PLAN_VIERNES: una jugadora sin su ilustración ve la de siempre con aviso */
         var G = window.PampaGenero, gen = self.game.registry.get("genero"), base = "pose_" + C.pose;
         if (G.generoDe(gen) === "jugadora" && G.claveDeVos(base, gen, function (x) { return self.textures.exists(x); }) === base) {
@@ -302,6 +312,7 @@
       /* lo que llega tarde vale mientras esta ceremonia siga a la vista */
       return function () {
         if (!rotulo.scene) return;
+        tarde = true;
         ponerTribuna();
         if (k >= 2) ponerPose();
       };
