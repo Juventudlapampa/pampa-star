@@ -264,14 +264,22 @@
       "animo": 20,
       "aguante": -40
      },
-     "frase_relator": "Saliste con la panza llena y el alma también."
+     "frase_relator": "Saliste con la panza llena y el alma también.",
+     "vuelta": {
+      "gol": "Tu vieja dice que el gol fue de las milanesas. Nadie le discute."
+     }
     },
     {
      "texto": "Las dejo para la vuelta",
      "efecto": {
       "aguante": 50
      },
-     "frase_relator": "Con la panza liviana y las milanesas esperando a la vuelta."
+     "frase_relator": "Con la panza liviana y las milanesas esperando a la vuelta.",
+     "vuelta": {
+      "gano": "Las milanesas te esperaban en la heladera. Las comés frías, de parado, con el partido ganado.",
+      "empato": "Llegás de noche y las milanesas siguen en la mesa, tapadas con un repasador. Caen bien igual.",
+      "perdio": "Las milanesas te esperaban tapadas con un repasador. Tu vieja te las calienta sin preguntar nada del partido."
+     }
     }
    ],
    "divisiones": [
@@ -290,14 +298,23 @@
      "efecto": {
       "animo": 25
      },
-     "frase_relator": "Con la hinchada de la localidad en la tribuna, entrás con todo."
+     "frase_relator": "Con la hinchada de la localidad en la tribuna, entrás con todo.",
+     "vuelta": {
+      "gol": "En el micro de la hinchada cantan tu gol hasta la tranquera. Los treinta de {pueblo} se bajan sin voz.",
+      "gano": "El micro de la hinchada vuelve a {pueblo} con las ventanillas abiertas y la bandera afuera.",
+      "perdio": "El micro de la hinchada vuelve callado. Antes de bajar, la gente de {pueblo} te aplaude igual.",
+      "empato": "El micro de la hinchada vuelve con la bandera enrollada y el mate pasando de mano en mano. En {pueblo} dicen que el punto vale."
+     }
     },
     {
      "texto": "Trato de no pensarlo",
      "efecto": {
       "pase": 5
      },
-     "frase_relator": "Preferís no mirar a la tribuna: a lo tuyo, simple y para el equipo."
+     "frase_relator": "Preferís no mirar a la tribuna: a lo tuyo, simple y para el equipo.",
+     "vuelta": {
+      "gano": "En la ruta, el micro de la hinchada te pasa tocando bocina. Recién ahí ves cuánta gente de {pueblo} fue."
+     }
     }
    ],
    "divisiones": [
@@ -316,14 +333,24 @@
      "efecto": {
       "animo": 20
      },
-     "frase_relator": "Trajiste a tu hermanito: si hacés un gol ya sabemos para quién es."
+     "frase_relator": "Trajiste a tu hermanito: si hacés un gol ya sabemos para quién es.",
+     "vuelta": {
+      "gol": "Tu hermanito grita el gol en la tribuna de madera hasta quedarse sin voz. En el micro de vuelta no te suelta la mano.",
+      "gano": "Tu hermanito vuelve con la bandera del club atada al cuello. Ya pregunta cuándo es el próximo partido.",
+      "empato": "Tu hermanito se durmió en el micro de vuelta con la gorra del club puesta. Mañana te va a contar el partido a vos.",
+      "perdio": "Tu hermanito no sabe de tablas. En el micro de vuelta te pregunta si el domingo que viene puede volver."
+     }
     },
     {
      "texto": "Que vaya el domingo que viene",
      "efecto": {
       "gambeta": 5
      },
-     "frase_relator": "Lo dejás para la próxima y jugás suelto, sin nervios encima."
+     "frase_relator": "Lo dejás para la próxima y jugás suelto, sin nervios encima.",
+     "vuelta": {
+      "gano": "En la cena le contás el partido a tu hermanito jugada por jugada. El domingo que viene va con vos.",
+      "perdio": "Tu hermanito te espera despierto. No pregunta el resultado: pregunta si el domingo que viene lo llevás."
+     }
     }
    ],
    "divisiones": [
@@ -369,7 +396,12 @@
      "efecto": {
       "aguante": 60
      },
-     "frase_relator": "Sabés que después hay asado: jugás con calma y te sobra resto."
+     "frase_relator": "Sabés que después hay asado: jugás con calma y te sobra resto.",
+     "vuelta": {
+      "gano": "El asado del club sale con el partido ganado. Te toca la tira más grande y nadie protesta.",
+      "empato": "En el asado del club se discute el empate entre chorizo y chorizo. Comés callad{o|a} y con hambre.",
+      "perdio": "Hay asado igual, como se dijo. Al primer chorizo el plantel ya se ríe de algo."
+     }
     },
     {
      "texto": "Me lo quiero ganar",
@@ -377,7 +409,11 @@
       "animo": 15,
       "tiro": 3
      },
-     "frase_relator": "Querés sentarte a la mesa con el partido ganado."
+     "frase_relator": "Querés sentarte a la mesa con el partido ganado.",
+     "vuelta": {
+      "gano": "Te sentás a la mesa del asado con el partido ganado, como querías. El asador te sirve primero.",
+      "perdio": "Te querías ganar el asado y no se dio. El asador te sirve primero igual: «esto se come ganen o pierdan»."
+     }
     }
    ]
   },
@@ -391,7 +427,10 @@
      "efecto": {
       "pase": 7
      },
-     "frase_relator": "Hoy se la vas a dar siempre al nueve, que anda con la mano caliente."
+     "frase_relator": "Hoy se la vas a dar siempre al nueve, que anda con la mano caliente.",
+     "vuelta": {
+      "gano": "El nueve sale del vestuario con la camiseta en la mano y te la tira: «la mitad es tuya»."
+     }
     },
     {
      "texto": "Yo también quiero la mía",
@@ -399,7 +438,11 @@
       "tiro": 6,
       "pase": -3
      },
-     "frase_relator": "Hoy no la das: querés la tuya."
+     "frase_relator": "Hoy no la das: querés la tuya.",
+     "vuelta": {
+      "gol": "Hiciste la tuya. El nueve te busca para el abrazo y se ríe: «ahora estamos a mano».",
+      "perdio": "Quisiste la tuya y el nueve se quedó esperando la pelota. En el vestuario se cambia sin hablarte."
+     }
     }
    ]
   },
@@ -435,7 +478,13 @@
      "efecto": {
       "animo": 25
      },
-     "frase_relator": "Hablaste vos en el vestuario: el equipo salió otro."
+     "frase_relator": "Hablaste vos en el vestuario: el equipo salió otro.",
+     "vuelta": {
+      "gol": "Hablaste en el vestuario y después hiciste el gol. El capitán, en el banco con la pierna vendada, se para a aplaudir.",
+      "gano": "En el vestuario, el capitán lesionado te busca con las muletas y te abraza. Lo que dijiste antes del partido se cumplió.",
+      "perdio": "Antes hablaste vos y ahora te toca escuchar. El capitán, con la pierna vendada, te pide que el domingo que viene hables otra vez.",
+      "empato": "En el vestuario, el capitán lesionado te dice que ese punto se sacó con lo que hablaste. El domingo que viene, otra vez vos."
+     }
     },
     {
      "texto": "No es mi lugar",
@@ -479,7 +528,12 @@
      "efecto": {
       "animo": 20
      },
-     "frase_relator": "No contestaste nada en la semana. Vas a contestar acá."
+     "frase_relator": "No contestaste nada en la semana. Vas a contestar acá.",
+     "vuelta": {
+      "gol": "Tu gol fue la respuesta de toda la semana. En la otra localidad apagaron la radio.",
+      "gano": "Contestaste en la cancha. En la otra localidad, esta noche, nadie habla de fútbol.",
+      "perdio": "Esta vez la otra localidad habló en la semana y también en la cancha. Te lo guardás para la revancha."
+     }
     },
     {
      "texto": "Me caliento",
@@ -487,7 +541,11 @@
       "tiro": 6,
       "pase": -4
      },
-     "frase_relator": "Venís caliente de la semana: le vas a pegar con bronca."
+     "frase_relator": "Venís caliente de la semana: le vas a pegar con bronca.",
+     "vuelta": {
+      "gano": "La bronca de la semana terminó en festejo. En la otra localidad dicen que fue suerte, y que lo digan.",
+      "perdio": "Te calentaste toda la semana y en la cancha se notó. En el vestuario nadie te reta: ya lo sabés."
+     }
     }
    ]
   },
@@ -502,7 +560,10 @@
      "efecto": {
       "aguante": 70
      },
-     "frase_relator": "Plan claro: aguantar y salir de contra."
+     "frase_relator": "Plan claro: aguantar y salir de contra.",
+     "vuelta": {
+      "gano": "Le ganaste al puntero invicto saliendo de contra. En {pueblo}, quien decía que era imposible pide la repetición en la radio."
+     }
     },
     {
      "texto": "Voy a buscarlo desde el arranque",
@@ -510,7 +571,10 @@
       "tiro": 5,
       "aguante": -40
      },
-     "frase_relator": "Salís a buscarlo de entrada, sin respetar nada."
+     "frase_relator": "Salís a buscarlo de entrada, sin respetar nada.",
+     "vuelta": {
+      "gano": "Le ganaste al puntero invicto yendo a buscarlo. En {pueblo}, quien decía que era imposible pide la repetición en la radio."
+     }
     }
    ]
   },
@@ -547,7 +611,11 @@
       "tiro": 7,
       "pase": -4
      },
-     "frase_relator": "Sabés que te están mirando: hoy vas a querer la tuya."
+     "frase_relator": "Sabés que te están mirando: hoy vas a querer la tuya.",
+     "vuelta": {
+      "gol": "Después de tu gol, el veedor de Santa Rosa anota algo en una libreta. A la salida pide el teléfono de tu casa.",
+      "perdio": "El veedor se fue antes del final. Nadie sabe qué anotó en la libreta."
+     }
     },
     {
      "texto": "Juego para el equipo",
@@ -555,7 +623,11 @@
       "pase": 5,
       "animo": 15
      },
-     "frase_relator": "Que te miren jugando para el equipo."
+     "frase_relator": "Que te miren jugando para el equipo.",
+     "vuelta": {
+      "gano": "A la salida, el veedor de Santa Rosa le pregunta al Profe por vos. Le gustó cómo jugaste para el equipo.",
+      "perdio": "El veedor se va sin saludar. El Profe te dice que eso todavía no quiere decir nada."
+     }
     }
    ],
    "divisiones": [
@@ -576,7 +648,10 @@
       "animo": 25,
       "aguante": -90
      },
-     "frase_relator": "Venís de doce horas de máquina y estás igual acá: el vestuario te respeta."
+     "frase_relator": "Venís de doce horas de máquina y estás igual acá: el vestuario te respeta.",
+     "vuelta": {
+      "gol": "Doce horas de máquina y un gol. En el vestuario te dejan la ducha caliente primero."
+     }
     },
     {
      "texto": "Duermo la siesta antes de ir",
@@ -610,7 +685,12 @@
      "efecto": {
       "animo": 15
      },
-     "frase_relator": "El examen puede esperar: ahora hay partido."
+     "frase_relator": "El examen puede esperar: ahora hay partido.",
+     "vuelta": {
+      "gano": "Esa noche estudiás en la cocina con la radio prendida bajito. Repiten el resultado cada media hora.",
+      "empato": "Esa noche estudiás en la cocina con el partido todavía en las piernas. Te dormís sobre la carpeta.",
+      "perdio": "Esa noche abrís la carpeta en la cocina. Del domingo queda el examen del lunes, que todavía se puede ganar."
+     }
     }
    ],
    "divisiones": [
@@ -630,14 +710,22 @@
       "gambeta": 5,
       "animo": 10
      },
-     "frase_relator": "Después hay fiesta: querés llegar con algo para festejar."
+     "frase_relator": "Después hay fiesta: querés llegar con algo para festejar.",
+     "vuelta": {
+      "gol": "Llegás a la fiesta de {pueblo} con la camiseta puesta. En el escenario, la banda corta el tema para nombrar tu gol.",
+      "gano": "Llegás a la fiesta de {pueblo} con el partido ganado. Bailás con los botines colgados del hombro.",
+      "perdio": "Llegás tarde a la fiesta de {pueblo}. Igual te sacan a bailar y el partido queda para el lunes."
+     }
     },
     {
      "texto": "Me la pierdo, primero el partido",
      "efecto": {
       "aguante": 60
      },
-     "frase_relator": "Te perdiste la fiesta de la localidad por este partido: llegás con resto."
+     "frase_relator": "Te perdiste la fiesta de la localidad por este partido: llegás con resto.",
+     "vuelta": {
+      "gano": "Cuando llega el micro, en la plaza de {pueblo} todavía queda música. Te guardaron una torta frita."
+     }
     }
    ],
    "divisiones": [
@@ -706,7 +794,10 @@
       "animo": 10,
       "aguante": -30
      },
-     "frase_relator": "Te quedaste jugando con la chiquilinada: te acordaste de por qué jugás."
+     "frase_relator": "Te quedaste jugando con la chiquilinada: te acordaste de por qué jugás.",
+     "vuelta": {
+      "gol": "La chiquilinada de la escuela grita tu gol desde el alambrado, con la pelota que le firmaste."
+     }
     },
     {
      "texto": "Firmo y sigo a entrenar",
@@ -733,7 +824,11 @@
       "pase": 4,
       "animo": 10
      },
-     "frase_relator": "En la radio nombraste a todo el plantel: el equipo se agrandó."
+     "frase_relator": "En la radio nombraste a todo el plantel: el equipo se agrandó.",
+     "vuelta": {
+      "gano": "En el micro de vuelta cantan uno por uno los nombres que dijiste en la nota del sábado.",
+      "perdio": "En la nota del sábado nombraste al plantel completo. En el micro de vuelta nadie se sienta solo."
+     }
     },
     {
      "texto": "Que vaya el capitán",
@@ -804,7 +899,11 @@
      "efecto": {
       "animo": 25
      },
-     "frase_relator": "Hablaste de frente en el vestuario: hoy salen a romperla."
+     "frase_relator": "Hablaste de frente en el vestuario: hoy salen a romperla.",
+     "vuelta": {
+      "gano": "Se cortó la mala racha. En el vestuario alguien repite lo que dijiste en la semana y se ríen de los nervios.",
+      "perdio": "La racha sigue, pero el vestuario ya no está pesado. Lo que hablaron en la semana sigue en pie."
+     }
     },
     {
      "texto": "Cada cual que se haga cargo",
@@ -828,14 +927,20 @@
       "animo": 20,
       "aguante": -40
      },
-     "frase_relator": "Debutás con toda la ansiedad encima y ganas de comerte la cancha."
+     "frase_relator": "Debutás con toda la ansiedad encima y ganas de comerte la cancha.",
+     "vuelta": {
+      "gol": "Tu primer gol con esta camiseta. Te guardás la pelota en el bolso y no la soltás en todo el viaje."
+     }
     },
     {
      "texto": "Voy de a poco, a entrar en el partido",
      "efecto": {
       "aguante": 60
      },
-     "frase_relator": "Empezás con calma: el partido es largo."
+     "frase_relator": "Empezás con calma: el partido es largo.",
+     "vuelta": {
+      "gol": "Entraste de a poco y saliste con tu primer gol con esta camiseta. La pelota viaja en tu bolso."
+     }
     }
    ]
   },
@@ -902,14 +1007,23 @@
      "efecto": {
       "animo": 20
      },
-     "frase_relator": "Jugás con la carta de tu localidad en el bolsillo."
+     "frase_relator": "Jugás con la carta de tu localidad en el bolsillo.",
+     "vuelta": {
+      "gol": "Hiciste el gol con la carta del Profe en el bolso. A la noche le contestás en el reverso del mismo papel.",
+      "gano": "En la pensión te ponés la bufanda tejida y repartís los alfajores que quedaban.",
+      "perdio": "En la cama de la pensión volvés a leer la carta del Profe. Termina como siempre: «el martes a las seis»."
+     }
     },
     {
      "texto": "La guardo para antes del partido",
      "efecto": {
       "pase": 5
      },
-     "frase_relator": "La leíste en el vestuario y saliste con la cabeza fría."
+     "frase_relator": "La leíste en el vestuario y saliste con la cabeza fría.",
+     "vuelta": {
+      "gano": "La carta del Profe vuelve doblada en cuatro adentro del botín. La guardás para la próxima.",
+      "perdio": "En la pensión te envolvés en la bufanda tejida y comés el último alfajor. Mañana le escribís al Profe."
+     }
     }
    ]
   },
@@ -953,7 +1067,10 @@
      "efecto": {
       "animo": 20
      },
-     "frase_relator": "Dos del interior en la ciudad grande, y se entienden con la mirada."
+     "frase_relator": "Dos del interior en la ciudad grande, y se entienden con la mirada.",
+     "vuelta": {
+      "gano": "A la noche, en la terraza de la pensión, el mate sale más dulce. Hablan de sus localidades hasta tarde."
+     }
     },
     {
      "texto": "Practicamos paredes en el patio",
@@ -978,14 +1095,22 @@
      "efecto": {
       "gambeta": 5
      },
-     "frase_relator": "Ni te enteraste de lo que dicen los diarios: jugás."
+     "frase_relator": "Ni te enteraste de lo que dicen los diarios: jugás.",
+     "vuelta": {
+      "gol": "Mañana el diario va a volver a escribir de vos. Vos, ni enterad{o|a}: ya pensás en el martes."
+     }
     },
     {
      "texto": "Lo recorto y lo mando a casa",
      "efecto": {
       "animo": 15
      },
-     "frase_relator": "El recorte ya está pegado en la heladera de tu casa."
+     "frase_relator": "El recorte ya está pegado en la heladera de tu casa.",
+     "vuelta": {
+      "gol": "En tu casa ya pegaron la foto de tu gol al lado del recorte, impresa en la librería de {pueblo}.",
+      "gano": "Te llega una foto de la heladera de tu casa: el recorte, un imán del club y un papelito que dice «ganamos».",
+      "perdio": "Te llega una foto de la heladera de tu casa. El recorte sigue ahí, en el mismo lugar."
+     }
     }
    ]
   },
@@ -1027,17 +1152,26 @@
      "efecto": {
       "animo": 25
      },
-     "frase_relator": "Cantaste el himno mirando a la cámara. En tu localidad lloran."
+     "frase_relator": "Cantaste el himno mirando a la cámara. En tu localidad lloran.",
+     "vuelta": {
+      "gol": "En la cantina del club de {pueblo} el gol se grita arriba de las mesas. Alguien filma la tele y te lo manda.",
+      "gano": "En la cantina del club de {pueblo} cantan el himno otra vez, ahora con el partido ganado.",
+      "perdio": "En la cantina del club de {pueblo} no apagan la tele hasta que termina la transmisión. Te mandan un audio: «cantaste lindo»."
+     }
     },
     {
      "texto": "Cierro los ojos y me acuerdo de la helada",
      "efecto": {
       "tiro": 6
      },
-     "frase_relator": "Te acordaste de la cancha con escarcha y saliste a comerte el mundo."
+     "frase_relator": "Te acordaste de la cancha con escarcha y saliste a comerte el mundo.",
+     "vuelta": {
+      "gol": "Le pegaste como en la cancha con escarcha de {pueblo}. Allá, en la cantina, dicen que lo vieron venir."
+     }
     }
    ]
   }
  ],
- "_marcas": "LAS MARCAS DEL ORIGEN son el vocabulario que despues consultan logic/vida.js (para los eventos condicionales) y logic/semana.js (para las acciones con requiere_origen). Si una respuesta no deja marca, todo lo que dependa de ella queda INALCANZABLE y no hay ningun error: simplemente no aparece nunca. Paso: 'Estoy en la escuela' no dejaba marca y por eso la accion estudiar de data/semana.json —que pide requiere_origen 'escuela'— no la vio nadie jamas. Antes de agregar una respuesta, preguntarse que la consulta."
+ "_marcas": "LAS MARCAS DEL ORIGEN son el vocabulario que despues consultan logic/vida.js (para los eventos condicionales) y logic/semana.js (para las acciones con requiere_origen). Si una respuesta no deja marca, todo lo que dependa de ella queda INALCANZABLE y no hay ningun error: simplemente no aparece nunca. Paso: 'Estoy en la escuela' no dejaba marca y por eso la accion estudiar de data/semana.json —que pide requiere_origen 'escuela'— no la vio nadie jamas. Antes de agregar una respuesta, preguntarse que la consulta.",
+ "_vuelta": "7/nov, quinta auditoría: lo que el hecho de la semana promete se cobra en LA VUELTA. Una opción puede traer \"vuelta\": { gol, gano, empato, perdio } (todas opcionales); si hiciste un gol va \"gol\", si no la del resultado, y reemplaza a la línea de siempre de data/final.json historia.vuelta (logic/capitulos.js lineaDelHecho). Lo que falta deja la de siempre. Los eventos sin divisiones también salen en la pensión: sus líneas no nombran el micro ni la plaza."
 }

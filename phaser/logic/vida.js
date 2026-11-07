@@ -112,7 +112,8 @@
   var TOPES = { animo: 30, aguante: 120, envion: 60, duelo: 10, keeper: 12, tiro: 10, pase: 10, gambeta: 10, fisico: 10, caracter: 10, arranque: 10, final: 10, recuperacion: 2 };
   function aplicarEleccion(evento, idxOpcion) {
     if (!evento || !evento.opciones) return null;
-    var o = evento.opciones[((idxOpcion | 0) % evento.opciones.length + evento.opciones.length) % evento.opciones.length];
+    var k = ((idxOpcion | 0) % evento.opciones.length + evento.opciones.length) % evento.opciones.length;
+    var o = evento.opciones[k];
     if (!o) return null;
     var mod = {};
     Object.keys(o.efecto || {}).forEach(function (k) {
@@ -120,7 +121,7 @@
       var v = o.efecto[k];
       mod[k] = k === "recuperacion" ? Math.max(0.5, Math.min(tope, v)) : Math.max(-tope, Math.min(tope, v));
     });
-    return { eventoId: evento.id, opcion: o.texto, frase: o.frase_relator || "", mod: mod };
+    return { eventoId: evento.id, opcionIdx: k, opcion: o.texto, frase: o.frase_relator || "", mod: mod };
   }
   /* se limpia al terminar la fecha (nunca arrastra) */
   function limpiar(save) { if (save) save.modFecha = null; return save; }

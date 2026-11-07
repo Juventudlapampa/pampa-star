@@ -76,6 +76,26 @@
     return poner(lista[((save.temporadaN | 0) * 31 + (t.fecha | 0)) % lista.length], save, data);
   }
 
+  /* 7/nov, quinta auditoría: el hecho de la semana prometía ("si hacés un gol
+     ya sabemos para quién es") y LA VUELTA no lo nombraba. res.hecho es lo que
+     elegiste ({ eventoId, opcionIdx }, master.js lo copia antes de limpiar
+     modFecha); si esa opción trae "vuelta" en data/eventos_temporada.json, su
+     línea va en lugar de la de siempre: gol si hiciste alguno, si no por
+     resultado. Sin la clave que toca, null y queda la línea de siempre */
+  function lineaDelHecho(save, data, res, vida) {
+    var h = res && res.hecho;
+    if (!h || !vida || !vida.eventos) return null;
+    var ev = vida.eventos.filter(function (e) { return e.id === h.eventoId; })[0];
+    var op = ev && ev.opciones && ev.opciones[h.opcionIdx];
+    var v = op && op.vuelta;
+    if (!v) return null;
+    var dif = (res.golesMio | 0) - (res.golesRival | 0);
+    var linea = (res.golesVos | 0) > 0 && v.gol ? v.gol : v[dif > 0 ? "gano" : dif < 0 ? "perdio" : "empato"];
+    if (!linea) return null;
+    var G = typeof window !== "undefined" && window.PampaGenero ? window.PampaGenero : require("./genero.js");
+    return G.resolver(poner(linea, save, data), save);
+  }
+
   /* lo que dice la radio de tu localidad: tus goles del partido, y si no
      hiciste ninguno, si el equipo hizo alguno */
   function lineaDeRadio(save, data, res) {
@@ -92,5 +112,5 @@
     return data.vuelta.tabla.replace("{posicion}", i + 1).replace("{puntero}", pos[0].equipo);
   }
 
-  return { STATS: STATS, pendiente: pendiente, poner: poner, elegir: elegir, equipoDe: equipoDe, lineaDeVuelta: lineaDeVuelta, lineaDeTabla: lineaDeTabla, lineaDeRadio: lineaDeRadio };
+  return { STATS: STATS, pendiente: pendiente, poner: poner, elegir: elegir, equipoDe: equipoDe, lineaDeVuelta: lineaDeVuelta, lineaDelHecho: lineaDelHecho, lineaDeTabla: lineaDeTabla, lineaDeRadio: lineaDeRadio };
 });

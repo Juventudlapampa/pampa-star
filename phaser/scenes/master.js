@@ -371,6 +371,11 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
          la fecha se LIMPIA acá (nunca se arrastra al partido siguiente) */
       const dif = (res.golesMio | 0) - (res.golesRival | 0);
       this.save.racha = dif > 0 ? Math.max(1, (this.save.racha | 0) + 1) : dif < 0 ? Math.min(-1, (this.save.racha | 0) - 1) : 0;
+      /* 7/nov: lo que elegiste en la semana se cobra en LA VUELTA
+         (PampaCapitulos.lineaDelHecho); se copia antes de limpiarlo, y solo si
+         viajó a la cancha (la misma condición que irALaCancha) */
+      const md = this.semanaDeCuatro() && !this.eventoEnLaSemanaDeCuatro() ? null : this.save.modFecha;
+      res.hecho = md && md.eventoId != null ? { eventoId: md.eventoId, opcionIdx: md.opcionIdx } : null;
       if (window.PampaVida) window.PampaVida.limpiar(this.save);
       this.guardar();
     }

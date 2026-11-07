@@ -60,7 +60,8 @@
       var cuerpo = this.add.text(24, Math.max(128, marcador.y + marcador.height + 10), "", { fontFamily: window.PF[EP.cuerpo_con], fontSize: EP.cuerpo_px + "px", color: CREMA, wordWrap: { width: W - 48 }, lineSpacing: 4 }).setOrigin(0, 0);
       var seguir = function () { if (!self.completarEscritura()) self.vistaTemporada(); };
       var t = this.save.temporada;
-      this.escribir(cuerpo, C.lineaDeVuelta(this.save, data, res) + "\n\n" + C.lineaDeRadio(this.save, data, res) + "\n\n" + C.lineaDeTabla(data, this.T.posiciones(t), t.miClub), "semana");
+      var hecho = C.lineaDelHecho(this.save, data, res, this.game.registry.get("vida"));
+      this.escribir(cuerpo, (hecho || C.lineaDeVuelta(this.save, data, res)) + "\n\n" + C.lineaDeRadio(this.save, data, res) + "\n\n" + C.lineaDeTabla(data, this.T.posiciones(t), t.miClub), "semana");
       var b = this.boton(24 + 160, H - 60, 320, "▶ SEGUIR LA CARRERA", 0x7ee08a, seguir);
       if (this.grupoFoco) this.grupoFoco([{ obj: b, cb: seguir }], { inicial: 0, volver: seguir });
     },
