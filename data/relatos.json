@@ -273,6 +273,12 @@
    "Llegada tarde y tiro libre en contra. A parar bien la barrera.",
    "Falta en contra. Ahora hay que armar la barrera y aguantar."
   ],
+  "falta_en_contra_rapida": [
+   "Pitazo y falta para {rival}. Lejos del arco: la juegan rápido.",
+   "Falta en contra en la mitad de la cancha. Sacan rápido y siguen.",
+   "Cobró falta el árbitro. {rival} no espera a nadie y la mueve.",
+   "Tiro libre lejos para el rival. Toque corto y a seguir."
+  ],
   "penal_a_favor": [
    "¡Penal! Adentro del área y el árbitro no lo dudó. Penal para {pueblo}.",
    "¡Falta en el área! Penal, y la tiene {jugador} desde los once pasos.",

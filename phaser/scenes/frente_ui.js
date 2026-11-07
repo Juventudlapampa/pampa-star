@@ -884,7 +884,9 @@
         return true;
       }
       var aviso = "¡FALTA " + del(o.infractor) + " SOBRE " + aQuien(sobre) + "!\nTiro libre " + (o.aFavor ? "a " + tl.metros + " m del arco" : "para el rival a " + tl.metros + " m");
-      this.relatar(o.aFavor ? "falta_a_favor" : "falta_en_contra", {});
+      /* quinta auditoría del 7/nov: de lejos no hay escena de barrera en
+         contra, y el relator la anunciaba igual */
+      this.relatar(o.aFavor ? "falta_a_favor" : (tl.directo ? "falta_en_contra" : "falta_en_contra_rapida"), {});
       this.quitarDuelo(); this.limpiarMenu();
       if (o.aFavor && tl.directo) {
         var cand = [];
