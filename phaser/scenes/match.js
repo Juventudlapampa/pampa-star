@@ -3489,8 +3489,8 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
           poseRival: "pared",
           gana: true, color: 0xe3503e, sfx: "choque",
           ...this.siTeTienenVisto(r, {
-            titulo: r.matriz === "leyeron" ? "¡TE LEYERON LA PARED!" : "¡TE CORTARON LA PARED!",
-            sub: r.matriz === "leyeron" ? "sabían que la devolvían · pelota rival" : "se metió en el medio del 1-2 · pelota rival"
+            titulo: r.matriz === "leyeron" ? "¡TE GANÓ EL MANO A MANO!" : "¡TE CORTARON LA PARED!",
+            sub: r.matriz === "leyeron" ? "se paró justo en el camino del 1-2 · pelota rival" : "se metió en el medio del 1-2 · pelota rival"
           }),
           alFinal: () => this.relatar("pared_lose")
         });
@@ -3506,14 +3506,14 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
           rival: { j: rivalJ, esRival: true, anim: "pase" },
           gana: false, color: 0xe3503e, sfx: "choque",
           ...this.siTeTienenVisto(r, {
-            titulo: r.matriz === "leyeron" ? "¡TE LEYERON!" : "TE LA SACARON",
-            sub: r.matriz === "leyeron" ? "el quite estaba preparado · pelota rival" : "se plantó justo · pelota rival"
+            titulo: r.matriz === "leyeron" ? "¡TE GANÓ EL MANO A MANO!" : "TE LA SACARON",
+            sub: r.matriz === "leyeron" ? "llegaste tarde y metió el quite · pelota rival" : "se plantó justo · pelota rival"
           }),
           alFinal: () => this.relatar("gambeta_lose")
         });
         return;
       }
-      this.mostrarResolucion(r.matriz === "leyeron" ? "¡TE LEYERON LA JUGADA!\nPelota rival." : "TE LA SACARON.\nPelota rival.", "#e3503e", { anim: "gambeta", gana: false });
+      this.mostrarResolucion(r.matriz === "leyeron" ? (r.repetida ? "¡TE VIERON VENIR!\nVenís haciendo siempre lo mismo." : "¡TE GANÓ EL MANO A MANO!\nPelota rival.") : "TE LA SACARON.\nPelota rival.", "#e3503e", { anim: "gambeta", gana: false });
     }
   }
   resolverAccionDefensa(a) {
@@ -3693,11 +3693,11 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
           const rivalJ = rivalIdx != null ? st.rivales[rivalIdx] : null;
           this.escenaDelBloqueo(rivalJ, {
             ...this.siTeTienenVisto(r, {
-              titulo: r.matriz === "leyeron" ? "¡TE LO LEYERON!" : "¡TE LO TAPARON!",
-              sub: r.matriz === "leyeron" ? "Sabían que ibas a patear." : "Se le tiró encima. Pelota del rival."
+              titulo: r.matriz === "leyeron" ? "¡TE GANÓ EL MANO A MANO!" : "¡TE LO TAPARON!",
+              sub: r.matriz === "leyeron" ? "Llegaste tarde al remate y lo tapó." : "Se le tiró encima. Pelota del rival."
             }),
             desenlace: "despeje",
-            relato: r.matriz === "leyeron" ? "bloqueo_leido" : "bloqueo"
+            relato: r.matriz === "leyeron" && r.repetida ? "bloqueo_leido" : "bloqueo"
           });
         }
         return;

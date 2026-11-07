@@ -151,7 +151,7 @@
   "pared_lose": [
    "La pared quedó a mitad de camino. Se la cortaron en el medio.",
    "Tocó para la devolución y la devolución nunca llegó.",
-   "Le leyeron el uno-dos. Pelota de {rival}.",
+   "Le cortaron el uno-dos. Pelota de {rival}.",
    "Se metió uno en el medio de la pared y se terminó la jugada."
   ],
   "corte_win": [
@@ -240,7 +240,7 @@
    "¡Tapada! Se tiró de cara y la pelota le rebotó en el alma.",
    "No hubo ni lugar para patear. Ahí había un muro.",
    "Se la bloqueó con todo. Después se levanta y sigue, esos son de fierro.",
-   "Le adivinó la intención y se le puso adelante. Puro oficio."
+   "Llegó primero y se le puso adelante. Puro oficio."
   ],
   "bloqueo_leido": [
    "¡Te lo leyeron! Sabía que ibas a patear antes que vos.",

@@ -389,7 +389,9 @@
       var leido = res.matriz === "leyeron" || res.matriz === "teEngano";
       var M = {
         ajustado: "por centímetros",
-        lectura: leido ? (res.repetida ? "te leyeron: venís haciendo siempre lo mismo" : "te leyeron la jugada") : "lo leíste bien",
+        /* quinta auditoría del 7/nov: sin repetir no hubo lectura, eligió la
+           contra por azar; decir "te leyeron" se sentía trampa */
+        lectura: leido ? (res.repetida ? "te leyeron: venís haciendo siempre lo mismo" : "te ganó en el mano a mano") : "lo leíste bien",
         cansado: "venías sin aire",
         entero: "llegaste con piernas",
         envion: "con el envión a favor",
