@@ -277,6 +277,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this._relPendiente = null;
     this._relPendientePrio = false;
     this._tickerFijo = 0;
+    this._fichaVista = {};
     /* 25/oct: las fichas que esperan detrás de otra ficha. La de la semana y
        el relato de la llegada salen en el mismo cuadro; con un solo lugar de
        espera la segunda pisaba a la primera y la ficha no se veía nunca */
@@ -921,8 +922,14 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     const t = this.tickerTxt;
     if (!t || !t.text || !(t.alpha > 0.05)) return;
     const hold = (this.BAL.relator || {}).hold_ms || 2800;
-    const prio = !!(this._tickerFijo && this.time.now < this._tickerFijo);
-    const sinLeer = this._tickerDesde != null && this.time.now - this._tickerDesde < hold / 2;
+    /* quinta auditoría del 7/nov: la llegada estuvo del 4:15 al 12:45. Cada
+       cruz la apartaba antes de su tiempo y volvía con el tiempo entero. Una
+       ficha que ya sumó dos veces su tiempo a la vista no vuelve */
+    const vista = this._fichaVista || (this._fichaVista = {});
+    const fijo = !!(this._tickerFijo && this.time.now < this._tickerFijo);
+    if (fijo && this._tickerDesde != null) vista[t.text] = (vista[t.text] || 0) + this.time.now - this._tickerDesde;
+    const prio = fijo && vista[t.text] < 2 * hold;
+    const sinLeer = !fijo && this._tickerDesde != null && this.time.now - this._tickerDesde < hold / 2;
     this.tweens.killTweensOf(t);
     t.setAlpha(0);
     this._tickerFijo = 0;
@@ -2952,6 +2959,10 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this.estado = "MENU";
     this.limpiarMenu();
     this.apartarTicker();   // L04b: el título va en la franja del ticker
+    /* quinta auditoría del 7/nov: "Con ESPACIO abrís el menú" seguía a la
+       vista con el menú abierto. La ayuda ya cumplió */
+    (this._avisos || []).filter(a => a.clave === "tutorial").forEach(a => this.quitarAviso(a));
+    if (this._avisosCola) this._avisosCola = this._avisosCola.filter(a => a.clave !== "tutorial");
     /* ── B6 · LA CÁMARA CON INTENCIÓN ──────────────────────────────────
        Un acercamiento lento y continuo MIENTRAS se decide algo. No es un zoom
        de golpe: es el movimiento que le avisa al cuerpo del jugador que algo va
