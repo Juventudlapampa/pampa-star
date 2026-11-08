@@ -3721,7 +3721,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
               titulo: superT ? "¡TE TAPARON EL " + esCalden.n.toUpperCase() + "!" : leyeron ? "¡TE GANÓ EL MANO A MANO!" : "¡TE LO TAPARON!",
               sub: superT ? "No llegaste a patear: la carga queda (quedan " + this.jugadonFichas().tiros + ")."
                 : leyeron ? "Llegaste tarde al remate y lo tapó." : "Se le tiró encima. Pelota del rival."
-            }),
+            }, superT ? esCalden.n.toLowerCase() + " tapado: la carga queda (quedan " + this.jugadonFichas().tiros + ")" : null),
             desenlace: "despeje",
             relato: r.matriz === "leyeron" && r.repetida ? "bloqueo_leido" : "bloqueo",
             previo: superT ? () => { this.SFX && this.SFX.afuera && this.SFX.afuera(); } : null

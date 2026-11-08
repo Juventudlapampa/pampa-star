@@ -402,11 +402,13 @@
       return M[res.motivo] || "";
     },
     /* tercera auditoría del 4/nov: perder porque te leyeron la repetición
-       tiene su cartel en la escena, no un pedazo del renglón chico */
-    siTeTienenVisto(res, d) {
+       tiene su cartel en la escena, no un pedazo del renglón chico.
+       cola: lo que va después de "venís haciendo siempre lo mismo" cuando
+       hay algo más que decir (el súper tiro tapado: la carga queda) */
+    siTeTienenVisto(res, d, cola) {
       var leido = res && (res.matriz === "leyeron" || res.matriz === "teEngano");
       if (!leido || res.win || !res.repetida) return d;
-      return { titulo: "¡TE VIERON VENIR!", sub: "venís haciendo siempre lo mismo · pelota rival" };
+      return { titulo: "¡TE VIERON VENIR!", sub: "venís haciendo siempre lo mismo · " + (cola || "pelota rival") };
     },
     /* el sub de la escena: lo que pasó + por qué, sin repetirse ni quedar vacío */
     subConPorQue(base, res) {

@@ -18,6 +18,8 @@
      [2] perderlo en el duelo: la carga queda, el aguante queda, el cartel
          nombra el súper tiro y dice que la carga sigue, y suena la hinchada
      [3] ganarlo: ahí sí se gasta la carga y sale el cine
+     [4] tapado porque te leyeron por repetir: un solo cartel con "¡TE VIERON
+         VENIR!" y que la carga queda, con el sonido del súper tiro tapado
 
    Corré:  node phaser/test/super_tiro_tapado.test.js
    ========================================================================== */
@@ -124,6 +126,32 @@ console.log("[2] tapado en el duelo, la carga queda");
   assert(L.s.jugadonFichas().tiros === 1 && L.vio.cine.length === 1, "[3] sin marca, sale y se gasta");
 })();
 console.log("[3] cuando sale, se gasta");
+
+/* [4] pendiente del 7/nov: si te lo tapan porque venías repitiendo (la IA te
+   leyó, logic/lectura.js), siTeTienenVisto pisaba el cartel entero con "¡TE
+   VIERON VENIR!" y se perdía que la carga queda. Tiene que decir las dos
+   cosas en UN cartel, y sonar como el súper tiro tapado. */
+(function () {
+  var K = escena();
+  var carteles = [];
+  K.s.mostrarResolucion = function (t) { carteles.push(t); };
+  K.s.abrirMenuAtaque(1, false);
+  var b = botonSuper(K);
+  if (!b) { assert(false, "[4] (sin botón)"); return; }
+  K.W.PampaPartido.resolverDuelo = function () { return { win: false, matriz: "leyeron", repetida: true, chancePct: 60, roll: 0.9, accionRival: "bloqueo" }; };
+  K.W.PampaPartido.perderPelota = function () { };
+  b.cb();
+  assert(K.s.jugadonFichas().tiros === 2, "[4] leído por repetir, la carga queda (" + K.s.jugadonFichas().tiros + ")");
+  var c = K.vio.bloqueo[0] || {};
+  var todo = (c.titulo || "") + " / " + (c.sub || "");
+  assert(/TE VIERON VENIR/.test(todo) && /siempre lo mismo/.test(todo), "[4] el cartel dice que te leyeron por repetir: \"" + todo + "\"");
+  assert(/carga queda/.test(c.sub || "") && /quedan 2/.test(c.sub || ""), "[4] SÍNTOMA DEL PENDIENTE: el mismo cartel dice que la carga queda: \"" + todo + "\"");
+  assert(/súper tiro/i.test(todo), "[4] y nombra el súper tiro: \"" + todo + "\"");
+  assert(K.vio.bloqueo.length === 1 && carteles.length === 0, "[4] un solo cartel, nada encima (escenas " + K.vio.bloqueo.length + ", carteles " + carteles.length + ")");
+  assert(K.vio.sfx.indexOf("afuera") >= 0, "[4] suena como el súper tiro tapado (" + K.vio.sfx.join(",") + ")");
+  assert(K.vio.cine.length === 0, "[4] no sale el remate");
+})();
+console.log("[4] leído por repetir: te vieron venir y la carga queda");
 
 console.log((mal ? "✗" : "✓") + " super_tiro_tapado: " + ok + " ok, " + mal + " mal");
 process.exit(mal ? 1 : 0);
