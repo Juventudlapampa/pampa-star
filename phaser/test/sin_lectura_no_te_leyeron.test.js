@@ -10,7 +10,7 @@
 
      [1] porQueDuelo: con la matriz en contra y sin repetida, la línea no
          habla de lectura; con repetida, sí
-     [2] las escenas de la gambeta, la pared, el tiro y la defensa perdidas
+     [2] las escenas de la gambeta, la pared, el tiro, la combinada y la defensa perdidas
          sin repetida no dicen te leyeron, sabían ni estudiado, ni en el
          título, ni en el renglón de abajo, ni en la frase del relator
      [3] con repetida sigue el cartel de TE VIERON VENIR
@@ -58,6 +58,7 @@ var CASOS = [
   ["la pared", function (s) { s.resolverAccionAtaque({ id: "pared", poder: 50, costo: 0 }, 1); }, "leyeron"],
   ["el tiro", function (s) { s.resolverTiro(false, 1, false); }, "leyeron"],
   ["el corte", function (s) { s.st.posesion = "rival"; s.resolverAccionDefensa({ id: "corte", poder: 50, costo: 0 }); }, "teEngano"],
+  ["la combinada", function (s) { s.secuenciaCombinada(); }, "leyeron"],
   ["el bloqueo", function (s) { s.st.posesion = "rival"; s.resolverAccionDefensa({ id: "bloqueo", poder: 50, costo: 0 }); }, "teEngano"]
 ];
 

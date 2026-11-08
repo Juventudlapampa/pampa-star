@@ -5683,7 +5683,8 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
         etiqueta: "· la combinada ·",
         prota: { j: st.rivales[st.portadorRival], esRival: true, anim: "pase" }, rival: null,
         gana: true, color: 0xe3503e, sfx: "choque",
-        titulo: "¡CORTARON LA PARED!", sub: "leyeron la jugada combinada",
+        /* quinta auditoría del 7/nov: era siempre "leyeron", aunque fuera azar */
+        ...this.siTeTienenVisto(r, { titulo: "¡CORTARON LA PARED!", sub: this.subConPorQue("se metió uno en el medio de la combinada", r) }),
         alFinal: () => this.relatar("corte")
       });
       return;
