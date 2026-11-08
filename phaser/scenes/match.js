@@ -321,6 +321,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this._lecturaSemana = 0;
     this._semanaResumen = "";
     this._vioAlRival = false; this._llegadaRelato = null; this._estrellaNombre = null; this._estrellaIdx = -1;
+    this._goles = []; this._saveCarrera = null;
     this._dueloJ = null;
     this._menuOps = null; this._menuSel = null; this._menuVolver = null; this._paseCancelar = null; this._menuBtns = {};
     this._receptores = null; this._recSel = 0;
@@ -6040,14 +6041,55 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
 
     /* 3) EL RESULTADO, EN SU FRANJA. Abajo del panel, en la zona que dejó
        libre el mapa apagado: no compite con el dibujo. */
+    /* quinta auditoría del 7/nov: "GANASTE" chico, sin goleadores ni el
+       primer gol de la carrera. Ahora el resultado va grande, los goles por
+       equipo con su rótulo y, con la carrera a la vista, el hito en una
+       línea. Todo entre la línea (337) y las salidas (arriba en ~465) */
+    this.anotarGoles();
     const gano = st.golesMio > st.golesRival, empate = st.golesMio === st.golesRival;
-    const franja = this.add.rectangle(480, 380, 960, 86, P.n.caja, 0.94);
-    const titulo = this.add.text(480, 356, empate ? "EMPATE" : (gano ? "GANASTE" : "PERDISTE"),
-      { fontFamily: window.PF.display, fontSize: "15px", color: empate ? "#f6efdc" : (gano ? P.acento : P.calido) }).setOrigin(0.5);
-    const cifra = this.add.text(480, 392, "VOS " + st.golesMio + " - " + st.golesRival + " " + this.nombreRival,
-      { fontFamily: window.PF.display, fontSize: "26px", color: "#f6efdc" }).setOrigin(0.5);
+    const franja = this.add.rectangle(480, 392, 960, 124, P.n.caja, 0.94);
+    const titulo = this.add.text(480, 352, empate ? "EMPATE" : (gano ? "GANASTE" : "PERDISTE"),
+      { fontFamily: window.PF.display, fontSize: "18px", color: empate ? "#f6efdc" : (gano ? P.acento : P.calido) }).setOrigin(0.5);
+    const cifra = this.add.text(480, 384, "VOS " + st.golesMio + " - " + st.golesRival + " " + this.nombreRival,
+      { fontFamily: window.PF.display, fontSize: "28px", color: "#f6efdc" }).setOrigin(0.5);
+    if (cifra.width > 920) cifra.setScale(920 / cifra.width);
     const linea = this.add.rectangle(480, 337, 960, 2, P.n.acento, 0.65);
-    this.menuLayer.add([franja, linea, titulo, cifra]);
+    const deQuien = g => g.mio
+      ? (g.esVos ? "VOS (la " + g.numero + ")" : g.nombre + " (" + g.numero + ")") + " " + g.minuto + "'"
+      : g.nombre + " " + g.minuto + "'";
+    const golesDe = mio => this._goles.filter(g => g.mio === mio).map(deQuien).join(", ");
+    const renglones = [];
+    if (st.golesMio) renglones.push("De tu equipo: " + golesDe(true));
+    if (st.golesRival) renglones.push("De " + this.nombreRival + ": " + golesDe(false));
+    /* el save es el de antes de esta fecha (anotarResultadoEnLaCarrera lo
+       dejó a mano): si no sabe tus goles (null), no se afirma el primero */
+    const sv = this._masterPartido ? this._saveCarrera : null;
+    let hito = null;
+    if (sv) {
+      const hist = Array.isArray(sv.historial) ? sv.historial : [];
+      const fila = sv.temporada && (sv.temporada.tabla || []).find(f => f.equipo === sv.temporada.miClub);
+      const primerGol = (st.golesVos | 0) > 0 && sv.golesTuyosTemporada === 0 && hist.every(h => h.golesTuyos === 0);
+      const primeraVictoria = gano && !!fila && fila.g === 0 && hist.every(h => h.g === 0);
+      hito = primerGol && primeraVictoria ? "Tu primer gol y tu primera victoria de la carrera"
+        : primerGol ? "Tu primer gol de la carrera" : primeraVictoria ? "Tu primera victoria de la carrera" : null;
+    }
+    const textos = renglones.map((r, i) => this.add.text(480, 412 + i * 18, r,
+      { fontFamily: window.PF.texto, fontSize: "14px", color: "#f6efdc", align: "center", wordWrap: { width: 900 } }).setOrigin(0.5));
+    if (hito) textos.push(this.add.text(480, 412 + renglones.length * 18, hito,
+      { fontFamily: window.PF.texto, fontSize: "14px", color: "#ffd84d", fontStyle: "bold" }).setOrigin(0.5));
+    this.menuLayer.add([franja, linea, titulo, cifra].concat(textos));
+  }
+  /* cada gol con quién y el minuto: lo llama el update y el pitazo. El que
+     la metió es st.goleador (lo guarda golMio); el del rival, su portador */
+  anotarGoles() {
+    const st = this.st;
+    if (!st) return;
+    if (!this._goles) this._goles = [];
+    const mios = this._goles.filter(g => g.mio).length, suyos = this._goles.length - mios;
+    const minuto = Math.max(1, Math.ceil(st.minuto || 0));
+    const nota = (mio, j) => this._goles.push({ mio, esVos: !!(j && j.esVos), numero: j ? j.numero : "", nombre: String((j && j.nombre) || "").toUpperCase(), minuto });
+    for (let k = mios; k < st.golesMio; k++) nota(true, st.mios[st.goleador]);
+    for (let k = suyos; k < st.golesRival; k++) nota(false, st.rivales[st.portadorRival]);
   }
   finDelPartido() {
     const st = this.st;
@@ -6071,7 +6113,6 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
        debajo. Ahora: se apaga lo que ya no se juega (radar, medidores, botones
        del partido), la ilustración queda LIMPIA, el resultado va en su franja
        propia abajo del todo y el botón vive en el HUD, fuera de la cancha. */
-    this.pantallaFinal(st);
     /* V7 §2: la fecha del MODO MASTER devuelve el resultado a la carrera */
     if (this._masterPartido) {
       /* LA VIDA v2: el lunes se calcula con cómo TERMINASTE, no solo con el resultado */
@@ -6091,6 +6132,9 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
          GANASTE perdía la fecha. Ahora queda en el save en el momento en que
          termina el partido; el registry sigue de respaldo. */
       this.anotarResultadoEnLaCarrera(resultado);
+      /* quinta auditoría del 7/nov: la pantalla va después de anotar, que deja
+         a mano el save de antes de la fecha para el hito */
+      this.pantallaFinal(st);
       const seguirCarrera = () => {
         this.game.registry.set("masterResultado", resultado);
         this.game.registry.remove("masterPartido");
@@ -6115,6 +6159,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
        ◀ VOLVER AL MENÚ (la pantalla de título) a la izquierda, donde arranca el cursor, y
        ↺ OTRO PARTIDO a la derecha. Con el cursor: un toque o un Enter.
        ══════════════════════════════════════════════════════════════════════ */
+    this.pantallaFinal(st);
     const volverMenu = () => this.irA("titulo");   // 20/oct: el menú es la pantalla de título
     this.salidasDelFinal(() => {
       const tap = ((this.BAL.legibilidad || {}).tap_min) || 61;
@@ -6216,6 +6261,8 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     if (!crudo) return false;
     let sv = null;
     try { sv = JSON.parse(crudo); } catch (e) { return false; }
+    /* el save de antes de esta fecha: la pantalla FINAL busca ahí el hito */
+    this._saveCarrera = sv;
     if (!sv || !S.anotarResultado(sv, res)) return false;
     const texto = JSON.stringify(sv);
     let ok = false;
@@ -7399,6 +7446,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     /* TANDA 1.0: lo mismo para los avisos que esperaban al HUD (o a que se
        cierre el tutorial) */
     if (this._avisosCola && this._avisosCola.length) this.soltarAvisos();
+    this.anotarGoles();
 
     /* Feel B5: el CINE de 5 planos y la BARRA DE TIMING tienen su propio pulso */
     if (this.estado === "CINE") { this.updateViaje(delta); return; }

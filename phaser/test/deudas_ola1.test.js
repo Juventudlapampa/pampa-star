@@ -623,8 +623,11 @@ function refrescar(E) { return E.W.PampaMatch.prototype.refrescarHUD.call(E.s); 
     var E = PM.escena(Object.assign({ match: VIEJO }, c.o)), s = E.s;
     s.st.golesMio = 2; s.st.golesRival = 1;
     s.finDelPartido(); E.correrTimers();
-    var franja = s.menuLayer.list.filter(function (o) { return o.type === "Rectangle" && o.width === 960 && o.height === 86; })[0];
-    assert(!!franja, c.n + ": la franja del resultado está (960x86)");
+    /* quinta auditoría del 7/nov: la franja creció (de 86 a 124 de alto) para
+       los goleadores y el hito; se la busca por su ancho y su lugar, debajo
+       del panel, y la cuenta de que ningún botón la tapa es la misma */
+    var franja = s.menuLayer.list.filter(function (o) { return o.type === "Rectangle" && o.width === 960 && o.height >= 86 && o.y > 337; })[0];
+    assert(!!franja, c.n + ": la franja del resultado está (960 de ancho, 86 o más de alto)");
     if (!franja) return;
     var cf = caja(franja), bs = E.botones();
     assert(bs.length === c.cuantos, c.n + ": " + c.cuantos + " salidas (" + bs.length + ")");
