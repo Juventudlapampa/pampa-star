@@ -3229,8 +3229,9 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       const conMarca = !libre && rivalIdx != null;
       especiales.push({
         texto: (this.FLAGS.megatiros_con_nombre === false ? "★ " : "") + megaListo.n.toUpperCase(), superTiro: true,
-        sub: (leido ? leido + " · " : "") + "quedan " + F.tiros + " · " + megaListo.aguante + " aguante"
-          + (conMarca ? " · " + Math.round(chance(tir) * 100) + "% · su BLOQUEO te lo tapa" : ""),
+        /* la lectura y el riesgo van primero: encajarTexto corta desde el último " · " */
+        sub: (leido ? leido + " · " : "") + (conMarca ? Math.round(chance(tir) * 100) + "% · BLOQUEO lo tapa · " : "")
+          + "quedan " + F.tiros + " · " + megaListo.aguante + " aguante",
         /* Revisión del 17/oct: abría el mismo cruce de gambetas que
            GAMBETA-TIRO y eran dos botones para lo mismo. Ahora es el remate
            con todo desde donde estás, contra el bloqueo de quien te marca.

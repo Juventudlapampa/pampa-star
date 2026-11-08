@@ -77,6 +77,10 @@ function botonSuper(K) {
   assert(b.sub.indexOf(pct + "%") >= 0, "[1] SÍNTOMA DEL BOTÓN SIN %: el súper tiro dice su % real del duelo (" + pct + "%): \"" + b.sub + "\"");
   assert(/BLOQUEO/.test(b.sub), "[1] y avisa que el BLOQUEO lo tapa: \"" + b.sub + "\"");
   assert(/quedan 2/.test(b.sub) && /450 aguante/.test(b.sub), "[1] sigue diciendo cuántas quedan y lo que cuesta");
+  /* encajarTexto corta desde el último " · ": en el botón del centro (180 de
+     ancho) lo primero que queda es lo que va adelante (la lectura del rival, si
+     hay, va antes: legibilidad_partido.test.js) */
+  assert(b.sub.indexOf(pct + "%") < b.sub.indexOf("quedan") && b.sub.indexOf("BLOQUEO") < b.sub.indexOf("quedan"), "[1] el riesgo va primero, para que no lo corte el ancho: (" + b.sub + ")");
   var L = escena();
   L.s.abrirMenuAtaque(null, true);
   var bl = botonSuper(L);
