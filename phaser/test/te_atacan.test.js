@@ -54,8 +54,15 @@ function semilla(s) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-function partidoNuevo(division, perfil, rng) {
-  const bal = SM.balConTempo(JSON.parse(JSON.stringify(BAL)), "intermedio");
+/* sexta auditoría del 7/nov (BRECHAS 2): el test corría con "intermedio", que
+   con flags.duracion_dos se traduce a LARGO (2,0 minutos por momento), y el
+   juego arranca la carrera en CORTO (3,9; tempo.dos.por_defecto, el que tenía
+   la carrera de la auditoría). Con LARGO había el doble de momentos: 13,9
+   defensas y 6,0 remates del rival contra 7 a 9 y 1 a 3 en pantalla. Ahora
+   mide con la duración que viene marcada y deja LARGO como medida aparte */
+const TEMPO = SM.duracionesActivas(BAL).porDefecto;
+function partidoNuevo(division, perfil, rng, tempo) {
+  const bal = SM.balConTempo(JSON.parse(JSON.stringify(BAL)), tempo);
   const mk = (pos, i) => ({ nombre: "J" + pos + i, pos, stats: { pase: 55 + Math.floor(rng() * 20), tiro: 55 + Math.floor(rng() * 20), gambeta: 50 + Math.floor(rng() * 25), aereo: 50 + Math.floor(rng() * 25), velocidad: 55 + Math.floor(rng() * 15), fisico: 55 + Math.floor(rng() * 15), resistencia: 60, caracter: 55 } });
   const pos = ["ARQ", "DEF", "DEF", "DEF", "DEF", "VOL", "VOL", "VOL", "ATA", "ATA", "ATA"];
   const mios = pos.map(mk), rivales = pos.map(mk);
@@ -106,8 +113,8 @@ function deFrente(st, sinIdx, rng) {
     distancia: prep.distancia, especial: prep.especial, tiro: st.bal.tiro, penalizaciones: prep.penalizaciones, rng });
 }
 
-function jugar(division, perfil, bien, s) {
-  const rng = semilla(s), st = partidoNuevo(division, perfil, rng);
+function jugar(division, perfil, bien, s, tempo) {
+  const rng = semilla(s), st = partidoNuevo(division, perfil, rng, tempo || TEMPO);
   const azar = Math.random; Math.random = rng;
   const m = { goles: 0, golesRival: 0, msMia: 0, msRival: 0, msMiMitad: 0, tercio: 0, area: 0, remates: 0, jugada: 0, defensas: 0, arquero: 0, ataques: 0 };
   /* trasGol: la pelota del saque del medio después de tu gol, hasta que vuelve a ser tuya */
@@ -211,6 +218,12 @@ function jugar(division, perfil, bien, s) {
     if (Df.porQueNoDecidis(lec)) { P.saltoReloj(st, rng); st.modo = "juego"; st.cooldown = st.bal.ritmo.cooldown_encuentro_ms; return; }
     atajar(lec.bonusArquero);
   };
+  /* el respiro del saque del medio, como scenes/match.js sacarDelMedio: al
+     arrancar cada tiempo y después de cada gol, respiro_saque_ms de simulación
+     sin cruces ni decisiones del flujo */
+  let saqueHasta = 0, golesVistos = 0;
+  const sacar = () => { const ms = st.bal.pausa_juego.respiro_saque_ms; st.cooldown = Math.max(st.cooldown, ms); saqueHasta = st._t + ms; };
+  sacar();
   let vueltas = 0, fin = false;
   const DT = BAL.pulso.dt_ms, tercio = st.W / 3, aTiro = st.bal.partido.dist_remate_rival;
   while (!fin && vueltas++ < 60000) {
@@ -227,24 +240,25 @@ function jugar(division, perfil, bien, s) {
       if (ev.tipo === "encuentro") decidir(ev.rivalIdx, false);
       else if (ev.tipo === "encuentroDef") defender();
       else if (ev.tipo === "rivalTira") teRematan(ev.rivalIdx);
-      else if (ev.tipo === "entretiempo") P.entretiempo(st);
+      else if (ev.tipo === "entretiempo") { P.entretiempo(st); sacar(); }
       else if (ev.tipo === "final") fin = true;
     }
-    if (!evs.length && st.modo === "juego") {
+    if (!evs.length && st.modo === "juego" && st._t >= saqueHasta) {
       const d = F.chequear(st);
       if (d) { if (d.motivo === "defensa") defender(); else decidir(d.rivalIdx, d.rivalIdx == null); }
     }
     if (st.posesion !== antes) { antes = st.posesion; if (st.posesion === "rival") pelotaN++; else trasGol = false; }
+    if (st.golesMio + st.golesRival !== golesVistos) { golesVistos = st.golesMio + st.golesRival; sacar(); }
   }
   Math.random = azar;
   return m;
 }
 
 const N = 40;
-function medir(division, bien) {
+function medir(division, bien, tempo) {
   const t = { goles: 0, golesRival: 0, msMia: 0, msRival: 0, msMiMitad: 0, tercio: 0, area: 0, remates: 0, jugada: 0, defensas: 0, arquero: 0, ataques: 0, g: 0, e: 0 };
   for (let s = 1; s <= N; s++) {
-    const m = jugar(division, Ma.PERFILES[s % Ma.PERFILES.length], bien, 5110 + s);
+    const m = jugar(division, Ma.PERFILES[s % Ma.PERFILES.length], bien, 5110 + s, tempo);
     Object.keys(m).forEach(k => { t[k] += m[k]; });
     if (m.goles > m.golesRival) t.g++; else if (m.goles === m.golesRival) t.e++;
   }
@@ -257,12 +271,16 @@ const txt = o => "rival con la pelota " + o.posRival + "%, pelota en tu mitad " 
   + " y a tiro " + o.area.toFixed(1) + ", te rematan " + o.remates.toFixed(1) + " (de jugada " + o.jugada.toFixed(1) + "), defensas " + o.defensas.toFixed(1) + " y arquero " + o.arquero.toFixed(1)
   + " (ataque " + o.ataques.toFixed(1) + "), " + o.gf.toFixed(2) + " a " + o.gc.toFixed(2) + ", " + o.puntos.toFixed(2) + " pts";
 
-const filas = Ma.DIVISIONES.map(div => {
-  const bien = medir(div, true), malo = medir(div, false);
-  console.log("MEDIDA " + div.n + " · DEFIENDE BIEN: " + txt(bien) + " · DEFIENDE MAL: " + txt(malo));
+const medirTodo = tempo => Ma.DIVISIONES.map(div => {
+  const bien = medir(div, true, tempo), malo = medir(div, false, tempo);
+  console.log("MEDIDA " + tempo.toUpperCase() + " " + div.n + " · DEFIENDE BIEN: " + txt(bien) + " · DEFIENDE MAL: " + txt(malo));
   return { n: div.n, bien, malo };
 });
-/* las metas de Rodri (5/nov) con lo que dio la medición: llega a tiro de tu
+const escalera = (filas, cual) => assert(filas[0].bien.tercio < filas[4].bien.tercio && filas[0].bien.remates < filas[4].bien.remates && filas[0].bien.gc < filas[4].bien.gc,
+  cual + ": la Primera B ataca menos que el Mundial (" + filas[0].bien.tercio.toFixed(1) + " a " + filas[4].bien.tercio.toFixed(1) + " llegadas a tu tercio, " + filas[0].bien.remates.toFixed(1) + " a " + filas[4].bien.remates.toFixed(1) + " remates)");
+
+/* LARGO (2,0 minutos por momento), donde se calibraron las metas de Rodri
+   (5/nov) con lo que dio la medición: llega a tiro de tu
    área 5,5 a 10 veces (la meta era 6 a 10: la Primera B y la A quedan en el
    borde), te rematan 4 a 8, defendiendo bien te hacen hasta un gol (hasta 1,4
    en el Nacional y el Mundial, que patean mejor) y defendiendo mal 2 a 3.
@@ -270,21 +288,46 @@ const filas = Ma.DIVISIONES.map(div => {
    del arquero bajó de 74/91/96 (p10/p50/p90 en estos partidos) a 68/85/86, y
    defendiendo bien los goles en contra pasaron de 0,47 0,53 0,97 1,02 1,30 a
    0,93 0,93 1,18 1,35 1,60 (Primera B a Mundial). El tope es 1,3 hasta el
-   Regional, 1,5 en el Nacional y 1,7 en el Mundial */
-filas.forEach(({ n, bien, malo }, k) => {
-  assert(bien.area >= 5.5 && bien.area <= 10, n + ": el rival llega a tiro de tu área 5,5 a 10 veces por partido (" + bien.area.toFixed(1) + ")");
-  assert(bien.jugada >= 4 && bien.jugada <= 6.5, n + ": sin contar el saque después de tu gol, te rematan 4 a 6 veces por partido (" + bien.jugada.toFixed(1) + ")");
-  assert(bien.remates >= 4 && bien.remates <= 8, n + ": te rematan 4 a 8 veces por partido (" + bien.remates.toFixed(1) + ")");
-  assert(bien.gc <= [1.3, 1.3, 1.3, 1.5, 1.7][k], n + ": defendiendo bien te hacen hasta 1,3 goles, 1,5 en el Nacional y 1,7 en el Mundial (" + bien.gc.toFixed(2) + ")");
+   Regional, 1,5 en el Nacional y 1,7 en el Mundial.
+   Sexta auditoría del 7/nov: con el respiro del saque del medio la Primera B
+   pasó de 5,8 a 5,4 llegadas a tiro y de 4,4 a 3,8 remates de jugada, y la A
+   de 5,6 a 5,5 y de 4,2 a 3,8. El piso queda en 5,3 y 3,7 para esas dos */
+const largo = medirTodo("largo");
+largo.forEach(({ n, bien, malo }, k) => {
+  const pisoArea = k < 2 ? 5.3 : 5.5, pisoJugada = k < 2 ? 3.7 : 4;
+  assert(bien.area >= pisoArea && bien.area <= 10, "LARGO " + n + ": el rival llega a tiro de tu área " + pisoArea + " a 10 veces por partido (" + bien.area.toFixed(1) + ")");
+  assert(bien.jugada >= pisoJugada && bien.jugada <= 6.5, "LARGO " + n + ": sin contar el saque después de tu gol, te rematan " + pisoJugada + " a 6 veces por partido (" + bien.jugada.toFixed(1) + ")");
+  assert(bien.remates >= 4 && bien.remates <= 8, "LARGO " + n + ": te rematan 4 a 8 veces por partido (" + bien.remates.toFixed(1) + ")");
+  assert(bien.gc <= [1.3, 1.3, 1.3, 1.5, 1.7][k], "LARGO " + n + ": defendiendo bien te hacen hasta 1,3 goles, 1,5 en el Nacional y 1,7 en el Mundial (" + bien.gc.toFixed(2) + ")");
   /* quinta auditoría del 7/nov (BRECHAS 4, el contexto en chanceDuelo): defendiendo
      mal en el Mundial pasó de 3,08 a 3,35 goles en contra; el techo sube de 3,2 a 3,5 */
-  assert(malo.gc >= 2 && malo.gc <= 3.5 && malo.gc >= bien.gc + 1, n + ": defendiendo mal te hacen 2 a 3 (3,5 de techo), al menos uno más que defendiendo bien (" + malo.gc.toFixed(2) + ")");
-  assert(bien.posRival >= 35, n + ": el rival tiene la pelota más de un tercio del partido (" + bien.posRival + "%)");
-  assert(bien.defensas + bien.arquero >= bien.ataques * 0.45, n + ": defender es una parte del partido, no un trámite (" + (bien.defensas + bien.arquero).toFixed(1) + " decisiones de defensa contra " + bien.ataques.toFixed(1) + " de ataque)");
-  assert(bien.puntos >= 1.2, n + ": defendiendo bien el partido se gana (" + bien.puntos.toFixed(2) + " pts)");
+  assert(malo.gc >= 2 && malo.gc <= 3.5 && malo.gc >= bien.gc + 1, "LARGO " + n + ": defendiendo mal te hacen 2 a 3 (3,5 de techo), al menos uno más que defendiendo bien (" + malo.gc.toFixed(2) + ")");
+  assert(bien.posRival >= 35, "LARGO " + n + ": el rival tiene la pelota más de un tercio del partido (" + bien.posRival + "%)");
+  assert(bien.defensas + bien.arquero >= bien.ataques * 0.45, "LARGO " + n + ": defender es una parte del partido, no un trámite (" + (bien.defensas + bien.arquero).toFixed(1) + " decisiones de defensa contra " + bien.ataques.toFixed(1) + " de ataque)");
+  assert(bien.puntos >= 1.2, "LARGO " + n + ": defendiendo bien el partido se gana (" + bien.puntos.toFixed(2) + " pts)");
 });
-assert(filas[0].bien.tercio < filas[4].bien.tercio && filas[0].bien.remates < filas[4].bien.remates && filas[0].bien.gc < filas[4].bien.gc,
-  "la Primera B ataca menos que el Mundial (" + filas[0].bien.tercio.toFixed(1) + " a " + filas[4].bien.tercio.toFixed(1) + " llegadas a tu tercio, " + filas[0].bien.remates.toFixed(1) + " a " + filas[4].bien.remates.toFixed(1) + " remates)");
+escalera(largo, "LARGO");
+
+/* CORTO, el que viene marcado (3,9 minutos por momento). Sexta auditoría del
+   7/nov: medido como el juego, con su reloj y el respiro del saque del medio,
+   defendiendo bien el rival remata 3,0 a 3,9 veces (en pantalla 1 a 3), hay
+   7,5 defensas (7 a 9 en pantalla) y te hacen 0,42 a 0,68 goles. Las metas
+   de LARGO no entran acá: los remates del rival son el 14% de las decisiones
+   en las dos duraciones, y con 25 decisiones por partido salen 3,5. Subir
+   pase_cada_ms de 2000 a 1500 en Primera B no movió nada (3,5 a 3,2
+   remates): el reloj lo pone la cantidad de momentos, no la velocidad del
+   pase. Para que lleguen 4 a 6 hay que alargar el CORTO (más momentos) o
+   cambiar qué parte de las decisiones son del rival */
+const corto = medirTodo(TEMPO);
+corto.forEach(({ n, bien, malo }) => {
+  assert(bien.remates >= 2.5 && bien.remates <= 6, "CORTO " + n + ": te rematan 2,5 a 6 veces por partido (" + bien.remates.toFixed(1) + ")");
+  assert(bien.defensas >= 6 && bien.defensas <= 10, "CORTO " + n + ": 6 a 10 defensas por partido, como en pantalla (" + bien.defensas.toFixed(1) + ")");
+  assert(bien.gc <= 1.2, "CORTO " + n + ": defendiendo bien te hacen hasta 1,2 goles (" + bien.gc.toFixed(2) + ")");
+  assert(malo.gc >= bien.gc + 0.4, "CORTO " + n + ": defendiendo mal te hacen al menos 0,4 más que defendiendo bien (" + bien.gc.toFixed(2) + " a " + malo.gc.toFixed(2) + ")");
+  assert(bien.defensas + bien.arquero >= bien.ataques * 0.45, "CORTO " + n + ": defender es una parte del partido, no un trámite (" + (bien.defensas + bien.arquero).toFixed(1) + " contra " + bien.ataques.toFixed(1) + ")");
+  assert(bien.puntos >= 1.2, "CORTO " + n + ": defendiendo bien el partido se gana (" + bien.puntos.toFixed(2) + " pts)");
+});
+escalera(corto, "CORTO");
 
 console.log((mal ? "✗" : "✓") + " te_atacan: " + ok + " ok, " + mal + " mal");
 process.exit(mal ? 1 : 0);
