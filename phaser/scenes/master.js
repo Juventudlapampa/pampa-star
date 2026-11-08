@@ -2628,8 +2628,13 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
        En el teléfono la letra crece: la pose se deja y la frase va a lo ancho */
     const dxT = telefono ? 0 : 36;
     const yE = Math.ceil(Math.max(...tarjetas.map(T => T.r.getBounds().bottom))) + 4;
+    /* 8/nov, auditoría jugando: en el Mundial la semana seguía con el caldén,
+       la radio de la localidad y la chata por la ruta. Desde el fichaje jugás
+       para otro equipo y vivís en la pensión, con la misma regla que LA VUELTA
+       (logic/capitulos.js, lineaDeVuelta) */
+    const lejos = !!(this.save.fichaje && this.save.fichaje.grande) && (this.save.division === "nacional" || this.save.division === "mundial");
     const escenas = D.cuatro.map((c, i) => ({ c: c, cx: tarjetas[i].r.x, elegida: !!el && el.id === c.id,
-      t: this.add.text(tarjetas[i].r.x + dxT, yE + 5, c.color, { fontFamily: window.PF.texto, fontSize: "13px", color: "#f6efdc", align: "left", lineSpacing: -2, wordWrap: { width: telefono ? anchoC - 14 : anchoC - 84 } }).setOrigin(0.5, 0) }));
+      t: this.add.text(tarjetas[i].r.x + dxT, yE + 5, lejos ? c.color_lejos : c.color, { fontFamily: window.PF.texto, fontSize: "13px", color: "#f6efdc", align: "left", lineSpacing: -2, wordWrap: { width: telefono ? anchoC - 14 : anchoC - 84 } }).setOrigin(0.5, 0) }));
     const altoE = Math.ceil(Math.max(...escenas.map(e => e.t.height))) + 10;
     escenas.forEach(e => {
       const x0 = e.cx - anchoC / 2 + 2, aE = anchoC - 4;
