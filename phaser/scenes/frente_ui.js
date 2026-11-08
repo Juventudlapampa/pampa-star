@@ -588,7 +588,8 @@
       var nombre = function (d) { return String(d.numero != null ? d.numero : "") + " " + String(d.nombre || "").toUpperCase(); };
       var A = fr.foto.arquero, defs = fr.foto.defensores.slice().sort(function (a, b) { return a.d - b.d; });
       var cerca = defs.filter(function (d) { return Math.abs(d.u) < d.d * 0.6 + 40; }).slice(0, 5).map(nombre);
-      if (fr.penal) return fr.esRival ? "Patea " + quien + " · tu arquero: " + nombre(A) : "Patea " + quien + ", mano a mano con el arquero " + nombre(A);
+      /* sexta auditoría del 7/nov: el penal de un compañero lo apuntás vos */
+      if (fr.penal) return fr.esRival ? "Patea " + quien + " · tu arquero: " + nombre(A) : (quien === "VOS" ? "Pateás VOS" : "Apuntás por " + quien) + ", mano a mano con el arquero " + nombre(A);
       if (fr.esRival) return "Patea " + quien + " · tu barrera: " + (cerca.join(", ") || "nadie") + " · tu arquero: " + nombre(A);
       return (fr.libre ? "Barrera: " : "Adelante: ") + (cerca.join(", ") || "nadie") + " · arquero: " + nombre(A);
     },
@@ -879,7 +880,7 @@
       if (penal) {
         this.relatar(o.aFavor ? "penal_a_favor" : "penal_en_contra", {});
         this.quitarDuelo(); this.limpiarMenu();
-        var avisoP = "¡PENAL! FALTA " + del(o.infractor) + " SOBRE " + aQuien(sobre) + (o.aFavor ? "\nPatea " + (sobre.esVos ? "VOS" : nom(sobre)) : "\nAtajalo con tu arquero");
+        var avisoP = "¡PENAL! FALTA " + del(o.infractor) + " SOBRE " + aQuien(sobre) + (o.aFavor ? (sobre.esVos ? "\nPateás VOS" : "\nApuntás por " + nom(sobre)) : "\nAtajalo con tu arquero");
         if (o.aFavor) this.penalMio(avisoP); else this.penalRival(st.portadorRival, avisoP);
         return true;
       }
