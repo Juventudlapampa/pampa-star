@@ -7634,6 +7634,11 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       else if (ev.tipo === "entretiempo") {
         P.entretiempo(st); this.transicionEntretiempo(); this.frenarJuego(this.msV(this.BAL.pausa_juego.entretiempo_ms)); this.relatar("entretiempo");
         aviso = "ENTRETIEMPO. Saca " + this.nombreRival;
+        /* auditoría jugando del 8/nov: la figura agarró la pelota en el descuento
+           del 1T, salió "¡JUAN CRUZ VIENE!" y el pitazo cortó la jugada; el aviso
+           seguía a la vista con el ENTRETIEMPO, anunciando un ataque que ya no existía */
+        if (this._avisosCola) this._avisosCola = this._avisosCola.filter(a => a.clave !== "figura");
+        if (this._avisos) this._avisos.filter(a => a.clave === "figura").forEach(a => this.quitarAviso(a));
         this.callarTribunaPorAviso();
         /* V9 §8+§10: el 2T ARRANCA de verdad — se anuncia el cambio de lado */
         this.time.delayedCall(this.msV(2400), () => this.relatar("arranca_2t"));
