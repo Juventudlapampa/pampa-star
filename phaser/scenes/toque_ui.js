@@ -66,7 +66,7 @@
       var arqT = this.toqueFondo();
       /* teñir las poses ahora y no en el golpe (cada una cuesta su tirón) */
       [self.corridaDe ? self.corridaDe(j, false) : "corriendo", "recibiendo", "remate", "volea", "cabezazo", "chilena"].forEach(function (p) { self.poseDePlano(p, j, false); });
-      var alta = e.T.h > C.tecnicas.volea.h[1], baja = e.T.h <= C.tecnicas.remate.h[1];
+      var alta = e.anillo.tecnica === "cabezazo", baja = e.T.h <= C.tecnicas.remate.h[1];
       var tq = this._tq = { e: e, j: j, alFinal: alFinal, pre: guia ? guia.pre_s : 0.8, obj: null, teclado: false, ev: [], teclas: [], alta: alta, arq: arqT };
       tq.sombra = this.add.ellipse(0, 0, 32, 12, 0x000000, 0.4);
       tq.anillo = this.add.graphics();
@@ -270,7 +270,7 @@
       tq.prota.setFlipX(espT);
 
       /* el punto dulce: ahí tiene que caer la sombra de la pelota */
-      var pd = T.puntoDulce(e, tq.alta ? "cabezazo" : "remate", tq.alta ? 0 : j.lado), ps = this.toqueAPantalla(pd.x, pd.z, 0);
+      var pd = T.puntoDulce(e, e.anillo.tecnica, e.anillo.lado), ps = this.toqueAPantalla(pd.x, pd.z, 0);
       tq.anillo.clear();
       tq.anillo.fillStyle(0xffffff, e.golpe ? 0 : 0.14);
       var ancho = e.amable ? e.amable.tol : 1;
@@ -316,7 +316,9 @@
         this.tweens.add({ targets: tq.bola, x: meta.x, y: meta.y, scale: tq.bolaEsc * 0.7, duration: this.msV(300), ease: "Quad.easeOut" });
       }
       tq.lectura.setText(zona.dice);
-      var t2 = this.add.text(W / 2, 100, texto + " · " + zona.n, { fontFamily: window.PF.texto, fontSize: "20px", color: "#f6efdc", stroke: "#0a1f13", strokeThickness: 5 }).setOrigin(0.5);
+      /* BRECHA 7, 7/nov: abajo, en palabras cortas, qué falló o qué salió bien */
+      var pq = T.porQue(res, C, !tq.j.esVos);
+      var t2 = this.add.text(W / 2, 88, texto + " · " + zona.n + (pq ? "\n" + pq : ""), { fontFamily: window.PF.texto, fontSize: "20px", color: "#f6efdc", stroke: "#0a1f13", strokeThickness: 5, align: "center", lineSpacing: 4 }).setOrigin(0.5, 0);
       this.cineContent.add(t2);
       this.tweens.add({ targets: tq.lectura, scale: 1.25, duration: 160, yoyo: true });
       this.time.delayedCall(this.msV(1200), function () { self.toqueCerrar({ zona: zona, texto: texto, res: res }); });

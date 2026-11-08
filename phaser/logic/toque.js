@@ -104,6 +104,9 @@
         vmax: vmax, salto: c.salto_base + ((s.aereo || 50) - 50) * c.salto_stat,
         pie: pie, lado: pie === "izq" ? -1 : 1, stats: s
       },
+      /* el anillo que se dibuja y el que se mide son el mismo: si viene
+         alta, la cabeza; si no, el pie hábil */
+      anillo: T.h > c.tecnicas.volea.h[1] ? { tecnica: "cabezazo", lado: 0 } : { tecnica: "remate", lado: pie === "izq" ? -1 : 1 },
       golpe: null, fin: null, tFin: tT + c.tope_pasada_s
     };
   }
@@ -133,9 +136,9 @@
   function pegar(e) {
     if (e.fin || e.golpe) return null;
     var T = e.cfg.tecnicas, id;
-    var hp = bolaEn(e, e.t + T.remate.swing).h;
-    if (hp <= T.remate.h[1]) id = "remate";
-    else if (hp <= T.volea.h[1]) id = "volea";
+    /* el gesto es el del anillo que se ve (BRECHA 7, 7/nov): con CABEZA,
+       cabezazo o chilena; con el del pie, remate o volea */
+    if (e.anillo.tecnica !== "cabezazo") id = bolaEn(e, e.t + T.remate.swing).h <= T.remate.h[1] ? "remate" : "volea";
     else {
       var b = bolaEn(e, e.t + T.cabezazo.swing);
       id = (b.x - e.jug.x) < e.cfg.chilena_detras ? "chilena" : "cabezazo";
@@ -155,31 +158,58 @@
     return [cab + tec.h_cabeza[0], cab + tec.h_cabeza[1]];
   }
 
+  /* qué tan lejos del gesto está la pelota en el instante t. dh con signo:
+     arriba de la banda es positivo */
+  function medir(e, tecnica, lado, t) {
+    var c = e.cfg, tec = c.tecnicas[tecnica], j = e.jug;
+    var b = bolaEn(e, t), banda = bandaDeAltura(e, tec), p = puntoDulce(e, tecnica, lado);
+    var dh = b.h < banda[0] ? b.h - banda[0] : (b.h > banda[1] ? b.h - banda[1] : 0);
+    var err = Math.sqrt(Math.pow(b.x - p.x, 2) + Math.pow(b.z - p.z, 2) + Math.pow(c.peso_altura * dh, 2));
+    var tol = tec.tol * (c.tol_stat[0] + (j.stats[tec.stat] || 50) * c.tol_stat[1]) * (e.amable ? e.amable.tol : 1);
+    if (lado === -j.lado && lado !== 0) tol *= c.pie_otro.tol;
+    return { tecnica: tecnica, lado: lado, t: t, b: b, p: p, dh: dh, err: err, ratio: err / tol };
+  }
+
+  /* quinta auditoría del 7/nov, BRECHA 7: con la sombra en el anillo y la
+     pegada a tiempo salía "de chilena · pifiada". Se medía solo al final del
+     gesto (clic + swing: 0,3 s en el aire), cuando el centro ya había pasado
+     un metro y bajado de la cabeza. Ahora vale el mejor de los dos momentos,
+     el del clic (lo que se ve) y el del contacto (el que se anticipa), y los
+     dos gestos de la misma altura (pie: remate y volea; aire: cabezazo y
+     chilena), como ya valían los dos pies */
+  var FAMILIA = { remate: ["remate", "volea"], volea: ["remate", "volea"], cabezazo: ["cabezazo", "chilena"], chilena: ["cabezazo", "chilena"] };
+
   function evaluar(e) {
-    var c = e.cfg, g = e.golpe, tec = c.tecnicas[g.tecnica], j = e.jug;
-    var b = bolaEn(e, g.tc), banda = bandaDeAltura(e, tec);
-    var dh = b.h < banda[0] ? banda[0] - b.h : (b.h > banda[1] ? b.h - banda[1] : 0);
-    var stat = j.stats[tec.stat] || 50;
-    var tol = tec.tol * (c.tol_stat[0] + stat * c.tol_stat[1]) * (e.amable ? e.amable.tol : 1);
-    var lados = tec.dz ? [j.lado, -j.lado] : [0];
-    var mejor = null;
-    lados.forEach(function (lado) {
-      var p = puntoDulce(e, g.tecnica, lado);
-      var err = Math.sqrt(Math.pow(b.x - p.x, 2) + Math.pow(b.z - p.z, 2) + Math.pow(c.peso_altura * dh, 2));
-      var tolL = lado === -j.lado && lado !== 0 ? tol * c.pie_otro.tol : tol;
-      var ratio = err / tolL;
-      if (!mejor || ratio < mejor.ratio) mejor = { lado: lado, err: err, ratio: ratio };
+    var c = e.cfg, g = e.golpe, j = e.jug, mejor = null;
+    FAMILIA[g.tecnica].forEach(function (id) {
+      var lados = c.tecnicas[id].dz ? [j.lado, -j.lado] : [0];
+      [g.ts, g.tc].forEach(function (t) {
+        lados.forEach(function (lado) { var m = medir(e, id, lado, t); if (!mejor || m.ratio < mejor.ratio) mejor = m; });
+      });
     });
+    g.tecnica = mejor.tecnica;
+    /* lo que más pesó en el error, para el cartel: el momento (si otro
+       instante, con el jugador ahí, la tocaba), la altura, el pie o el lugar */
+    var mt = mejor, falla;
+    for (var t = 0; t <= e.tFin; t += 1 / 60) {
+      var x = medir(e, mejor.tecnica, mejor.lado, t);
+      if (x.ratio < mt.ratio) mt = x;
+    }
+    var dx = mejor.b.x - mejor.p.x, dz = mejor.b.z - mejor.p.z;
+    if (mt.ratio < Math.min(c.contacto_max, mejor.ratio - 0.15) && (mt.t < g.ts || mt.t > g.tc)) falla = mt.t < g.ts ? "tarde" : "temprano";
+    else if (c.peso_altura * Math.abs(mejor.dh) > Math.hypot(dx, dz)) falla = mejor.dh > 0 ? "alta" : "baja";
+    else if (mejor.lado !== 0 && mejor.lado === -j.lado) falla = "pie";
+    else falla = Math.abs(dz) > Math.abs(dx) ? "costado" : (dx > 0 ? "corto" : "largo");
     var contacto = mejor.ratio < c.contacto_max;
     /* 25/oct, Rodri: "tiré el centro, medio que le erré y igual cabeceó".
        Pasado el tope de contacto no la tocó; si quedó cerca, no la alcanzó */
     var noLlego = !contacto && c.no_llego_max != null && mejor.ratio < c.no_llego_max;
     var q = contacto ? clamp(1 - mejor.ratio + (e.r() - 0.5) * c.azar, 0, 1) : 0;
     return {
-      contacto: contacto, calidad: q, tecnica: g.tecnica,
+      contacto: contacto, calidad: q, tecnica: mejor.tecnica,
       pie: mejor.lado === 0 ? null : (mejor.lado === j.lado ? "habil" : "otro"),
       pieUsado: mejor.lado === 0 ? null : (mejor.lado > 0 ? "der" : "izq"),
-      error: mejor.err, bola: b, motivo: contacto ? "golpe" : (noLlego ? "no_llego" : "pifia")
+      error: mejor.err, bola: mejor.b, motivo: contacto ? "golpe" : (noLlego ? "no_llego" : "pifia"), falla: falla
     };
   }
 
@@ -212,10 +242,27 @@
     var pie = res.pieUsado ? (res.pieUsado === "der" ? " con la derecha" : " con la izquierda") : "";
     return tec.de + pie + (res.pie === "otro" ? ", la menos hábil" : "");
   }
+  /* el porqué, en el renglón de abajo del cartel (BRECHA 7, 7/nov): qué
+     falló, o qué salió bien si quedó al palo o al ángulo */
+  function porQue(res, cfg, deOtro) {
+    if (res.motivo === "se_paso") return null;
+    var zurda = res.pieUsado === "izq" ? "zurda" : "derecha";
+    if (res.contacto && res.calidad >= cfg.zonas[1].q) return res.pie === "otro" ? "a tiempo, con la " + zurda : "a tiempo y en el anillo";
+    switch (res.falla) {
+      case "tarde": return deOtro ? "llegó tarde" : "llegaste tarde";
+      case "temprano": return deOtro ? "se apuró" : "te apuraste";
+      case "alta": return "venía muy alta";
+      case "baja": return "venía muy baja";
+      case "pie": return (deOtro ? "le pegó con la " : "le pegaste con la ") + zurda;
+      case "corto": return "el anillo quedó corto";
+      case "largo": return "el anillo quedó pasado";
+      default: return "el anillo quedó al costado";
+    }
+  }
 
   return {
     rng: rng, pieDe: pieDe, crearJugada: crearJugada, bolaEn: bolaEn,
     paso: paso, pegar: pegar, puntoDulce: puntoDulce, bandaDeAltura: bandaDeAltura,
-    zonaDeContacto: zonaDeContacto, textoDeContacto: textoDeContacto
+    zonaDeContacto: zonaDeContacto, textoDeContacto: textoDeContacto, porQue: porQue
   };
 });

@@ -329,5 +329,123 @@ assert(T.pieDe({ nombre: "Ramiro", numero: 9 }) === T.pieDe({ nombre: "Ramiro", 
   assert(pedidos.join() === "partido_final", "si ya había entrado el tramo final, vuelve el tramo final (" + pedidos.join() + ")");
 })();
 
+/* --- quinta auditoría del 7/nov, BRECHA 7: con el anillo sobre la sombra y
+   la pegada a tiempo salían "de chilena · pifiada" y "de volea con la
+   derecha · pifiada". Se medía solo al final del gesto (0,3 s después del
+   clic en el aire) y el anillo dibujado salía de otra cuenta que el medido.
+   Ahora el anillo es uno (e.anillo), cuenta el momento del clic y el cartel
+   dice qué falló --- */
+(function () {
+  const E = require("./_partido_de_mentira.js").escena({ logica: ["phaser/logic/toque.js"], mixins: ["phaser/scenes/toque_ui.js"] });
+  const s = E.s;
+  const cosa = function () {
+    const o = { elipses: [] };
+    ["setTexture", "setScale", "setPosition", "setFlipX", "setOrigin", "setAlpha", "setAngle", "setText", "clear", "fillStyle", "fillEllipse", "lineStyle", "lineBetween"].forEach(function (k) { o[k] = function () { return o; }; });
+    o.strokeEllipse = function (x, y) { o.elipses.push({ x: x, y: y }); return o; };
+    return o;
+  };
+  s.poseDePlano = function () { return "pose"; };
+  s.escalaDePose = function () { return 1; };
+  s.cineContent = { bringToTop: function () { }, getIndex: function () { return 0; }, moveTo: function () { } };
+
+  /* el mouse: el puntero se lee con toqueAMundo, que deshace toqueAPantalla */
+  let ida = true;
+  for (let x = 0; x <= C.cancha.L; x += 1.5) for (let z = 0; z <= C.cancha.D; z += 1) {
+    const p = s.toqueAPantalla(x, z, 0), w = s.toqueAMundo(p.x, p.y);
+    if (Math.abs(w.x - x) > 1e-9 || Math.abs(w.z - z) > 1e-9) ida = false;
+  }
+  assert(ida, "el puntero y el anillo están en las mismas coordenadas (toqueAMundo deshace toqueAPantalla)");
+
+  /* el caso del auditor, jugado como con el mouse: el puntero lleva los pies
+     hasta que el anillo DIBUJADO queda sobre donde cae la pelota, y el clic
+     va cuando la sombra está más cerca del centro del anillo */
+  let dibujado = true, contactos = 0, buenas = 0, n = 0, mal7 = [];
+  for (let sm = 1; sm <= 300; sm++) {
+    const e = jugada(sm), t = C.tecnicas[e.anillo.tecnica];
+    const pies = { x: e.T.x - t.dx, z: e.T.z - e.anillo.lado * t.dz };
+    const tq = s._tq = { e: e, j: { esVos: true }, pre: 0, obj: null, teclado: false, alta: e.anillo.tecnica === "cabezazo", bolaEsc: 1,
+      lectura: cosa(), prota: cosa(), anillo: cosa(), marca: cosa(), mira: cosa(), sombra: cosa(), bola: cosa() };
+    let anilloMundo = null;
+    while (!e.fin) {
+      if (e.t >= C.reaccion_s) tq.obj = pies;
+      tq.anillo.elipses.length = 0;
+      s.toqueDibujar(DT);
+      const el = tq.anillo.elipses[0], pd = T.puntoDulce(e, e.anillo.tecnica, e.anillo.lado), ps = s.toqueAPantalla(pd.x, pd.z, 0);
+      if (Math.abs(el.x - ps.x) > 1e-6 || Math.abs(el.y - ps.y) > 1e-6) dibujado = false;
+      anilloMundo = s.toqueAMundo(el.x, el.y);
+      if (!e.golpe && Math.hypot(e.jug.x - pies.x, e.jug.z - pies.z) < 1e-3) {
+        const b0 = T.bolaEn(e, e.t), b1 = T.bolaEn(e, e.t + DT);
+        if (Math.hypot(b1.x - anilloMundo.x, b1.z - anilloMundo.z) > Math.hypot(b0.x - anilloMundo.x, b0.z - anilloMundo.z) && e.t > e.tT - 0.5) T.pegar(e);
+      }
+      T.paso(e, DT, tq.obj);
+    }
+    n++;
+    if (e.fin.contacto) contactos++; else mal7.push(sm + ":" + T.textoDeContacto(e.fin, C) + " · " + T.zonaDeContacto(e.fin, C).n);
+    if (e.fin.contacto && e.fin.calidad >= C.zonas[1].q) buenas++;
+  }
+  s._tq = null;
+  assert(dibujado, "el anillo que se dibuja es el mismo punto que se mide (e.anillo)");
+  assert(contactos === n, "SÍNTOMA BRECHA 7: con el anillo sobre la sombra y el clic a tiempo, igual sale pifiada (" + mal7.slice(0, 4).join(" | ") + ", " + (n - contactos) + " de " + n + ")");
+  assert(buenas / n >= 0.9, "y sale bien pegada 9 de cada 10 o más (" + (buenas / n).toFixed(2) + ")");
+
+  /* cada motivo, su texto (la cabeza que pasa por arriba casi siempre es
+     llegar tarde: antes la pelota estaba a su altura; por eso no lleva mayoría): el anillo en su lugar y el clic corrido, el pie
+     cambiado, el anillo corrido; con vos y con un compañero */
+  const probar = function (sm, op) {
+    const cfg = op.cfg || C;
+    const e = T.crearJugada({ semilla: sm, cfg: cfg, jugador: { stats: medio, aguanteFrac: 1, pie: "der" } });
+    if (op.alta != null && (e.anillo.tecnica === "cabezazo") !== op.alta) return null;
+    const t = cfg.tecnicas[e.anillo.tecnica], lado = op.lado != null ? op.lado : e.anillo.lado;
+    const obj = { x: e.T.x - t.dx + (op.dx || 0), z: e.T.z - lado * t.dz + (op.dz || 0) };
+    while (!e.fin) { if (!e.golpe && e.t >= e.tT + (op.dt || 0)) T.pegar(e); T.paso(e, DT, e.t >= C.reaccion_s ? obj : null); }
+    return e.fin;
+  };
+  const motivo = function (op) {
+    const cuenta = {};
+    let ejemplo = null, total = 0;
+    for (let sm = 1; sm <= 300; sm++) {
+      const f = probar(sm, op);
+      if (!f) continue;
+      total++;
+      const k = T.porQue(f, op.cfg || C);
+      cuenta[k] = (cuenta[k] || 0) + 1;
+      if (k === op.dice && !ejemplo) ejemplo = f;
+    }
+    return { cuenta: cuenta, ejemplo: ejemplo, total: total };
+  };
+  const casos = [
+    { que: "a tiempo, en el anillo", dice: "a tiempo y en el anillo", otro: "a tiempo y en el anillo", mayoria: 0.95 },
+    { que: "el clic tarde", dt: 0.35, dice: "llegaste tarde", otro: "llegó tarde", mayoria: 0.9 },
+    { que: "el clic antes", dt: -0.4, dice: "te apuraste", otro: "se apuró", mayoria: 0.75 },
+    { que: "con el pie cambiado", lado: -1, dz: 0.5, alta: false, dice: "le pegaste con la zurda", otro: "le pegó con la zurda", mayoria: 0.6 },
+    { que: "bien pegada con el pie cambiado", lado: -1, alta: false, dice: "a tiempo, con la zurda", otro: "a tiempo, con la zurda", mayoria: 0.4 },
+    { que: "el anillo corrido al costado", dz: 0.65, dice: "el anillo quedó al costado", otro: "el anillo quedó al costado", mayoria: 0.25 },
+    { que: "el anillo atrás de donde cae", dx: -0.6, dice: "el anillo quedó corto", otro: "el anillo quedó corto", nunca: "el anillo quedó pasado" },
+    { que: "el anillo adelante de donde cae", dx: 0.6, dice: "el anillo quedó pasado", otro: "el anillo quedó pasado", nunca: "el anillo quedó corto" },
+    { que: "la cabeza no llega", cfg: Object.assign({}, C, { cabeza_m: 0.9 }), alta: true, dice: "venía muy alta", otro: "venía muy alta", mayoria: 0.6 },
+    { que: "la cabeza pasa por arriba", cfg: Object.assign({}, C, { cabeza_m: 2.4 }), alta: true, dice: "venía muy baja", otro: "venía muy baja" }
+  ];
+  casos.forEach(function (c) {
+    const m = motivo(c), k = m.cuenta[c.dice] || 0;
+    assert(m.ejemplo && T.porQue(m.ejemplo, c.cfg || C, true) === c.otro,
+      c.que + ": el cartel dice '" + c.dice + "' (y con un compañero '" + c.otro + "') · " + JSON.stringify(m.cuenta));
+    if (c.mayoria) assert(k / m.total >= c.mayoria, c.que + ": '" + c.dice + "' " + k + " de " + m.total + " · " + JSON.stringify(m.cuenta));
+    if (c.nunca) assert(!m.cuenta[c.nunca], c.que + ": nunca dice '" + c.nunca + "' · " + JSON.stringify(m.cuenta));
+  });
+  assert(T.porQue({ contacto: false, calidad: 0, motivo: "pifia", falla: "pie", pieUsado: "der" }, C) === "le pegaste con la derecha", "con un zurdo, el pie cambiado es la derecha");
+  assert(T.porQue(quieto.fin, C) === null, "si la dejó pasar no hay porqué: ya lo dice el renglón");
+
+  /* en la pantalla: el porqué va en un renglón propio, abajo del gesto */
+  const textos = [];
+  s.add.text = function (x, y, t, st) { textos.push({ t: t, st: st }); return Object.assign(cosa(), { setVisible: function () { return this; } }); };
+  s.toqueCerrar = function () { };
+  s.cineContent.add = function () { };
+  const f = probar(3, { dt: 0.35 });
+  s._tq = { e: { fin: f }, j: { esVos: true }, anillo: cosa(), marca: { setVisible: function () { } }, mira: cosa(), consigna: { setVisible: function () { } }, lectura: cosa(), bola: cosa(), bolaEsc: 1 };
+  s.toqueResolver();
+  const cartel = textos.map(function (o) { return o.t; }).filter(function (t) { return / · /.test(t); })[0] || "";
+  assert(/\nllegaste tarde$/.test(cartel) && parseInt(textos[textos.length - 1].st.fontSize, 10) >= 13, "el cartel lleva el porqué en su renglón (" + JSON.stringify(cartel) + ")");
+})();
+
 console.log((mal ? "✗" : "✓") + " toque: " + ok + " ok, " + mal + " mal · lector " + L.buenas.toFixed(2) + "/" + L.justas.toFixed(2) + " · azar " + Z.buenas.toFixed(3) + " · crack " + crack.media.toFixed(2) + " vs tronco " + tronco.media.toFixed(2));
 process.exit(mal ? 1 : 0);
