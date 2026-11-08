@@ -60,6 +60,10 @@
       return out;
     }
 
+    /* 7/nov: el descuento del segundo tiempo tiene su propio largo
+       (descuento.minutos_min y minutos_max); con el bloque apagado, el de ritmo */
+    var D2 = bal.descuento && bal.descuento.activo ? bal.descuento : null;
+    var dosMin = D2 ? D2.minutos_min : bal.ritmo.descuento_min, dosMax = D2 ? D2.minutos_max : bal.ritmo.descuento_max;
     var st = {
       bal: bal, W: W, H: H,
       mios: armarLado(opts.mios || [], true),
@@ -69,7 +73,7 @@
       minuto: 0, tiempo: 1, ladoVisual: 1,   // V9 §10: 2 en el segundo tiempo (solo render)
       /* descuento OCULTO e impredecible por tiempo (doc §6: nadie sabe cuándo pita) */
       desc1: bal.ritmo.descuento_min + Math.floor(rng() * (bal.ritmo.descuento_max - bal.ritmo.descuento_min + 1)),
-      desc2: bal.ritmo.descuento_min + Math.floor(rng() * (bal.ritmo.descuento_max - bal.ritmo.descuento_min + 1)),
+      desc2: dosMin + Math.floor(rng() * (dosMax - dosMin + 1)),
       golesMio: 0, golesRival: 0,
       envion: 0, _envionHasta: 0,               // V6 §2 R3: mérito acumulado (0..envion.max)
       posesion: "mia", modo: "juego",
@@ -190,7 +194,26 @@
   function ataqueRival(st) {
     var AT = st.bal.partido.ataque_rival;
     if (!AT || !AT.activo) return null;
-    return Object.assign({}, AT, (AT.division || {})[st._master && st._master.division] || {});
+    var out = Object.assign({}, AT, (AT.division || {})[st._master && st._master.division] || {});
+    var E = empujeDescuento(st);
+    if (E) {
+      out.vel_mult *= E.vel_mult;
+      out.pase_cada_ms *= E.pase_mult;
+      out.zona_cruce *= E.zona_cruce_mult;
+      out.defensa_bonus += E.defensa_bonus;
+    }
+    return out;
+  }
+  /* 7/nov, el descuento como en el NES: en el descuento del segundo tiempo el rival que
+     no gana se va al ataque (balance.descuento.empuje), o null */
+  function empujeDescuento(st) {
+    var D = st.bal.descuento;
+    return D && D.activo && st.tiempo === 2 && enDescuento(st) && st.golesRival <= st.golesMio ? D.empuje : null;
+  }
+  /* 7/nov, el descuento como en el NES: pasado el 45 o el 90 se juega el descuento, que
+     dura desc1 o desc2 minutos y no se muestra */
+  function enDescuento(st) {
+    return st.minuto >= (st.tiempo === 1 ? 45 : 90);
   }
   /* el rival combina: el portador se la da al compañero más adelantado y libre */
   function paseRival(st, AT) {
@@ -218,8 +241,8 @@
 
     /* reloj: corre en tiempo real solo acá (menús y cine lo congelan) */
     st.minuto += dt / segPorMinuto(bal);
-    var limite = (st.tiempo === 1 ? 45 + st.desc1 : 90 + st.desc2);
-    if (st.minuto >= limite) { ev.push({ tipo: st.tiempo === 1 ? "entretiempo" : "final" }); st.modo = "congelado"; return ev; }
+    var pito = chequearTiempo(st);
+    if (pito) { ev.push({ tipo: pito }); st.modo = "congelado"; return ev; }
 
     var ctrl = st.mios[st.ctrl];
 
@@ -548,6 +571,16 @@
     var salto = (T.minutos_por_momento > 0
       ? T.minutos_por_momento * (T.variacion ? 1 + ((st._azar || rng)() * 2 - 1) * T.variacion : 1)
       : R.salto_accion_min + rng() * (R.salto_accion_max - R.salto_accion_min)) * (frac != null ? frac : 1);
+    /* 7/nov, el descuento como en el NES (solo el segundo tiempo; el primero sigue como
+       antes): el momento que cruza el 90 se queda ahí (el árbitro marca el
+       descuento) y en el descuento cada momento gasta
+       descuento.minutos_por_momento, igual en CORTO y en LARGO: desc2 dice
+       cuántas jugadas entran */
+    var D = st.bal.descuento;
+    if (D && D.activo && st.tiempo === 2) {
+      if (st.minuto >= 90) salto = D.minutos_por_momento * (frac != null ? frac : 1);
+      else if (st.minuto + salto > 90) salto = 90 - st.minuto;
+    }
     st.minuto += salto;
     /* el tiempo que SALTA también recupera (si no, la regen del §7 es simbólica:
        el partido tiene ~10 min reales de juego libre y ~60' de saltos) */
@@ -562,8 +595,18 @@
   /* tras un salto, ¿pitó? (para que el árbitro pueda cortar después de una acción) */
   function chequearTiempo(st) {
     var limite = (st.tiempo === 1 ? 45 + st.desc1 : 90 + st.desc2);
-    if (st.minuto >= limite) return st.tiempo === 1 ? "entretiempo" : "final";
-    return null;
+    if (st.minuto < limite) return null;
+    /* 7/nov, el descuento como en el NES: cumplido el descuento, el árbitro deja terminar
+       la jugada del que la tiene en el último tramo de la cancha
+       (descuento.espera_tramo, fracción del ancho), hasta espera_jugada_ms */
+    var D = st.bal.descuento;
+    if (D && D.activo && D.espera_jugada_ms && st.tiempo === 2) {
+      if (st._esperaPitoDesde == null) st._esperaPitoDesde = st._t;
+      var x = st.pelota.x, f = D.espera_tramo;
+      var enAtaque = st.posesion === "rival" ? x < st.W * f : x > st.W * (1 - f);
+      if (enAtaque && st._t - st._esperaPitoDesde < D.espera_jugada_ms) return null;
+    }
+    return st.tiempo === 1 ? "entretiempo" : "final";
   }
   function entretiempo(st) {
     st.tiempo = 2; st.minuto = 45;
@@ -950,7 +993,8 @@
       chance += p * c;
     };
     if (st.posesion === "mia") {
-      var def = poderRival(st) + (opts.bonusRival || 0), pesos = pesosCPU(st), claves = Object.keys(pesos), acum = 0;
+      var emp = empujeDescuento(st);
+      var def = poderRival(st) + (opts.bonusRival || 0) + (emp ? emp.marca_bonus : 0), pesos = pesosCPU(st), claves = Object.keys(pesos), acum = 0;
       claves.forEach(function (k, i) {
         var hasta = i === claves.length - 1 ? 1 : Math.min(1, acum + pesos[k]);
         var p = Math.max(0, hasta - acum);
@@ -1685,7 +1729,7 @@
 
   return {
     crearPartido: crearPartido, tick: tick, kickoff: kickoff,
-    ataqueRival: ataqueRival,
+    ataqueRival: ataqueRival, enDescuento: enDescuento,
     bonusVida: bonusVida, multVida: multVida, bonusAccion: bonusAccion,
     quiteDe: quiteDe, nivelArqueroDe: nivelArqueroDe, techoAguante: techoAguante,
     saltoReloj: saltoReloj, chequearTiempo: chequearTiempo, entretiempo: entretiempo,

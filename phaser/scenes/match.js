@@ -176,6 +176,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this._bakes = new Set();      // re-horneado fresco POR PARTIDO (la pinta pudo cambiar)
     this._persp = null;
     this._urgente = false;        // el anuncio de los últimos 5' vuelve a armarse cada partido
+    this._descuentoAnunciado = 0; // el tiempo (1 o 2) cuyo descuento ya se anunció
     this._ladoTema = null;        // el motivo musical suena al cambiar el LADO, no en cada pase
     this._zonaTema = null;        // el tema del avance (propio/rival) arranca de cero
     this._megaRival = null;
@@ -782,6 +783,8 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
         final: (this.st && this.st.golesMio > this.st.golesRival) ? "resultado_gana"
           : (this.st && this.st.golesMio < this.st.golesRival) ? "resultado_pierde" : "resultado_empate",
         urgente: (this.st && this.st.golesMio > this.st.golesRival) ? "ganando_final"
+          : (this.st && this.st.golesMio < this.st.golesRival) ? "perdiendo_final" : "empate",
+        descuento: (this.st && this.st.golesMio > this.st.golesRival) ? "ganando_final"
           : (this.st && this.st.golesMio < this.st.golesRival) ? "perdiendo_final" : "empate"
       };
       const ev = MAPA[situacion];
@@ -804,9 +807,10 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       const dif = this.st.golesMio - this.st.golesRival;
       clave = "final_" + (dif >= 3 ? "goleada" : dif > 0 ? "gana" : dif === 0 ? "empate" : dif > -3 ? "pierde" : "goleada_contra");
     }
-    if (this.st && (sit === "gol_rival" || sit === "urgente")) {
+    if (this.st && (sit === "gol_rival" || sit === "urgente" || sit === "descuento")) {
       const dif = this.st.golesMio - this.st.golesRival;
-      clave = sit === "urgente" ? "urgente_" + (dif > 0 ? "ganando" : dif < 0 ? "perdiendo" : "empatando")
+      const marcador = dif > 0 ? "ganando" : dif < 0 ? "perdiendo" : "empatando";
+      clave = sit === "urgente" ? "urgente_" + marcador : sit === "descuento" ? "descuento_" + marcador
         : "gol_rival_" + (dif > 0 ? "descuentan" : dif === 0 ? "empatan" : dif === -1 ? "adelantan" : "amplian");
     }
     const f = this.REL.frase(clave, c);
@@ -1062,7 +1066,8 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     const perdiendo = st.golesMio < st.golesRival;
     const umbral = perdiendo ? (M.final_perdiendo_min != null ? M.final_perdiendo_min : 62)
                              : (M.final_tramo_min != null ? M.final_tramo_min : 78);
-    if (st.minuto < umbral) return;
+    /* descuento del 7/nov: con el descuento del segundo tiempo entra sí o sí */
+    if (st.minuto < umbral && !(st.tiempo === 2 && window.PampaPartido.enDescuento(st))) return;
     this._temaFinalPuesto = true;
     this._temaFinalMin = +st.minuto.toFixed(1);
     this.pedirMusica("partido_final");
@@ -7160,9 +7165,11 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     const segs = Math.floor((st.minuto % 1) * 60 / tramo) * tramo;
     /* revisión final del 23/oct: en el descuento los minutos se quedaban en
        45 (o 90) y los segundos seguían: 45:45+ y otra vez 45:00+. Ahora el
-       reloj sigue de largo y el "+" marca el descuento desde el 45:00 */
+       reloj sigue de largo y el "+" marca el descuento desde el 45:00.
+       Descuento del 7/nov: en el descuento el reloj dice 45+ o 90+ y nada
+       más, para que no se sepa cuánto falta (balance.descuento) */
     const ss = ("0" + segs).slice(-2);
-    const reloj = m + ":" + ss + (m >= lim ? "+" : "") + " " + (st.tiempo === 1 ? "1T" : "2T");
+    const reloj = (m >= lim ? lim + "+" : m + ":" + ss) + " " + (st.tiempo === 1 ? "1T" : "2T");
     if (this._hudReloj !== reloj) { this._hudReloj = reloj; this.txtReloj.setText(reloj); }
     /* barra de aguante del PORTADOR (si la tiene el rival, su tanque compartido) */
     const p = this.portadorActual();
@@ -7332,15 +7339,30 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     }
     /* E6: los ÚLTIMOS 5 MINUTOS se anuncian (tictac + reloj marcado con ⏰, no solo color).
        TODO el bloque bajo el flag: apagado = reloj plano de la Etapa 5. */
+    /* Descuento del 7/nov: al entrar al descuento, pitazo, cartel sin decir
+       cuánto (balance.descuento.cartel) y el relato según el marcador. El
+       relato va antes de callar a la tribuna, así la tribuna también habla */
+    const enDesc = window.PampaPartido.enDescuento(st);
+    /* si un salto ya pasó el descuento entero, no se anuncia: pita el final */
+    if (enDesc && this._descuentoAnunciado !== st.tiempo && !window.PampaPartido.chequearTiempo(st)) {
+      this._descuentoAnunciado = st.tiempo;
+      this.SFX && this.SFX.whistle();
+      this.avisar((this.BAL.descuento || {}).cartel, { clave: "descuento" });
+      this.relatar("descuento");
+      this.callarTribunaPorAviso();
+    }
     if (this.FLAGS.e6_cine) {
       if (!this._urgente && st.tiempo === 2 && st.minuto >= 85) {
         this._urgente = true;
         this.txtReloj.setColor("#c62828");
         this.SFX && this.SFX.temaUrgente && this.SFX.temaUrgente();
         if (this.FLAGS.v4_musica && this.SFX && this.SFX.musicaUrgente) this.SFX.musicaUrgente(true);   // ANIME D: tictac EN el loop
-        this.avisar("¡ÚLTIMOS MINUTOS!");
-        this.callarTribunaPorAviso();
-        this.relatar("urgente");
+        /* si un momento saltó del 85 al descuento, habla el descuento solo */
+        if (!enDesc) {
+          this.avisar("¡ÚLTIMOS MINUTOS!");
+          this.callarTribunaPorAviso();
+          this.relatar("urgente");
+        }
       }
       if (this._urgente) this.txtReloj.setText("» " + this.txtReloj.text.replace("» ", ""));
     }

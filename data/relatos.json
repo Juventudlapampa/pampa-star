@@ -245,6 +245,26 @@
    "Minutos finales con el empate. Una pelota lo cambia todo.",
    "Se va el tiempo y está todo igual. Quien la meta, gana."
   ],
+  "_descuento": "Descuento del 7/nov: salen al entrar al descuento (scenes/match.js refrescarHUD, relatar('descuento')), elegidas por el marcador como las de urgente. Ninguna dice cuánto falta: el descuento no se sabe.",
+  "descuento": [
+   "¡Se juega el descuento! Nadie sabe cuánto, cada pelota vale oro.",
+   "El árbitro marca el descuento. Puede terminar en cualquier momento."
+  ],
+  "descuento_ganando": [
+   "¡Se juega el descuento! Nadie sabe cuánto, así que a cuidarla.",
+   "Descuento y vamos arriba. {rival} se viene con todo, a aguantar.",
+   "El árbitro marca el descuento. Ahora cada pelota vale oro."
+  ],
+  "descuento_perdiendo": [
+   "¡Se juega el descuento! Queda poco y estamos abajo: a buscarlo ya.",
+   "Descuento. No sabemos cuánto, pero hay que ir con el alma.",
+   "El árbitro marca el descuento. Es ahora o nunca contra {rival}."
+  ],
+  "descuento_empatando": [
+   "¡Se juega el descuento! Empate y nadie sabe cuándo termina.",
+   "Descuento con el empate. {rival} se tira encima, ojo atrás.",
+   "El árbitro marca el descuento. Una jugada lo define todo."
+  ],
   "quite_win": [
    "¡Se la sacó de raíz! Quite pampeano, sin vueltas.",
    "¡Uh, qué manera de meter la pierna! Pelota nuestra.",
