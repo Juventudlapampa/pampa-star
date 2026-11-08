@@ -134,6 +134,12 @@ const de = div => VIDA.eventos.filter(e => V.aplicaCondicion(e, { fecha: 3, divi
 assert(de("nacional").indexOf("encomienda") >= 0 && de("nacional").indexOf("pampero") < 0, "en el Nacional sale la pensión y no el pampero");
 assert(de("primera_a").indexOf("cosecha") >= 0 && de("primera_a").indexOf("encomienda") < 0, "en la Primera A sale la cosecha y no la pensión");
 assert(de("mundial").indexOf("himno") >= 0 && de("nacional").indexOf("himno") < 0, "el himno es del Mundial");
+/* 8/nov, auditoría jugando: en el Mundial salía "Hay asado en el club" */
+["asado", "nueve", "pelea", "arquero"].forEach(id => {
+  assert(de("mundial").indexOf(id) < 0, "el hecho de club '" + id + "' no sale en el Mundial");
+  assert(["primera_b", "primera_a", "regional", "nacional"].every(dv => de(dv).indexOf(id) >= 0), "el hecho de club '" + id + "' sale donde jugás para un club");
+});
+assert(VIDA.eventos.filter(e => de("mundial").indexOf(e.id) >= 0).every(e => !/\bclub\b/.test(e.texto) || /club de tu localidad/.test(e.texto)), "en el Mundial ningún hecho habla de tu club salvo el de tu localidad");
 
 console.log((mal ? "✗ " : "✓ ") + "capitulos: " + ok + " ok, " + mal + " mal");
 process.exit(mal ? 1 : 0);

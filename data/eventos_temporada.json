@@ -2,6 +2,7 @@
  "_schema": "pampa-star/vida@1",
  "_doc": "LA VIDA DE LA CARRERA (V8 A1). PARTE 1 'origen': tres pantallas al crear la carrera — elegís por identificación, no por optimizar (los números no se muestran). PARTE 2 'eventos': la SEMANA entre fechas, un evento corto en voz de cancha con dos respuestas y un modificador CHICO para ESA fecha. Dos toques y a la cancha. §11: cero gestión, cero plata, cero apuestas ni temáticas; pueblos reales (públicos), personas inventadas y sin nombre propio.",
  "_origen_stats": "Revisión final del 23/oct, pedido de Rodri (la épica del jugador de afuera, algo simple de 3 o 4 cosas, claras en qué influyen): las respuestas de la entrevista mueven solo TIRO, PASE, GAMBETA y AGUANTE (resistencia, que la pantalla nombra aguante), y la opción lo dice abajo con palabras. Antes movían también carácter, físico, velocidad y juego aéreo, que no aparecían en ningún lado.",
+ "_club": "8/nov, auditoría jugando: en el Mundial salía «Hay asado en el club». Los hechos de la semana de club (asado, nueve, pelea, arquero: el asado del club, el goleador del domingo pasado, el entrenamiento del jueves, el paredón del club) llevan divisiones hasta el Nacional, donde jugás para un club; en el Mundial jugás para la selección y no salen (logic/vida.js aplicaCondicion). El técnico y el capitán también los tiene la selección y quedan en todas.",
  "_efectos": "25/oct, pedido de Rodri: el efecto de cada opción se dice con las palabras de la semana y solo con ellas. tiro, pase, gambeta: bonus a esa cualidad tuya esa fecha (3 a 8). aguante: puntos del tanque con el que arrancás (40 a 90, sobre 1000). animo: puntos de ÁNIMO de esa fecha (10 a 25), que se juegan en tus jugadas grandes como el de la semana (balance.semana.cuatro.grande_por_punto). Nada de envión ni de lo apagado por la poda. Toda opción suma algo, aunque reste otra cosa (eventos_efecto.test.js lo vigila). duelo, keeper, arranque, final, recuperacion, fisico y caracter siguen en logic/vida.js TOPES y en la cancha, sin evento que los use.",
  "origen": [
   {
@@ -389,6 +390,12 @@
   {
    "id": "asado",
    "categoria": "pueblo",
+   "divisiones": [
+    "primera_b",
+    "primera_a",
+    "regional",
+    "nacional"
+   ],
    "texto": "Hay asado en el club después del partido, ganen o pierdan.",
    "opciones": [
     {
@@ -420,6 +427,12 @@
   {
    "id": "nueve",
    "categoria": "equipo",
+   "divisiones": [
+    "primera_b",
+    "primera_a",
+    "regional",
+    "nacional"
+   ],
    "texto": "El nueve anda dulce: metió tres el domingo pasado.",
    "opciones": [
     {
@@ -498,6 +511,12 @@
   {
    "id": "pelea",
    "categoria": "equipo",
+   "divisiones": [
+    "primera_b",
+    "primera_a",
+    "regional",
+    "nacional"
+   ],
    "texto": "Dos personas del plantel se pelearon en el entrenamiento del jueves.",
    "opciones": [
     {
@@ -764,6 +783,12 @@
   {
    "id": "arquero",
    "categoria": "equipo",
+   "divisiones": [
+    "primera_b",
+    "primera_a",
+    "regional",
+    "nacional"
+   ],
    "texto": "El arquero se quedó hasta tarde atajando penales contra el paredón del club.",
    "opciones": [
     {
