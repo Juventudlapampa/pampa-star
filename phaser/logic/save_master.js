@@ -403,7 +403,7 @@
     var rehacer = function (div, por) {
       if (!opts.crearTemporada) return false;
       var nueva = null;
-      try { nueva = opts.crearTemporada(div, club, s.temporadaN, s.largoCarrera); } catch (e) { nueva = null; }
+      try { nueva = opts.crearTemporada(div, club, s.temporadaN, s.largoCarrera, s); } catch (e) { nueva = null; }
       if (!esObjeto(nueva)) return false;
       s.division = div; s.temporada = nueva; t = nueva;
       s.semana = null; s.semanaResumen = null;

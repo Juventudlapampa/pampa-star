@@ -793,8 +793,10 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
   opcionesDeSaneo() {
     return {
       rivalesDe: (div) => ((this.DIV.divisiones[div] || {}).rivales || null),
-      crearTemporada: (div, club, n, largo) => this.T.crear({
-        division: div, miClub: club,
+      /* 8/nov: con el fichaje hecho, la temporada que vuelve a empezar te
+         anota con el club grande o la selección, como temporadaNueva */
+      crearTemporada: (div, club, n, largo, save) => this.T.crear({
+        division: div, miClub: window.PampaCapitulos ? window.PampaCapitulos.equipoDe(save, div) : club,
         rivales: this.DIV.divisiones[div].rivales,
         semilla: this.Ma.hashClub(club) * 31 + (n | 0 || 1),
         vueltas: this.T.VUELTAS[largo]
