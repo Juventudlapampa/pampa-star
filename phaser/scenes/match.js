@@ -5989,8 +5989,8 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       this.escenaPase({
         etiqueta: res.zona ? "· el centro ·" : "· al aire ·", jugada: res.zona ? "centro" : "aire",
         cortador: res.win ? null : st.rivales[st.portadorRival], win: res.win, pateador: pateador, receptor: receptor,
-        titulo: res.win ? (res.zona ? "¡CENTRO PARA " + nombre + "!" : "¡LA BAJA " + nombre + "!") : "¡LA CORTARON!",
-        sub: res.win ? (res.zona ? "le cae a " + res.caida.h.toFixed(1).replace(".", ",") + " m de altura" : "la baja y sigue la jugada") : "Se la llevó de arriba. Pelota del rival.",
+        titulo: res.win ? (res.devolucion != null ? "¡" + nombre + " TE LA BAJA!" : res.zona ? "¡CENTRO PARA " + nombre + "!" : "¡LA BAJA " + nombre + "!") : "¡LA CORTARON!",
+        sub: res.win ? (res.devolucion != null ? "picaste al área: la definís vos" : res.zona ? "le cae a " + res.caida.h.toFixed(1).replace(".", ",") + " m de altura" : "la baja y sigue la jugada") : "Se la llevó de arriba. Pelota del rival.",
         alFinal: despues
       });
       return;

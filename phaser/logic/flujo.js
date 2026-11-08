@@ -202,6 +202,15 @@
     var C = cfg(st).centro;
     return st.W - j.x < C.zona_px && Math.abs(j.y - st.H / 2) < C.zona_ancho_px;
   }
+  /* sexta auditoría del 7/nov (BRECHA 3): VOS sin la pelota llega al área
+     desde más atrás según tu puesto (protagonista.llegada_px); el centro te
+     encuentra ahí y lo jugás con EL TOQUE */
+  function llegaVos(st, j) {
+    var PR = cfg(st).protagonista, C = cfg(st).centro;
+    if (!PR || !j.esVos || enZona(st, j)) return false;
+    var px = PR.llegada_px[j.pos] || 0;
+    return px > 0 && st.W - j.x < C.zona_px + px && Math.abs(j.y - st.H / 2) < C.zona_ancho_px;
+  }
   /* el mejor para recibirla en el aire: en la zona de remate, de cabeza, sin marca */
   function receptorAereo(st) {
     var F = cfg(st);
@@ -217,7 +226,7 @@
         var dr = dist(r.x, r.y, j.x, j.y);
         if (dr < C.marca_px) marca = Math.max(marca, (C.marca_px - dr) * C.por_marca);
       });
-      var aereo = j.stats.aereo || 50, zona = enZona(st, j);
+      var aereo = j.stats.aereo || 50, zona = enZona(st, j) || llegaVos(st, j);
       var pct = clamp(Math.round(C.base + (pase - 50) * C.por_pase + (aereo - 50) * C.por_aereo - marca
         - Math.max(0, d - C.d_ok_px) * C.penal_lejos), C.min, C.max);
       var puntaje = pct + (zona ? C.bonus_zona : 0) + (j.esVos ? C.bonus_vos : 0) + (j.x - c.x) * 0.02;
@@ -252,6 +261,7 @@
     rng = rng || Math.random;
     var F = cfg(st), o = st.mios[st.ctrl], r = st.mios[receptorIdx];
     var desde = { x: o.x, y: o.y };
+    if (llegaVos(st, r)) r.x = st.W - F.centro.zona_px * F.protagonista.llega_hondo;
     var caida = caidaDe(st, desde, r, rng);
     var zona = enZona(st, r);
     o.aguante = clamp(o.aguante - F.centro.costo, 0, P.techoAguante(o, st.bal));
@@ -270,6 +280,16 @@
       if (r.esVos) out.toque = origenToque(caida);
       else out.firulete = firuleteDe(st, caida, r, rng);
       if (o.esVos && out.firulete === "cabezazo") { out.toque = origenToque(caida); delete out.firulete; }
+      /* sexta auditoría del 7/nov (BRECHA 3): tu centro no siempre lo
+         remata otro. Si picaste detrás del envío, el compañero te la baja de
+         cabeza y la definís vos con EL TOQUE (protagonista.devolucion) */
+      var D = F.protagonista && F.protagonista.devolucion;
+      if (D && o.esVos && out.firulete && dist(o.x, o.y, r.x, r.y) <= D.radio_px && rng() < (D.prob[o.pos] || 0)) {
+        o.x = Math.max(o.x, st.W - D.llega_px); o.y = st.H / 2 + (o.y - st.H / 2) * D.cierra;
+        st.ctrl = st.mios.indexOf(o);
+        st.pelota.x = o.x + 12; st.pelota.y = o.y;
+        out.devolucion = receptorIdx; out.toque = "atras"; delete out.firulete;
+      }
     }
     return out;
   }
