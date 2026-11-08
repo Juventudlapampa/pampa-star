@@ -788,6 +788,11 @@
       if (this.input.keyboard) fr.teclas.forEach(function (p) { self.input.keyboard.off(p[0], p[1]); });
       this.jugadonLimpiarBotones();
       this.limpiarContenido();
+      /* 8/nov, auditoría jugando: la frase de la falta se pide justo antes de
+         abrir el frente, con el HUD ya apagado, y quedaba en espera hasta
+         después del tiro: "A parar bien la barrera" salía con la pelota ya
+         atajada. Lo que esperaba de antes del tiro ya no es noticia */
+      this.olvidarRelatoViejo();
       this.estado = "RESOLUCION";
       fr.alFinal(res);
     },
