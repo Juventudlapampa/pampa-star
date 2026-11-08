@@ -227,6 +227,27 @@
    "Se acercan. A cuidar la ventaja.",
    "Gol de {rival}. Todavía vamos ganando, a no aflojar."
   ],
+  "_gol_rival_final": "8/nov, auditoría jugando: el gol del rival en el descuento del segundo tiempo decía «Hay que achicar de a uno» y a los dos segundos pitaban el final. En el descuento del 2T (logic/partido.js enDescuento) match.js relatar usa estas listas, por el mismo marcador: ninguna promete remontada, no queda tiempo de reacción.",
+  "gol_rival_final_empatan": [
+   "Lo empató {rival} en el final, sin tiempo para nada.",
+   "Empate sobre la hora. Un golpe que no deja reaccionar.",
+   "Lo igualaron en el descuento. Así se va a terminar."
+  ],
+  "gol_rival_final_adelantan": [
+   "Gol de {rival} en el final. No queda tiempo para responder.",
+   "Se lo llevan sobre la hora. Duele, y ya no hay revancha.",
+   "La metió el rival en el descuento. Ya no da para más."
+  ],
+  "gol_rival_final_amplian": [
+   "Otro de {rival}, ya en el final. El partido está cerrado.",
+   "Gol de {rival} sobre la hora. No queda tiempo para nada más.",
+   "Estiran la diferencia en el descuento. Se termina así."
+  ],
+  "gol_rival_final_descuentan": [
+   "Descontó {rival} en el final. Seguimos arriba y se va el partido.",
+   "Gol de {rival} sobre la hora. No les queda tiempo, a aguantar la última.",
+   "Se acercan en el descuento, pero el reloj ya juega a favor."
+  ],
   "urgente_ganando": [
    "¡Últimos minutos! A cuidar la pelota, que esto se gana.",
    "El reloj aprieta y vamos arriba. Corazón en la boca.",

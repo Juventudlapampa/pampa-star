@@ -810,8 +810,10 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     if (this.st && (sit === "gol_rival" || sit === "urgente" || sit === "descuento")) {
       const dif = this.st.golesMio - this.st.golesRival;
       const marcador = dif > 0 ? "ganando" : dif < 0 ? "perdiendo" : "empatando";
+      /* 8/nov, auditoría jugando: el gol rival en el descuento del 2T no promete remontada */
+      const final = this.st.tiempo === 2 && window.PampaPartido.enDescuento(this.st) ? "final_" : "";
       clave = sit === "urgente" ? "urgente_" + marcador : sit === "descuento" ? "descuento_" + marcador
-        : "gol_rival_" + (dif > 0 ? "descuentan" : dif === 0 ? "empatan" : dif === -1 ? "adelantan" : "amplian");
+        : "gol_rival_" + final + (dif > 0 ? "descuentan" : dif === 0 ? "empatan" : dif === -1 ? "adelantan" : "amplian");
     }
     const f = this.REL.frase(clave, c);
     if (!f) return;

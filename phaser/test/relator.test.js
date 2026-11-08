@@ -105,6 +105,13 @@ function seq(vals) { var i = 0; return function () { return vals[i++ % vals.leng
   ok(con("gol_rival", /adelantan/i).length === 0 && con("urgente", /dar vuelta/i).length === 0, "las listas sin marcador no dan por hecho el resultado");
   var src = fs.readFileSync(path.join(__dirname, "../scenes/match.js"), "utf8");
   ok(/"urgente_" +/.test(src) && /"gol_rival_" +/.test(src), "relatar() arma la clave con el marcador");
+  /* 8/nov: el gol rival en el descuento del 2T tiene sus listas y no promete remontada */
+  ["empatan", "adelantan", "amplian", "descuentan"].forEach(function (m) {
+    var k = "gol_rival_final_" + m;
+    ok(Array.isArray(data.relator[k]) && data.relator[k].length >= 2, "la clave '" + k + "' tiene 2+ variantes");
+    ok(con(k, /hay tiempo|dar vuelta|darlo vuelta|a buscar|achicar|remontar/i).length === 0, "'" + k + "' no promete remontada");
+  });
+  ok(/tiempo === 2 && window\.PampaPartido\.enDescuento\(this\.st\) \? "final_"/.test(src) && /"gol_rival_" \+ final \+/.test(src), "relatar() usa las listas del final en el descuento del 2T");
   console.log("[7] el relator mira el marcador: ok");
 })();
 
