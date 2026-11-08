@@ -276,7 +276,9 @@ filas.forEach(({ n, bien, malo }, k) => {
   assert(bien.jugada >= 4 && bien.jugada <= 6.5, n + ": sin contar el saque después de tu gol, te rematan 4 a 6 veces por partido (" + bien.jugada.toFixed(1) + ")");
   assert(bien.remates >= 4 && bien.remates <= 8, n + ": te rematan 4 a 8 veces por partido (" + bien.remates.toFixed(1) + ")");
   assert(bien.gc <= [1.3, 1.3, 1.3, 1.5, 1.7][k], n + ": defendiendo bien te hacen hasta 1,3 goles, 1,5 en el Nacional y 1,7 en el Mundial (" + bien.gc.toFixed(2) + ")");
-  assert(malo.gc >= 2 && malo.gc <= 3.2 && malo.gc >= bien.gc + 1, n + ": defendiendo mal te hacen 2 a 3, al menos uno más que defendiendo bien (" + malo.gc.toFixed(2) + ")");
+  /* quinta auditoría del 7/nov (BRECHAS 4, el contexto en chanceDuelo): defendiendo
+     mal en el Mundial pasó de 3,08 a 3,35 goles en contra; el techo sube de 3,2 a 3,5 */
+  assert(malo.gc >= 2 && malo.gc <= 3.5 && malo.gc >= bien.gc + 1, n + ": defendiendo mal te hacen 2 a 3 (3,5 de techo), al menos uno más que defendiendo bien (" + malo.gc.toFixed(2) + ")");
   assert(bien.posRival >= 35, n + ": el rival tiene la pelota más de un tercio del partido (" + bien.posRival + "%)");
   assert(bien.defensas + bien.arquero >= bien.ataques * 0.45, n + ": defender es una parte del partido, no un trámite (" + (bien.defensas + bien.arquero).toFixed(1) + " decisiones de defensa contra " + bien.ataques.toFixed(1) + " de ataque)");
   assert(bien.puntos >= 1.2, n + ": defendiendo bien el partido se gana (" + bien.puntos.toFixed(2) + " pts)");

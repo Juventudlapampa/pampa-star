@@ -835,12 +835,48 @@
      salido). Esta función la usan la cruz y resolverDuelo, así no se pueden
      separar. La adivinanza es azar oculto: el % es su valor esperado, con los
      pesos con que elige la CPU (corridos si te leyó la repetición).
-     Devuelve { chance, ramas: { accionRival: { p, chance, matriz } } }. */
+     Devuelve { chance, ramas: { accionRival: { p, chance, matriz } }, motivos }.
+     Quinta auditoría del 7/nov (BRECHAS 4): los % casi no se movían en el
+     partido. La zona, el cansancio del final, el marcador y el rival que te
+     toca suman o restan poder acá adentro, y motivos los nombra (de mayor a
+     menor peso) para la bajada de la carta. balance.partido.contexto_duelo */
   function chanceDuelo(st, opts) {
-    var bal = st.bal, B = bal.partido.matriz_bonus;
-    var base = (opts.poder != null ? opts.poder : st.posesion === "mia"
+    var bal = st.bal, B = bal.partido.matriz_bonus, mia = st.posesion === "mia";
+    var base = (opts.poder != null ? opts.poder : mia
       ? statCtrl(st, opts.accion === "tiro" ? "tiro" : opts.accion === "gambeta" ? "gambeta" : "pase") : 50)
       + bonusAguante(st) + (envionActivo(st) ? (envionCfg(st).potencia_bonus || 10) : 0);
+    var CX = bal.partido.contexto_duelo, motivos = [];
+    if (CX && CX.activo) {
+      var suma = function (d, texto) { if (d) { base += d; motivos.push({ d: d, texto: texto }); } };
+      var yo = st.mios[st.ctrl], pr = st.rivales[st.portadorRival];
+      if (mia) {
+        if (yo.x > st.W - CX.area_px) suma(CX.en_su_area, "en su área se cierran");
+        else if (yo.x < st.W / 2) suma(CX.campo_propio, "en tu campo hay espacio");
+      } else if (pr) {
+        if (pr.x < CX.area_px) suma(CX.en_tu_area, "en tu área tenés ayuda");
+        else if (pr.x > st.W / 2) suma(CX.arriba, "arriba presionás sin ayuda");
+      }
+      var tarde = clamp((st.minuto - CX.cansancio_desde) / (90 - CX.cansancio_desde), 0, 1);
+      var cans = Math.round(tarde * (1 - clamp(yo.aguante / techoAguante(yo, bal), 0, 1)) * CX.cansancio_max);
+      if (cans >= 1) suma(-cans, "estás cansad{o|a}");
+      if (st.minuto >= CX.marcador_desde) {
+        if (mia && st.goles < st.golesRival) suma(CX.perdiendo, "vas a buscarlo con todo");
+        else if (!mia && st.goles > st.golesRival) suma(CX.ganando, "te vienen a buscar con todo");
+      }
+      /* el rival que te toca, contra el promedio de su equipo: en ataque el que
+         te marca (el más cerca), en defensa el que lleva la pelota */
+      var campo = st.rivales.filter(function (r) { return r.pos !== "ARQ" && r.stats; });
+      var marca = mia ? campo.reduce(function (a, r) { return !a || dist(r.x, r.y, yo.x, yo.y) < dist(a.x, a.y, yo.x, yo.y) ? r : a; }, null) : pr;
+      if (marca && marca.stats && campo.length) {
+        var valor = function (r) { return mia ? quiteDe(r.stats) : (r.stats.gambeta || 50); };
+        var prom = campo.reduce(function (s, r) { return s + valor(r); }, 0) / campo.length;
+        var dr = Math.round((prom - valor(marca)) * CX.por_rival);
+        var quien = String(marca.nombre || "el rival");
+        if (dr) suma(dr, mia ? (dr < 0 ? quien + " marca fuerte" : "a " + quien + " le cuesta marcar")
+          : (dr < 0 ? quien + " gambetea bien" : quien + " no gambetea tanto"));
+      }
+      motivos.sort(function (a, b) { return Math.abs(b.d) - Math.abs(a.d); });
+    }
     var ramas = {}, chance = 0;
     var rama = function (accionRival, p, atk, def, matriz) {
       var c = Duel.duelChance(atk, def, bal.duelo);
@@ -863,7 +899,7 @@
         else rama(k, w[i], base, atkRiv + B * 0.6, "teEngano");
       });
     }
-    return { chance: chance, ramas: ramas };
+    return { chance: chance, ramas: ramas, motivos: motivos };
   }
 
   /* duelo del encuentro (ataque MÍO vs defensa CPU, o al revés) */

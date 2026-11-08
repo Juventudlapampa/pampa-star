@@ -46,6 +46,9 @@ function estado(mia) {
   const d = DIVISIONES[Math.floor(rng() * DIVISIONES.length)];
   if (d) st._master = { division: d };
   if (rng() < 0.25) st._envionHasta = st._t + 60000;
+  /* quinta auditoría del 7/nov: la zona, el minuto, el marcador y el rival también entran al % */
+  st.mios.concat(st.rivales).forEach(j => { j.x = 20 + rng() * (st.W - 40); j.y = 20 + rng() * (st.H - 40); });
+  st.minuto = rng() * 95; st.goles = Math.floor(rng() * 3); st.golesRival = Math.floor(rng() * 3);
   return st;
 }
 
@@ -110,6 +113,37 @@ const lineas = [];
   const suma = ramas.reduce((s, x) => s + x.p, 0), prom = ramas.reduce((s, x) => s + x.p * x.chance, 0);
   assert(Math.abs(suma - 1) < 1e-9 && Math.abs(prom - real.chance) < 1e-12, "las ramas de la adivinanza suman uno y el % es su valor esperado");
   assert(real.ramas.quite.matriz === "leyeron" && real.ramas.quite.chance < real.ramas.corte.chance, "si el rival marca el quite, la gambeta sale menos");
+})();
+
+/* ---------- 1b) los % se mueven con la cancha (quinta auditoría del 7/nov, BRECHAS 4) ----------
+   En tres partidos GAMBETA dio 69-72% y QUITE 59-60%: elegir era trámite.
+   El mismo jugador con la misma acción cambia de % con la zona, el cansancio
+   del final, el marcador y el rival que le toca, y la bajada dice por qué */
+(function () {
+  const base = () => {
+    const pos = ["ARQ", "DEF", "DEF", "VOL", "ATA"], mk = (p, i) => ({ nombre: "J" + i, pos: p, numero: i + 1, aguante: 1000, x: 300, y: 200,
+      stats: { pase: 60, tiro: 60, gambeta: 60, aereo: 60, fisico: 60, velocidad: 60 } });
+    const st = P.crearPartido({ bal: BAL, mios: pos.map(mk), rivales: pos.map(mk), rng: semilla(5) });
+    st.ctrl = 3; st.portadorRival = 4; st.aguanteRival = BAL.aguante.max; st.minuto = 20;
+    return st;
+  };
+  const pct = (st, id) => { const a = (st.posesion === "mia" ? P.accionesAtaque(st) : P.accionesDefensa(st)).find(x => x.id === id); return P.chanceDuelo(st, { accion: id, poder: a.poder }); };
+  const enSuArea = base(); enSuArea.posesion = "mia"; enSuArea.mios[3].x = enSuArea.W - 60;
+  const propio = base(); propio.posesion = "mia"; propio.mios[3].x = 200;
+  const g1 = pct(enSuArea, "gambeta"), g2 = pct(propio, "gambeta");
+  assert(g2.chance - g1.chance >= 0.08, "la GAMBETA en tu campo y en su área difiere en 8 puntos o más (" + Math.round(g2.chance * 100) + " a " + Math.round(g1.chance * 100) + ")");
+  assert(g1.motivos[0] && g1.motivos[0].texto === "en su área se cierran", "en su área la bajada dice por qué (" + (g1.motivos[0] && g1.motivos[0].texto) + ")");
+  const cansada = base(); cansada.posesion = "mia"; cansada.mios[3].x = 500; cansada.minuto = 88; cansada.mios[3].aguante = 150;
+  const fresca = base(); fresca.posesion = "mia"; fresca.mios[3].x = 500; fresca.mios[3].aguante = 150;
+  const c1 = pct(cansada, "gambeta"), c2 = pct(fresca, "gambeta");
+  assert(c2.chance - c1.chance >= 0.08 && c1.motivos.some(m => m.texto === "estás cansad{o|a}"), "al final y sin aguante la GAMBETA baja y dice estás cansad{o|a} (" + Math.round(c2.chance * 100) + " a " + Math.round(c1.chance * 100) + ")");
+  const gana = base(); gana.posesion = "rival"; gana.rivales[4].x = 500; gana.minuto = 75; gana.goles = 1;
+  const empata = base(); empata.posesion = "rival"; empata.rivales[4].x = 500; empata.minuto = 75;
+  assert(pct(gana, "quite").chance < pct(empata, "quite").chance && pct(gana, "quite").motivos.some(m => m.texto === "te vienen a buscar con todo"), "ganando al final, el QUITE cuesta más y lo dice");
+  const crack = base(); crack.posesion = "rival"; crack.rivales[4].x = 500; crack.minuto = 75; crack.rivales[4].stats.gambeta = 90;
+  const q1 = pct(crack, "quite"), q2 = pct(empata, "quite");
+  assert(q1.chance < q2.chance && q1.motivos.some(m => m.texto === "J4 gambetea bien"), "contra el que gambetea mejor que su equipo el QUITE baja y lo nombra");
+  assert(q1.motivos.every((m, i, a) => i === 0 || Math.abs(a[i - 1].d) >= Math.abs(m.d)), "los motivos van del que más pesa al que menos");
 })();
 
 /* ---------- 2) la cruz usa la misma función ---------- */

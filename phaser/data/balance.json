@@ -581,6 +581,21 @@
       "max": 0.85,
       "techo": 0.88
     },
+    "contexto_duelo": {
+      "_nota": "Quinta auditoría del 7/nov (BRECHAS 4): en tres partidos GAMBETA dio 69-72%, AL AIRE 72-76% y QUITE 59-60%, y elegir se volvía trámite. Dentro de chanceDuelo (logic/partido.js), así el % de la cruz sigue siendo el que resuelve, se suma al poder: en_su_area si atacás a menos de area_px de su arco y campo_propio si atacás en tu mitad; en_tu_area si defendés con el rival a menos de area_px de tu arco y arriba si lo marcás en su mitad; desde el minuto cansancio_desde, hasta cansancio_max de castigo al 90 según lo que te falte de aguante; desde marcador_desde, perdiendo en ataque y ganando en defensa; y por_rival por cada punto que el que te toca (en ataque el que te marca, por su quite; en defensa el que lleva la pelota, por su gambeta) se aparta del promedio de su equipo. La bajada de la carta dice el que más pesa. activo false = como antes.",
+      "activo": true,
+      "area_px": 170,
+      "en_su_area": -6,
+      "campo_propio": 3,
+      "en_tu_area": 3,
+      "arriba": -4,
+      "cansancio_desde": 55,
+      "cansancio_max": 10,
+      "marcador_desde": 60,
+      "perdiendo": 4,
+      "ganando": -4,
+      "por_rival": 0.3
+    },
     "salida_arquero": {
       "_nota": "Pedido de Rodri del 22/oct: después de cada atajada la pelota arrancaba siempre en x 200, al medio. Ahora el arquero se la da a uno de los dos defensores del lado contrario al remate; x sale entre x[0] y x[1] (más por_fisico por cada punto de físico del arquero sobre 50) y la altura, de la franja de ese defensor más o menos y_juego / 2.",
       "x": [
