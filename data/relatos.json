@@ -137,10 +137,40 @@
    "Quince minutos de descanso y a volver con otra cara.",
    "Primer tiempo terminado: se charla en la ronda y se vuelve."
   ],
+  "_final": "Sexta auditoría del 7/nov: el FINAL sonaba igual con 4-0 que con empate ('A la ducha fría' después de golear). La lista final queda para cuando no hay marcador; match.js relatar elige la lista por el resultado (goleada es de tres goles o más) y la memoria del relator no repite una frase en la sesión ni en la temporada del Master.",
   "final": [
+   "Pitazo final. Se terminó lo que se jugaba hoy.",
+   "¡Final del partido! Ahora habla la tabla."
+  ],
+  "final_goleada": [
+   "¡Final! Goleada con todas las letras, y {rival} se vuelve con la bolsa llena.",
+   "Terminó. Esto se cuenta en el almacén toda la semana: baile completo.",
+   "¡Se terminó la fiesta! Un partido para anotar en la libreta de los grandes días.",
+   "Pitazo final. Hoy la pelota fue de un solo lado, y en {pueblo} lo festejan."
+  ],
+  "final_gana": [
+   "¡Final del partido! Tres puntos que valen oro en la tabla.",
+   "Pitó el árbitro. Se sufrió, pero se ganó, y eso no se discute.",
+   "Se acabó y el partido es nuestro. Hoy se vuelve a casa cantando.",
+   "Terminó. Partido ganado, y {rival} se va masticando bronca."
+  ],
+  "final_empate": [
    "¡Final del partido! Lo dado, dado está.",
-   "Pitó el árbitro y se terminó. A la ducha fría, como siempre.",
-   "Se acabó. El fútbol pampeano no perdona ni regala."
+   "Pitazo final y quedó todo repartido. Un punto para cada lado.",
+   "Se terminó parejo. Hay punto para la tabla y bronca para la semana.",
+   "Final. Empate, y queda la sensación de que se pudo un poco más."
+  ],
+  "final_pierde": [
+   "Pitó el árbitro y se terminó. A la ducha fría y a pensar en el domingo.",
+   "Se acabó. El fútbol pampeano no perdona ni regala.",
+   "Final. Hoy no alcanzó, y el domingo que viene hay revancha.",
+   "Terminó el partido. Duele, pero la tabla es larga y la temporada sigue."
+  ],
+  "final_goleada_contra": [
+   "Final. Uno de esos partidos para olvidar rápido y volver a entrenar el lunes.",
+   "Se terminó, por suerte. {rival} pasó por arriba y queda levantar la cabeza.",
+   "Pitazo final. Golpe duro: se charla en el vestuario y se corrige en la cancha.",
+   "Terminó un partido para el olvido. Hay que tragar saliva y volver a empezar."
   ],
   "pared_win": [
    "¡Uno-dos limpio! La devolvieron justo y quedó de cara.",

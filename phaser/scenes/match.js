@@ -733,8 +733,14 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     }
 
     /* ANIME E: EL RELATOR — el partido se cuenta solo (data/relatos.json → relator) */
+    /* sexta auditoría del 7/nov: lo que Pichi dice al final no se repite en
+       la temporada del Master (vuelve con el resultado) ni en la sesión */
+    const relatos = this.game.registry.get("relatos") || {};
+    if (this._masterPartido) this._memFinal = this._masterPartido.relator || {};
+    else { this._memFinal = this.game.registry.get("relator_final") || {}; this.game.registry.set("relator_final", this._memFinal); }
+    Object.keys(relatos.relator || {}).filter(k => /^final_/.test(k)).forEach(k => { this._memFinal[k] = this._memFinal[k] || []; });
     this.REL = (this.FLAGS.v4_relator && window.PampaRelator)
-      ? window.PampaRelator.crear(this.game.registry.get("relatos") || {}, {})
+      ? window.PampaRelator.crear(relatos, { memoria: this._memFinal })
       : null;
     this.relatar("saque", { rival: this.nombreRival });
     this.frenarJuego(this.msV(this.BAL.pausa_juego.saque_ms));
@@ -789,6 +795,11 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
        rival y los últimos minutos eligen su lista por el marcador, que ya
        cuenta el gol que se relata (como la tribuna, tribuna_ui.js vale) */
     let clave = sit;
+    /* sexta auditoría del 7/nov: el final, por resultado; goleada es de tres goles o más */
+    if (this.st && sit === "final") {
+      const dif = this.st.golesMio - this.st.golesRival;
+      clave = "final_" + (dif >= 3 ? "goleada" : dif > 0 ? "gana" : dif === 0 ? "empate" : dif > -3 ? "pierde" : "goleada_contra");
+    }
     if (this.st && (sit === "gol_rival" || sit === "urgente")) {
       const dif = this.st.golesMio - this.st.golesRival;
       clave = sit === "urgente" ? "urgente_" + (dif > 0 ? "ganando" : dif < 0 ? "perdiendo" : "empatando")
@@ -6127,7 +6138,9 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
         aguanteFinalFrac: vosF ? Math.max(0, Math.min(1, vosF.aguante / this.BAL.aguante.max)) : 0.6,
         golpeFuerte: !!(this.st && this.st.golpeFuerte),
         /* 25/oct: lo que dijo la tribuna en la temporada vuelve al save */
-        tribuna: (this._tribuna && this._tribuna.usados) || null
+        tribuna: (this._tribuna && this._tribuna.usados) || null,
+        /* 7/nov: y lo que dijo Pichi al final */
+        relator: this._memFinal || null
       };
       /* TANDA 1.0 · AL PITAZO, NO AL TOCAR SEGUIR. El resultado vivía solo en
          el registry y se escribía al tocar el botón: cerrar la pestaña en

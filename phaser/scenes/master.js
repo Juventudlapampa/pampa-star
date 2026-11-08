@@ -352,6 +352,8 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
       if (cfgPu) window.PampaPuesto.sumar(this.save, res, cfgPu);
       /* 25/oct: lo que la tribuna ya dijo en esta temporada (tribuna_ui.js) */
       if (res.tribuna) this.save.tribuna = { temporadaN: res.temporadaN, usados: res.tribuna };
+      /* 7/nov: y lo que dijo Pichi al final (match.js relatar) */
+      if (res.relator) this.save.relator = { temporadaN: res.temporadaN, usados: res.relator };
       this._ultimo = res;
       /* ============ LA VIDA v2 · EL LUNES DESPUÉS ============
          Se recupera energía según lo que costó el partido, el ánimo sube o
@@ -3102,6 +3104,9 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
          partido la llena y vuelve con el resultado) */
       tribuna: this.save.tribuna && this.save.tribuna.temporadaN === c.temporadaN
         ? JSON.parse(JSON.stringify(this.save.tribuna.usados)) : {},
+      /* 7/nov: lo que Pichi ya dijo al final en ESTA temporada (match.js) */
+      relator: this.save.relator && this.save.relator.temporadaN === c.temporadaN
+        ? JSON.parse(JSON.stringify(this.save.relator.usados)) : {},
       /* y cuántas fechas quedan, esta incluida: la tribuna reparte lo que
          le falta decir (tribuna_ui.js, balance.tribuna.reparto_por_temporada) */
       fechasQuedan: this.save.temporada.fixture.length - this.save.temporada.fecha,

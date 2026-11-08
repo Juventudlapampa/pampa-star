@@ -354,6 +354,11 @@
         Object.keys(s.tribuna.usados).every(function (k) { return Array.isArray(s.tribuna.usados[k]) && s.tribuna.usados[k].every(esNumero); }))) {
       delete s.tribuna; reparado.push("tribuna");
     }
+    /* lo que Pichi ya dijo al final en la temporada (7/nov, match.js relatar): sin forma, se olvida */
+    if (s.relator != null && !(esObjeto(s.relator) && esNumero(s.relator.temporadaN) && esObjeto(s.relator.usados) &&
+        Object.keys(s.relator.usados).every(function (k) { return Array.isArray(s.relator.usados[k]) && s.relator.usados[k].every(esNumero); }))) {
+      delete s.relator; reparado.push("relator");
+    }
     /* lo que Nito ya dijo en la radio de LA VUELTA (7/nov, capitulos.js lineaDeRadio): sin forma, se olvida */
     if (s.radio != null && !(esObjeto(s.radio) && esNumero(s.radio.temporadaN) && esObjeto(s.radio.usados) &&
         Object.keys(s.radio.usados).every(function (k) { return Array.isArray(s.radio.usados[k]) && s.radio.usados[k].every(esNumero); }) &&

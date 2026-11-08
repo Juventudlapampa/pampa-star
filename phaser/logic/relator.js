@@ -20,11 +20,30 @@
     var ultima = {};    // última frase servida por situación (compatibilidad + anti-repetición)
     var bolsas = {};    // V9 §8: BOLSA BARAJADA por situación
     var oyentes = [];
+    /* sexta auditoría del 7/nov: el relator se crea en cada partido y su
+       bolsa empezaba de cero. opts.memoria ({ situacion: índices ya dichos })
+       vive afuera (la sesión o la temporada del Master): en las situaciones
+       que trae, no se repite una frase hasta agotarlas, y al volver a empezar
+       no sale la última */
+    var memoria = opts.memoria || null;
     /* V9 §8 · LA BOLSA: se recorren TODAS las variantes en orden aleatorio antes
        de repetir ninguna, y al rebarajar la primera nunca es la última servida.
        Antes solo se evitaba la repetición inmediata: con 3 frases se escuchaba
        A,B,A,B y con 2 la secuencia era determinista. */
     function sacarDeLaBolsa(situacion, lista) {
+      var usados = memoria && memoria[situacion];
+      if (usados) {
+        var todos = lista.map(function (_, k) { return k; });
+        var libres = todos.filter(function (k) { return usados.indexOf(k) < 0; });
+        if (!libres.length) {
+          var ult = usados[usados.length - 1];
+          usados.length = 0;
+          libres = todos.filter(function (k) { return lista.length < 2 || k !== ult; });
+        }
+        var elegido = libres[Math.floor(rng() * libres.length)];
+        usados.push(elegido);
+        return elegido;
+      }
       var b = bolsas[situacion];
       if (!b || !b.length) {
         b = lista.map(function (_, k) { return k; });
