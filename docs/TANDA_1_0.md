@@ -7064,3 +7064,12 @@ Arreglos, uno por commit y con la suite verde:
 - El relato decía "silencio en el potrero" y "acá hay caldenes" en el estadio del Mundial (6b309f2).
 
 Queda: las ilustraciones de jugadora; la pose de los capítulos lleva el 10 aunque elijas otro número y el retrato de Mateo no se parece a su figura. Una vez, con ENTER automático, el reloj quedó 25 s quieto en 73:45 después de un córner a favor, con el partido en FRENTE y sin frente abierto; siguió solo y no se pudo repetir. Un gol del rival en el descuento hace decir a Pichi "hay que achicar de a uno" y a los dos segundos pita el final. El arquero abre el cursor en ATRAPARLA, la opción más baja (ya anotado como decisión de balance). En el Mundial siguen el Profe de la localidad en la previa y algunos hechos del club ("Hay asado en el club"). No se probó a 740x360 ni en un teléfono.
+
+## 8/nov, últimos tres arreglos
+
+Los tres que dejó la auditoría jugando, uno por commit y con la suite verde (192 archivos):
+- El gol del rival en el descuento del segundo tiempo usa sus propias listas (relatos.json gol_rival_final_*, por el mismo marcador): dice que fue en el final y que no queda tiempo, sin "hay que achicar de a uno" a dos segundos del pitazo. relator.test.js [7] lo cubre (415bcb3).
+- La selección no tiene cuerpo técnico en la historia y el Profe ya te escribe desde la localidad en el capítulo de la convocatoria. Desde el fichaje, con la regla de LA VUELTA, el Profe y Delfina dan la previa desde La Pampa (relatores[].previa_lejos, dialogo.js con o.lejos que pasa master.js). previa_detalles.test.js [4] (2766b51).
+- El asado del club, el nueve del domingo pasado, la pelea del jueves y el arquero en el paredón del club salen hasta el Nacional, donde jugás para un club, y no en el Mundial. El técnico y el capitán quedan, porque la selección también los tiene. capitulos.test.js (a43a5fb).
+
+No se probó en el navegador.
