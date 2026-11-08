@@ -3215,7 +3215,9 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
 
   /* arriba a la derecha de la tabla: tu puesto, tu número y la barrita, con
      el primer renglón corto para que en el teléfono no pise el título, y
-     la cuenta escrita (no solo el largo de la barra). Tocarla cambia puesto o número */
+     la cuenta escrita (no solo el largo de la barra). Tocarla cambia puesto o número.
+     Devuelve el renglón de la cuenta, lo más ancho de la ficha: el aviso de
+     descenso se corre para no pisarlo */
   fichaDelPuesto(W) {
     const cfg = this.cfgDelPuesto(), PU = window.PampaPuesto;
     const prox = PU.proximo(this.save, cfg);
@@ -3226,7 +3228,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     const frac = prox ? (prox.progreso - prox.desde) / (prox.umbral - prox.desde) : 1;
     this.add.rectangle(x - ancho, yb, ancho, 8, 0x0a1f13, 0.8).setOrigin(0, 0).setStrokeStyle(1, 0xf6efdc);
     if (frac > 0) this.add.rectangle(x - ancho, yb, Math.round(ancho * Math.min(1, frac)), 8, 0xffd84d, 1).setOrigin(0, 0);
-    this.add.text(x, yb + 12, prox ? "faltan " + prox.falta + " para " + prox.nombre : "destrabaste todo lo de tu puesto", {
+    const cuenta = this.add.text(x, yb + 12, prox ? "faltan " + prox.falta + " para " + prox.nombre : "destrabaste todo lo de tu puesto", {
       fontFamily: window.PF.texto, fontSize: "13px", color: "#dcd6c2" }).setOrigin(1, 0);
     if (this.pisoTactil) this.pisoTactil(t1);
     if (!t1.input) t1.setInteractive({ useHandCursor: true });
@@ -3235,7 +3237,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
       const S = window.PampaSFX; if (S && S.ui) S.ui("abrir");
       this.vistaPuesto();
     });
-    return t1;
+    return cuenta;
   }
 
   vistaTemporada() {
@@ -3285,7 +3287,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
       const S = window.PampaSFX; if (S && S.ui) S.ui("volver");
       this.irA("titulo");
     });
-    if (this.cfgDelPuesto()) this.fichaDelPuesto(W);
+    const ficha = this.cfgDelPuesto() ? this.fichaDelPuesto(W) : null;
     const titTabla =this.add.text(W / 2, 56, div.n + (FIN && this.save.leyenda ? " · LEYENDA" : "") + " · TEMPORADA " + this.save.temporadaN, { fontFamily: window.PF.display, fontSize: window.PampaPiel.nivel(1), color: "#ffd84d" }).setOrigin(0.5);
     /* revisión L04b: con un título decía "★ 1 títulos"; el singular como en
        el código de la carrera (vistaCodigo). Revisión del 25/oct: con seis
@@ -3407,13 +3409,20 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     if (T.enZonaDescenso(t, idsDiv, cfgP)) {
       const faltan = t.fixture.length - t.fecha;
       const abajo = (Ma.DIVISIONES[idsDiv.indexOf(t.division) - 1] || {}).n || "abajo";
-      this.add.text(W / 2, y0 - 22,
+      const aviso = this.add.text(W / 2, y0 - 22,
         faltan > 0
-          ? "▼ ZONA DE DESCENSO · " + T.miPosicion(t) + "º · si termina así te vas a " + abajo + " (faltan " + faltan + ")"
+          ? "▼ ZONA DE DESCENSO · " + T.miPosicion(t) + "º · si termina así te vas a " + abajo + " (quedan " + faltan + (faltan === 1 ? " fecha)" : " fechas)")
           : "▼ ZONA DE DESCENSO · " + T.miPosicion(t) + "º",
         /* 14 y no 12 como la tabla: es el aviso más importante de la pantalla y
            a 12 lógicos son 8.7 px reales en teléfono (la deuda de legibilidad) */
         { fontFamily: window.PF.texto, fontSize: "14px", fontStyle: "bold", color: "#e3503e" }).setOrigin(0.5);
+      /* 8/nov, auditoría jugando: en el Mundial el aviso centrado medía 491 px
+         y su "(faltan 8)" se montaba sobre "faltan 2 para EL SÚPER TIRO CON
+         NOMBRE" de la ficha del puesto. Se corre a la izquierda hasta dejarle aire */
+      if (ficha) {
+        const tope = ficha.getBounds().left - 12;
+        if (aviso.getBounds().right > tope) aviso.setX(Math.max(16 + aviso.width / 2, tope - aviso.width / 2));
+      }
     }
 
     let principal = null, editor = null;
