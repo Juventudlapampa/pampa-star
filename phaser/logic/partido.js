@@ -78,7 +78,12 @@
       cooldown: 0, esperaRival: 0, _t: 0,
       /* N2: la lectura de tus especiales. Arranca en cero cada domingo: es
          local al partido y no ensucia el balance de la carrera. */
-      lectura: Lect ? Lect.nuevo() : null
+      lectura: Lect ? Lect.nuevo() : null,
+      /* sexta auditoría del 7/nov (BRECHA 4): el azar propio del partido, el
+         que varía los momentos y los saques (tempo.variacion,
+         partido.rearme_azar_px). En la escena
+         es Math.random; en los tests, su semilla */
+      _azar: rng
     };
     // el 9 (VOS o el primero ATA) arranca con la pelota
     st.ctrl = st.mios.findIndex(function (j) { return j.esVos; });
@@ -87,6 +92,20 @@
     return st;
   }
   function idxDelVos() { return 0; }
+  /* sexta auditoría del 7/nov (BRECHA 4): en el saque del medio y en el de
+     arco todos volvían al punto exacto de la formación, y como el auto-avance
+     y la IA de los 21 no tienen azar, la jugada siguiente repetía las mismas
+     manos (MATI 79, VALEN 68, MATEO 78 dos veces). Cada uno vuelve a su
+     lugar con hasta rearme_azar_px de diferencia (el azar del partido) */
+  function rearmeConAzar(st, lista) {
+    var px = st.bal.partido.rearme_azar_px, az = st._azar;
+    if (!px || !az) return;
+    lista.forEach(function (j) {
+      if (j.pos === "ARQ") return;
+      j.x = clamp(j.x + (az() * 2 - 1) * px * 0.5, 12, st.W - 12);
+      j.y = clamp(j.y + (az() * 2 - 1) * px, 20, st.H - 20);
+    });
+  }
 
   /* ---------- saques y reposicionamiento ---------- */
   function kickoff(st, quien) {
@@ -96,6 +115,7 @@
        Nadie empieza en campo rival (los ATA se paran al borde del círculo central). */
     st.mios.forEach(function (j) { j.x = Math.min(j.ax, W / 2 - 40); j.y = (j.banda[0] + j.banda[1]) / 2; });
     st.rivales.forEach(function (j) { j.x = Math.max(j.ax, W / 2 + 40); j.y = (j.banda[0] + j.banda[1]) / 2; });
+    rearmeConAzar(st, st.mios); rearmeConAzar(st, st.rivales);
     if (quien === "mia") {
       st.ctrl = st.mios.findIndex(function (j) { return j.esVos; });
       if (st.ctrl < 0) st.ctrl = st.mios.length - 2;
@@ -518,8 +538,11 @@
   function saltoReloj(st, rng, frac) {
     rng = rng || Math.random;
     var R = st.bal.ritmo, T = st.bal.tempo || {};
+    /* sexta auditoría del 7/nov (BRECHA 4): con cada momento clavado en
+       minutos_por_momento, dos partidos con los mismos resultados pasaban por
+       los mismos minutos. Cada momento dura ± variacion de eso */
     var salto = (T.minutos_por_momento > 0
-      ? T.minutos_por_momento
+      ? T.minutos_por_momento * (1 + ((st._azar || rng)() * 2 - 1) * (T.variacion || 0))
       : R.salto_accion_min + rng() * (R.salto_accion_max - R.salto_accion_min)) * (frac != null ? frac : 1);
     st.minuto += salto;
     /* el tiempo que SALTA también recupera (si no, la regen del §7 es simbólica:
@@ -1366,6 +1389,7 @@
       j.x = clamp(j.ax, 12, st.W - 12);
       j.y = (j.banda[0] + j.banda[1]) / 2;
     });
+    rearmeConAzar(st, st.mios);
     /* y el control queda en el que va a recibir el saque, no en un central
        cualquiera: el más cercano a la pelota que no sea tu arquero */
     /* 25/oct, Rodri: "cuando saca el arquero es como si fuese un jugador:

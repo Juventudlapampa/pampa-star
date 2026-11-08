@@ -184,6 +184,8 @@ function partidoNuevo(bal, rng) {
   const ag0 = st.mios[st.ctrl].aguante;
   const prep = F.prepararFirulete(st, res2.firulete, semilla(6));
   assert(prep.shotPower > 20 && st.mios[st.ctrl].aguante < ag0, "el firulete tiene poder y gasta aguante");
+  /* sexta auditoría del 7/nov: el momento varía con tempo.variacion; con el azar del partido al medio es exacto */
+  st._azar = () => 0.5;
   const ant = st.minuto; P.saltoReloj(st, null, bal.flujo.reloj.pase);
   assert(Math.abs(st.minuto - ant - bal.tempo.minutos_por_momento * bal.flujo.reloj.pase) < 1e-9, "el pase gasta flujo.reloj.pase del momento");
 }

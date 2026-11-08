@@ -392,9 +392,18 @@ function partidoNuevo(rng, balDe) {
   /* R4: el reloj avanza EN BLOQUES fijos por momento */
   var st = partidoNuevo();
   var m0 = st.minuto;
+  /* sexta auditoría del 7/nov: cada momento dura minutos_por_momento ×
+     (1 ± tempo.variacion) con el azar del partido; con el azar al medio
+     (0,5) es exacto. Antes se pedía exacto sin azar */
+  st._azar = seq([0.5]);
   P.saltoReloj(st, seq([0.5]));
   ok(Math.abs((st.minuto - m0) - bal.tempo.minutos_por_momento) < 1e-9,
-    "R4: cada momento consume exactamente " + bal.tempo.minutos_por_momento + " minutos");
+    "R4: con el azar del partido al medio, cada momento consume exactamente " + bal.tempo.minutos_por_momento + " minutos");
+  var m1 = st.minuto;
+  st._azar = seq([1]);
+  P.saltoReloj(st, seq([0.5]));
+  ok(Math.abs((st.minuto - m1) - bal.tempo.minutos_por_momento * (1 + bal.tempo.variacion)) < 1e-9,
+    "R4: y en la punta del azar dura minutos_por_momento × (1 + variacion)");
   /* R4: entre momentos el reloj solo GOTEA */
   st.cooldown = 9e9; m0 = st.minuto;
   P.tick(st, 1000, null);

@@ -241,7 +241,7 @@ SITUACIONES.forEach(function (sit) {
      porcentaje del duelo con su bloqueo, como GAMBETA y PARED */
   /* 7/nov: el aguante va primero; en el teléfono lo que se corta es desde dónde ([10]) */
   var costo = s.BAL.aguante.costo_tiro + " aguante · ";
-  var subTiro = function () { return textos(s).filter(function (o) { return Math.abs(o.x - CE[0]) < 1 && o.y > CE[1] && /aguante|TOQUE/.test(o.text); })[0]; };
+  var subTiro = function () { return textos(s).filter(function (o) { return Math.abs(o.x - CE[0]) < 1 && o.y > CE[1] && /aguante|TOQUE|^contra /.test(o.text); })[0]; };
   var desdes = ["media distancia", "desde lejos", "de frente", "sin ángulo", "con 1 adelante"];
   [[st.W - A.largo_px - 140, st.H / 2], [st.W - A.largo_px - 40, st.H / 2], [st.W / 2 + 40, st.H / 2], [st.W - 40, 40]].forEach(function (p) {
     s.limpiarMenu();
@@ -257,8 +257,14 @@ SITUACIONES.forEach(function (sit) {
   st.mios[i].x = st.W - A.largo_px - 140; st.mios[i].y = st.H / 2;
   s.abrirMenuAtaque(1, false);
   var z = subTiro();
-  assert(z && /^(ganás|mejor|igual|peor|malo), \d+ aguante · \d+%$/.test(z.text) && z.width <= CE[2] - 2 * CZ.aire,
-    "afuera del área con un defensor al cruce, el TIRO dice en palabras cómo te para, el aguante y al final el porcentaje, como GAMBETA (auditoría del 4/nov) (" + (z && z.text) + ")");
+  /* NOTA del 7/nov (sexta auditoría, brecha 5): este assert pedía la forma de
+     GAMBETA ("mejor, 90 aguante · 56%"), y así el % del TIRO con marca se leía
+     como chance de gol. La bajada ahora arranca por el rival y su % y sigue con
+     la distancia, lo que se gana y el aguante (tiro_contra_quien.test.js lo
+     mide entero y en el teléfono). Acá se pide lo mismo de antes: que entre y
+     que el % quede a la vista */
+  assert(z && /^contra \S.* \d+%( · de (lejos|cerca|media distancia))?( · si ganás, pateás)?( · \d+ aguante)?/.test(z.text) && z.width <= CE[2] - 2 * CZ.aire,
+    "afuera del área con un defensor al cruce, el TIRO dice contra quién es el duelo y su porcentaje, y entra en el botón (" + (z && z.text) + ")");
 })();
 assert(vistos.length > 40,"se armaron las cuatro cruces y las dos grillas de ★ ESPECIAL (" + vistos.length + " textos)");
 assert(chicos.length === 0, "ningún texto de la cruz baja de " + PISO + " px:\n     " + chicos.join("\n     "));

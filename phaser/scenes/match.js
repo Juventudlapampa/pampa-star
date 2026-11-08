@@ -3338,7 +3338,10 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
         /* tercera auditoría del 4/nov: SEGUIR corriendo va con las demás,
            abajo de TIRO (era un ✕ suelto arriba a la derecha) */
         SE: libre ? { texto: "✕ SEGUIR", sub: "corriendo", fondo: 0xdcd6c2, cb: seguir } : null,
-        E: { texto: "TIRO", sub: !puedeT ? null : (this.FLAGS.v8_tiro_comandos !== false && !(this.frenteActivo() && !P.pelotaAltaVigente(st)) && this.toqueEnArea()) ? (libre || rivalIdx == null ? "EL TOQUE · acomodate y pegá" : window.PampaDuel.lecturaDuelo(chance(tir)) + ", " + this.BAL.aguante.costo_tiro + " aguante · TOQUE") : libre || rivalIdx == null ? this.BAL.aguante.costo_tiro + " aguante · " + desde : duelo(tir, this.BAL.aguante.costo_tiro), bloqueada: !puedeT || tir.bloqueada, motivo: !puedeT ? "de tu campo no llega" : tir.motivo, cb: () => this.resolverTiro(false, rivalIdx, libre) }
+        E: { texto: "TIRO", sub: !puedeT ? null : (this.FLAGS.v8_tiro_comandos !== false && !(this.frenteActivo() && !P.pelotaAltaVigente(st)) && this.toqueEnArea()) ? (libre || rivalIdx == null ? "EL TOQUE · acomodate y pegá" : window.PampaDuel.lecturaDuelo(chance(tir)) + ", " + this.BAL.aguante.costo_tiro + " aguante · TOQUE") : libre || rivalIdx == null ? this.BAL.aguante.costo_tiro + " aguante · " + desde
+          /* sexta auditoría del 7/nov: con marca, el % se leía como chance de gol. Es el duelo con el
+             que te marca: arranca por su nombre (lo último que corta encajarTexto) y dice desde dónde */
+          : "contra " + String(rival.nombre || "el rival").toUpperCase() + " " + Math.round(chance(tir) * 100) + "% · " + (L.cerca < 0.35 ? "de lejos" : L.cerca > 0.8 ? "de cerca" : "de media distancia") + " · si ganás, pateás · " + this.BAL.aguante.costo_tiro + " aguante" + porque, bloqueada: !puedeT || tir.bloqueada, motivo: !puedeT ? "de tu campo no llega" : tir.motivo, cb: () => this.resolverTiro(false, rivalIdx, libre) }
       },
       centro: unico || (listos ? {
         texto: "★ ESPECIAL", sub: listos + (listos === 1 ? " para usar" : " para elegir"),

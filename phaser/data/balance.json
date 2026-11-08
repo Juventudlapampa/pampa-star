@@ -374,6 +374,8 @@
   "tempo": {
     "_nota": "V6 §2 R4: EL RELOJ A SALTOS (perilla única). minutos_por_momento = cuántos minutos de partido consume cada momento de decisión; el reloj entre momentos solo GOTEA (goteo_seg_por_minuto segundos reales por minuto de juego). Presets: se elige uno al crear la carrera (ver _tempo_1). Si se borra minutos_por_momento, vuelve el reloj continuo v4 (duracion_real_min).",
     "minutos_por_momento": 2.2,
+    "_variacion": "Sexta auditoría del 7/nov (BRECHA 4): las fechas 1 y 3 pasaron por los mismos minutos (0:15, 8:15, gol a los 17', 16:45, 20:45) porque cada momento gastaba exactamente minutos_por_momento. Ahora cada momento dura minutos_por_momento × (1 ± variacion), sorteado con el azar del partido (st._azar: Math.random en la escena, la semilla en los tests). En promedio el partido dura lo mismo. 0 = como antes. Medido en phaser/test/partido_distinto.test.js.",
+    "variacion": 0.3,
     "goteo_seg_por_minuto": 8,
     "presets": {
       "relampago": 5,
@@ -507,6 +509,8 @@
       "max_mult": 1.8,
       "costado_px": 40
     },
+    "_rearme_azar_px": "Sexta auditoría del 7/nov (BRECHA 4): en el saque del medio y en el de arco cada uno vuelve a su lugar de la formación con hasta rearme_azar_px de diferencia a lo ancho (la mitad a lo largo), con el azar del partido. Sin esto, el auto-avance y la IA de los 21 repetían las mismas manos tras cada saque. 0 = como antes. Medido en phaser/test/partido_distinto.test.js.",
+    "rearme_azar_px": 30,
     "saque_arquero": {
       "_nota": "Pedido de Rodri del 25/oct: 'cuando saca el arquero es como si fuese un jugador: hacete cargo'. El arquero rival no corre con la pelota: después de una atajada o un saque de arco SACA CORTO, automático, al jugador de su equipo con puesto a (DEF) que tenga más lejos a los tuyos, y ese la recibe en su lugar. activo false = la lleva el arquero, como antes.",
       "activo": true,
