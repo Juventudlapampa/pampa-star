@@ -85,6 +85,10 @@
          es Math.random; en los tests, su semilla */
       _azar: rng
     };
+    /* modelo del 7/nov · LA FIGURA DEL RIVAL: la estrella que nombró
+       la previa (opts.figura, su nombre); sin previa, su ATA de más TIRO */
+    st.figura = st.rivales.findIndex(function (j) { return opts.figura != null && j.nombre === opts.figura; });
+    if (st.figura < 0) st.rivales.forEach(function (j, i) { if (j.pos === "ATA" && (st.figura < 0 || j.stats.tiro > st.rivales[st.figura].stats.tiro)) st.figura = i; });
     // el 9 (VOS o el primero ATA) arranca con la pelota
     st.ctrl = st.mios.findIndex(function (j) { return j.esVos; });
     if (st.ctrl < 0) st.ctrl = st.mios.findIndex(function (j) { return j.pos === "ATA"; });
@@ -578,9 +582,10 @@
   /* V6 §5: la CPU tiene aguante "infinito" pero con un LÍMITE INVISIBLE —
      nunca se le bloquean acciones, pero pasado el umbral sus habilidades
      caen EN PICADA. El rival se desgasta solo, sin que administres nada. */
-  function poderRival(st) {
+  /* idx: el rival que juega esa acción. Sin idx, el tanque del equipo */
+  function poderRival(st, idx) {
     var base = 52, A = st.bal.aguante;
-    var frac = clamp(st.aguanteRival / A.max, 0, 1);
+    var frac = clamp(aguanteRivalDe(st, idx) / A.max, 0, 1);
     if (frac < (A.cpu_umbral_frac != null ? A.cpu_umbral_frac : 0.3)) return base * (A.cpu_picada != null ? A.cpu_picada : 0.62);
     return base * (0.86 + 0.14 * frac);   // fracción: sirve en cualquier escala
   }
@@ -589,6 +594,44 @@
     else { var j = st.mios[st.ctrl]; j.aguante = clamp(j.aguante - costo, 0, techoAguante(j, st.bal)); }
   }
   function rendido(st) { return st.mios[st.ctrl].aguante < st.bal.aguante.umbral_rendido; }
+  /* modelo del 7/nov (pedido de Rodri: "Sí, aplicalo"). En el juego de
+     fútbol de NES que se toma de modelo el rival no ataca más seguido:
+     cada ataque asusta más, porque sus figuras no se cansan y sacan el especial una y otra vez. Acá la figura
+     del rival (st.figura) siente la mitad o nada de lo que gastó el equipo
+     (aguante_factor), y cuando lleva la pelota o remata saca su especial con
+     prob_duelo o prob_tiro, que suma bonus_duelo a su ataque en la cruz o
+     bonus_tiro a su remate contra tu arquero. El especial se sortea una vez
+     al abrirse el duelo o el remate y queda en st.dueloFigura o
+     st.tiroFigura: el % que ves es el que se juega. Por división, porque la
+     figura del Mundial asusta más que la de la Primera B; sin división (sin
+     Master) la figura juega como el resto. balance.partido.figura_rival */
+  function figuraDiv(st) {
+    var FR = st.bal.partido.figura_rival;
+    return FR && FR.activo && st._master && st.figura >= 0 ? FR.division[st._master.division] : null;
+  }
+  function aguanteRivalDe(st, idx) {
+    var D = figuraDiv(st), max = st.bal.aguante.max;
+    if (!D || idx == null || idx !== st.figura) return st.aguanteRival;
+    return max - (max - st.aguanteRival) * D.aguante_factor;
+  }
+  /* cual: "duelo" (la cruz de defensa) o "tiro" (te remata); idx: quien lleva la pelota o patea */
+  function figuraEspecial(st, rng, cual, idx) {
+    var campo = cual === "tiro" ? "tiroFigura" : "dueloFigura", D = figuraDiv(st);
+    st[campo] = null;
+    if (!D || idx !== st.figura || (rng || Math.random)() >= D["prob_" + cual]) return null;
+    var nom = String(st.rivales[idx].nombre).toUpperCase();
+    st[campo] = { idx: idx, nombre: nom, bonus: D["bonus_" + cual], texto: cual === "tiro" ? "es el tiro de " + nom : "es la jugada de " + nom };
+    return st[campo];
+  }
+  /* el aviso: la primera vez que la figura lleva la pelota en tu campo
+     (tu arco vive en x=0) en esa tenencia */
+  function figuraViene(st) {
+    var conElla = !!figuraDiv(st) && st.posesion === "rival" && st.portadorRival === st.figura;
+    if (!conElla) { st._figuraVino = false; return null; }
+    if (st._figuraVino || st.pelota.x >= st.W / 2) return null;
+    st._figuraVino = true;
+    return "¡" + String(st.rivales[st.figura].nombre).toUpperCase() + " VIENE!";
+  }
   /* EL TECHO DE CADA JUGADOR. Los seis clamps de aguante usaban el global
      bal.aguante.max, asi que j.aguanteMax —lo que compras entrenando— no lo
      leia nadie y ENTRENAR AGUANTE, la opcion mas cara de la semana, no hacia
@@ -916,7 +959,8 @@
         else rama(k, p, base + B * 0.6, def, "zafaste");
       });
     } else {
-      var atkRiv = poderRival(st) + 4, w = pesosAtaqueCPU(st);
+      var fd = st.dueloFigura && st.dueloFigura.idx === st.portadorRival ? st.dueloFigura.bonus : 0;
+      var atkRiv = poderRival(st, st.portadorRival) + 4 + fd, w = pesosAtaqueCPU(st);
       TRES_CPU.forEach(function (k, i) {
         if (CONTRA[k] === opts.accion) rama(k, w[i], base + B, atkRiv, "leiste");
         else rama(k, w[i], base, atkRiv + B * 0.6, "teEngano");
@@ -933,7 +977,7 @@
     var envBonus = envionActivo(st) ? (envionCfg(st).potencia_bonus || 10) : 0;
     /* V9 §7: el aguante entra ANTES de gastar — se guarda para poder contarlo */
     var bA = bonusAguante(st);
-    var fracRival = clamp((st.aguanteRival || 0) / bal.aguante.max, 0, 1);
+    var fracRival = clamp(aguanteRivalDe(st, st.posesion === "rival" ? st.portadorRival : null) / bal.aguante.max, 0, 1);
     /* la chance sale de chanceDuelo antes de gastar y de anotar: la misma que mostró la cruz */
     var real = chanceDuelo(st, opts), rama;
     var chance = 0, roll = 1, aporte = null, repetida = false;
@@ -959,7 +1003,8 @@
       chance = rama.chance;
       roll = rng();
       win = roll < chance;
-      aporte = { aguante: bA, envion: envBonus, matriz: matriz === "leiste" ? B : -B * 0.6, megaRival: 0, rivalFrac: fracRival };
+      aporte = { aguante: bA, envion: envBonus, matriz: matriz === "leiste" ? B : -B * 0.6, megaRival: st.dueloFigura && st.dueloFigura.idx === st.portadorRival ? -st.dueloFigura.bonus : 0, rivalFrac: fracRival };
+      st.dueloFigura = null;
     }
     if (win) sumarEnvion(st, envionCfg(st).gana_duelo);   // R3: el mérito se ACUMULA ganando
     /* ══════════════════════════════════════════════════════════════════════
@@ -1507,7 +1552,8 @@
        viene escalada por la división (master.aplicar). balance.partido.remate_rival */
     var RR = st.bal.partido.remate_rival || {};
     var pateador = st.rivales[st.portadorRival];
-    var atk = poderRival(st) + 12 + (RR.extra || 0) + (pateador && pateador.stats ? ((pateador.stats.tiro || 50) - 50) * (RR.por_tiro || 0) : 0);
+    var atk = poderRival(st, st.portadorRival) + 12 + (RR.extra || 0) + (pateador && pateador.stats ? ((pateador.stats.tiro || 50) - 50) * (RR.por_tiro || 0) : 0);
+    if (st.tiroFigura && st.tiroFigura.idx === st.portadorRival) atk += st.tiroFigura.bonus;
     var AE = st.bal.partido.arquero_elige, fuerza = 0, cfg = st.bal.duelo;
     if (elige && AE && AE.activo) {
       if (pateador) {
@@ -1556,6 +1602,7 @@
     gastar(st, "rival", st.bal.aguante.costo_tiro);
     saltoReloj(st, rng);
     var ataja = esGol != null ? !esGol : rng() < Duel.duelChance(d.poder, d.atk, d.cfg);
+    st.tiroFigura = null;
     if (!ataja) { st.golesRival++; kickoff(st, "mia"); return { golRival: true, eleccion: eleccion }; }
     if (eleccion === "despejar") {
       /* dividida al medio: 50/50 */
@@ -1655,7 +1702,7 @@
     opcionesArquero: opcionesArquero, resolverAtajada: resolverAtajada, eleccionArquero: eleccionArquero,
     repeticion: repeticion, pesosCPU: pesosCPU, teEstudian: teEstudian,
     cambiarA: cambiarA, cambiarAlMasCercano: cambiarAlMasCercano,
-    poderRival: poderRival, rendido: rendido, masCercanoAPelota: masCercanoAPelota,
+    poderRival: poderRival, rendido: rendido, aguanteRivalDe: aguanteRivalDe, figuraEspecial: figuraEspecial, figuraViene: figuraViene, masCercanoAPelota: masCercanoAPelota,
     mejorMarcador: mejorMarcador, segPorMinuto: segPorMinuto,
     pelotaAltaVigente: pelotaAltaVigente, accionesAereas: accionesAereas,
     prepararRemateAereo: prepararRemateAereo, bajarla: bajarla,

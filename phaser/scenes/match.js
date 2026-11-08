@@ -373,7 +373,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     const balPartido = this.FLAGS.v6_tempo
       ? window.PampaSaveMaster.balConTempo(this.BAL, this.game.registry.get("masterPartido") || rapido)
       : this.BAL;
-    this.st = window.PampaPartido.crearPartido({ bal: balPartido, mios: plantel.mios, rivales: plantel.rivales });
+    this.st = window.PampaPartido.crearPartido({ bal: balPartido, mios: plantel.mios, rivales: plantel.rivales, figura: this._estrellaNombre });
     this.nombreRival = plantel.nombreRival;
     this.rivalEntero = plantel.rivalEntero;
     /* FUSIÓN (flag partido_phaser): si la carrera clásica pidió este partido,
@@ -3368,6 +3368,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     const rival = st.rivales[st.portadorRival];
     this.materializarDuelo(st.mios[st.ctrl], false);   // tu marcador entra a cámara
     if (rival) this.avisarSiTeEstudian("defensa", rival);
+    if (st.dueloFigura && st.dueloFigura.idx === st.portadorRival) this.avisar("¡" + st.dueloFigura.nombre + " SACA SU ESPECIAL!", { clave: "figura" });
     const acc = P.accionesDefensa(st);
     const A = id => acc.find(a => a.id === id) || { bloqueada: true, motivo: "no disponible", poder: 0, costo: 0 };
     const chance = a => P.chanceDuelo(st, { accion: a.id, poder: a.poder }).chance;
@@ -3377,7 +3378,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     const sub = a => a.bloqueada ? null : window.PampaDuel.lecturaDuelo(chance(a)) + ", " + a.costo + " aguante · " + Math.round(chance(a) * 100) + "%" + porque;
     const yo = st.mios[st.ctrl];
     /* §6 literal: ATACANTE a la izquierda, defensor a la derecha */
-    const izq = { j: rival, esRival: true, aguante: st.aguanteRival };
+    const izq = { j: rival, esRival: true, aguante: P.aguanteRivalDe(st, st.portadorRival) };
     const der = { j: yo, esRival: false, aguante: yo.aguante };
 
     const especiales = [];
@@ -5973,6 +5974,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       return;
     }
     if (dec.motivo === "defensa") {
+      window.PampaPartido.figuraEspecial(st, Math.random, "duelo", st.portadorRival);
       this.beatDeTension(st.mios[st.ctrl], false, null, () => this.abrirMenuDefensa());
       return;
     }
@@ -7161,7 +7163,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     /* barra de aguante del PORTADOR (si la tiene el rival, su tanque compartido) */
     const p = this.portadorActual();
     const max = this.BAL.aguante.max;
-    const val = p.esRival ? this.st.aguanteRival : p.j.aguante;
+    const val = p.esRival ? window.PampaPartido.aguanteRivalDe(this.st, this.st.portadorRival) : p.j.aguante;
     const frac = Phaser.Math.Clamp(val / max, 0, 1);
     const color = frac > 0.5 ? 0x2e7d32 : frac > 0.25 ? 0xf9a825 : 0xc62828;
     /* PIEL P5: la barra va en su fila, entre la etiqueta y el número, y NO
@@ -7556,6 +7558,12 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       evs = P.tick(st, delta, input);
     }
     this.verPelota(latio, paseDesde);
+    /* modelo del 7/nov: la figura del rival agarra la pelota en tu campo */
+    const viene = P.figuraViene(st);
+    if (viene) {
+      this.avisar(viene, { clave: "figura" });
+      if (!this._temaFinalPuesto) this.pedirMusica("defensa");
+    }
     let aviso = null;
     for (const ev of evs) {
       /* FEEL B1: los cruces se ANUNCIAN con un beat de tensión ANTES del menú
@@ -7576,7 +7584,11 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
         }
         this.beatDeTension(st.rivales[ev.rivalIdx], true, null, () => this.abrirMenuAtaque(ev.rivalIdx, false));
       }
-      else if (ev.tipo === "encuentroDef") this.beatDeTension(st.mios[st.ctrl], false, null, () => this.abrirMenuDefensa());
+      else if (ev.tipo === "encuentroDef") {
+        /* modelo del 7/nov: si la lleva la figura, se sortea su especial (logic/partido.js figuraEspecial) */
+        P.figuraEspecial(st, Math.random, "duelo", st.portadorRival);
+        this.beatDeTension(st.mios[st.ctrl], false, null, () => this.abrirMenuDefensa());
+      }
       else if (ev.tipo === "rivalTira") {
         if (this.escenaRemateRival) {
           /* V9 C1: TE REMATAN sin pantalla de gestión — el rival define, tus

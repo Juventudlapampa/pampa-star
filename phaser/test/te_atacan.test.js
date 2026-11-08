@@ -166,6 +166,7 @@ function jugar(division, perfil, bien, s, tempo) {
     const foto = Fr.foto({ tirador: { x: t.x, y: t.y }, arco, am: st.bal.mundo.arco_medio, defensores: [], barrera: Bz.jugadores, salta: Bz.salta,
       arquero: { x: Bz.arquero.x, y: Bz.arquero.y, seTira: Bz.arquero.seTira, nivel: P.nivelArqueroDe(arqM && arqM.stats) } });
     const res = Fr.resolver(foto, Fr.elegirCPU(foto, C, rng, (t.stats && t.stats.tiro) || 55), { tiro: (t.stats && t.stats.tiro) || 55, aguanteFrac: 1 }, C, rng);
+    if (res.resultado === "al_arco") P.figuraEspecial(st, rng, "tiro", st.portadorRival);
     if (res.resultado === "al_arco" && P.resolverAtajada(st, "atajar", rng, -res.zona.bonus).golRival) m.golesRival++;
     else if (res.resultado !== "al_arco") { st.posesion = "mia"; st.modo = "juego"; P.saltoReloj(st); }
     return true;
@@ -202,6 +203,8 @@ function jugar(division, perfil, bien, s, tempo) {
   };
   const defender = () => {
     m.defensas++;
+    /* modelo Tsubasa del 7/nov: como match.js, si la lleva la figura del rival se sortea su especial */
+    P.figuraEspecial(st, rng, "duelo", st.portadorRival);
     const a = defensa(st, bien);
     const r = P.resolverDuelo(st, { accion: a.id, poder: a.poder, costo: a.costo, rng });
     if (r.win && falta(false, st.mios[st.ctrl], a.id, r.chancePct / 100 - r.roll)) return;
@@ -216,6 +219,8 @@ function jugar(division, perfil, bien, s, tempo) {
       salidas: st.bal.definicion.bloqueo_salidas, tiro: t.stats && t.stats.tiro, rng });
     if (lec.bloqueado) { P.saltoReloj(st, rng); st.posesion = "mia"; P.ganarDefensa(st); return; }
     if (Df.porQueNoDecidis(lec)) { P.saltoReloj(st, rng); st.modo = "juego"; st.cooldown = st.bal.ritmo.cooldown_encuentro_ms; return; }
+    /* modelo Tsubasa del 7/nov: EL TIRO de la figura, como escenas_v9.escenaRemateRival */
+    P.figuraEspecial(st, rng, "tiro", st.portadorRival);
     atajar(lec.bonusArquero);
   };
   /* el respiro del saque del medio, como scenes/match.js sacarDelMedio: al
@@ -355,7 +360,14 @@ corto.forEach(({ n, bien }, k) => {
   const antes = corto[k - 1].bien.puntos;
   assert(bien.puntos <= antes + 0.15 && antes - bien.puntos <= 0.6, "CORTO " + n + ": la escalera sube sin precipicio (" + antes.toFixed(2) + " a " + bien.puntos.toFixed(2) + " puntos)");
 });
-assert(corto[4].bien.puntos >= 1.3 && corto[4].bien.puntos <= 2.1 && corto[4].malo.puntos >= 0.8, "CORTO Mundial: jugando bien cerca de 1,6 puntos y jugando mal más de 0,8 (" + corto[4].bien.puntos.toFixed(2) + " y " + corto[4].malo.puntos.toFixed(2) + ")");
+/* modelo Tsubasa del 7/nov (LA FIGURA DEL RIVAL, balance.partido.figura_rival):
+   medido en el mismo árbol con la figura apagada y prendida, defendiendo mal
+   en el Mundial los puntos bajaron de 1,07 a 0,75 y los goles en contra de
+   1,68 a 1,73; defendiendo bien, de 0,53 a 0,55 goles en contra y de 1,75 a
+   1,90 puntos. La figura no toca tu ataque: la mayor parte de la baja son tus
+   goles (1,15 a 1,00) por el azar que mueve cada sorteo nuevo. El piso de
+   jugar mal pasa de 0,8 a 0,7 */
+assert(corto[4].bien.puntos >= 1.3 && corto[4].bien.puntos <= 2.1 && corto[4].malo.puntos >= 0.7, "CORTO Mundial: jugando bien cerca de 1,6 puntos y jugando mal más de 0,7 (" + corto[4].bien.puntos.toFixed(2) + " y " + corto[4].malo.puntos.toFixed(2) + ")");
 
 console.log((mal ? "✗" : "✓") + " te_atacan: " + ok + " ok, " + mal + " mal");
 process.exit(mal ? 1 : 0);

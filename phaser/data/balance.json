@@ -544,6 +544,17 @@
       "por_tiro": 0.2,
       "_5nov": "Pedido de Rodri del 5/nov (que te ataquen, ver ataque_rival): con unos 6 remates del rival por partido en vez de 1 o 2, cada remate pega menos. extra bajó de 24 a 12 y por_tiro de 0.6 a 0.2 (medido en te_atacan.test.js: defendiendo bien, de 0.5 goles en contra en la Primera B a 1.3 en el Mundial)."
     },
+    "figura_rival": {
+      "_nota": "Modelo del 7/nov (pedido de Rodri, 'Sí, aplicalo'): en el juego de fútbol de NES que se toma de modelo el rival no ataca más seguido, cada ataque asusta más porque sus figuras no se cansan y sacan el especial una y otra vez. La figura del rival es la estrella que nombra la previa (masterPartido.estrella); en el partido rápido, su delantero de más TIRO (logic/partido.js crearPartido, st.figura). aguante_factor: lo que siente ella de lo que gastó el tanque del equipo (0 = no se cansa, 0.5 = la mitad, 1 = como el resto); vale para su poder en la cruz y en el remate y para su barra. prob_duelo: la chance de que saque su especial cuando la cruzás con la pelota (bonus_duelo se suma a su ataque, el % de la cruz ya lo trae); prob_tiro: la chance de que su remate sea EL TIRO DE ella (bonus_tiro se suma al remate contra tu arquero: los botones bajan y lo dicen). El resto del equipo no tiene especial de ataque. La primera vez que lleva la pelota en tu campo sale el aviso '¡NOMBRE VIENE!' con la música de defensa. Por división, porque la figura del Mundial asusta más que la de la Primera B; sin Master no se aplica. activo false = como antes. Medido en te_atacan.test.js y figura_rival.test.js.",
+      "activo": true,
+      "division": {
+        "primera_b": { "aguante_factor": 0.5, "prob_duelo": 0.25, "bonus_duelo": 4, "prob_tiro": 0.5, "bonus_tiro": 6 },
+        "primera_a": { "aguante_factor": 0.5, "prob_duelo": 0.3, "bonus_duelo": 5, "prob_tiro": 0.55, "bonus_tiro": 7 },
+        "regional": { "aguante_factor": 0.4, "prob_duelo": 0.35, "bonus_duelo": 6, "prob_tiro": 0.6, "bonus_tiro": 8 },
+        "nacional": { "aguante_factor": 0.25, "prob_duelo": 0.3, "bonus_duelo": 4, "prob_tiro": 0.65, "bonus_tiro": 9 },
+        "mundial": { "aguante_factor": 0, "prob_duelo": 0.3, "bonus_duelo": 4, "prob_tiro": 0.7, "bonus_tiro": 10 }
+      }
+    },
     "ataque_rival": {
       "_nota": "Pedido de Rodri del 5/nov: 'que tenga adrenalina de que te ataquen también (no que vivamos en nuestra cancha)'. Con la pelota, el rival arma su ataque: el portador corre a vel_mult de ritmo.rival_con_pelota, cada pase_cada_ms se la da al compañero más adelantado que esté a menos de pase_radio_px, al menos pase_adelanta_px más cerca de tu arco y sin uno de los tuyos a menos de pase_marca_px; pasando busca_area_desde (fracción del ancho) se cierra al medio a busca_area_cierra por segundo. Los tuyos le salen solos (el cruce, flujo.defensa) recién cuando entra a zona_cruce (fracción del ancho desde tu arco); antes solo lo cruzás si movés vos al marcador. defensa_bonus se suma (o se resta) a tu QUITE, CORTE y BLOQUEO contra su ataque: es lo que pesa el rival según la división. division pisa cualquiera de estas por división (Master). activo false = como antes. pase_viaje_ms: lo que tarda en el mapa la pelota en llegar de un pie al otro en ese pase (scenes/match.js dibujarPelota); nunca pasa de pulso.latido_juego_ms, así llega antes del latido siguiente.",
       "activo": true,

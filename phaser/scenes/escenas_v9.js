@@ -481,6 +481,14 @@
       }
       /* la toca y no alcanza: no llega al arco y sigue siendo del rival */
       var noDecidis = D.porQueNoDecidis(lectura), frena = !!noDecidis;
+      /* modelo del 7/nov: si patea la figura, se sortea EL TIRO de ella
+         una sola vez, antes de la pregunta del arquero (logic/partido.js
+         figuraEspecial); resolverAtajada lo juega y lo borra */
+      if (!lectura.eleccion) {
+        if (frena || lectura.bloqueado) st.tiroFigura = null;
+        else P.figuraEspecial(st, Math.random, "tiro", st.portadorRival);
+      }
+      var tf = st.tiroFigura, deFigura = tf ? " · " + tf.texto : "";
       /* 25/oct: el viaje del cine sale de donde pateó (match.js, lugarDelViaje) */
       st.remateDesde = { x: tirador.x, y: tirador.y, rival: true };
       /* 25/oct, Rodri: EL ARQUERO ELIGE. Si nadie la bloquea, antes del cine
@@ -518,7 +526,7 @@
          remate (match.js: planoViaje, planoEsfuerzo, planoDesenlace) con TU
          arquero y sus poses celestes. El bloqueo se resuelve acá mismo: la
          pelota no llega al arco. */
-      this._abrirEscena("· te rematan ·");
+      this._abrirEscena(tf ? "· el tiro de " + tf.nombre + " ·" : "· te rematan ·");
       this.fondoDeCancha(true);
       var tEntrada = this.msV(EP.entrada_ms || 340);
       var silencio = feel.silencio_ms || 500;
@@ -616,7 +624,7 @@
             revelar: function () {
               if (res.golRival) {
                 self.SFX && self.SFX.net && self.SFX.net();
-                self.punch("GOL " + (self.nombreRival ? "DE " + String(self.nombreRival).toUpperCase() : "DEL RIVAL"), self.porQueRemateRival(lectura, res) + eligio, 0xe3503e);
+                self.punch("GOL " + (self.nombreRival ? "DE " + String(self.nombreRival).toUpperCase() : "DEL RIVAL"), self.porQueRemateRival(lectura, res) + eligio + deFigura, 0xe3503e);
                 if (self.hinchadaEstalla) self.hinchadaEstalla(-1);
                 if (self.efectoGol) self.efectoGol(true);
               } else {
@@ -624,7 +632,7 @@
                 self.SFX && self.SFX.gloves && self.SFX.gloves();
                 /* lo que eligió es lo que se cuenta: de puños queda dividida */
                 var tit = res.dividida ? "¡DE PUÑOS!" : lectura.eleccion === "super" ? "¡SÚPER ATAJADA!" : lectura.eleccion === "atajar" ? "¡LA AGARRÓ!" : "¡ATAJADÓN!";
-                var sub = res.dividida ? "la sacó de puños · la dividida es " + (res.mia ? "nuestra" : "del rival") : self.porQueRemateRival(lectura, res) + eligio;
+                var sub = res.dividida ? "la sacó de puños · la dividida es " + (res.mia ? "nuestra" : "del rival") : self.porQueRemateRival(lectura, res) + eligio + deFigura;
                 self.punch(tit, sub, 0x5bb8e8);
                 if (self.tribunaSaltando) self.tribunaSaltando();
                 self.SFX && self.SFX.crowd && self.SFX.crowd(1200, 150);
@@ -794,12 +802,13 @@
       this.placaDePlano(300, H * 0.92, tirador, true);
       var X = 700, ANCHO = 400;
       var nom = String((tirador && tirador.nombre) || "el rival").toUpperCase();
-      var t1 = this.add.text(X, 110, "¡" + nom + " TE REMATA!", {
+      var tf = st.tiroFigura;
+      var t1 = this.add.text(X, 110, tf ? "¡EL TIRO DE " + tf.nombre + "!" : "¡" + nom + " TE REMATA!", {
         fontFamily: window.PF.display, fontSize: "16px", color: "#ffd84d", align: "center",
         backgroundColor: "#0a1f13dd", padding: { x: 10, y: 6 }, wordWrap: { width: ANCHO }
       }).setOrigin(0.5);
-      var t2 = this.add.text(X, 156, "¿Qué hace " + String((arqM && arqM.nombre) || "tu arco") + "?", {
-        fontFamily: window.PF.texto, fontSize: "15px", color: "#f6efdc",
+      var t2 = this.add.text(X, 156, (tf ? tf.texto + ": viene con su especial · " : "") + "¿Qué hace " + String((arqM && arqM.nombre) || "tu arco") + "?", {
+        fontFamily: window.PF.texto, fontSize: "15px", color: "#f6efdc", align: "center", wordWrap: { width: ANCHO },
         backgroundColor: "#0a1f13dd", padding: { x: 8, y: 4 }
       }).setOrigin(0.5);
       this.cineContent.add(t1); this.cineContent.add(t2);
