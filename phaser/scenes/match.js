@@ -3195,7 +3195,10 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     const A = id => acc.find(a => a.id === id) || { bloqueada: true, motivo: "no disponible", poder: 0, costo: 0 };
     /* decisión de Rodri del 7/nov: el % es el que resuelve (adivinanza, aguante, envión, megacosa del rival) */
     const chance = a => P.chanceDuelo(st, { accion: a.id, poder: a.poder, bonusRival: this._megaRival ? this._megaRival.bonus : 0 }).chance;
-    const duelo = (a, costo) => window.PampaDuel.lecturaDuelo(chance(a)) + ", " + costo + " aguante · " + Math.round(chance(a) * 100) + "%";
+    /* quinta auditoría del 7/nov: la bajada dice qué movió el % (zona, cansancio, marcador, rival) */
+    const mot = P.chanceDuelo(st, { accion: "gambeta", poder: 0 }).motivos[0];
+    const porque = mot ? " · " + window.PampaGenero.resolver(mot.texto, this.game.registry.get("genero")) : "";
+    const duelo = (a, costo) => window.PampaDuel.lecturaDuelo(chance(a)) + ", " + costo + " aguante · " + Math.round(chance(a) * 100) + "%" + porque;
     const megaListo = this.megaDisponible(), puedeT = P.puedeTirar(st);
     const gam = A("gambeta"), par = A("pared"), tir = A("tiro");
     /* revisión final del 22/oct: afuera del área y sin marca el TIRO decía
@@ -3220,16 +3223,18 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       /* N2 · EL AVISO: si te tienen leído el especial, se dice ACÁ, cuando lo
          estás por elegir, no después de que falle */
       const leido = this.avisoLectura(megaListo.id);
+      /* quinta auditoría del 7/nov: con marca, el súper tiro pasa primero por
+         el duelo del TIRO; el botón dice ese % y que el BLOQUEO lo tapa */
+      const conMarca = !libre && rivalIdx != null;
       especiales.push({
         texto: (this.FLAGS.megatiros_con_nombre === false ? "★ " : "") + megaListo.n.toUpperCase(), superTiro: true,
-        sub: (leido ? leido + " · " : "") + "quedan " + F.tiros + " · " + megaListo.aguante + " aguante",
+        sub: (leido ? leido + " · " : "") + "quedan " + F.tiros + " · " + megaListo.aguante + " aguante"
+          + (conMarca ? " · " + Math.round(chance(tir) * 100) + "% · su BLOQUEO te lo tapa" : ""),
         /* Revisión del 17/oct: abría el mismo cruce de gambetas que
            GAMBETA-TIRO y eran dos botones para lo mismo. Ahora es el remate
-           con todo desde donde estás, contra el bloqueo de quien te marca. */
-        cb: () => {
-          if (!window.PampaJugadon.gastarFicha(F, "tiros")) return;
-          this.resolverTiro(megaListo, rivalIdx, libre);
-        }
+           con todo desde donde estás, contra el bloqueo de quien te marca.
+           La carga se gasta en resolverTiro, cuando el remate sale */
+        cb: () => this.resolverTiro(megaListo, rivalIdx, libre)
       });
     }
     if (F && F.gambetas > 0 && this.FLAGS.jugadon !== false) {
@@ -3351,7 +3356,9 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     const A = id => acc.find(a => a.id === id) || { bloqueada: true, motivo: "no disponible", poder: 0, costo: 0 };
     const chance = a => P.chanceDuelo(st, { accion: a.id, poder: a.poder }).chance;
     const qui = A("quite"), cor = A("corte"), blo = A("bloqueo");
-    const sub = a => a.bloqueada ? null : window.PampaDuel.lecturaDuelo(chance(a)) + ", " + a.costo + " aguante · " + Math.round(chance(a) * 100) + "%";
+    const mot = P.chanceDuelo(st, { accion: "quite", poder: 0 }).motivos[0];
+    const porque = mot ? " · " + window.PampaGenero.resolver(mot.texto, this.game.registry.get("genero")) : "";
+    const sub = a => a.bloqueada ? null : window.PampaDuel.lecturaDuelo(chance(a)) + ", " + a.costo + " aguante · " + Math.round(chance(a) * 100) + "%" + porque;
     const yo = st.mios[st.ctrl];
     /* §6 literal: ATACANTE a la izquierda, defensor a la derecha */
     const izq = { j: rival, esRival: true, aguante: st.aguanteRival };
@@ -3702,19 +3709,27 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
              de bloqueo, que ya existía en el manifest y no la usaba nadie
              para esto. */
           const rivalJ = rivalIdx != null ? st.rivales[rivalIdx] : null;
+          /* quinta auditoría del 7/nov: el súper tiro tapado se contaba como
+             un tiro común y la carga se iba sin patear. Ahora la carga queda
+             y el cartel lo dice */
+          const superT = esCalden && typeof esCalden === "object";
+          const leyeron = r.matriz === "leyeron";
           this.escenaDelBloqueo(rivalJ, {
             ...this.siTeTienenVisto(r, {
-              titulo: r.matriz === "leyeron" ? "¡TE GANÓ EL MANO A MANO!" : "¡TE LO TAPARON!",
-              sub: r.matriz === "leyeron" ? "Llegaste tarde al remate y lo tapó." : "Se le tiró encima. Pelota del rival."
+              titulo: superT ? "¡TE TAPARON EL " + esCalden.n.toUpperCase() + "!" : leyeron ? "¡TE GANÓ EL MANO A MANO!" : "¡TE LO TAPARON!",
+              sub: superT ? "No llegaste a patear: la carga queda (quedan " + this.jugadonFichas().tiros + ")."
+                : leyeron ? "Llegaste tarde al remate y lo tapó." : "Se le tiró encima. Pelota del rival."
             }),
             desenlace: "despeje",
-            relato: r.matriz === "leyeron" && r.repetida ? "bloqueo_leido" : "bloqueo"
+            relato: r.matriz === "leyeron" && r.repetida ? "bloqueo_leido" : "bloqueo",
+            previo: superT ? () => { this.SFX && this.SFX.afuera && this.SFX.afuera(); } : null
           });
         }
         return;
       }
     }
     const mega = (esCalden && typeof esCalden === "object") ? esCalden : (esCalden ? this.megaDisponible() : null);
+    if (esCalden && typeof esCalden === "object") window.PampaJugadon.gastarFicha(this.jugadonFichas(), "tiros");
     /* V8 B (playtest): EL TIRO NORMAL VUELVE A SER POR COMANDOS — sin posicionarse,
        sin elegir zona, sin barra. Elijo → ANIMACIÓN → INTRIGA (la pelota
        viajando) → resultado. Lo decisivo es DESDE DÓNDE disparaste; la zona la
