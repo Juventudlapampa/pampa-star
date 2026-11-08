@@ -44,8 +44,8 @@
  "relator": {
   "_doc": "ANIME v4 Bloque E + V9 §8: frases del RELATOR en vivo (sistema PampaRelator). Variantes por situación; {jugador}/{rival}/{pueblo} se reemplazan. El sistema sirve por BOLSA BARAJADA: recorre todas las variantes de una situación antes de repetir ninguna. Tono pampeano de cancha, ficticio y original.",
   "saque": [
-   "¡Arranca el partido en el potrero grande! Viento cruzado, como siempre.",
-   "Rueda la pelota. Acá no hay tribunas de cemento: hay caldenes.",
+   "¡Arranca el partido! Viento cruzado, como siempre.",
+   "Rueda la pelota. Que se escuche hasta en {pueblo}.",
    "Se juega. La tarde está fría pero la pelota quema.",
    "¡Vamos que empieza! El pasto está duro y el corazón también."
   ],
@@ -96,7 +96,7 @@
    "¡Explotó todo! ¡Gol nuestro!"
   ],
   "gol_rival": [
-   "Gol de {rival}… silencio en el potrero.",
+   "Gol de {rival}… silencio en la tribuna.",
    "La metió el rival. A levantar la cabeza, que queda partido.",
    "Golpe duro. El viento sopla en contra, como siempre.",
    "Gol del rival. A no bajar los brazos."
@@ -211,14 +211,14 @@
   ],
   "gol_rival_adelantan": [
    "Se adelanta el rival. Hay tiempo para darlo vuelta.",
-   "Gol de {rival}… silencio en el potrero.",
+   "Gol de {rival}… silencio en la tribuna.",
    "La metió el rival. Ahora hay que ir a buscarlo.",
    "Golpe duro. El viento sopla en contra, como siempre."
   ],
   "gol_rival_amplian": [
    "Otro de {rival}. Se pone cuesta arriba.",
    "Estiran la diferencia. Duele, pero se sigue.",
-   "Gol del rival otra vez. El potrero no lo puede creer.",
+   "Gol del rival otra vez. La tribuna no lo puede creer.",
    "Se escapan en el marcador. Hay que achicar de a uno."
   ],
   "gol_rival_descuentan": [
