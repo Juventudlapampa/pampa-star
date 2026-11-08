@@ -1033,6 +1033,7 @@
     var pr = st.rivales[st.portadorRival];
     var sep = st.bal.partido.separacion_duelo || 90;
     pr.x = clamp(pr.x - sep, 20, st.W - 20);   // R2: te dejó pagando, gana metros de verdad
+    st._teGano = { idx: st.portadorRival, t: st._t };
     /* 25/oct (lote "no se puede jugar"): si era la defensa decisiva, el
        partido salta al momento decisivo, como el clásico de NES con la pelota de la
        CPU: el que te pasó queda a tiro y te rematan (tick lo larga en el
@@ -1444,26 +1445,33 @@
     var RR = st.bal.partido.remate_rival || {};
     var pateador = st.rivales[st.portadorRival];
     var atk = poderRival(st) + 12 + (RR.extra || 0) + (pateador && pateador.stats ? ((pateador.stats.tiro || 50) - 50) * (RR.por_tiro || 0) : 0);
-    var AE = st.bal.partido.arquero_elige, fuerza = 0;
+    var AE = st.bal.partido.arquero_elige, fuerza = 0, cfg = st.bal.duelo;
     if (elige && AE && AE.activo) {
       if (pateador) {
         var dx = pateador.x, dy = pateador.y - st.H / 2;
         var seno = Math.abs(dy) / (Math.sqrt(dx * dx + dy * dy) || 1);
         atk -= clamp((seno - AE.angulo_desde) / (1 - AE.angulo_desde), 0, 1) * AE.por_angulo;
       }
+      /* quinta auditoría del 7/nov: la mejor opción daba 85 a 97% en los seis
+         remates. La calidad del remate pesa: si quien patea te acaba de
+         ganar el duelo (perderDefensa lo anota) */
+      var tg = st._teGano;
+      if (tg && tg.idx === st.portadorRival && st._t - tg.t <= AE.te_gano_ms) atk += AE.te_gano;
       fuerza = clamp((atk - AE.fuerza_desde) / AE.fuerza_escala, 0, 1);
+      atk += AE.remate_extra;
+      cfg = Object.assign({}, cfg, { max: AE.max, techo: AE.techo });
       if (eleccion === "atajar") poder -= fuerza * AE.atrapar_por_fuerza;
       else if (eleccion === "despejar") poder += fuerza * AE.punos_por_fuerza;
       else if (eleccion === "super") poder += AE.super_bonus;
     }
-    return { poder: poder, atk: atk, fuerza: fuerza };
+    return { poder: poder, atk: atk, fuerza: fuerza, cfg: cfg };
   }
   /* los tres botones con su %, antes de resolver (mismo estado que el duelo) */
   function eleccionArquero(st, bonus) {
     var AE = st.bal.partido.arquero_elige;
     if (!AE || !AE.activo) return null;
     var arq = st.mios.find(function (j) { return j.pos === "ARQ"; }) || {};
-    var pct = function (id) { var d = duelAtajada(st, id, bonus, true); return Math.round(100 * Duel.duelChance(d.poder, d.atk, st.bal.duelo)); };
+    var pct = function (id) { var d = duelAtajada(st, id, bonus, true); return Math.round(100 * Duel.duelChance(d.poder, d.atk, d.cfg)); };
     return [
       { id: "atajar", n: "ATRAPARLA", pct: pct("atajar"), s: "si sale, la pelota es tuya", puede: true },
       { id: "despejar", n: "DE PUÑOS", pct: pct("despejar"), s: "la saca y queda dividida", puede: true },
@@ -1480,7 +1488,7 @@
     }
     gastar(st, "rival", st.bal.aguante.costo_tiro);
     saltoReloj(st, rng);
-    var ataja = esGol != null ? !esGol : rng() < Duel.duelChance(d.poder, d.atk, st.bal.duelo);
+    var ataja = esGol != null ? !esGol : rng() < Duel.duelChance(d.poder, d.atk, d.cfg);
     if (!ataja) { st.golesRival++; kickoff(st, "mia"); return { golRival: true, eleccion: eleccion }; }
     if (eleccion === "despejar") {
       /* dividida al medio: 50/50 */

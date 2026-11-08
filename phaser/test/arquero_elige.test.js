@@ -92,5 +92,29 @@ const AE = BAL.partido.arquero_elige;
   assert(!r.golRival && arqDe(st).aguante === arqDe(partido()).aguante, "el remate sin elegir sigue con el duelo de siempre y sin gasto del arquero");
 }
 
+/* [7] quinta auditoría del 7/nov (BRECHAS 1): en los seis remates del rival
+   la mejor opción dio de 85 a 97% y el arquero no daba miedo. Ahora la mejor
+   queda entre 60 y 85 y baja con la calidad del remate */
+{
+  const mejor = st => Math.max(...P.eleccionArquero(st, 20).filter(o => o.puede).map(o => o.pct));
+  const tipico = mejor(partido());
+  assert(tipico >= 60 && tipico <= 85, "un remate común de frente: la mejor opción entre 60 y 85% (" + tipico + ")");
+  const st = partido(), pr = st.rivales[st.portadorRival], x0 = pr.x, y0 = pr.y;
+  P.perderDefensa(st);
+  pr.x = x0; pr.y = y0;
+  const gano = mejor(st);
+  assert(gano <= tipico - 3, "si quien patea te acaba de ganar el duelo, la mejor baja (" + tipico + " a " + gano + ")");
+  st._t += AE.te_gano_ms + 1;
+  assert(mejor(st) === tipico, "pasado te_gano_ms ya no cuenta (" + mejor(st) + ")");
+  const estrella = mejor(partido(null, 85)), flojo = mejor(partido(null, 40));
+  assert(estrella < flojo, "contra quien patea mejor la mejor opción es más baja (" + flojo + " a " + estrella + ")");
+  let techo = 0, piso = 100;
+  for (let tiro = 40; tiro <= 85; tiro += 5) for (let b = 10; b <= 26; b += 4) {
+    const v = Math.max(...P.eleccionArquero(partido(null, tiro), b).filter(o => o.puede).map(o => o.pct));
+    techo = Math.max(techo, v); piso = Math.min(piso, v);
+  }
+  assert(techo <= 88 && techo - piso >= 12, "de un remate a otro la mejor opción se mueve y nunca pasa de 88 (" + piso + " a " + techo + ")");
+}
+
 console.log("arquero_elige: " + ok + " ok, " + mal + " mal");
 if (mal) process.exit(1);

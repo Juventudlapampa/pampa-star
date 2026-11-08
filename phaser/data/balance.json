@@ -569,11 +569,17 @@
       "fuerza_escala": 24,
       "angulo_desde": 0.55,
       "por_angulo": 10,
-      "atrapar_por_fuerza": 8,
+      "atrapar_por_fuerza": 10,
       "punos_por_fuerza": 4,
-      "super_bonus": 18,
+      "super_bonus": 13,
       "super_costo": 260,
-      "espera_ms": 450
+      "espera_ms": 450,
+      "_7nov": "Quinta auditoría del 7/nov (BRECHAS 1): en los seis remates del rival la mejor opción daba de 85 a 97% y el arquero no daba miedo. super_bonus bajó de 18 a 13 (sigue arriba de los puños con la fuerza toda: 8 + punos_por_fuerza) y atrapar_por_fuerza subió de 8 a 10. Con la pregunta, el remate suma te_gano si quien patea te ganó el duelo hace menos de te_gano_ms (perderDefensa lo anota); con eso se mide la fuerza, y después suma remate_extra. La chance de la pregunta usa max y techo propios en lugar de los de duelo (0,95 y 0,99). La mejor opción quedó entre 68 y 86 (p10 y p90 en te_atacan.test.js, antes 74 y 96).",
+      "remate_extra": -8,
+      "te_gano": 7,
+      "te_gano_ms": 6000,
+      "max": 0.85,
+      "techo": 0.88
     },
     "salida_arquero": {
       "_nota": "Pedido de Rodri del 22/oct: después de cada atajada la pelota arrancaba siempre en x 200, al medio. Ahora el arquero se la da a uno de los dos defensores del lado contrario al remate; x sale entre x[0] y x[1] (más por_fisico por cada punto de físico del arquero sobre 50) y la altura, de la franja de ese defensor más o menos y_juego / 2.",

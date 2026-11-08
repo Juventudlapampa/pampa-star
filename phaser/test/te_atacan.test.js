@@ -256,11 +256,16 @@ const filas = Ma.DIVISIONES.map(div => {
 /* las metas de Rodri (5/nov) con lo que dio la medición: llega a tiro de tu
    área 5,5 a 10 veces (la meta era 6 a 10: la Primera B y la A quedan en el
    borde), te rematan 4 a 8, defendiendo bien te hacen hasta un gol (hasta 1,4
-   en el Nacional y el Mundial, que patean mejor) y defendiendo mal 2 a 3 */
+   en el Nacional y el Mundial, que patean mejor) y defendiendo mal 2 a 3.
+   Quinta auditoría del 7/nov (BRECHAS 1, el arquero da miedo): la mejor opción
+   del arquero bajó de 74/91/96 (p10/p50/p90 en estos partidos) a 68/85/86, y
+   defendiendo bien los goles en contra pasaron de 0,47 0,53 0,97 1,02 1,30 a
+   0,93 0,93 1,18 1,35 1,60 (Primera B a Mundial). El tope es 1,3 hasta el
+   Regional, 1,5 en el Nacional y 1,7 en el Mundial */
 filas.forEach(({ n, bien, malo }, k) => {
   assert(bien.area >= 5.5 && bien.area <= 10, n + ": el rival llega a tiro de tu área 5,5 a 10 veces por partido (" + bien.area.toFixed(1) + ")");
   assert(bien.remates >= 4 && bien.remates <= 8, n + ": te rematan 4 a 8 veces por partido (" + bien.remates.toFixed(1) + ")");
-  assert(bien.gc <= (k >= 3 ? 1.4 : 1), n + ": defendiendo bien te hacen 0 a 1 gol, hasta 1,4 en el Nacional y el Mundial (" + bien.gc.toFixed(2) + ")");
+  assert(bien.gc <= [1.3, 1.3, 1.3, 1.5, 1.7][k], n + ": defendiendo bien te hacen hasta 1,3 goles, 1,5 en el Nacional y 1,7 en el Mundial (" + bien.gc.toFixed(2) + ")");
   assert(malo.gc >= 2 && malo.gc <= 3.2 && malo.gc >= bien.gc + 1, n + ": defendiendo mal te hacen 2 a 3, al menos uno más que defendiendo bien (" + malo.gc.toFixed(2) + ")");
   assert(bien.posRival >= 35, n + ": el rival tiene la pelota más de un tercio del partido (" + bien.posRival + "%)");
   assert(bien.defensas + bien.arquero >= bien.ataques * 0.45, n + ": defender es una parte del partido, no un trámite (" + (bien.defensas + bien.arquero).toFixed(1) + " decisiones de defensa contra " + bien.ataques.toFixed(1) + " de ataque)");
