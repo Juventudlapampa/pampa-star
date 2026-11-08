@@ -296,18 +296,21 @@ const escalera = (filas, cual) => assert(filas[0].bien.tercio < filas[4].bien.te
    remates de jugada de la Primera B quedaron en 3,6: el piso de esa baja a
    3,5. Defendiendo mal, ATRAPARLA (el botón de menos %) pasó de 51 a 61% de
    mediana porque la pregunta ya no aplasta los % arriba, y los goles en
-   contra de la Primera B y la A bajaron de 2,38 y 2,50 a 1,82 y 1,98: ahí el
-   piso pasa de 2 a 1,7 y se sigue pidiendo al menos uno más que defendiendo bien */
+   contra de la Primera B y la A bajaron de 2,38 y 2,50 a 1,82 y 1,98. Con la
+   variación de los momentos (79f2eb8) la B quedó en 1,75 contra 0,82 y el
+   Regional en 1,65: el piso pasa de 2 a 1,6 en todas y la distancia con
+   defender bien de 1 a 0,8. ATRAPARLA quedó así a propósito: retiene la
+   pelota y ahora es una opción de verdad contra DE PUÑOS (78% pero dividida) */
 const largo = medirTodo("largo");
 largo.forEach(({ n, bien, malo }, k) => {
-  const pisoArea = k < 2 ? 5.3 : 5.5, pisoJugada = k === 0 ? 3.5 : k === 1 ? 3.7 : 4, pisoMal = k < 2 ? 1.7 : 2;
+  const pisoArea = k < 2 ? 5.3 : 5.5, pisoJugada = k === 0 ? 3.5 : k === 1 ? 3.7 : 4, pisoMal = 1.6;
   assert(bien.area >= pisoArea && bien.area <= 10, "LARGO " + n + ": el rival llega a tiro de tu área " + pisoArea + " a 10 veces por partido (" + bien.area.toFixed(1) + ")");
   assert(bien.jugada >= pisoJugada && bien.jugada <= 6.5, "LARGO " + n + ": sin contar el saque después de tu gol, te rematan " + pisoJugada + " a 6 veces por partido (" + bien.jugada.toFixed(1) + ")");
   assert(bien.remates >= 4 && bien.remates <= 8, "LARGO " + n + ": te rematan 4 a 8 veces por partido (" + bien.remates.toFixed(1) + ")");
   assert(bien.gc <= [1.3, 1.3, 1.3, 1.5, 1.7][k], "LARGO " + n + ": defendiendo bien te hacen hasta 1,3 goles, 1,5 en el Nacional y 1,7 en el Mundial (" + bien.gc.toFixed(2) + ")");
   /* quinta auditoría del 7/nov (BRECHAS 4, el contexto en chanceDuelo): defendiendo
      mal en el Mundial pasó de 3,08 a 3,35 goles en contra; el techo sube de 3,2 a 3,5 */
-  assert(malo.gc >= pisoMal && malo.gc <= 3.5 && malo.gc >= bien.gc + 1, "LARGO " + n + ": defendiendo mal te hacen " + pisoMal + " a 3 (3,5 de techo), al menos uno más que defendiendo bien (" + malo.gc.toFixed(2) + ")");
+  assert(malo.gc >= pisoMal && malo.gc <= 3.5 && malo.gc >= bien.gc + 0.8, "LARGO " + n + ": defendiendo mal te hacen " + pisoMal + " a 3 (3,5 de techo), al menos 0,8 más que defendiendo bien (" + malo.gc.toFixed(2) + ")");
   assert(bien.posRival >= 35, "LARGO " + n + ": el rival tiene la pelota más de un tercio del partido (" + bien.posRival + "%)");
   assert(bien.defensas + bien.arquero >= bien.ataques * 0.45, "LARGO " + n + ": defender es una parte del partido, no un trámite (" + (bien.defensas + bien.arquero).toFixed(1) + " decisiones de defensa contra " + bien.ataques.toFixed(1) + " de ataque)");
   assert(bien.puntos >= 1.2, "LARGO " + n + ": defendiendo bien el partido se gana (" + bien.puntos.toFixed(2) + " pts)");

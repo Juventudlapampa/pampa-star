@@ -66,8 +66,12 @@ const AE = BAL.partido.arquero_elige;
 /* [5] la súper gasta aguante de tu arquero y sin ese aguante no se ofrece */
 {
   /* el reloj salta en las dos y el arquero recupera lo mismo: se compara
-     contra atraparla, desde un tanque a medias para que el techo no corte */
+     contra atraparla, desde un tanque a medias para que el techo no corte.
+     Sexta auditoría del 7/nov: con tempo.variacion cada salto del reloj sale
+     del azar del partido (st._azar) y los dos partidos recuperaban distinto:
+     las dos usan el mismo azar, en el medio de la variación */
   const st = partido(), stA = partido();
+  st._azar = stA._azar = () => 0.5;
   arqDe(st).aguante = 600; arqDe(stA).aguante = 600;
   P.resolverAtajada(st, "super", () => 0, 25, null, true);
   P.resolverAtajada(stA, "atajar", () => 0, 25, null, true);
