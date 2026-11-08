@@ -1495,7 +1495,10 @@
      balance.partido.arquero_elige */
   function duelAtajada(st, eleccion, bonus, elige) {
     var ops = opcionesArquero(st);
-    var op = ops.find(function (o) { return o.id === eleccion; }) || ops[0];
+    /* la SÚPER sale de los puños (sexta auditoría del 7/nov): salía de
+       atraparla y con el tope arriba daba 0 o 1 punto más que DE PUÑOS */
+    var base = eleccion === "super" ? "despejar" : eleccion;
+    var op = ops.find(function (o) { return o.id === base; }) || ops[0];
     var poder = op.poder + (bonus || 0);   // Feel B6: MEGAATAJADA suma acá
     /* 25/oct, Rodri: "en 5 partidos no me hicieron goles". Su temporada: 12
        atajadas y 0 goles en contra; tu arquero (bonus de nivel, tanque y
@@ -1519,10 +1522,10 @@
       if (tg && tg.idx === st.portadorRival && st._t - tg.t <= AE.te_gano_ms) atk += AE.te_gano;
       fuerza = clamp((atk - AE.fuerza_desde) / AE.fuerza_escala, 0, 1);
       atk += AE.remate_extra;
-      cfg = Object.assign({}, cfg, { max: AE.max, techo: AE.techo });
+      var sup = eleccion === "super";
+      cfg = Object.assign({}, cfg, { spread: AE.spread, max: sup ? AE.super_max : AE.max, techo: sup ? AE.super_techo : AE.techo });
       if (eleccion === "atajar") poder -= fuerza * AE.atrapar_por_fuerza;
-      else if (eleccion === "despejar") poder += fuerza * AE.punos_por_fuerza;
-      else if (eleccion === "super") poder += AE.super_bonus;
+      else poder += fuerza * AE.punos_por_fuerza + (eleccion === "super" ? AE.super_bonus : 0);
     }
     return { poder: poder, atk: atk, fuerza: fuerza, cfg: cfg };
   }
@@ -1532,11 +1535,15 @@
     if (!AE || !AE.activo) return null;
     var arq = st.mios.find(function (j) { return j.pos === "ARQ"; }) || {};
     var pct = function (id) { var d = duelAtajada(st, id, bonus, true); return Math.round(100 * Duel.duelChance(d.poder, d.atk, d.cfg)); };
-    return [
+    var ops = [
       { id: "atajar", n: "ATRAPARLA", pct: pct("atajar"), s: "si sale, la pelota es tuya", puede: true },
       { id: "despejar", n: "DE PUÑOS", pct: pct("despejar"), s: "la saca y queda dividida", puede: true },
-      { id: "super", n: "SÚPER ATAJADA", pct: pct("super"), s: "gasta " + AE.super_costo + " de aguante de tu arquero", puede: (arq.aguante || 0) >= AE.super_costo }
+      { id: "super", n: "SÚPER ATAJADA", pct: pct("super"), s: "gasta " + AE.super_costo + " de aguante de tu arquero", puede: (arq.aguante || 0) >= AE.super_costo, no: "sin aguante para la súper" }
     ];
+    /* la súper se ofrece si paga: al menos super_ventaja_min sobre la mejor común */
+    var comun = ops[1].pct >= ops[0].pct ? ops[1] : ops[0];
+    if (ops[2].pct - comun.pct < AE.super_ventaja_min) { ops[2].puede = false; ops[2].no = "no da más que " + comun.n; }
+    return ops;
   }
   function resolverAtajada(st, eleccion, rng, bonus, esGol, elige) {
     rng = rng || Math.random;

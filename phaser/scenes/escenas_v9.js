@@ -821,7 +821,7 @@
           var y = 236 + i * 82;
           var r = self.add.rectangle(X, y, ANCHO, tap, op.puede ? COLOR[op.id] : 0x55645a, 0.97).setStrokeStyle(3, 0x0a1f13);
           var tt = self.add.text(X, y - 11, op.n + "  " + op.pct + "%", { fontFamily: window.PF.display, fontSize: "15px", color: op.puede ? "#0a1f13" : "#d6dccf" }).setOrigin(0.5);
-          var ts = self.add.text(X, y + 15, op.puede ? op.s : "sin aguante para la súper", { fontFamily: window.PF.texto, fontSize: "13px", color: op.puede ? "#365a41" : "#d6dccf" }).setOrigin(0.5);
+          var ts = self.add.text(X, y + 15, op.puede ? op.s : op.no, { fontFamily: window.PF.texto, fontSize: "13px", color: op.puede ? "#365a41" : "#d6dccf" }).setOrigin(0.5);
           self.cineContent.add(r); self.cineContent.add(tt); self.cineContent.add(ts);
           if (!op.puede) return;
           r.setInteractive({ useHandCursor: true });

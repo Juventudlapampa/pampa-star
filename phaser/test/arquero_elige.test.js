@@ -108,12 +108,38 @@ const AE = BAL.partido.arquero_elige;
   assert(mejor(st) === tipico, "pasado te_gano_ms ya no cuenta (" + mejor(st) + ")");
   const estrella = mejor(partido(null, 85)), flojo = mejor(partido(null, 40));
   assert(estrella < flojo, "contra quien patea mejor la mejor opción es más baja (" + flojo + " a " + estrella + ")");
+  /* sexta auditoría del 7/nov: el tope de 88 vale para la mejor opción
+     común (ATRAPARLA o DE PUÑOS); la SÚPER cuesta aguante y va por encima */
   let techo = 0, piso = 100;
   for (let tiro = 40; tiro <= 85; tiro += 5) for (let b = 10; b <= 26; b += 4) {
-    const v = Math.max(...P.eleccionArquero(partido(null, tiro), b).filter(o => o.puede).map(o => o.pct));
+    const v = Math.max(...P.eleccionArquero(partido(null, tiro), b).slice(0, 2).map(o => o.pct));
     techo = Math.max(techo, v); piso = Math.min(piso, v);
   }
-  assert(techo <= 88 && techo - piso >= 12, "de un remate a otro la mejor opción se mueve y nunca pasa de 88 (" + piso + " a " + techo + ")");
+  assert(techo <= 88 && techo - piso >= 12, "de un remate a otro la mejor opción común se mueve y nunca pasa de 88 (" + piso + " a " + techo + ")");
+}
+
+/* [8] sexta auditoría del 7/nov (BRECHAS 1): en 9 remates la mejor opción dio
+   85 a 87 y la SÚPER 0 o 1 punto más que DE PUÑOS. Ahora la mejor común va de
+   unos 70 a 88 según el remate y la SÚPER da 6 o más sobre ella, o no se
+   ofrece y dice por qué */
+{
+  const comun = ops => Math.max(ops[0].pct, ops[1].pct);
+  /* de frente en el área, recién ganado el duelo y sin nadie que tape, contra
+     uno cerrado contra la línea de fondo y con tu defensa encima */
+  const stF = partido(null, 75, 120);
+  P.perderDefensa(stF); const pf = stF.rivales[stF.portadorRival]; pf.x = 120; pf.y = stF.H / 2;
+  const frente = comun(P.eleccionArquero(stF, 14)), cerrado = comun(P.eleccionArquero(partido(null, 50, 60, 40), 26));
+  assert(cerrado - frente >= 10, "de frente en el área la mejor opción es al menos 10 menos que cerrado y cubierto (" + frente + " contra " + cerrado + ")");
+  assert(frente >= 60 && cerrado <= 88, "las dos dentro de la banda (" + frente + " y " + cerrado + ")");
+  for (let tiro = 40; tiro <= 85; tiro += 15) for (let b = 8; b <= 26; b += 6) {
+    const ops = P.eleccionArquero(partido(null, tiro), b);
+    assert(!ops[2].puede || ops[2].pct - comun(ops) >= AE.super_ventaja_min, "TIRO " + tiro + ", bonus " + b + ": si se ofrece, la SÚPER da al menos " + AE.super_ventaja_min + " más (" + ops[2].pct + " contra " + comun(ops) + ")");
+  }
+  const st = partido(); const ops = P.eleccionArquero(st, 20);
+  assert(ops[2].puede && ops[2].pct - comun(ops) >= 6, "un remate común: la SÚPER se ofrece y paga (" + ops[2].pct + " contra " + comun(ops) + ")");
+  const off = JSON.parse(JSON.stringify(BAL)); off.partido.arquero_elige.super_ventaja_min = 99;
+  const sin = P.eleccionArquero(partido(off), 20);
+  assert(!sin[2].puede && /no da más que/.test(sin[2].no), "si no paga, la SÚPER no se ofrece y el botón dice por qué (" + sin[2].no + ")");
 }
 
 console.log("arquero_elige: " + ok + " ok, " + mal + " mal");
