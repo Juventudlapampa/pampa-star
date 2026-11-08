@@ -427,7 +427,8 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
         || (rapido && Ma.DIVISIONES.find(d => d.id === rapido.division))
         || Ma.divisionPorNivel(this._nivelCarrera);
       this._perfilRival = Ma.perfilRival(this.nombreRival);
-      Ma.aplicar(this.st, this._division, this._perfilRival);
+      /* equipos jefe del 7/nov: en la carrera cada rival es jefe o resto */
+      Ma.aplicar(this.st, this._division, this._perfilRival, this._masterPartido ? (this._masterPartido.jefe ? "jefe" : "resto") : undefined);
     }
     /* V8 A1 · LA VIDA: el ORIGEN (stats de por vida) y el MODIFICADOR de ESTA
        fecha (lo que pasó en la semana). Chicos a propósito: dan sabor. */
@@ -743,7 +744,10 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       ? window.PampaRelator.crear(relatos, { memoria: this._memFinal })
       : null;
     this.relatar("saque", { rival: this.nombreRival });
-    this.frenarJuego(this.msV(this.BAL.pausa_juego.saque_ms));
+    /* equipos jefe del 7/nov: contra un jefe la entrada espera más y se anuncia */
+    const jefe = this._masterPartido && this._masterPartido.jefe;
+    this.frenarJuego(this.msV(this.BAL.pausa_juego.saque_ms + (jefe ? this.BAL.partido.equipos_jefe.ceremonia_extra_ms : 0)));
+    if (jefe) this.avisar("PARTIDO GRANDE: " + this.nombreRival + " es de los más duros de la división");
     /* §8: el rival tiene identidad — que se sepa a qué juega */
     if (this._perfilRival) this.avisar(this.nombreRival + " juega " + this._perfilRival.n);
   }

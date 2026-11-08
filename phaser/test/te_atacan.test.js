@@ -61,14 +61,14 @@ function semilla(s) {
    defensas y 6,0 remates del rival contra 7 a 9 y 1 a 3 en pantalla. Ahora
    mide con la duración que viene marcada y deja LARGO como medida aparte */
 const TEMPO = SM.duracionesActivas(BAL).porDefecto;
-function partidoNuevo(division, perfil, rng, tempo) {
+function partidoNuevo(division, perfil, rng, tempo, rol) {
   const bal = SM.balConTempo(JSON.parse(JSON.stringify(BAL)), tempo);
   const mk = (pos, i) => ({ nombre: "J" + pos + i, pos, stats: { pase: 55 + Math.floor(rng() * 20), tiro: 55 + Math.floor(rng() * 20), gambeta: 50 + Math.floor(rng() * 25), aereo: 50 + Math.floor(rng() * 25), velocidad: 55 + Math.floor(rng() * 15), fisico: 55 + Math.floor(rng() * 15), resistencia: 60, caracter: 55 } });
   const pos = ["ARQ", "DEF", "DEF", "DEF", "DEF", "VOL", "VOL", "VOL", "ATA", "ATA", "ATA"];
   const mios = pos.map(mk), rivales = pos.map(mk);
   mios[8].esVos = true;
   const st = P.crearPartido({ bal, mios, rivales, rng });
-  Ma.aplicar(st, division, perfil);
+  Ma.aplicar(st, division, perfil, rol);
   return st;
 }
 
@@ -113,8 +113,8 @@ function deFrente(st, sinIdx, rng) {
     distancia: prep.distancia, especial: prep.especial, tiro: st.bal.tiro, penalizaciones: prep.penalizaciones, rng });
 }
 
-function jugar(division, perfil, bien, s, tempo) {
-  const rng = semilla(s), st = partidoNuevo(division, perfil, rng, tempo || TEMPO);
+function jugar(division, perfil, bien, s, tempo, rol) {
+  const rng = semilla(s), st = partidoNuevo(division, perfil, rng, tempo || TEMPO, rol);
   const azar = Math.random; Math.random = rng;
   const m = { goles: 0, golesRival: 0, msMia: 0, msRival: 0, msMiMitad: 0, tercio: 0, area: 0, remates: 0, jugada: 0, defensas: 0, arquero: 0, ataques: 0 };
   /* trasGol: la pelota del saque del medio después de tu gol, hasta que vuelve a ser tuya */
@@ -368,6 +368,37 @@ corto.forEach(({ n, bien }, k) => {
    goles (1,15 a 1,00) por el azar que mueve cada sorteo nuevo. El piso de
    jugar mal pasa de 0,8 a 0,7 */
 assert(corto[4].bien.puntos >= 1.3 && corto[4].bien.puntos <= 2.1 && corto[4].malo.puntos >= 0.7, "CORTO Mundial: jugando bien cerca de 1,6 puntos y jugando mal más de 0,7 (" + corto[4].bien.puntos.toFixed(2) + " y " + corto[4].malo.puntos.toFixed(2) + ")");
+
+/* modelo Tsubasa del 7/nov (equipos jefe, balance.partido.equipos_jefe): cada
+   rival de la división con su perfil de verdad, CORTO, defendiendo bien, las
+   mismas semillas sin rol (como hasta hoy) y con su rol de la carrera. Con 24
+   semillas por rival, puntos por partido sin rol / jefe / resto / división
+   (medido junto con los especiales de la figura del rival del mismo día):
+     Primera B 2,89 / 1,67 / 2,86 / 2,59 · Primera A 2,81 / 1,63 / 2,87 / 2,59
+     Regional 2,64 / 1,54 / 2,76 / 2,49 · Nacional 2,53 / 1,38 / 2,67 / 2,38
+     Mundial 1,84 / 1,67 / 2,38 / 2,14
+   En la B y la A el promedio baja 0,2 a 0,3: el resto ya ganaba casi todo
+   (2,9 de 3) y no tiene de dónde subir para compensar a los jefes. En el
+   Mundial sube 0,3 porque el resto tiene que quedar arriba de 2,3 */
+/* el perfil sale del nombre corto, como en match.js (this.nombreRival) */
+const Pi = require(path.join(RAIZ, "logic", "piel.js"));
+const DIVS = JSON.parse(fs.readFileSync(path.join(RAIZ, "..", "data", "divisiones.json"), "utf8")).divisiones;
+const SEM_JEFE = 24, puntosDe = m => m.goles > m.golesRival ? 3 : m.goles === m.golesRival ? 1 : 0;
+Ma.DIVISIONES.forEach(div => {
+  const D = DIVS[div.id], t = { neutro: 0, nn: 0, jefe: 0, nj: 0, resto: 0, nr: 0 };
+  D.rivales.forEach((r, ir) => {
+    const rol = Ma.esJefe({ divisiones: DIVS }, div.id, r) ? "jefe" : "resto", perfil = Ma.perfilRival(Pi.nombreCorto(r, 14));
+    for (let s = 1; s <= SEM_JEFE; s++) {
+      t.neutro += puntosDe(jugar(div, perfil, true, 7000 + ir * 101 + s, TEMPO)); t.nn++;
+      t[rol] += puntosDe(jugar(div, perfil, true, 7000 + ir * 101 + s, TEMPO, rol)); t[rol === "jefe" ? "nj" : "nr"]++;
+    }
+  });
+  const neutro = t.neutro / t.nn, jefe = t.jefe / t.nj, resto = t.resto / t.nr, mezcla = (t.jefe + t.resto) / (t.nj + t.nr);
+  console.log("MEDIDA JEFES " + div.n + ": sin rol " + neutro.toFixed(2) + ", contra jefes " + jefe.toFixed(2) + ", contra el resto " + resto.toFixed(2) + ", la división " + mezcla.toFixed(2) + " pts");
+  assert(jefe >= 1.1 && jefe <= 1.9, "JEFES " + div.n + ": jugando bien, contra un jefe se sacan 1,2 a 1,8 puntos (" + jefe.toFixed(2) + ")");
+  assert(resto >= 2.2 && resto <= 3 && resto >= jefe + 0.6, "JEFES " + div.n + ": contra el resto 2,3 a 2,9 y bien arriba de los jefes (" + resto.toFixed(2) + " contra " + jefe.toFixed(2) + ")");
+  assert(Math.abs(mezcla - neutro) <= 0.35, "JEFES " + div.n + ": el promedio de la división casi no se mueve (" + neutro.toFixed(2) + " a " + mezcla.toFixed(2) + ")");
+});
 
 console.log((mal ? "✗" : "✓") + " te_atacan: " + ok + " ok, " + mal + " mal");
 process.exit(mal ? 1 : 0);

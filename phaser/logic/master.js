@@ -75,17 +75,36 @@
   function perfilRival(nombreClub) {
     return PERFILES[hashClub(nombreClub) % PERFILES.length];
   }
+  /* equipos jefe del 7/nov: los jefes declarados de la división
+     (data/divisiones.json, jefes); el clásico se suma en scenes/master.js */
+  function esJefe(divisiones, divId, rival) {
+    return divisiones.divisiones[divId].jefes.indexOf(rival) >= 0;
+  }
 
   /* aplica división + perfil al estado del partido (una vez, tras crearPartido) */
-  function aplicar(st, division, perfil) {
-    st.rivalKeeperSkill = division.keeper;
-    var m = division.mult_stats * (perfil.mult || 1);
+  /* equipos jefe del 7/nov: rol "jefe" o "resto" lo manda la carrera
+     (balance.partido.equipos_jefe); sin rol, la división y el perfil solos */
+  function aplicar(st, division, perfil, rol) {
+    var EJ = rol && st.bal && st.bal.partido.equipos_jefe.division[division.id][rol];
+    st.rivalKeeperSkill = division.keeper + (EJ ? EJ.keeper : 0);
+    var m = division.mult_stats * (perfil.mult || 1) * (EJ ? EJ.mult : 1);
     st.rivales.forEach(function (j) {
       if (!j.stats) return;
       Object.keys(j.stats).forEach(function (k) {
         j.stats[k] = Math.max(20, Math.min(99, Math.round(j.stats[k] * m)));
       });
     });
+    if (EJ && EJ.figura_tiro) {
+      var fig = null;
+      st.rivales.forEach(function (j) { if (j.pos === "ATA" && j.stats && (!fig || j.stats.tiro > fig.stats.tiro)) fig = j; });
+      if (fig) fig.stats.tiro = Math.min(99, fig.stats.tiro + EJ.figura_tiro);
+    }
+    if (EJ) {
+      var AT = st.bal.partido.ataque_rival, porDiv = {};
+      porDiv[division.id] = Object.assign({}, AT.division[division.id], { defensa_bonus: AT.division[division.id].defensa_bonus + EJ.defensa_bonus });
+      st.bal = Object.assign({}, st.bal, { partido: Object.assign({}, st.bal.partido, {
+        ataque_rival: Object.assign({}, AT, { division: Object.assign({}, AT.division, porDiv) }) }) });
+    }
     /* SIN mutar el balance compartido: se reasigna una copia solo para este partido */
     if (st.bal && perfil.cpu_pesos) {
       st.bal = Object.assign({}, st.bal, {
@@ -93,7 +112,7 @@
         ritmo: Object.assign({}, st.bal.ritmo, { persecutores: perfil.persecutores || st.bal.ritmo.persecutores })
       });
     }
-    st._master = { division: division.id, perfil: perfil.id };
+    st._master = { division: division.id, perfil: perfil.id, rol: rol || null };
     return st;
   }
 
@@ -117,5 +136,5 @@
   return { DIVISIONES: DIVISIONES, divisionPorNivel: divisionPorNivel,
     GOLES_POR_NIVEL: GOLES_POR_NIVEL,
     nombreDeTuClub: nombreDeTuClub, esNombreViejoDeTuClub: esNombreViejoDeTuClub,
-    nivelDeCarreraClasica: nivelDeCarreraClasica, nivelDeDivision: nivelDeDivision, PERFILES: PERFILES, perfilRival: perfilRival, aplicar: aplicar, hashClub: hashClub };
+    nivelDeCarreraClasica: nivelDeCarreraClasica, nivelDeDivision: nivelDeDivision, PERFILES: PERFILES, perfilRival: perfilRival, esJefe: esJefe, aplicar: aplicar, hashClub: hashClub };
 });

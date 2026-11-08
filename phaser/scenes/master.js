@@ -1346,6 +1346,11 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     const lista = Array.isArray(meta.clasico) ? meta.clasico : [meta.clasico];
     return lista.indexOf(rival) >= 0;
   }
+  /* equipos jefe del 7/nov: los jefes de la división más el clásico de tu
+     localidad (balance.partido.equipos_jefe pone la fuerza) */
+  esJefeDeLaFecha(rival) {
+    return this.Ma.esJefe(this.DIV, this.save.division, rival) || this.esClasico(rival);
+  }
   /* el nivel de ESTA carrera: el escalon de la liga, con marca de agua alta.
      Un save viejo sin nivelMax deriva del escalon actual, asi que nadie queda
      peor que antes. */
@@ -1942,8 +1947,10 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     const D = window.PampaDialogo, REL = this.game.registry.get("relatos");
     const t = this.save.temporada;
     const puesto = this.T.posiciones(t).findIndex(f => f.equipo === rival) + 1;
+    const jefe = this.esJefeDeLaFecha(rival);
     const pv = D.previaDeLaFecha({
       rival, division: this.save.division, roster: this.game.registry.get("roster"),
+      jefe, puntero: puesto === 1 && (t.fecha | 0) > 0,
       previa: REL.previa_fecha, relatores: REL.relatores, perfil: this.Ma.perfilRival(rival).n,
       puesto: puesto + "º", fecha: t.fecha, temporadaN: this.save.temporadaN, hash: D.hash
     });
@@ -1956,6 +1963,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
       const esc = window.PampaEscudosUI.deClub(this, rival, this.T.posiciones(t).map(p => p.equipo), t.division);
       window.PampaEscudosUI.dibujar(this, tR.x - tR.width / 2 - 26, 50, 30, esc);
     }
+    if (jefe) this.add.text(W / 2, 92, "PARTIDO GRANDE: DE LOS MÁS DUROS DE LA DIVISIÓN", { fontFamily: window.PF.texto, fontSize: "15px", color: "#0a1f13", backgroundColor: "#f5c400", padding: { x: 8, y: 3 } }).setOrigin(0.5);
     /* el relator a la izquierda, con su nombre en placa */
     const xc = 120, yc = 214, lado = 150;
     const marco = this.add.graphics();
@@ -3085,6 +3093,8 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
       : { temporadaN: this.save.temporadaN | 0, fecha: this.save.temporada.fecha | 0 };
     this.game.registry.set("masterPartido", {
       rival, division: this.save.division,
+      /* equipos jefe del 7/nov: jefe o resto (match.js lo pasa a Ma.aplicar) */
+      jefe: this.esJefeDeLaFecha(rival),
       temporadaN: c.temporadaN, fecha: c.fecha,
       /* el nivel VIAJA: sin esto la cancha caia al del clasico (que no
          existe) y se quedaba en 1 para siempre. nivelMax es marca de

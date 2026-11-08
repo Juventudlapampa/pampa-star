@@ -45,6 +45,8 @@ function assert(c, m) { if (c) ok++; else { mal++; console.error("✗ " + m); } 
   s.save = A.carreraNueva();
   s.save.temporada.fecha = 1;
   s.T = A.window.PampaTemporada; s.Ma = A.window.PampaMaster;
+  /* equipos jefe del 7/nov (modelo Tsubasa): la previa pregunta si el rival es jefe, y create carga DIV */
+  s.DIV = DIV;
   s.escribir = function (obj, txt, quien, fin) { obj.setText(txt); if (fin) fin(); };
   s.caraDeRelator = function () { return null; };
   const mp = A.window.PampaTemporada.miPartido(s.save.temporada);

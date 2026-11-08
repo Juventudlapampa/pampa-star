@@ -148,6 +148,8 @@
     var tabla = (o.fecha | 0) > 0 ? llenar(P.tabla, { puesto: o.puesto }) : P.tabla_en_cero;
     var datos = { rival: o.rival, perfil: o.perfil, tabla: tabla, localidad: loc };
     poner(de(P.rival, 0, datos));
+    /* equipos jefe del 7/nov: contra un jefe, su página propia (la del puntero solo si va primero de verdad) */
+    if (o.jefe) poner(de(o.puntero ? P.jefe_puntero : P.jefe, 4, datos));
     if (est) {
       /* el apodo ya dice de dónde es («El Bagual de Winifreda»): la historia
          va sin su "De Winifreda, " del principio; y si el nombre del club ya

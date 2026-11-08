@@ -30,7 +30,8 @@ var fren = cuerpo(MATCH, "frenarJuego(ms, alSeguir) {");
 assert(/if \(alSeguir\) alSeguir\(\); else this\.sacarDelMedio\(\);/.test(fren), "al soltar el freno se saca del medio");
 assert(fren.indexOf("whistle") >= 0 && fren.indexOf("whistle") < fren.indexOf("sacarDelMedio"), "primero el pitazo, después el saque");
 var create = cuerpo(MATCH, "create() {");
-assert(/this\.frenarJuego\(this\.msV\(this\.BAL\.pausa_juego\.saque_ms\)\)/.test(create), "create frena el arranque con saque_ms");
+/* modelo Tsubasa del 7/nov: contra un equipo jefe el saque suma ceremonia_extra_ms (antes solo saque_ms) */
+assert(/this\.frenarJuego\(this\.msV\(this\.BAL\.pausa_juego\.saque_ms( \+ \(jefe \? this\.BAL\.partido\.equipos_jefe\.ceremonia_extra_ms : 0\))?\)\)/.test(create), "create frena el arranque con saque_ms");
 
 /* [2] el segundo tiempo y el gol usan el mismo freno, que termina en el saque */
 var upd = cuerpo(MATCH, "update(time, delta) {");
