@@ -542,7 +542,7 @@
        minutos_por_momento, dos partidos con los mismos resultados pasaban por
        los mismos minutos. Cada momento dura ± variacion de eso */
     var salto = (T.minutos_por_momento > 0
-      ? T.minutos_por_momento * (1 + ((st._azar || rng)() * 2 - 1) * (T.variacion || 0))
+      ? T.minutos_por_momento * (T.variacion ? 1 + ((st._azar || rng)() * 2 - 1) * T.variacion : 1)
       : R.salto_accion_min + rng() * (R.salto_accion_max - R.salto_accion_min)) * (frac != null ? frac : 1);
     st.minuto += salto;
     /* el tiempo que SALTA también recupera (si no, la regen del §7 es simbólica:
