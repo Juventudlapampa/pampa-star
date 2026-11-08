@@ -25,6 +25,13 @@
     "Hoy se juega con garra pampeana.",
     "El mediocampo es un caldén: firme, no se mueve.",
     "Si no la metés, que por lo menos el arquero tenga que volar."
+   ],
+   "_previa_lejos": "8/nov, auditoría jugando: en el Mundial el Profe daba la previa como si estuviera en el banco. La selección no tiene cuerpo técnico en la historia, y el Profe ya te escribe desde la localidad en el capítulo de la convocatoria (data/final.json). Desde el fichaje, con la misma regla que LA VUELTA (logic/capitulos.js lineaDeVuelta), su previa es un mensaje desde allá (logic/dialogo.js previaDeLaFecha, o.lejos). Sin palabras de previa_fecha.no_repetir.",
+   "previa_lejos": [
+    "Te escribo desde la cancha del club, con el reflector prendido. Jugá simple y levantá la cabeza.",
+    "Dos líneas desde la localidad, lo mismo que con la helada: entrenaste toda la semana, ahora jugás.",
+    "Desde acá te sigo como siempre. Hacé lo que sabés, que lo demás lo trajiste de casa.",
+    "Te mando un mensaje antes de que empiece. En la localidad cerraron todo para mirarte."
    ]
   },
   {
@@ -38,6 +45,11 @@
     "Hoy juega la promesa que se vino a probar a Santa Rosa.",
     "La tribuna está a medio llenar y la localidad entera está escuchando.",
     "¿Se puede soñar? Acá en La Pampa soñamos con viento en contra."
+   ],
+   "previa_lejos": [
+    "Buenas tardes desde La Pampa. Hoy el partido se cuenta de lejos, pero se cuenta igual.",
+    "En la cantina del club pusieron la tele grande y no entra nadie más. Desde acá, la previa de siempre.",
+    "Hoy se juega lejos de casa, y en la localidad nadie se quiere perder el partido."
    ]
   }
  ],

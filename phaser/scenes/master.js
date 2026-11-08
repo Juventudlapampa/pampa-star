@@ -1954,7 +1954,8 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
       rival, division: this.save.division, roster: this.game.registry.get("roster"),
       jefe, puntero: puesto === 1 && (t.fecha | 0) > 0,
       previa: REL.previa_fecha, relatores: REL.relatores, perfil: this.Ma.perfilRival(rival).n,
-      puesto: puesto + "º", fecha: t.fecha, temporadaN: this.save.temporadaN, hash: D.hash
+      puesto: puesto + "º", fecha: t.fecha, temporadaN: this.save.temporadaN, hash: D.hash,
+      lejos: !!(this.save.fichaje && this.save.fichaje.grande) && (this.save.division === "nacional" || this.save.division === "mundial")
     });
     this.vaciarVista();
     this._atrasVista = () => alSeguir();

@@ -77,5 +77,41 @@ function assert(c, m) { if (c) ok++; else { mal++; console.error("✗ " + m); } 
   assert(/encar/i.test(o.frase_relator) && /domingo que viene/.test(o.frase_relator), "[3] la frase explica la GAMBETA: " + o.frase_relator);
 })();
 
+/* [4] 8/nov, auditoría jugando: en el Mundial el Profe daba la previa como desde el banco.
+   Desde el fichaje la previa del relator es la de lejos, en lógica y en pantalla */
+(function () {
+  const conPrevia = REL.relatores.filter(r => r.previa && r.previa.length);
+  conPrevia.forEach(r => {
+    assert(Array.isArray(r.previa_lejos) && r.previa_lejos.length >= 2, "[4] " + r.id + " tiene previa de lejos");
+    assert(r.previa_lejos.every(f => !REL.previa_fecha.no_repetir.some(w => f.toLowerCase().indexOf(w) >= 0)), "[4] la previa de lejos de " + r.id + " no usa palabras que la previa no repite");
+    assert(r.previa_lejos.every(f => !/santa rosa|general pico|garra|banco|el equipo juega/i.test(f)), "[4] la previa de lejos de " + r.id + " no habla como si estuvieras en La Pampa");
+  });
+  ["nacional", "mundial"].forEach(div => DIV.divisiones[div].rivales.forEach((rival, k) => {
+    const pv = D.previaDeLaFecha({ rival, division: div, roster: ROSTER, previa: REL.previa_fecha, relatores: REL.relatores,
+      perfil: "de toque", puesto: "3º", fecha: k, temporadaN: 3, hash: D.hash, lejos: true });
+    const rel = conPrevia.find(r => r.id === pv.relator);
+    assert(rel.previa_lejos.indexOf(pv.paginas[pv.paginas.length - 1]) >= 0, "[4] " + div + " contra " + rival + ": la frase del relator es la de lejos");
+  }));
+  const M = require("./_escena_de_mentira.js");
+  const A = M.armar();
+  A.reg.set("relatos", REL);
+  const s = A.nueva();
+  s.save = A.carreraNueva();
+  s.T = A.window.PampaTemporada; s.Ma = A.window.PampaMaster;
+  s.DIV = DIV;
+  s.escribir = function (obj, txt, quien, fin) { obj.setText(txt); if (fin) fin(); };
+  s.caraDeRelator = function () { return null; };
+  const profe = REL.relatores.find(r => r.id === "profe");
+  /* la pantalla muestra una página por vez: se mira lo que armó la previa que pidió master.js */
+  const armar = A.window.PampaDialogo.previaDeLaFecha;
+  let pv = null;
+  A.window.PampaDialogo.previaDeLaFecha = function (o) { pv = armar(o); return pv; };
+  const ultima = () => { const mp = A.window.PampaTemporada.miPartido(s.save.temporada); s.vistaPrevia(mp.local === s.save.temporada.miClub ? mp.visita : mp.local, function () { }); return pv.paginas[pv.paginas.length - 1]; };
+  assert(pv === null && profe.previa.indexOf(ultima()) >= 0 && pv.relator === "profe", "[4] control: en la localidad el Profe da la previa de siempre");
+  s.save.fichaje = { grande: "Dársena Sur" };
+  s.save.division = "mundial";
+  assert(profe.previa_lejos.indexOf(ultima()) >= 0, "SÍNTOMA: en el Mundial el Profe te escribe desde la localidad");
+})();
+
 console.log((mal ? "✗" : "✓") + " previa_detalles: " + ok + " ok, " + mal + " mal");
 process.exit(mal ? 1 : 0);

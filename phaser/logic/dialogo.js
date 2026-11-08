@@ -87,7 +87,7 @@
      selecciones: ahí el roster pampeano no tiene a nadie y no se inventa.
 
      o: { rival, division, roster, previa (relatos.previa_fecha), relatores
-     (relatos.relatores), perfil (texto), puesto, fecha, hash(texto) }
+     (relatos.relatores), perfil (texto), puesto, fecha, hash(texto), lejos }
      ══════════════════════════════════════════════════════════════════════ */
   function localidadDe(rival, roster) {
     var cp = roster.clubes_por_pueblo;
@@ -173,7 +173,9 @@
     /* el relator de la previa va rotando entre los que tienen frases de previa */
     var conPrevia = o.relatores.filter(function (r) { return r.previa && r.previa.length; });
     var rel = conPrevia[(o.fecha | 0) % conPrevia.length];
-    poner(de(rel.previa, 3));
+    /* 8/nov, auditoría jugando: desde el fichaje (o.lejos, la regla de LA VUELTA)
+       nadie de la previa está en tu banco: te hablan desde la localidad */
+    poner(de(o.lejos ? rel.previa_lejos : rel.previa, 3));
     /* 7/nov, quinta auditoría: Delfina Roldán daba la previa de la fecha 2 sin
        decir quién era. La primera vez que habla en la carrera (temporada 1, la
        fecha en que le toca por primera vez) abre con su "presentacion" */
