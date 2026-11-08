@@ -337,6 +337,25 @@ corto.forEach(({ n, bien, malo }) => {
   assert(bien.puntos >= 1.2, "CORTO " + n + ": defendiendo bien el partido se gana (" + bien.puntos.toFixed(2) + " pts)");
 });
 escalera(corto, "CORTO");
+/* sexta auditoría del 7/nov, dificultad por división (CORTO, 120 partidos
+   por división, puntos jugando bien / mal y goles en contra jugando bien):
+     Primera B 2,88 / 2,48, 0,31 · Primera A 2,73 / 2,37, 0,45
+     Regional 2,61 / 2,04, 0,44 · Nacional 2,26 / 1,49, 0,42
+     Mundial 1,90 / 1,15, 0,49
+   La auditoría medía en LARGO y antes del arquero nuevo (Mundial 1,30 / 0,42,
+   Primera A arriba de la B). En CORTO la escalera ya baja sin precipicio y
+   el Mundial jugando mal da más de 0,8. La propuesta (defensa_bonus -15 en
+   Primera A, Nacional y Mundial) se midió y no mueve nada: Primera A 2,73 a
+   2,73, Nacional 2,26 a 2,25, Mundial 1,90 a 1,88 y 1,15 a 1,13. No se
+   cambió. Esto la cuida */
+const PISO_ABAJO = 0.2, TECHO_ABAJO = 1;
+corto.slice(0, 3).forEach(({ n, bien }) => assert(bien.gc >= PISO_ABAJO && bien.gc <= TECHO_ABAJO, "CORTO " + n + ": abajo, jugando bien, te hacen algún gol y no más de uno (" + bien.gc.toFixed(2) + ")"));
+corto.forEach(({ n, bien }, k) => {
+  if (!k) return;
+  const antes = corto[k - 1].bien.puntos;
+  assert(bien.puntos <= antes + 0.15 && antes - bien.puntos <= 0.6, "CORTO " + n + ": la escalera sube sin precipicio (" + antes.toFixed(2) + " a " + bien.puntos.toFixed(2) + " puntos)");
+});
+assert(corto[4].bien.puntos >= 1.3 && corto[4].bien.puntos <= 2.1 && corto[4].malo.puntos >= 0.8, "CORTO Mundial: jugando bien cerca de 1,6 puntos y jugando mal más de 0,8 (" + corto[4].bien.puntos.toFixed(2) + " y " + corto[4].malo.puntos.toFixed(2) + ")");
 
 console.log((mal ? "✗" : "✓") + " te_atacan: " + ok + " ok, " + mal + " mal");
 process.exit(mal ? 1 : 0);
