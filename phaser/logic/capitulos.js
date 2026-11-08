@@ -97,12 +97,32 @@
   }
 
   /* lo que dice la radio de tu localidad: tus goles del partido, y si no
-     hiciste ninguno, si el equipo hizo alguno */
+     hiciste ninguno, si el equipo hizo alguno.
+     Sexta auditoría del 7/nov: Nito repetía la frase en la fecha 1 y en la 3.
+     save.radio anota lo que ya dijo en la temporada; elige entre las que
+     faltan (por fecha, sin azar) y, agotadas, vuelve a empezar sin repetir la
+     última. La misma vuelta pintada otra vez dice lo mismo */
   function lineaDeRadio(save, data, res) {
     var r = data.vuelta.radio, g = res.golesVos | 0;
-    var lista = g >= 2 ? r.goles : g === 1 ? r.gol : (res.golesMio | 0) > 0 ? r.del_equipo : r.sin_gol;
-    var t = save.temporada || {};
-    return poner(lista[((save.temporadaN | 0) * 7 + (t.fecha | 0)) % lista.length], save, data).replace("{goles}", g);
+    var caso = g >= 2 ? "goles" : g === 1 ? "gol" : (res.golesMio | 0) > 0 ? "del_equipo" : "sin_gol";
+    var lista = r[caso], tn = save.temporadaN | 0, fecha = (save.temporada || {}).fecha | 0;
+    if (!save.radio || save.radio.temporadaN !== tn) save.radio = { temporadaN: tn, usados: {}, ultima: null };
+    var m = save.radio, u = m.ultima, idx;
+    if (u && u.fecha === fecha && u.caso === caso) idx = u.idx;
+    else {
+      var usados = m.usados[caso] || [];
+      var libres = lista.map(function (_, k) { return k; }).filter(function (k) { return usados.indexOf(k) < 0; });
+      if (!libres.length) {
+        var ult = usados[usados.length - 1];
+        usados = [];
+        libres = lista.map(function (_, k) { return k; }).filter(function (k) { return lista.length < 2 || k !== ult; });
+      }
+      idx = libres[(tn * 7 + fecha) % libres.length];
+      usados.push(idx);
+      m.usados[caso] = usados;
+      m.ultima = { fecha: fecha, caso: caso, idx: idx };
+    }
+    return poner(lista[idx], save, data).replace("{goles}", g);
   }
 
   /* y cómo quedó la tabla, en una línea: pos es la tabla ordenada */

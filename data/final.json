@@ -28,19 +28,30 @@
       "radio": {
         "gol": [
           "En la radio de {pueblo}, Nito pasa tu gol tres veces en el resumen de la noche.",
-          "Nito Carrizo, en la radio: «Ese gol lo vamos a contar en {pueblo} durante años»."
+          "Nito Carrizo, en la radio: «Ese gol lo vamos a contar en {pueblo} durante años».",
+          "Nito, en la radio de {pueblo}: «Lo vi entrar y se me cayó el mate encima de la planilla».",
+          "En la radio, Nito pide que llamen al estudio para contar dónde estaban cuando hiciste el gol.",
+          "Nito Carrizo cierra el programa con tu gol y avisa que mañana lo vuelve a pasar a la siesta."
         ],
         "goles": [
-          "Nito, en la radio: «¡{goles} goles! ¡Hay que comprar más cinta para el grabador!»"
+          "Nito, en la radio: «¡{goles} goles! ¡Hay que comprar más cinta para el grabador!»",
+          "Nito, en la radio: «¡{goles} goles! El teléfono del estudio no para de sonar».",
+          "En la radio de {pueblo}, Nito pasa tus {goles} goles uno atrás del otro y pide un minuto para respirar.",
+          "Nito, en la radio: «¡{goles} goles en un partido! En {pueblo} esto no se ve cada domingo»."
         ],
         "_del_equipo": "5/nov: un partido con goles del equipo y ninguno tuyo no dice que no hubo gol ni promete el tuyo como si nadie hubiera gritado (lo vio la revisión en pantalla con un gol de un compañero).",
       "del_equipo": [
         "Nito, en la radio de {pueblo}: «Hoy no te tocó hacerlo, pero acá se gritó cada gol del equipo».",
-        "En la radio, Nito grita el resultado y dice que tu gol está al caer."
+        "En la radio, Nito grita el resultado y dice que tu gol está al caer.",
+        "Nito repasa en la radio cada gol del equipo y dice que el próximo lo quiere con tu nombre.",
+        "En la radio de {pueblo}, Nito cuenta los goles del equipo con la voz ronca de tanto gritar."
       ],
       "sin_gol": [
           "En la radio, Nito dice que el domingo que viene se grita tu gol.",
-          "Nito, en la radio de {pueblo}: «Hoy no hubo gol, pero se vio quién la pide»."
+          "Nito, en la radio de {pueblo}: «Hoy no hubo gol, pero se vio quién la pide».",
+          "Nito, en la radio: «Partido cerrado, de esos que se juegan con los dientes apretados. Ya va a llegar el domingo de gritar».",
+          "En la radio, Nito lee los mensajes que mandaron desde {pueblo}: en cada uno te piden que sigas pateando al arco.",
+          "Nito apaga el micrófono con una promesa: el gol que falta se va a gritar en esta radio."
         ]
       },
       "tabla_arriba": "En la tabla quedás arriba de todo.",

@@ -354,6 +354,12 @@
         Object.keys(s.tribuna.usados).every(function (k) { return Array.isArray(s.tribuna.usados[k]) && s.tribuna.usados[k].every(esNumero); }))) {
       delete s.tribuna; reparado.push("tribuna");
     }
+    /* lo que Nito ya dijo en la radio de LA VUELTA (7/nov, capitulos.js lineaDeRadio): sin forma, se olvida */
+    if (s.radio != null && !(esObjeto(s.radio) && esNumero(s.radio.temporadaN) && esObjeto(s.radio.usados) &&
+        Object.keys(s.radio.usados).every(function (k) { return Array.isArray(s.radio.usados[k]) && s.radio.usados[k].every(esNumero); }) &&
+        (s.radio.ultima == null || (esObjeto(s.radio.ultima) && esNumero(s.radio.ultima.fecha) && esTexto(s.radio.ultima.caso) && esNumero(s.radio.ultima.idx))))) {
+      delete s.radio; reparado.push("radio");
+    }
     /* el final de la carrera (25/oct, logic/final.js): se validan si están */
     if (s.historial != null) {
       if (!Array.isArray(s.historial)) { s.historial = []; reparado.push("historial"); }

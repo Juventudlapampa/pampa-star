@@ -62,6 +62,7 @@
       var t = this.save.temporada;
       var hecho = C.lineaDelHecho(this.save, data, res, this.game.registry.get("vida"));
       this.escribir(cuerpo, (hecho || C.lineaDeVuelta(this.save, data, res)) + "\n\n" + C.lineaDeRadio(this.save, data, res) + "\n\n" + C.lineaDeTabla(data, this.T.posiciones(t), t.miClub), "semana");
+      this.guardar();
       var b = this.boton(24 + 160, H - 60, 320, "▶ SEGUIR LA CARRERA", 0x7ee08a, seguir);
       if (this.grupoFoco) this.grupoFoco([{ obj: b, cb: seguir }], { inicial: 0, volver: seguir });
     },
