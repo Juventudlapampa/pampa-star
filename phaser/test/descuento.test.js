@@ -20,9 +20,8 @@
    partido de los dos sumados: CORTO 2,42 y 3,11 con activo false; 2,40 y
    3,42 con true. LARGO 4,44 y 5,70; 4,57 y 6,06. Goles en el descuento del
    segundo tiempo (a favor y en contra), CORTO defendiendo bien: 0,16 y 0,03
-   con false; 0,36 y 0,11 con true. activo queda en false: con true,
-   enter_siempre.test.js [2] Primera A (que no se toca) pierde dos empates
-   sin lectura en el descuento (semillas 7016 y 7029, 0,38 contra 0,42).
+   con false; 0,36 y 0,11 con true. El 8/nov Rodri lo prendió ("decidí todo
+   vos"); los controles comparan contra una copia apagada (OFF).
    Corré:  node phaser/test/descuento.test.js */
 "use strict";
 var PM = require("./_partido_de_mentira.js");
@@ -135,6 +134,8 @@ var path = require("path");
 var P = require(path.join(PM.RAIZ, "phaser", "logic", "partido.js"));
 var BAL = JSON.parse(require("fs").readFileSync(path.join(PM.RAIZ, "phaser", "data", "balance.json"), "utf8"));
 var ON = JSON.parse(JSON.stringify(BAL)); ON.descuento.activo = true;
+var OFF = JSON.parse(JSON.stringify(BAL)); OFF.descuento.activo = false;
+assert(BAL.descuento.activo === true, "el descuento con ataque del rival va prendido en el juego (8/nov, Rodri)");
 function semilla(n) {
   var a = n >>> 0;
   return function () {
@@ -160,7 +161,7 @@ function partido(bal, n) { return P.crearPartido({ bal: bal, mios: plantel(), ri
   }
   assert(Object.keys(largos).length >= 3, "con semillas distintas el descuento cambia (" + Object.keys(largos).join(", ") + " minutos)");
   /* apagado: los mismos sorteos de antes */
-  var viejo = partido(BAL, 7), nuevo = partido(ON, 7);
+  var viejo = partido(OFF, 7), nuevo = partido(ON, 7);
   assert(viejo.desc1 === nuevo.desc1, "el primer tiempo sortea igual con el bloque prendido o apagado");
   /* el momento que cruza el 90 se queda ahí, y en el descuento cada momento gasta lo suyo */
   var st = partido(ON, 3);
@@ -169,7 +170,7 @@ function partido(bal, n) { return P.crearPartido({ bal: bal, mios: plantel(), ri
   assert(Math.abs(st.minuto - 90) < 1e-9, "el momento que cruza el 90 se queda en el 90 (" + st.minuto.toFixed(2) + ")");
   P.saltoReloj(st, semilla(2));
   assert(Math.abs(st.minuto - 90 - D.minutos_por_momento) < 1e-9, "en el descuento el momento gasta minutos_por_momento (" + st.minuto.toFixed(2) + ")");
-  var apagado = partido(BAL, 3);
+  var apagado = partido(OFF, 3);
   apagado.tiempo = 2; apagado.minuto = 88.7;
   P.saltoReloj(apagado, semilla(1));
   assert(apagado.minuto > 90, "control: apagado, el momento salta por encima del 90 como antes (" + apagado.minuto.toFixed(2) + ")");
@@ -207,7 +208,7 @@ function partido(bal, n) { return P.crearPartido({ bal: bal, mios: plantel(), ri
   var st = partido(ON, 12); st.tiempo = 2; st.minuto = 91; st.golesMio = 2; st.golesRival = 1;
   var AT = P.ataqueRival(st), base = partido(ON, 12); base.tiempo = 2; base.minuto = 80;
   assert(AT.vel_mult > P.ataqueRival(base).vel_mult && AT.defensa_bonus < P.ataqueRival(base).defensa_bonus, "perdiendo, en el descuento el rival corre más y te cuesta más defender");
-  var off = partido(BAL, 12); off.tiempo = 2; off.minuto = 91; off.golesMio = 2;
+  var off = partido(OFF, 12); off.tiempo = 2; off.minuto = 91; off.golesMio = 2;
   assert(P.ataqueRival(off).vel_mult === P.ataqueRival(base).vel_mult, "control: con el bloque apagado no hay empuje");
   console.log("[5] el rival que no gana se va al ataque en el descuento");
 })();

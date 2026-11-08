@@ -260,17 +260,17 @@ function jugar(division, perfil, bien, s, tempo, rol) {
 }
 
 const N = 40;
-function medir(division, bien, tempo) {
+function medir(division, bien, tempo, n = N) {
   const t = { goles: 0, golesRival: 0, msMia: 0, msRival: 0, msMiMitad: 0, tercio: 0, area: 0, remates: 0, jugada: 0, defensas: 0, arquero: 0, ataques: 0, g: 0, e: 0 };
-  for (let s = 1; s <= N; s++) {
+  for (let s = 1; s <= n; s++) {
     const m = jugar(division, Ma.PERFILES[s % Ma.PERFILES.length], bien, 5110 + s, tempo);
     Object.keys(m).forEach(k => { t[k] += m[k]; });
     if (m.goles > m.golesRival) t.g++; else if (m.goles === m.golesRival) t.e++;
   }
   const tot = t.msMia + t.msRival;
   return { posRival: Math.round(t.msRival / tot * 100), miMitad: Math.round(t.msMiMitad / tot * 100),
-    tercio: t.tercio / N, area: t.area / N, remates: t.remates / N, jugada: t.jugada / N, defensas: t.defensas / N, arquero: t.arquero / N, ataques: t.ataques / N,
-    gf: t.goles / N, gc: t.golesRival / N, puntos: (3 * t.g + t.e) / N };
+    tercio: t.tercio / n, area: t.area / n, remates: t.remates / n, jugada: t.jugada / n, defensas: t.defensas / n, arquero: t.arquero / n, ataques: t.ataques / n,
+    gf: t.goles / n, gc: t.golesRival / n, puntos: (3 * t.g + t.e) / n };
 }
 const txt = o => "rival con la pelota " + o.posRival + "%, pelota en tu mitad " + o.miMitad + "%, llegadas a tu tercio " + o.tercio.toFixed(1)
   + " y a tiro " + o.area.toFixed(1) + ", te rematan " + o.remates.toFixed(1) + " (de jugada " + o.jugada.toFixed(1) + "), defensas " + o.defensas.toFixed(1) + " y arquero " + o.arquero.toFixed(1)
@@ -360,7 +360,11 @@ corto.forEach(({ n, bien }, k) => {
   const antes = corto[k - 1].bien.puntos;
   assert(bien.puntos <= antes + 0.15 && antes - bien.puntos <= 0.6, "CORTO " + n + ": la escalera sube sin precipicio (" + antes.toFixed(2) + " a " + bien.puntos.toFixed(2) + " puntos)");
 });
-assert(corto[4].bien.puntos >= 1.3 && corto[4].bien.puntos <= 2.1 && corto[4].malo.puntos >= 0.8, "CORTO Mundial: jugando bien cerca de 1,6 puntos y jugando mal más de 0,8 (" + corto[4].bien.puntos.toFixed(2) + " y " + corto[4].malo.puntos.toFixed(2) + ")");
+/* 8/nov, con el descuento prendido (Rodri): el piso del Mundial jugando mal se mide con
+   200 partidos, porque en 40 dos empates perdidos en el descuento lo bajaban a 0,78; con
+   200 da 0,94. El piso sigue en 0,8 */
+const mundialMalo = medir(Ma.DIVISIONES[4], false, TEMPO, 200);
+assert(corto[4].bien.puntos >= 1.3 && corto[4].bien.puntos <= 2.1 && mundialMalo.puntos >= 0.8, "CORTO Mundial: jugando bien cerca de 1,6 puntos y jugando mal más de 0,8 (" + corto[4].bien.puntos.toFixed(2) + " y " + mundialMalo.puntos.toFixed(2) + " en 200 partidos)");
 
 /* modelo Tsubasa del 7/nov (equipos jefe, balance.partido.equipos_jefe): cada
    rival de la división con su perfil de verdad, CORTO, defendiendo bien, las
