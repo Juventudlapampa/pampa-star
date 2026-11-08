@@ -2676,7 +2676,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
      frenar el juego. Se queda balance.tutorial.aviso_hold_ms */
   avisoTutorial(momento) {
     const c = this.cartelTutorial(momento);
-    if (c) this.avisar(c.texto, { clave: "tutorial", toque: true, hold: this.BAL.tutorial.aviso_hold_ms });
+    if (c) this.avisar(c.texto, { clave: "tutorial_" + momento, toque: true, hold: this.BAL.tutorial.aviso_hold_ms });
   }
   tutorialSiHaceFalta() {
     if (!this.FLAGS.e3_menus || !window.PampaTutorial) return;
@@ -2962,8 +2962,8 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this.apartarTicker();   // L04b: el título va en la franja del ticker
     /* quinta auditoría del 7/nov: "Con ESPACIO abrís el menú" seguía a la
        vista con el menú abierto. La ayuda ya cumplió */
-    (this._avisos || []).filter(a => a.clave === "tutorial").forEach(a => this.quitarAviso(a));
-    if (this._avisosCola) this._avisosCola = this._avisosCola.filter(a => a.clave !== "tutorial");
+    (this._avisos || []).filter(a => a.clave === "tutorial_accion").forEach(a => this.quitarAviso(a));
+    if (this._avisosCola) this._avisosCola = this._avisosCola.filter(a => a.clave !== "tutorial_accion");
     /* ── B6 · LA CÁMARA CON INTENCIÓN ──────────────────────────────────
        Un acercamiento lento y continuo MIENTRAS se decide algo. No es un zoom
        de golpe: es el movimiento que le avisa al cuerpo del jugador que algo va

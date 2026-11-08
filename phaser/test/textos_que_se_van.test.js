@@ -13,8 +13,8 @@
      [1] la ficha apartada una vez a media lectura vuelve (como siempre)
      [2] con cruces seguidos, la ficha se ve como mucho dos veces su tiempo
          en total y después no vuelve
-     [3] al abrir la cruz, la ayuda del tutorial se va, a la vista o en cola;
-         los otros avisos quedan
+     [3] al abrir la cruz, la ayuda de ACCIÓN se va, a la vista o en cola;
+         los otros avisos quedan, también la leyenda del MAPA
 
    Corré:  node phaser/test/textos_que_se_van.test.js
    ========================================================================== */
@@ -72,14 +72,16 @@ console.log("[2] la llegada dura unos segundos y se va");
 (function () {
   var E = escena(), s = E.s;
   function obj() { var o = s.add.text(16, 270, "", {}); o.active = true; o.destroy = function () { this.active = false; }; return o; }
-  var ayuda = { txt: "Con ESPACIO abrís el menú", clave: "tutorial", obj: obj() };
+  var ayuda = { txt: "Con ESPACIO abrís el menú", clave: "tutorial_accion", obj: obj() };
+  var leyenda = { txt: "En el MAPA, el círculo es tu equipo", clave: "tutorial_leyenda", obj: obj() };
   var otro = { txt: "Saque del medio: sacás vos", clave: null, obj: obj() };
-  s._avisos = [ayuda, otro];
-  s._avisosCola = [{ txt: "En el MAPA, el círculo es tu equipo", clave: "tutorial" }, { txt: "Marcás con LUCHO", clave: "marca" }];
+  s._avisos = [ayuda, otro, leyenda];
+  s._avisosCola = [{ txt: "Con ESPACIO abrís el menú", clave: "tutorial_accion" }, { txt: "Marcás con LUCHO", clave: "marca" }];
   s.abrirMenuCruz(CRUZ);
   assert(s._avisos.indexOf(ayuda) < 0 && !ayuda.obj.active, "[3] SÍNTOMA DEL 'CON ESPACIO ABRÍS EL MENÚ' CON EL MENÚ ABIERTO: la ayuda a la vista se va al abrir la cruz");
-  assert(!s._avisosCola.some(function (a) { return a.clave === "tutorial"; }), "[3] la ayuda que esperaba en cola tampoco sale con el menú abierto");
+  assert(!s._avisosCola.some(function (a) { return a.clave === "tutorial_accion"; }), "[3] la ayuda que esperaba en cola tampoco sale con el menú abierto");
   assert(s._avisos.indexOf(otro) >= 0 && otro.obj.active && s._avisosCola.length === 1, "[3] los otros avisos quedan");
+  assert(s._avisos.indexOf(leyenda) >= 0 && leyenda.obj.active, "[3] la leyenda del MAPA (otra ayuda, se ve una sola vez) no se borra con la cruz");
 })();
 console.log("[3] la ayuda se esconde con el menú abierto");
 
