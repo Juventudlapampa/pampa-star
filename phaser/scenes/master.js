@@ -3497,7 +3497,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
          de data/final.json, como en la ceremonia ("AL REGIONAL") */
       const divFin = (this.game.registry.get("final") || {}).divisiones || {};
       const aDiv = id => divFin[id] ? divFin[id].a : "a " + (Ma.DIVISIONES.find(d => d.id === id) || {}).n;
-      if (v.gloria) { msj = FIN ? "★ CAMPEÓN DEL MUNDO · falta el cierre de tu carrera" : "¡CAMPEÓN DEL MUNDO! LA GLORIA ETERNA"; color = "#ffd84d"; }
+      if (v.gloria) { msj = window.PampaGenero.resolver(FIN ? "★ CAMPE{ÓN|ONA} DEL MUNDO · falta el cierre de tu carrera" : "¡CAMPE{ÓN|ONA} DEL MUNDO! LA GLORIA ETERNA", this.save); color = "#ffd84d"; }
       else if (v.defendido) { msj = "★ TÍTULO DEFENDIDO · el " + (((this.save.leyenda || {}).defendidos | 0) + 1) + "º como leyenda"; color = "#ffd84d"; }
       else if (v.asciende) { msj = "¡CAMPEÓN! SUBÍS " + aDiv(v.proximaDivision).toUpperCase(); color = "#ffd84d"; }
       /* A4 · con todas las letras: se dice que se descendió y a dónde */

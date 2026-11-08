@@ -423,8 +423,10 @@
       var MAX = Math.max(1, Math.floor((H - 150 - (y0 + 22)) / 22)), filas = r.filas.slice(-MAX);
       filas.forEach(function (f, i) {
         var y = y0 + 22 + i * 22;
-        var marca = f.gloria ? "★ CAMPEÓN DEL MUNDO" : f.defendido ? "★ DEFENDIDO" : f.asciende ? "★ CAMPEÓN ▲ SUBISTE"
-          : f.campeon ? "★ CAMPEÓN" : f.desciende ? "▼ BAJASTE" : "";
+        /* 8/nov, auditoría jugando: la ceremonia decía CAMPEONA DEL MUNDO y esta
+           lista, CAMPEÓN */
+        var marca = window.PampaGenero.resolver(f.gloria ? "★ CAMPE{ÓN|ONA} DEL MUNDO" : f.defendido ? "★ DEFENDIDO" : f.asciende ? "★ CAMPE{ÓN|ONA} ▲ SUBISTE"
+          : f.campeon ? "★ CAMPE{ÓN|ONA}" : f.desciende ? "▼ BAJASTE" : "", self.save);
         var camiseta = Pi && Pi.nombreCorto ? Pi.nombreCorto(f.equipo, 16) : String(f.equipo).toUpperCase();
         var est = { fontFamily: window.PF.texto, fontSize: "15px", color: f.campeon ? ORO : CREMA, fontStyle: f.campeon ? "bold" : "normal" };
         var vals = f.soloTitulo
@@ -432,11 +434,11 @@
           : [String(f.temporada), f.divisionN, camiseta, f.puesto + "º", String(f.pts), f.g + "-" + f.e + "-" + f.p, f.gf + "-" + f.gc,
             typeof f.golesTuyos === "number" ? String(f.golesTuyos) : "—", marca];
         COLS.forEach(function (c, k) { if (vals[k]) self.add.text(c.x, y, vals[k], est).setOrigin(c.d, 0); });
-        if (f.soloTitulo) self.add.text(COLS[3].x - 30, y, "★ CAMPEÓN (sin la tabla anotada)", est);
+        if (f.soloTitulo) self.add.text(COLS[3].x - 30, y, window.PampaGenero.resolver("★ CAMPE{ÓN|ONA} (sin la tabla anotada)", self.save), est);
       });
       var yT = y0 + 22 + Math.max(1, filas.length) * 22 + 12;
       var totales = "★ " + Fi.titulosTexto(r.titulos) + " · " + r.temporadas + (r.temporadas === 1 ? " temporada" : " temporadas")
-        + " · " + r.golesEquipo + " goles de tu equipo · " + r.golesTuyos + " tuyos";
+        + " · " + r.golesEquipo + " goles de tu equipo · " + r.golesTuyos + (r.golesTuyos === 1 ? " tuyo" : " tuyos");
       this.add.text(W / 2, yT, totales, { fontFamily: window.PF.texto, fontSize: "15px", fontStyle: "bold", color: ORO, backgroundColor: "#0a1f13cc", padding: { x: 8, y: 4 } }).setOrigin(0.5, 0);
       var notas = [];
       if (r.filas.length > MAX) notas.push("Se ven las últimas " + MAX + " de " + r.filas.length + ".");

@@ -17,7 +17,7 @@
       "nacional": {
         "bajada": "▲ TE CONVOCAN A LA SELECCIÓN",
         "dice": [
-          "¡Campeón del Nacional con {club}! ¡Y ahora la lista de {seleccion} tiene un nombre de {pueblo}!",
+          "¡El Nacional es de {club}! ¡Y ahora la lista de {seleccion} tiene un nombre de {pueblo}!",
           "¡Levantaste la copa del Nacional! ¡En {pueblo} ya preparan la tele grande para el Mundial!"
         ]
       }
@@ -371,9 +371,9 @@
       "pose": "celebracion",
       "relator": "pichi",
       "dice": [
-        "¡CAMPEÓN DEL MUNDO! ¡De la cancha de {pueblo} a la copa del mundo! ¡Se escucha hasta en la ruta 35!",
-        "¡CAMPEÓN DEL MUNDO! ¡Una carrera que arrancó en {pueblo} termina con la copa en alto!",
-        "¡CAMPEÓN DEL MUNDO! ¡Que lo sepa La Pampa entera: la copa tiene la tonada de {pueblo}!"
+        "¡CAMPE{ÓN|ONA} DEL MUNDO! ¡De la cancha de {pueblo} a la copa del mundo! ¡Se escucha hasta en la ruta 35!",
+        "¡CAMPE{ÓN|ONA} DEL MUNDO! ¡Una carrera que arrancó en {pueblo} termina con la copa en alto!",
+        "¡CAMPE{ÓN|ONA} DEL MUNDO! ¡Que lo sepa La Pampa entera: la copa tiene la tonada de {pueblo}!"
       ],
       "tribuna": [
         [{ "quien": "tuli", "texto": "Nelda, ¿estás llorando?" }, { "quien": "nelda", "texto": "Es el viento, Tuli. Es el viento." }],
@@ -394,7 +394,7 @@
         "¡Lo defendió de nuevo! ¡Que alguien le avise al resto del mundo!",
         "¡Defendió la corona! ¡En {pueblo} ya no saben dónde poner tantas copas!",
         "¡Otro título! ¡La leyenda suma y sigue, y van {defendidos} defendidos!",
-        "¡Campeón otra vez! ¡El mundo ya sabe dónde queda {pueblo}!",
+        "¡Campe{ón|ona} otra vez! ¡El mundo ya sabe dónde queda {pueblo}!",
         "¡No la suelta! ¡La copa ya conoce el camino a {pueblo}!",
         "¡Una vez más! ¡Que el resto vaya pensando en el segundo puesto!",
         "¡Defendido! ¡Ganar cuando el mundo te quiere ganar: eso es una leyenda!",
