@@ -111,6 +111,7 @@
   },
   "festejo": {
    "archivo": "pose_celebracion.webp",
+   "jugadora": "pose_celebracion_jugadora.webp",
    "quien": "heroe",
    "n": "Festejo de gol: el grito con los brazos arriba",
    "_cruce": "OJOS (tanda 1.0): CRUZADA con 'celebracion'. Esta entrada es la que piden el gol (remate, tiro aéreo, Definición, jugadón), el opening y el precalentado; apuntaba a pose_festejo.webp, que tiene los ojos cerrados en arquito (la risa del anime) y en el teléfono, a 360-430 px, se lee como ojos cerrados: es la cara con los ojos cerrados que más veces se ve en el juego, una por gol. Ahora apunta a pose_celebracion.webp (ojos abiertos, el grito, los brazos arriba) con SUS tonos. Los archivos no se tocan; para volver, intercambiar 'archivo' y 'tonos' con 'celebracion'.",

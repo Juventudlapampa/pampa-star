@@ -2065,6 +2065,60 @@
      "px": 22034
     }
    }
+  },
+  "pose_festejo__jugadora": {
+   "fuente": "assets/poses/pose_celebracion_jugadora.webp",
+   "mascara": "assets/mascaras/pose_celebracion_jugadora.png",
+   "tam": [
+    1016,
+    2074
+   ],
+   "tonos": {
+    "piel": "#fac194",
+    "camiseta": "#8cc5e9",
+    "pelo": "#1e3642"
+   },
+   "zonas": {
+    "pelo": {
+     "luz": [
+      22.3,
+      45.6,
+      102.6
+     ],
+     "rampa": [
+      "#0f181e",
+      "#1c333e",
+      "#4f6e7f"
+     ],
+     "px": 75223
+    },
+    "piel": {
+     "luz": [
+      147.7,
+      204.9,
+      239.3
+     ],
+     "rampa": [
+      "#ca825d",
+      "#fac194",
+      "#ffe1ad"
+     ],
+     "px": 228123
+    },
+    "camiseta": {
+     "luz": [
+      120.8,
+      184.1,
+      207.4
+     ],
+     "rampa": [
+      "#4e83b0",
+      "#8cc5e9",
+      "#b5d7ee"
+     ],
+     "px": 224318
+    }
+   }
   }
  }
 }

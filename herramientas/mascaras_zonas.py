@@ -64,6 +64,12 @@ RETOQUE = {
 }
 
 
+def retoque(ruta):
+    """la variante de jugadora (pose_x_jugadora.webp) usa el retoque de su original"""
+    n = os.path.basename(ruta)
+    return RETOQUE.get(n, RETOQUE.get(n.replace("_jugadora", ""), {}))
+
+
 def hexrgb(h):
     h = h.lstrip("#")
     return np.array([int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)], dtype=np.float32)
@@ -236,7 +242,7 @@ def mascara(ruta, tonos, revision=None):
     im = Image.open(ruta).convert("RGBA")
     a = np.asarray(im).astype(np.float32)
     rgb, opaco = a[..., :3], a[..., 3] >= 128
-    ret = RETOQUE.get(os.path.basename(ruta), {})
+    ret = retoque(ruta)
     zonas = {}
     usado = np.zeros(opaco.shape, bool)
     for z in ("pelo", "piel", "camiseta"):
@@ -280,7 +286,7 @@ def tono_de_pelo_medido(ruta):
     con color más frecuente de la figura (los botines son negros sin color,
     el short blanco y la sombra de la piel pasa de 90)"""
     a = np.asarray(Image.open(ruta).convert("RGBA")).astype(np.float32)
-    if RETOQUE.get(os.path.basename(ruta), {}).get("medir") != "figura":
+    if retoque(ruta).get("medir") != "figura":
         # la cabeza: el 12% de arriba de la figura (la Chilena va cabeza abajo)
         ys = np.nonzero((a[..., 3] >= 128).any(axis=1))[0]
         a = a[ys[0]:int(ys[0] + (ys[-1] - ys[0]) * 0.12) + 1]
@@ -308,6 +314,8 @@ def main():
         if c.get("tintes_pelo") is False or t.get("pelo") == t.get("piel"):
             t.pop("pelo", None)
         trabajo.append(("cara_" + c["id"], os.path.join(caras["base"], c["archivo"]), t))
+        if c.get("jugadora"):
+            trabajo.append(("cara_" + c["id"] + "__jugadora", os.path.join(caras["base"], c["jugadora"]), t))
     vistos = {}
     for pid, d in poses["poses"].items():
         if d.get("quien") != "heroe" or not d.get("tonos"):
@@ -317,6 +325,13 @@ def main():
         if "pelo" not in t and not pid.startswith("corriendo_rapado"):
             t["pelo"] = tono_de_pelo_medido(os.path.join(RAIZ, ruta))
         trabajo.append(("pose_" + pid, ruta, t))
+        # la variante de jugadora: los mismos tonos de piel y camiseta, el pelo medido en ella
+        if d.get("jugadora"):
+            rj = os.path.join(poses["base"], d["jugadora"])
+            tj = dict(t)
+            if "pelo" in tj:
+                tj["pelo"] = tono_de_pelo_medido(os.path.join(RAIZ, rj))
+            trabajo.append(("pose_" + pid + "__jugadora", rj, tj))
     os.makedirs(os.path.join(RAIZ, "assets/mascaras"), exist_ok=True)
     salida, fallas = {}, []
     for clave, ruta, tonos in trabajo:
