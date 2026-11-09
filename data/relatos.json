@@ -417,7 +417,7 @@
   ],
   "lejos": [
    "{rival} viene de lejos, con muchas horas de ruta encima.",
-   "En {rival} nunca jugaron con este viento en contra.",
+   "{rival} nunca jugó con este viento pampeano en contra.",
    "{rival} llega con plantel largo y bolsos nuevos, y la cancha es la misma de siempre."
   ],
   "_jefe": "Equipos jefe del 7/nov: la página propia de los partidos contra un equipo jefe (divisiones.json jefes, o el clásico de tu localidad), después de la del rival. jefe_puntero sale solo si el rival va primero en la tabla de verdad (logic/dialogo.js previaDeLaFecha).",
