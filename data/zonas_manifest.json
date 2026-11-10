@@ -2929,6 +2929,276 @@
      "px": 220616
     }
    }
+  },
+  "pose_gambeta_encara__jugadora": {
+   "fuente": "assets/poses/pose_gambeta_encara_jugadora.webp",
+   "mascara": "assets/mascaras/pose_gambeta_encara_jugadora.png",
+   "tam": [
+    715,
+    760
+   ],
+   "tonos": {
+    "piel": "#f3b18b",
+    "camiseta": "#5ab8ed",
+    "pelo": "#111c31"
+   },
+   "zonas": {
+    "pelo": {
+     "luz": [
+      26.6,
+      53.4,
+      97.6
+     ],
+     "rampa": [
+      "#101b30",
+      "#223855",
+      "#496783"
+     ],
+     "px": 19590
+    },
+    "piel": {
+     "luz": [
+      122.3,
+      192.4,
+      234.5
+     ],
+     "rampa": [
+      "#ab6b4d",
+      "#f3b18b",
+      "#ffd8a9"
+     ],
+     "px": 54248
+    },
+    "camiseta": {
+     "luz": [
+      108.3,
+      161.9,
+      194.1
+     ],
+     "rampa": [
+      "#3e799f",
+      "#5ab8ed",
+      "#6cddff"
+     ],
+     "px": 52493
+    }
+   }
+  },
+  "pose_corriendo_izq__jugadora": {
+   "fuente": "assets/poses/pose_corriendo_izq_jugadora.webp",
+   "mascara": "assets/mascaras/pose_corriendo_izq_jugadora.png",
+   "tam": [
+    501,
+    500
+   ],
+   "tonos": {
+    "piel": "#fec6a2",
+    "camiseta": "#5ab9ea",
+    "pelo": "#162932"
+   },
+   "zonas": {
+    "pelo": {
+     "luz": [
+      12.9,
+      25.7,
+      38.8
+     ],
+     "rampa": [
+      "#050f17",
+      "#111c27",
+      "#192b36"
+     ],
+     "px": 20766
+    },
+    "piel": {
+     "luz": [
+      137.6,
+      210.6,
+      254.5
+     ],
+     "rampa": [
+      "#ae7d6c",
+      "#fec6a2",
+      "#ffefc4"
+     ],
+     "px": 21002
+    },
+    "camiseta": {
+     "luz": [
+      102.6,
+      162.2,
+      197.9
+     ],
+     "rampa": [
+      "#35769c",
+      "#5ab9ea",
+      "#6ee2ff"
+     ],
+     "px": 20931
+    }
+   }
+  },
+  "pose_corriendo_rulos__jugadora": {
+   "fuente": "assets/poses/pose_corriendo_rulos_jugadora.webp",
+   "mascara": "assets/mascaras/pose_corriendo_rulos_jugadora.png",
+   "tam": [
+    879,
+    900
+   ],
+   "tonos": {
+    "piel": "#d49672",
+    "camiseta": "#58afe3",
+    "pelo": "#1d1714"
+   },
+   "zonas": {
+    "pelo": {
+     "luz": [
+      14.8,
+      24.7,
+      51.2
+     ],
+     "rampa": [
+      "#110e0c",
+      "#1d1714",
+      "#3d2f2d"
+     ],
+     "px": 34728
+    },
+    "piel": {
+     "luz": [
+      98.0,
+      164.4,
+      204.3
+     ],
+     "rampa": [
+      "#8d543b",
+      "#d49672",
+      "#ffba8e"
+     ],
+     "px": 61505
+    },
+    "camiseta": {
+     "luz": [
+      98.1,
+      154.9,
+      189.0
+     ],
+     "rampa": [
+      "#396e94",
+      "#58afe3",
+      "#6bd5ff"
+     ],
+     "px": 66302
+    }
+   }
+  },
+  "pose_corriendo_rulos_izq__jugadora": {
+   "fuente": "assets/poses/pose_corriendo_rulos_izq_jugadora.webp",
+   "mascara": "assets/mascaras/pose_corriendo_rulos_izq_jugadora.png",
+   "tam": [
+    488,
+    500
+   ],
+   "tonos": {
+    "piel": "#ce9169",
+    "camiseta": "#58aee3",
+    "pelo": "#1a1613"
+   },
+   "zonas": {
+    "pelo": {
+     "luz": [
+      14.2,
+      23.6,
+      48.9
+     ],
+     "rampa": [
+      "#110d0c",
+      "#1c1614",
+      "#3a2d2c"
+     ],
+     "px": 12155
+    },
+    "piel": {
+     "luz": [
+      97.6,
+      158.7,
+      195.3
+     ],
+     "rampa": [
+      "#8b543b",
+      "#ce9169",
+      "#feb281"
+     ],
+     "px": 19944
+    },
+    "camiseta": {
+     "luz": [
+      98.6,
+      154.3,
+      167.8
+     ],
+     "rampa": [
+      "#396e93",
+      "#58aee3",
+      "#76b8e5"
+     ],
+     "px": 21551
+    }
+   }
+  },
+  "pose_corriendo_melena__jugadora": {
+   "fuente": "assets/poses/pose_corriendo_melena_jugadora.webp",
+   "mascara": "assets/mascaras/pose_corriendo_melena_jugadora.png",
+   "tam": [
+    900,
+    890
+   ],
+   "tonos": {
+    "piel": "#fed7bb",
+    "camiseta": "#5cb0e4",
+    "pelo": "#203952"
+   },
+   "zonas": {
+    "pelo": {
+     "luz": [
+      14.0,
+      29.2,
+      52.3
+     ],
+     "rampa": [
+      "#04101c",
+      "#102234",
+      "#203951"
+     ],
+     "px": 50036
+    },
+    "piel": {
+     "luz": [
+      138.3,
+      223.5,
+      255.0
+     ],
+     "rampa": [
+      "#ae7e6c",
+      "#fed7bb",
+      "#fff5d5"
+     ],
+     "px": 65004
+    },
+    "camiseta": {
+     "luz": [
+      102.4,
+      156.8,
+      189.5
+     ],
+     "rampa": [
+      "#3d7299",
+      "#5cb0e4",
+      "#6fd5ff"
+     ],
+     "px": 65040
+    }
+   }
   }
  }
 }

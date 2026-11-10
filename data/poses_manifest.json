@@ -500,6 +500,7 @@
   },
   "gambeta_encara": {
    "archivo": "pose_gambeta_encara.webp",
+   "jugadora": "pose_gambeta_encara_jugadora.webp",
    "quien": "heroe",
    "n": "Encarando: el amague, la pelota con la de afuera",
    "pelota": { "x": 0.68, "y": 0.896, "r": 0.099 },
@@ -509,6 +510,7 @@
   },
   "corriendo_izq": {
    "archivo": "pose_corriendo_izq.webp",
+   "jugadora": "pose_corriendo_izq_jugadora.webp",
    "quien": "heroe",
    "n": "La corrida a fondo, mirando a la izquierda",
    "tonos": { "pelo": "#0c2424", "piel": "#fccca4", "camiseta": "#54bcec" },
@@ -519,6 +521,7 @@
   },
   "corriendo_rulos": {
    "archivo": "pose_corriendo_rulos.webp",
+   "jugadora": "pose_corriendo_rulos_jugadora.webp",
    "quien": "heroe",
    "de_cara": "rulos",
    "n": "La corrida a fondo con rulos",
@@ -530,6 +533,7 @@
   },
   "corriendo_rulos_izq": {
    "archivo": "pose_corriendo_rulos_izq.webp",
+   "jugadora": "pose_corriendo_rulos_izq_jugadora.webp",
    "quien": "heroe",
    "de_cara": "rulos",
    "n": "La corrida a fondo con rulos, mirando a la izquierda",
@@ -540,6 +544,7 @@
   },
   "corriendo_melena": {
    "archivo": "pose_corriendo_melena.webp",
+   "jugadora": "pose_corriendo_melena_jugadora.webp",
    "quien": "heroe",
    "de_cara": "melena",
    "n": "La corrida a fondo con melena",
