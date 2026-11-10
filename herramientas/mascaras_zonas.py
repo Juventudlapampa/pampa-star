@@ -347,7 +347,10 @@ def main():
         if d.get("jugadora"):
             rj = os.path.join(poses["base"], d["jugadora"])
             tj = {z: tono_cercano(os.path.join(RAIZ, rj), v) for z, v in t.items() if z != "pelo"}
-            if "pelo" in t:
+            # pelo anotado en el manifiesto (el Colorado): el más cercano a ese; si no, medido
+            if "pelo" in d["tonos"]:
+                tj["pelo"] = tono_cercano(os.path.join(RAIZ, rj), d["tonos"]["pelo"])
+            elif "pelo" in t:
                 tj["pelo"] = tono_de_pelo_medido(os.path.join(RAIZ, rj))
             trabajo.append(("pose_" + pid + "__jugadora", rj, tj))
     os.makedirs(os.path.join(RAIZ, "assets/mascaras"), exist_ok=True)

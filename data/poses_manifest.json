@@ -151,6 +151,7 @@
   },
   "gambeta_pierde": {
    "archivo": "pose_gambeta_pierde.webp",
+   "jugadora": "pose_gambeta_pierde_jugadora.webp",
    "quien": "heroe",
    "n": "Gambeta perdida, trastabillando",
    "tonos": {
@@ -555,6 +556,7 @@
   },
   "corriendo_melena_izq": {
    "archivo": "pose_corriendo_melena_izq.webp",
+   "jugadora": "pose_corriendo_melena_izq_jugadora.webp",
    "quien": "heroe",
    "de_cara": "melena",
    "n": "La corrida a fondo con melena, mirando a la izquierda",
@@ -565,6 +567,7 @@
   },
   "corriendo_rapado": {
    "archivo": "pose_corriendo_rapado.webp",
+   "jugadora": "pose_corriendo_rapado_jugadora.webp",
    "quien": "heroe",
    "de_cara": "rapado",
    "n": "La corrida a fondo con la cabeza rapada",
@@ -574,6 +577,7 @@
   },
   "corriendo_rapado_izq": {
    "archivo": "pose_corriendo_rapado_izq.webp",
+   "jugadora": "pose_corriendo_rapado_izq_jugadora.webp",
    "quien": "heroe",
    "de_cara": "rapado",
    "n": "La corrida a fondo con la cabeza rapada, mirando a la izquierda",
@@ -583,6 +587,7 @@
   },
   "corriendo_colorado": {
    "archivo": "pose_corriendo_colorado.webp",
+   "jugadora": "pose_corriendo_colorado_jugadora.webp",
    "quien": "heroe",
    "de_cara": "colorado",
    "n": "La corrida a fondo con el pelo colorado",
@@ -594,6 +599,7 @@
   },
   "corriendo_colorado_izq": {
    "archivo": "pose_corriendo_colorado_izq.webp",
+   "jugadora": "pose_corriendo_colorado_izq_jugadora.webp",
    "quien": "heroe",
    "de_cara": "colorado",
    "n": "La corrida a fondo con el pelo colorado, mirando a la izquierda",
@@ -605,6 +611,7 @@
   },
   "corriendo_flequillo": {
    "archivo": "pose_corriendo_flequillo.webp",
+   "jugadora": "pose_corriendo_flequillo_jugadora.webp",
    "quien": "heroe",
    "de_cara": "flequillo",
    "n": "La corrida a fondo con flequillo",
@@ -615,6 +622,7 @@
   },
   "corriendo_flequillo_izq": {
    "archivo": "pose_corriendo_flequillo_izq.webp",
+   "jugadora": "pose_corriendo_flequillo_izq_jugadora.webp",
    "quien": "heroe",
    "de_cara": "flequillo",
    "n": "La corrida a fondo con flequillo, mirando a la izquierda",
@@ -625,6 +633,7 @@
   },
   "corriendo_mohicano": {
    "archivo": "pose_corriendo_mohicano.webp",
+   "jugadora": "pose_corriendo_mohicano_jugadora.webp",
    "quien": "heroe",
    "de_cara": "mohicano",
    "n": "La corrida a fondo con mohicano",
@@ -635,6 +644,7 @@
   },
   "corriendo_mohicano_izq": {
    "archivo": "pose_corriendo_mohicano_izq.webp",
+   "jugadora": "pose_corriendo_mohicano_izq_jugadora.webp",
    "quien": "heroe",
    "de_cara": "mohicano",
    "n": "La corrida a fondo con mohicano, mirando a la izquierda",

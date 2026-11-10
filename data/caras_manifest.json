@@ -9,6 +9,7 @@
       "id": "clasico",
       "n": "Clásico",
       "archivo": "cara_clasico.webp",
+      "jugadora": "cara_clasico_jugadora.webp",
       "tonos": {
         "pelo": "#183448",
         "piel": "#fbe1ca",
@@ -22,6 +23,7 @@
       "id": "rulos",
       "n": "Rulos",
       "archivo": "cara_rulos.webp",
+      "jugadora": "cara_rulos_jugadora.webp",
       "tonos": {
         "pelo": "#332925",
         "piel": "#cc9168",
@@ -35,6 +37,7 @@
       "id": "melena",
       "n": "Melena",
       "archivo": "cara_melena.webp",
+      "jugadora": "cara_melena_jugadora.webp",
       "tonos": {
         "pelo": "#183246",
         "piel": "#fbe1ca",
@@ -48,6 +51,7 @@
       "id": "rapado",
       "n": "Rapado",
       "archivo": "cara_rapado.webp",
+      "jugadora": "cara_rapado_jugadora.webp",
       "tonos": {
         "pelo": "#875033",
         "piel": "#875033",
@@ -61,6 +65,7 @@
       "id": "colorado",
       "n": "Colorado",
       "archivo": "cara_colorado.webp",
+      "jugadora": "cara_colorado_jugadora.webp",
       "tonos": {
         "pelo": "#f84824",
         "piel": "#fee8d9",
@@ -74,6 +79,7 @@
       "id": "flequillo",
       "n": "Flequillo",
       "archivo": "cara_flequillo.webp",
+      "jugadora": "cara_flequillo_jugadora.webp",
       "tonos": {
         "pelo": "#183246",
         "piel": "#fbe1ca",
@@ -87,6 +93,7 @@
       "id": "mohicano",
       "n": "Mohicano",
       "archivo": "cara_mohicano.webp",
+      "jugadora": "cara_mohicano_jugadora.webp",
       "tonos": {
         "pelo": "#183347",
         "piel": "#b79c55",
