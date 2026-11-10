@@ -29,6 +29,11 @@
       this.cineLayer.setVisible(true);
       this.uiCam.setZoom(1); this.uiCam.centerOn(W / 2, H / 2);
       this.limpiarContenido();
+      /* el cartel y la bajada de la viñeta anterior no cruzan a esta: un pase
+         cortado que termina en remate dejaba su bajada escrita sobre la placa
+         de quien te patea, con el menú del arquero abierto */
+      this.tweens.killTweensOf(this.cineBig); this.tweens.killTweensOf(this.cineSub);
+      this.cineBig.setAlpha(0); this.cineSub.setAlpha(0);
       this.cineLabel.setText(etiqueta || "");
     },
 
