@@ -150,7 +150,7 @@
        PALABRA del bando antes del nombre; antes solo cambiaba el fondo */
     placaDePlano(x, y, j, esRival) {
       var t = this.add.text(x, y, (j && j.esVos ? "VOS" : (esRival ? "RIVAL · " : "TU EQUIPO · ") + ((j && j.nombre) || "").toUpperCase().slice(0, 12)),
-        { fontFamily: window.PF.display, fontSize: "13px", color: "#0a1f13", backgroundColor: esRival ? "#FF8A50" : "#4FC3F7", padding: { left: 30, right: 8, top: 3, bottom: 3 } }).setOrigin(0.5);
+        { fontFamily: window.PF.display, fontSize: "16px", color: "#0a1f13", backgroundColor: esRival ? "#FF8A50" : "#4FC3F7", padding: { left: 30, right: 8, top: 3, bottom: 3 } }).setOrigin(0.5);
       this.cineContent.add(t);
       this.cineContent.add(this.marcaDeBando(this.add.graphics(), t.x - t.displayWidth / 2 + 16, t.y, esRival, 7, 0x0a1f13));
       return t;
@@ -892,7 +892,8 @@
       /* el que la toca: entra desde la izquierda con la pelota al pie */
       var yPie = Math.round(H * 0.66);
       var pat = this.figuraDePlano("pared", cfg.pateador, false, 130, yPie, 300, false);
-      this.placaDePlano(180, H * 0.9, cfg.pateador, false);
+      /* a 0.82 y no a 0.9: la hinchada de abajo pasa por delante y tapaba la placa */
+      this.placaDePlano(180, H * 0.82, cfg.pateador, false);
       var bola = this.bolaDePlano(pat), alPie = !!bola;
       if (!bola) { bola = this.add.sprite(180, yPie + 96, "ball").setScale(2.4); this.cineContent.add(bola); }
       this.tweens.add({ targets: [pat], x: 210, duration: tEntrada, ease: "Quad.easeOut" });
@@ -931,7 +932,7 @@
       if (hayCorte) {
         this.time.delayedCall(tEntrada + Math.round(tViaje * 0.18), function () {
           cort = self.figuraDePlano("barrida", cfg.cortador, true, W + 120, cruce.y - 40, 250, true);
-          self.placaDePlano(W - 150, H * 0.9, cfg.cortador, true);
+          self.placaDePlano(W - 150, H * 0.82, cfg.cortador, true);
           self.tweens.add({ targets: cort, x: cruce.x + 96, angle: -18, duration: Math.round(tViaje * 0.42), ease: "Quad.easeIn" });
           self.SFX && self.SFX.whoosh && self.SFX.whoosh();
         });

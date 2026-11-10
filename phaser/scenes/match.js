@@ -3907,7 +3907,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
        al borde, con el acercamiento se iban de la pantalla */
     this.cineInfo = this.add.container(0, 0); this.cineLayer.add(this.cineInfo);
     this.cineBig = this.add.text(W / 2, H / 2 - 20, "", { fontFamily: window.PF.display, fontSize: "48px", color: "#ffd84d", stroke: "#9c2b1d", strokeThickness: 4 }).setOrigin(0.5).setAlpha(0); this.cineLayer.add(this.cineBig);
-    this.cineSub = this.add.text(W / 2, H / 2 + 34, "", { fontFamily: window.PF.texto, fontSize: "16px", color: "#f6efdc" }).setOrigin(0.5).setAlpha(0); this.cineLayer.add(this.cineSub);
+    this.cineSub = this.add.text(W / 2, H / 2 + 34, "", { fontFamily: window.PF.texto, fontSize: "18px", color: "#f6efdc" }).setOrigin(0.5).setAlpha(0); this.cineLayer.add(this.cineSub);
     this.cineLabel = this.add.text(16, H - 24, "", { fontFamily: window.PF.texto, fontSize: "13px", color: "#f6efdcaa" }); this.cineLayer.add(this.cineLabel);
     this.cineBlack = this.add.rectangle(W / 2, H / 2, W, H, 0x000000).setAlpha(0); this.cineLayer.add(this.cineBlack);
   }
@@ -5465,7 +5465,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this.placasCine = [];
     const placa = (x, j, esRival) => {
       const t = this.add.text(x, H * 0.84, (j.esVos ? "VOS" : (esRival ? "RIVAL · " : "TU EQUIPO · ") + (j.nombre || "").toUpperCase().slice(0, 12)),
-        { fontFamily: window.PF.display, fontSize: "13px", color: "#0a1f13", backgroundColor: esRival ? "#FF8A50" : "#4FC3F7", padding: { left: 30, right: 8, top: 3, bottom: 3 } }).setOrigin(0.5);
+        { fontFamily: window.PF.display, fontSize: "16px", color: "#0a1f13", backgroundColor: esRival ? "#FF8A50" : "#4FC3F7", padding: { left: 30, right: 8, top: 3, bottom: 3 } }).setOrigin(0.5);
       this.cineContent.add(t);
       const marca = this.marcaDeBando(this.add.graphics(), t.x - t.displayWidth / 2 + 16, t.y, esRival, 7, 0x0a1f13);
       this.cineContent.add(marca);
