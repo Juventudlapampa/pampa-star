@@ -186,7 +186,7 @@ const deVos = (sc, k) => G.claveDeVos(k, sc.game.registry.get("genero"), x => sc
 {
   const P = json("data/poses_manifest.json"), CM = json("data/caras_manifest.json");
   const falta = G.faltanVariantes(P, CM);
-  assert(falta.length > 0, "hoy faltan las ilustraciones de jugadora: el aviso sigue");
+  assert(falta.length === 0, "ya están todas las ilustraciones de jugadora: el aviso se apaga (" + falta.join(", ") + ")");
   const v = G.variantesDeVos(P, CM, "jugadora");
   v.forEach(x => assert(fs.existsSync(path.join(RAIZ, x.ruta.replace(/^\.\.\//, ""))), "la variante declarada existe: " + x.ruta));
   const reg = registro({ poses: P, caras: CM });
