@@ -143,6 +143,8 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this.SFX = window.PampaSFX;
     /* L11: el cupo de destellos y el antirrebote del salteo son de ESTE partido */
     this._limDestellos = null; this._ultSalteo = null; this.placasCine = null;
+    /* 10/nov: la foto del partido en curso es de ESTE partido (guardarEnCurso) */
+    this._fotoEnCurso = ""; this._enCursoCerrado = false;
     /* FEATURE FLAGS por etapa (regla de la sesión): se apagan desde balance.json → flags.
        Apagado = comportamiento de la etapa anterior. partido_phaser (fusión) vive en la Etapa Final. */
     this.FLAGS = Object.assign({ e3_menus: true, e4_arte: true, e5_guts: true, e6_cine: true, v4_vista: true, v4_escenas: true, v4_musica: true, v4_relator: true, v4_aereo: true, v4_retratos64: true, v6_tempo: true, v6_definicion: true, v6_secuencias: true, pantalla_partida: true, pulso: true }, this.BAL.flags || {});
@@ -413,6 +415,15 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       this.rivalEntero = this._masterPartido.rival;
       this.nombreRival = this.nombreCorto(this._masterPartido.rival);
       this._pedido = null;   // la carrera Phaser manda; el puente clásico no aplica acá
+      /* 10/nov: si esta fecha ya se estaba jugando cuando se cerró la página,
+         sigue con ese marcador y ese minuto (logic/save_master.js) */
+      let foto = null;
+      try { foto = JSON.parse(localStorage.getItem(window.PampaSaveMaster.CLAVE_EN_CURSO)); } catch (e) { foto = null; }
+      if (window.PampaSaveMaster.retomarPartido(this.st, this._masterPartido, foto)) {
+        this._goles = Array.isArray(foto.goles) ? foto.goles : [];
+        const st0 = this.st;
+        this.time.delayedCall(1500, () => this.avisar("Seguís el partido donde lo dejaste: " + st0.golesMio + " a " + st0.golesRival + ", minuto " + st0.minuto));
+      }
     }
     if (rapido && rapido.rival) {
       this.rivalEntero = rapido.rival;
@@ -6288,7 +6299,19 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
      ("masterSaveMemoria", ver master.js guardar): se lee y se anota ahí.
      Antes se leía solo el almacenamiento, que con el bloqueo no tenía nada
      y con el lleno tenía la carrera vieja (quedaba el registry de respaldo). */
+  /* la foto del partido en curso: se escribe cuando cambia el minuto o el
+     marcador, y el pitazo final la borra */
+  guardarEnCurso() {
+    if (!this._masterPartido || this._enCursoCerrado) return;
+    const st = this.st, SM = window.PampaSaveMaster;
+    const firma = st.golesMio + "-" + st.golesRival + "-" + Math.floor(st.minuto) + "-" + st.tiempo;
+    if (firma === this._fotoEnCurso) return;
+    this._fotoEnCurso = firma;
+    try { localStorage.setItem(SM.CLAVE_EN_CURSO, JSON.stringify(SM.fotoDelPartido(st, this._masterPartido, this._goles))); } catch (e) { }
+  }
   anotarResultadoEnLaCarrera(res) {
+    this._enCursoCerrado = true;
+    try { localStorage.removeItem(window.PampaSaveMaster.CLAVE_EN_CURSO); } catch (e) { }
     const S = window.PampaSemana, SM = window.PampaSaveMaster;
     if (!S || !S.anotarResultado) return false;
     const mem = this.game.registry.get("masterSaveMemoria");
@@ -7483,6 +7506,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
   /* ============================== UPDATE ============================== */
   update(time, delta) {
     const st = this.st, P = window.PampaPartido;
+    this.guardarEnCurso();
     /* L06 (trabas-cine): la cola de precalentamiento corre en los ratos
        tranquilos; si estaba esperando uno, acá se la despierta (es barato:
        sin trabajos o fuera de un rato tranquilo no hace nada) */

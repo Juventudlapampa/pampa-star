@@ -463,7 +463,45 @@
     try { return typeof leer === "function" ? leer() : null; } catch (e) { return null; }
   }
 
-  return { VERSION: VERSION, CLAVE: CLAVE, sanear: sanear, sePuedeJugar: sePuedeJugar, tablaDesdeResultados: tablaDesdeResultados, crudoDeLaSesion: crudoDeLaSesion,
+  /* ══════════════════════════════════════════════════════════════════════
+     10/nov · EL PARTIDO EN CURSO.
+
+     Recargar la página en medio de un partido de la carrera lo empezaba de
+     nuevo 0 a 0: medido perdiendo 0-1 a los 41 minutos. Servía para deshacer
+     cualquier derrota, y a quien le entraba una llamada le borraba el gol.
+
+     El partido deja una foto chica (marcador, minuto, tiempo y la lista de
+     goles) en su propia clave, aparte de la carrera, cada vez que cambia el
+     minuto o el marcador. Al volver a salir a la cancha por la MISMA fecha
+     contra el MISMO rival, se retoma desde ahí con saque del medio. No
+     guarda posiciones ni aguante: es el marcador y el reloj, que es lo que
+     no se puede deshacer. El pitazo final la borra.
+     ══════════════════════════════════════════════════════════════════════ */
+  var CLAVE_EN_CURSO = "pampa_partido_en_curso";
+  function fotoDelPartido(st, mp, goles) {
+    return {
+      temporadaN: mp.temporadaN | 0, fecha: mp.fecha | 0, rival: String(mp.rival || ""),
+      golesMio: st.golesMio | 0, golesRival: st.golesRival | 0, golesVos: st.golesVos | 0,
+      minuto: Math.floor(st.minuto || 0), tiempo: st.tiempo === 2 ? 2 : 1,
+      goles: (goles || []).slice(0, 60)
+    };
+  }
+  /* true si retomó. Una foto de otra fecha, de otro rival, sin nada jugado o
+     con números que un partido no puede tener se ignora: se juega de cero */
+  function retomarPartido(st, mp, foto) {
+    if (!foto || !mp) return false;
+    if ((foto.temporadaN | 0) !== (mp.temporadaN | 0) || (foto.fecha | 0) !== (mp.fecha | 0) || foto.rival !== String(mp.rival || "")) return false;
+    var cuenta = function (n, tope) { return typeof n === "number" && n >= 0 && n <= tope && Math.floor(n) === n; };
+    if (!cuenta(foto.golesMio, 60) || !cuenta(foto.golesRival, 60) || !cuenta(foto.golesVos, foto.golesMio) || !cuenta(foto.minuto, 130)) return false;
+    if (foto.tiempo !== 1 && foto.tiempo !== 2) return false;
+    if (foto.minuto === 0 && foto.golesMio === 0 && foto.golesRival === 0) return false;
+    st.golesMio = foto.golesMio; st.golesRival = foto.golesRival; st.golesVos = foto.golesVos;
+    st.minuto = foto.minuto;
+    if (foto.tiempo === 2) { st.tiempo = 2; st.ladoVisual = 2; }
+    return true;
+  }
+
+  return { VERSION: VERSION, CLAVE: CLAVE, CLAVE_EN_CURSO: CLAVE_EN_CURSO, fotoDelPartido: fotoDelPartido, retomarPartido: retomarPartido, sanear: sanear, sePuedeJugar: sePuedeJugar, tablaDesdeResultados: tablaDesdeResultados, crudoDeLaSesion: crudoDeLaSesion,
     GENEROS: GENEROS, TEMPOS: TEMPOS, TEMPO_POR_DEFECTO: TEMPO_POR_DEFECTO, tempoValido: tempoValido, tempoDe: tempoDe, duracionesActivas: duracionesActivas,
     minutosPorMomento: minutosPorMomento, balConTempo: balConTempo };
 });
