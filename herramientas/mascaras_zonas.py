@@ -300,6 +300,23 @@ def tono_de_pelo_medido(ruta):
     return rgbhex(np.median(elegido, axis=0))
 
 
+def tono_cercano(ruta, tono):
+    """el tono de una zona medido en otra ilustración (la variante de jugadora
+    no repite el color exacto de su original): el color más frecuente de la
+    figura cerca del tono del original, con el radio más chico que junte
+    bastantes píxeles (con uno grande, en la de espaldas el short gris le
+    ganaba a la piel en sombra)"""
+    a = np.asarray(Image.open(ruta).convert("RGBA")).astype(np.float32)
+    rgb = a[..., :3][a[..., 3] >= 128]
+    dist = np.linalg.norm(rgb - hexrgb(tono), axis=1)
+    radio = next(r for r in (30, 45, 60, 90, 999) if (dist < r).sum() >= 2000)
+    sel = rgb[dist < radio]
+    q = (sel // 8).astype(int)
+    k = q[:, 0] * 10000 + q[:, 1] * 100 + q[:, 2]
+    claves, cuenta = np.unique(k, return_counts=True)
+    return rgbhex(np.median(sel[k == claves[np.argmax(cuenta)]], axis=0))
+
+
 def main():
     revision = None
     if "--revision" in sys.argv:
@@ -315,7 +332,8 @@ def main():
             t.pop("pelo", None)
         trabajo.append(("cara_" + c["id"], os.path.join(caras["base"], c["archivo"]), t))
         if c.get("jugadora"):
-            trabajo.append(("cara_" + c["id"] + "__jugadora", os.path.join(caras["base"], c["jugadora"]), t))
+            rj = os.path.join(RAIZ, caras["base"], c["jugadora"])
+            trabajo.append(("cara_" + c["id"] + "__jugadora", os.path.join(caras["base"], c["jugadora"]), {z: tono_cercano(rj, v) for z, v in t.items()}))
     vistos = {}
     for pid, d in poses["poses"].items():
         if d.get("quien") != "heroe" or not d.get("tonos"):
@@ -325,11 +343,11 @@ def main():
         if "pelo" not in t and not pid.startswith("corriendo_rapado"):
             t["pelo"] = tono_de_pelo_medido(os.path.join(RAIZ, ruta))
         trabajo.append(("pose_" + pid, ruta, t))
-        # la variante de jugadora: los mismos tonos de piel y camiseta, el pelo medido en ella
+        # la variante de jugadora: cada tono medido en ella, cerca del de su original
         if d.get("jugadora"):
             rj = os.path.join(poses["base"], d["jugadora"])
-            tj = dict(t)
-            if "pelo" in tj:
+            tj = {z: tono_cercano(os.path.join(RAIZ, rj), v) for z, v in t.items() if z != "pelo"}
+            if "pelo" in t:
                 tj["pelo"] = tono_de_pelo_medido(os.path.join(RAIZ, rj))
             trabajo.append(("pose_" + pid + "__jugadora", rj, tj))
     os.makedirs(os.path.join(RAIZ, "assets/mascaras"), exist_ok=True)
