@@ -60,6 +60,37 @@
     return { equipo: nombre, pj: 0, g: 0, e: 0, p: 0, gf: 0, gc: 0, pts: 0 };
   }
 
+  /* 9/nov, auditoría jugando: el método del círculo te ponía siempre en la
+     fecha 1 contra el último de la lista, y en la Primera B ese es un equipo
+     jefe: quien jugaba por primera vez arrancaba contra lo más duro de la
+     división, y la fecha 2 era el clásico. Las dos primeras fechas se cambian
+     por las últimas que no sean contra un rival duro (opts.duros: los jefes
+     y el clásico), así los partidos grandes quedan repartidos y hacia el cierre. Se mueven fechas enteras, y en ida y vuelta también su
+     espejo, así que el todos contra todos queda igual. Sin opts.duros, el
+     fixture de siempre. */
+  function rivalDe(partidos, miClub) {
+    for (var i = 0; i < partidos.length; i++) {
+      if (partidos[i].local === miClub) return partidos[i].visita;
+      if (partidos[i].visita === miClub) return partidos[i].local;
+    }
+    return null;
+  }
+  function arranqueSuave(fechas, miClub, duros, vueltas) {
+    duros = duros || [];
+    var ida = vueltas === 1 ? fechas.length : fechas.length / 2;
+    var cambiar = function (a, b) { var t = fechas[a]; fechas[a] = fechas[b]; fechas[b] = t; };
+    for (var d = 0; d < 2 && d < ida; d++) {
+      if (duros.indexOf(rivalDe(fechas[d], miClub)) < 0) continue;
+      for (var f = ida - 1; f > d; f--) {
+        if (duros.indexOf(rivalDe(fechas[f], miClub)) >= 0) continue;
+        cambiar(d, f);
+        if (vueltas !== 1) cambiar(d + ida, f + ida);
+        break;
+      }
+    }
+    return fechas;
+  }
+
   /* crea la temporada: miClub + 9 rivales de la división */
   function crear(opts) {
     var equipos = [opts.miClub].concat(opts.rivales);
@@ -67,7 +98,7 @@
       division: opts.division,
       miClub: opts.miClub,
       semilla: (opts.semilla || 1) >>> 0,
-      fixture: fixture(equipos, opts.vueltas),
+      fixture: arranqueSuave(fixture(equipos, opts.vueltas), opts.miClub, opts.duros, opts.vueltas),
       tabla: equipos.filter(function (e) { return e !== "LIBRE"; }).map(filaNueva),
       fecha: 0,          // próxima fecha a jugar (0-based)
       resultados: []     // [{fecha, partidos:[{local,visita,gl,gv}]}]

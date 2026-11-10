@@ -799,7 +799,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
         division: div, miClub: window.PampaCapitulos ? window.PampaCapitulos.equipoDe(save, div) : club,
         rivales: this.DIV.divisiones[div].rivales,
         semilla: this.Ma.hashClub(club) * 31 + (n | 0 || 1),
-        vueltas: this.T.VUELTAS[largo]
+        vueltas: this.T.VUELTAS[largo], duros: this.durosDe(div, save && save.pueblo)
       })
     };
   }
@@ -1276,7 +1276,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
           division: divId, miClub: club,
           rivales: this.DIV.divisiones[divId].rivales,
           semilla: this.Ma.hashClub(club) * 31 + 1,
-          vueltas: this.T.VUELTAS[this._largoDeLaCarrera]
+          vueltas: this.T.VUELTAS[this._largoDeLaCarrera], duros: this.durosDe(divId, this.pueblos[this.pSel])
         })
       };
       this.guardar();
@@ -1350,6 +1350,15 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
   }
   /* equipos jefe del 7/nov: los jefes de la división más el clásico de tu
      localidad (balance.partido.equipos_jefe pone la fuerza) */
+  /* los rivales que juegan como jefe en una división: los declarados y el
+     clásico de la localidad. Los usa la temporada para no ponerlos en las
+     dos primeras fechas */
+  durosDe(division, pueblo) {
+    const R = this.game.registry.get("roster");
+    const meta = R && R.clubes_por_pueblo && R.clubes_por_pueblo[pueblo];
+    const clasico = meta && meta.clasico ? (Array.isArray(meta.clasico) ? meta.clasico : [meta.clasico]) : [];
+    return ((this.DIV.divisiones[division] || {}).jefes || []).concat(clasico);
+  }
   esJefeDeLaFecha(rival) {
     return this.Ma.esJefe(this.DIV, this.save.division, rival) || this.esClasico(rival);
   }
@@ -1373,7 +1382,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
       division, miClub: window.PampaCapitulos ? window.PampaCapitulos.equipoDe(this.save, division) : this.save.club,
       rivales: this.DIV.divisiones[division].rivales,
       semilla: this.Ma.hashClub(this.save.club) * 31 + n,
-      vueltas: this.T.VUELTAS[this.save.largoCarrera]
+      vueltas: this.T.VUELTAS[this.save.largoCarrera], duros: this.durosDe(division, this.save.pueblo)
     });
   }
   /* ══════════════════════════════════════════════════════════════════════
