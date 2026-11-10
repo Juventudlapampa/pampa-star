@@ -142,7 +142,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this.BAL = this.game.registry.get("balance");
     this.SFX = window.PampaSFX;
     /* L11: el cupo de destellos y el antirrebote del salteo son de ESTE partido */
-    this._limDestellos = null; this._ultSalteo = null;
+    this._limDestellos = null; this._ultSalteo = null; this.placasCine = null;
     /* FEATURE FLAGS por etapa (regla de la sesión): se apagan desde balance.json → flags.
        Apagado = comportamiento de la etapa anterior. partido_phaser (fusión) vive en la Etapa Final. */
     this.FLAGS = Object.assign({ e3_menus: true, e4_arte: true, e5_guts: true, e6_cine: true, v4_vista: true, v4_escenas: true, v4_musica: true, v4_relator: true, v4_aereo: true, v4_retratos64: true, v6_tempo: true, v6_definicion: true, v6_secuencias: true, pantalla_partida: true, pulso: true }, this.BAL.flags || {});
@@ -4789,6 +4789,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     const C = this.BAL.cine || {};
     if (C.titulo_y != null) this.cineBig.y = C.titulo_y;
     if (C.sub_y != null) this.cineSub.y = C.sub_y;
+    (this.placasCine || []).forEach(o => { if (o && o.active) o.setVisible(false); });
     this.cineBig.setText(big).setColor(hex).setAlpha(1).setScale(0.2).setAngle(-6);
     this.tweens.killTweensOf(this.cineBig);
     /* B2 · el cartel entra con rebote calibrado desde balance.oficio, no con
@@ -5458,11 +5459,17 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
        FORMA (marcaDeBando) y la PALABRA, TU EQUIPO o RIVAL, antes del nombre.
        En un renglón, como antes: el título de la viñeta (cine.titulo_y) cae
        en la misma franja y una placa de dos renglones asomaba por debajo */
+    /* las placas dicen quién es quién mientras la jugada se arma; cuando cae
+       el cartel del desenlace, que va en la misma franja, se apagan: antes
+       asomaban cortadas a los dos costados del título */
+    this.placasCine = [];
     const placa = (x, j, esRival) => {
       const t = this.add.text(x, H * 0.84, (j.esVos ? "VOS" : (esRival ? "RIVAL · " : "TU EQUIPO · ") + (j.nombre || "").toUpperCase().slice(0, 12)),
         { fontFamily: window.PF.display, fontSize: "13px", color: "#0a1f13", backgroundColor: esRival ? "#FF8A50" : "#4FC3F7", padding: { left: 30, right: 8, top: 3, bottom: 3 } }).setOrigin(0.5);
       this.cineContent.add(t);
-      this.cineContent.add(this.marcaDeBando(this.add.graphics(), t.x - t.displayWidth / 2 + 16, t.y, esRival, 7, 0x0a1f13));
+      const marca = this.marcaDeBando(this.add.graphics(), t.x - t.displayWidth / 2 + 16, t.y, esRival, 7, 0x0a1f13);
+      this.cineContent.add(marca);
+      this.placasCine.push(t, marca);
     };
     placa(W * 0.3, cfg.prota.j, cfg.prota.esRival);
     if (cfg.rival) placa(W * 0.72, cfg.rival.j, cfg.rival.esRival);
