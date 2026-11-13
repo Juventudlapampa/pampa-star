@@ -305,7 +305,7 @@
   "ceremonias": {
     "titulo": {
       "rotulo": "FIN DE TEMPORADA · TÍTULO",
-      "titular": "CAMPEÓN {div_de}",
+      "titular": "CAMPE{ÓN|ONA} {div_de}",
       "bajada": "▲ SUBÍS {prox_a}",
       "pose": "festejo",
       "relator": "pichi",

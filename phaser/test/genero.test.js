@@ -159,6 +159,10 @@ assert(JSON.stringify(SM.GENEROS) === JSON.stringify(G.GENEROS), "save_master va
   assert(!!m, "el veredicto del ascenso pasa por PampaGenero.resolver con el save");
   assert(m && G.resolver(m[1], { genero: "jugadora" }) === "¡CAMPEONA! SUBÍS " && G.resolver(m[1], { genero: "jugador" }) === "¡CAMPEÓN! SUBÍS ",
     "dice CAMPEONA a una jugadora y CAMPEÓN a un jugador");
+  /* y el título grande de la ceremonia del mismo ascenso (data/final.json, ceremonias.titulo) */
+  const tit = json("data/final.json").ceremonias.titulo.titular;
+  assert(G.resolver(tit, { genero: "jugadora" }).indexOf("CAMPEONA") === 0 && G.resolver(tit, { genero: "jugador" }).indexOf("CAMPEÓN") === 0,
+    "el titular de la ceremonia dice CAMPEONA o CAMPEÓN según la carrera (" + tit + ")");
   console.log("[7] el ascenso se dice con tu género");
 })();
 
