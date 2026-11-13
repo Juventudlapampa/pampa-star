@@ -218,6 +218,11 @@
      "pose_corriendo_2.webp",
      "pose_corriendo_3.webp"
     ],
+    "jugadora": [
+     "pose_corriendo_1_jugadora.webp",
+     "pose_corriendo_2_jugadora.webp",
+     "pose_corriendo_3_jugadora.webp"
+    ],
     "ms": 120
    }
   },
