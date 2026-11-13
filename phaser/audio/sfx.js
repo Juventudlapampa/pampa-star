@@ -144,21 +144,24 @@
     hinchada_gol: "hinchada_gol.ogg",
     ui_mover: "ui_mover.ogg", ui_confirmar: "ui_confirmar.ogg", ui_volver: "ui_volver.ogg"
   };
-  var bytes = {}, buffers = {}, muestrasPedidas = false;
+  /* 12/nov: pedidas va por muestra. La que no bajó se suelta y la pide de
+     nuevo la próxima llamada (match.js, create): antes una sola falla de red
+     dejaba ese efecto mudo toda la sesión. Devuelve si pidió alguna */
+  var bytes = {}, buffers = {}, pedidas = {};
   function cargarMuestras(base) {
-    if (muestrasPedidas) return false;
-    muestrasPedidas = true;
-    Object.keys(MUESTRAS).forEach(function (k) {
+    var faltan = Object.keys(MUESTRAS).filter(function (k) { return !pedidas[k]; });
+    faltan.forEach(function (k) {
       var ruta = base + MUESTRAS[k];
+      pedidas[k] = true;
       fetch(ruta).then(function (r) {
         if (!r.ok) throw new Error("HTTP " + r.status);
         return r.arrayBuffer();
       }).then(function (ab) {
         bytes[k] = ab;
         if (ctx) decodificar(k);
-      }).catch(function (e) { console.error("[SFX] no bajó " + ruta + ": " + e.message); });
+      }).catch(function (e) { delete pedidas[k]; console.error("[SFX] no bajó " + ruta + ": " + e.message); });
     });
-    return true;
+    return faltan.length > 0;
   }
   function decodificar(k) {
     var ab = bytes[k];

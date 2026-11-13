@@ -195,7 +195,21 @@ var CARPETA = path.join(RAIZ, "assets/sonidos");
   assert(fuentes(c2).length === 0 && c2.nodos.filter(function (n) { return n.tipo === "osc"; }).length === 0, "y la red no suena con nada");
   assert(errores.some(function (e) { return /red\.ogg/.test(e); }), "con un error claro en la consola");
   assert(c2.decodificadas.length === 13, "las que llegaron antes del contexto se decodifican cuando nace");
-  console.log("[3] reproductor: sin carga no suena, cargada por el bus y la mezcla, mute, cama, interfaz derivada, falla con aviso");
+
+  /* 12/nov: la que falló se pide de nuevo en la llamada siguiente, y solo esa */
+  delete fallar["red.ogg"];
+  var antes = pedidos.length;
+  assert(S2.cargarMuestras("../assets/sonidos/") === true, "la muestra que no bajó se vuelve a pedir");
+  assert(pedidos.length === antes + 1 && /red\.ogg$/.test(pedidos[pedidos.length - 1]), "solo la que faltaba (" + (pedidos.length - antes) + " pedidos)");
+  await esperar(); await esperar();
+  assert(S2.muestrasListas().length === 14, "y al llegar quedan las catorce (" + S2.muestrasListas().length + ")");
+  S2.net();
+  assert(nombreDe(fuentes(c2).pop()) === "red", "la red ya suena");
+  assert(S2.cargarMuestras("../assets/sonidos/") === false, "con todas en mano no pide nada");
+  var fuente = fs.readFileSync(path.join(RAIZ, "phaser/scenes/match.js"), "utf8");
+  var crear = fuente.slice(fuente.indexOf("  create() {"), fuente.indexOf("  create() {") + 400);
+  assert(/SFX\.cargarMuestras\("\.\.\/assets\/sonidos\/"\)/.test(crear), "el partido pide al arrancar las muestras que falten");
+  console.log("[3] reproductor: sin carga no suena, cargada por el bus y la mezcla, mute, cama, interfaz derivada, falla con aviso y reintento");
 
   console.log(mal === 0 ? "\n✓ TODOS OK — " + ok + " asserts, 0 fallaron." : "\n✗ " + mal + " FALLARON (" + ok + " ok)");
   process.exit(mal === 0 ? 0 : 1);

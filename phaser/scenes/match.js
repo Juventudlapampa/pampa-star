@@ -349,6 +349,8 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
 
   create() {
     this.entrarDesdeNegro();
+    /* 12/nov: las muestras que no bajaron en la intro se piden otra vez (audio/sfx.js) */
+    if (this.SFX && this.SFX.cargarMuestras) this.SFX.cargarMuestras("../assets/sonidos/");
     window.PampaSprites(this);
     /* A5 · ACA Y NO DESPUES. PampaSprites acaba de generar la textura "ball"
        (el circulo con gajos) y todavia no hay NINGUN sprite usandola: este es
