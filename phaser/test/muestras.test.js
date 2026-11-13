@@ -166,7 +166,15 @@ var CARPETA = path.join(RAIZ, "assets/sonidos");
   var n0 = fuentes(c).length;
   S.setMuted(true); S.kick(); S.net(); S.ui("confirmar");
   assert(fuentes(c).length === n0, "con el mute no suena ninguna muestra");
+  /* 12/nov: SONIDO: NO corta también lo que ya estaba sonando: el bus queda en cero */
+  assert(bus.gain.value === 0, "con el mute el bus de efectos queda en cero (" + bus.gain.value + ")");
+  S.setVolumenes(1, 0.5);
+  assert(bus.gain.value === 0, "y mover la perilla de efectos no lo destapa");
+  S.configurarMezcla(BAL.audio_mezcla);
+  assert(bus.gain.value === 0, "ni volver a cargar la mezcla");
   S.setMuted(false);
+  assert(Math.abs(bus.gain.value - BAL.audio_mezcla.bus * 0.5) < 1e-9, "al sacar el mute vuelve con la perilla que quedó (" + bus.gain.value + ")");
+  S.setVolumenes(1, 1);
 
   S.cama(true);
   var cama = fuentes(c).pop();

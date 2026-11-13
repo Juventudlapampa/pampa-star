@@ -87,10 +87,12 @@
      En 1 suena la mezcla medida tal cual; los efectos escalan el bus entero
      y la música, el volumen de crucero de los archivos (setVolumenes) */
   var volEfectos = 1, volMusica = 1;
+  /* 12/nov: con SONIDO: NO el bus queda en cero, así se corta también lo que ya sonaba */
+  function nivelBus() { return muted ? 0 : MEZCLA.bus * volEfectos; }
   function configurarMezcla(cfg) {
     if (!cfg || typeof cfg !== "object") return;
     Object.keys(cfg).forEach(function (k) { if (k.charAt(0) !== "_" && typeof cfg[k] === "number") MEZCLA[k] = cfg[k]; });
-    if (master) master.gain.value = MEZCLA.bus * volEfectos;
+    if (master) master.gain.value = nivelBus();
   }
   /* corre fn con la ganancia del efecto `nombre`: muestra() la lee */
   function con(nombre, fn) {
@@ -105,7 +107,7 @@
     if (!AC) return null;
     ctx = new AC();
     master = ctx.createGain();
-    master.gain.value = MEZCLA.bus * volEfectos;
+    master.gain.value = nivelBus();
     var pb = ctx.createBiquadFilter();
     pb.type = "lowpass"; pb.frequency.value = PASABAJOS_HZ; pb.Q.value = 0.6;
     master.connect(pb);
@@ -815,6 +817,7 @@
       /* sobre TODOS los elementos: antes solo el que sonaba, y el resto
          quedaba con el mute viejo pegado para cuando volviera a entrar */
       elementos.forEach(function (el) { try { el.muted = muted; } catch (e) { } });
+      if (master) master.gain.value = nivelBus();
       ponerCama();
       persistirMute();
     },
@@ -822,7 +825,7 @@
     setVolumenes: function (musica, efectos) {
       volMusica = musica; volEfectos = efectos;
       volArchivo = volBase * volMusica;
-      if (master) master.gain.value = MEZCLA.bus * volEfectos;
+      if (master) master.gain.value = nivelBus();
       var el = archivoSonando;
       if (el && !el.__saliendo) { detenerRampa(el); try { el.volume = duck.el === el ? volArchivo * DUCK : volArchivo; } catch (e) { } }
     },
