@@ -150,5 +150,17 @@ assert(JSON.stringify(SM.GENEROS) === JSON.stringify(G.GENEROS), "save_master va
   console.log("[6] el puesto se dice con tu género");
 })();
 
+/* ---------- [7] EL ASCENSO EN LA TABLA (12/nov): decía ¡CAMPEÓN! SUBÍS también a una jugadora ---------- */
+(function () {
+  const MA = leer("phaser/scenes/master.js");
+  assert(!/"¡CAMPEÓN!/.test(MA), "en la carrera no queda ningún ¡CAMPEÓN! fijo");
+  const linea = MA.split("\n").find(l => /v\.asciende\) \{ msj =/.test(l)) || "";
+  const m = linea.match(/resolver\("([^"]*)", this\.save\)/);
+  assert(!!m, "el veredicto del ascenso pasa por PampaGenero.resolver con el save");
+  assert(m && G.resolver(m[1], { genero: "jugadora" }) === "¡CAMPEONA! SUBÍS " && G.resolver(m[1], { genero: "jugador" }) === "¡CAMPEÓN! SUBÍS ",
+    "dice CAMPEONA a una jugadora y CAMPEÓN a un jugador");
+  console.log("[7] el ascenso se dice con tu género");
+})();
+
 console.log((mal ? "✗" : "✓") + " genero: " + ok + " ok, " + mal + " mal");
 process.exit(mal ? 1 : 0);
