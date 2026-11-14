@@ -99,6 +99,8 @@
       "archivo": "rival_flequillo.webp",
       "equipo": "rival",
       "dorsal": 10,
+      "numero": {"caja": [0.4195, 0.1887, 0.5604, 0.3323], "sin_tocar": [0.4195, 0.1887], "centro": [0.4865, 0.2616], "alto": 0.1304, "ancho": 0.0891, "inclinacion": 44.1, "trazo": 0.14, "linea": "#150802", "rayas": true},
+      "numero_izq": {"caja": [0.4356, 0.1929, 0.5767, 0.3476], "sin_tocar": [0.4356, 0.1929], "centro": [0.5076, 0.2681], "alto": 0.1321, "ancho": 0.0962, "inclinacion": -40.5, "trazo": 0.144, "linea": "#150802", "rayas": true},
       "tonos": {
         "piel": "#faccae",
         "camiseta": "#fe844a"
@@ -119,6 +121,8 @@
       "archivo": "rival_mohicano.webp",
       "equipo": "rival",
       "dorsal": 5,
+      "numero": {"caja": [0.4312, 0.2, 0.5621, 0.3274], "sin_tocar": [0.4312, 0.2], "centro": [0.4925, 0.2662], "alto": 0.1306, "ancho": 0.0691, "inclinacion": 44.1, "trazo": 0.158, "linea": "#151007", "rayas": true},
+      "numero_izq": {"caja": [0.4356, 0.2, 0.5644, 0.3262], "sin_tocar": [0.4356, 0.2], "centro": [0.5055, 0.2667], "alto": 0.1276, "ancho": 0.0653, "inclinacion": -40.5, "trazo": 0.158, "linea": "#151007", "rayas": true},
       "tonos": {
         "piel": "#968654",
         "camiseta": "#fe8349"
@@ -137,6 +141,6 @@
   "_alineacion": "Las seis se recortaron con una CAJA COMÚN, no una por una: por eso los pies caen en la misma línea (pisos medidos: 618-619 de 620, 1px de diferencia). Si se reemplaza una sola, hay que recortarla con la misma caja o se va a ver saltar.",
   "_arte": "TANDA DE ARTE (30/jul): llegaron con fondo magenta (chroma key); se procesaron offline a alpha real, recorte común y alto 620. 4 propios (camiseta celeste) + 2 rivales (naranja a rayas), como dicen los nombres de archivo.",
   "_izq": "Pedido de Rodri del 17/oct. 'izq': la misma ilustración espejada con el número redibujado al derecho, para cuando el panel la muestra mirando a la izquierda (match.js la usa sin flip). En webp y bajada a 404x420 (la de siempre mide 596x620; en el panel se ve a unos 210 px de alto). El colorado no tiene: el 8 espejado se lee igual.",
-  "_numero": "23/oct, Rodri: el dibujo trae pintado un número (el 8 del colorado) y lo lleva otro. numero, numero_izq y remate.numero: dónde está el pintado de cada dibujo, medido con Pillow sobre el archivo (lo blanco y opaco de la camiseta, en fracciones del dibujo): caja para borrarlo (logic/halo.js, borrarNumero), centro, alto y ancho del número sin girar, inclinacion en grados (el eje de la mancha), trazo (grosor en fracción del alto) y linea (el color de su borde). match.js, conSuNumero, borra el pintado en memoria y escribe el de quien juega (logic/halo.js, dorsal). El archivo no se toca. Las del rival quedan como están: la camiseta a rayas no se rellena bien.",
+  "_numero": "23/oct, Rodri: el dibujo trae pintado un número (el 8 del colorado) y lo lleva otro. numero, numero_izq y remate.numero: dónde está el pintado de cada dibujo, medido con Pillow sobre el archivo (lo blanco y opaco de la camiseta, en fracciones del dibujo): caja para borrarlo (logic/halo.js, borrarNumero), centro, alto y ancho del número sin girar, inclinacion en grados (el eje de la mancha), trazo (grosor en fracción del alto) y linea (el color de su borde). match.js, conSuNumero, borra el pintado en memoria y escribe el de quien juega (logic/halo.js, dorsal). El archivo no se toca. Las del rival también desde el 14/nov: con rayas: true el borrado sigue las rayas (logic/halo.js, seguirRayas); el 5 no da eje y lleva la inclinación del 0 del flequillo, que es el mismo cuerpo.",
   "_remate": "22/oct, pedido de Rodri: cuando remata un compañero o un rival salía la ilustración del 10 o la de correr. 'remate': la pose de remate de cada identidad (su pelo, su cara, su número), un instante antes de pegarle, mirando a la derecha; la usan EL TOQUE, la escena del remate, el súper tiro (cut-in, carga y plano del pie), 'te rematan' y el pase (match.js remateDe). 'pelota' es dónde se recortó la del dibujo (x sobre el ancho; y y r sobre el alto): el juego dibuja la suya ahí. Arte de .claude/nuevos/arte/LEEME.txt (tercera y cuarta tanda: Gemini y ChatGPT); PNG de fuente en assets/_fuente/poses/ (hasta 1742x1801). En webp bajadas a 420 de alto (calidad 72, alfa 60): las seis pesan 92 KB y entran en el tope de 8 MB de w1_peso.test.js. El colorado es el de manga corta (R8 de Gemini, 23/oct, espejado por código; reemplaza al de manga larga). Sin 'remate', sigue como antes."
 }

@@ -538,7 +538,7 @@ window.PampaAvatarArte = (function () {
     var esc = Math.min(1, ALTO_COPIA / Ho), W = Math.round(Wo * esc), H = Math.round(Ho * esc);
     var cv = scene.textures.createCanvas(dstKey, W, H), c = cv.getContext();
     c.drawImage(src, 0, 0, W, H);
-    var M = 9, Hl = window.PampaHalo;
+    var M = numero.rayas ? 20 : 9, Hl = window.PampaHalo;  // a rayas: aire para leer hacia dónde van
     var x0 = Math.max(0, Math.round(numero.caja[0] * Wo) - M), y0 = Math.max(0, Math.round(numero.caja[1] * Ho) - M);
     var x1 = Math.min(Wo, Math.round(numero.caja[2] * Wo) + M + 1), y1 = Math.min(Ho, Math.round(numero.caja[3] * Ho) + M + 1);
     var pz = borrados[srcKey];

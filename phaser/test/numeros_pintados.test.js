@@ -96,7 +96,10 @@ console.log("[1] " + mios.length + " identidades tuyas con su número medido, y 
   assert(s.conSuNumero("pose_de_espaldas_sin_pelota", { nombre: "Bruno", numero: 6 }, "de_espaldas_sin_pelota") === "pose_de_espaldas_sin_pelota_n6", "[4] SÍNTOMA: BRUNO, el 6, patea de espaldas con el 10");
   assert(s.conSuNumero("poseR_de_espaldas_sin_pelota", { nombre: "Eze", numero: 10 }, "de_espaldas_sin_pelota") === "poseR_de_espaldas_sin_pelota_n10", "[4] el rival con el 10: la copia naranja viene sin número y se le escribe");
   const n = pedidos.length;
-  assert(s.conSuNumero("ident_rival_mohicano", { numero: 3 }) === "ident_rival_mohicano" && pedidos.length === n, "[4] las del rival (a rayas) quedan como están");
+  /* 14/nov: las del rival (a rayas) también, con el borrado que sigue las rayas (numero_rival.test.js) */
+  const moh = MAN.identidades.find(d => d.id === "rival_mohicano");
+  assert(s.conSuNumero("ident_rival_mohicano", { numero: 3 }) === "ident_rival_mohicano_n3" && pedidos[n].num === moh.numero, "[4] el rival con el 3, con su número");
+  assert(s.conSuNumero("ident_rival_mohicano", { numero: 5 }) === "ident_rival_mohicano" && pedidos.length === n + 1, "[4] el rival con el 5 pintado, el dibujo tal cual");
   /* 14/nov: el remate ya tiene medido su 10 (numero_vos.test.js); la pose sin medidas es la volea */
   assert(s.conSuNumero("pose_volea", { numero: 3 }, "volea") === "pose_volea", "[4] una pose sin medidas para escribir queda como está");
   const V9 = fs.readFileSync(path.join(RAIZ, "phaser/scenes/escenas_v9.js"), "utf8");

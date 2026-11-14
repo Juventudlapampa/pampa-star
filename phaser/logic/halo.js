@@ -224,6 +224,7 @@
       }
       if (junto && !cercaDelVacio(x, y)) borrar[i] = 1;
     }
+    if (z.rayas) return seguirRayas(d, W, H, borrar, opaco);
     /* lo que da color: camiseta (con color de verdad y no oscura), afuera de
        lo borrado. Con máscara, la tela a 2 px de su borde: el borde es el
        antialias contra la línea, vestido sale oscuro, y el hueco del 4 se
@@ -271,13 +272,70 @@
     }
     return cambiados;
   }
+  /* 14/nov · LA CAMISETA A RAYAS. En la del rival (rayas negras y naranjas
+     en diagonal) el color más cercano dejaba una mancha que cortaba las
+     rayas, y por eso el rival quedaba con el 10 pintado. Acá cada píxel
+     borrado camina por la dirección de las rayas hasta salir del número y
+     toma ese color: queda en su misma raya, del lado más cercano. La
+     dirección sale de las rayas que rodean al número (el gradiente de brillo
+     en un anillo de RAYAS.anillo px; las rayas van perpendiculares a él). */
+  var RAYAS = { anillo: 14, paso: 90 };
+  function seguirRayas(d, W, H, borrar, opaco) {
+    var N = W * H, i, x, y, k, dist = new Int16Array(N).fill(-1), cola = [], ini = 0;
+    for (i = 0; i < N; i++) if (borrar[i]) { dist[i] = 0; cola.push(i); }
+    while (ini < cola.length) {
+      i = cola[ini++];
+      if (dist[i] >= RAYAS.anillo) continue;
+      x = i % W; y = (i / W) | 0;
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (v) {
+        var nx = x + v[0], ny = y + v[1];
+        if (nx < 0 || ny < 0 || nx >= W || ny >= H) return;
+        var n = ny * W + nx;
+        if (dist[n] < 0) { dist[n] = dist[i] + 1; cola.push(n); }
+      });
+    }
+    function luz(n) { return d[n * 4] + d[n * 4 + 1] + d[n * 4 + 2]; }
+    var jxx = 0, jxy = 0, jyy = 0;
+    for (y = 1; y < H - 1; y++) for (x = 1; x < W - 1; x++) {
+      i = y * W + x;
+      if (dist[i] <= 0 || !opaco[i] || borrar[i - 1] || borrar[i + 1] || borrar[i - W] || borrar[i + W]) continue;
+      var gx = luz(i - W + 1) + 2 * luz(i + 1) + luz(i + W + 1) - luz(i - W - 1) - 2 * luz(i - 1) - luz(i + W - 1);
+      var gy = luz(i + W - 1) + 2 * luz(i + W) + luz(i + W + 1) - luz(i - W - 1) - 2 * luz(i - W) - luz(i - W + 1);
+      jxx += gx * gx; jxy += gx * gy; jyy += gy * gy;
+    }
+    var th = 0.5 * Math.atan2(2 * jxy, jxx - jyy) + Math.PI / 2, ux = Math.cos(th), uy = Math.sin(th);
+    var fuente = new Int32Array(N).fill(-1), cambiados = 0;
+    for (i = 0; i < N; i++) {
+      if (!borrar[i]) continue;
+      x = i % W; y = (i / W) | 0;
+      var mejor = -1, tMejor = 1e9;
+      for (var sg = -1; sg <= 1; sg += 2) {
+        for (var t = 1; t < RAYAS.paso && t < tMejor; t++) {
+          var xx = Math.round(x + sg * ux * t), yy = Math.round(y + sg * uy * t);
+          if (xx < 0 || yy < 0 || xx >= W || yy >= H) break;
+          k = yy * W + xx;
+          if (borrar[k]) continue;
+          if (opaco[k]) { mejor = k; tMejor = t; }
+          break;
+        }
+      }
+      fuente[i] = mejor;
+    }
+    for (i = 0; i < N; i++) {
+      if (fuente[i] < 0) continue;
+      d[i * 4] = d[fuente[i] * 4]; d[i * 4 + 1] = d[fuente[i] * 4 + 1]; d[i * 4 + 2] = d[fuente[i] * 4 + 2];
+      cambiados++;
+    }
+    return cambiados;
+  }
   /* la caja del manifiesto (poses.<id>.numero, fracciones del dibujo) en
      píxeles de un rectángulo que empieza en (ox, oy) de un dibujo de W x H */
   function cajaDeNumero(num, W, H, ox, oy) {
     return {
       x0: Math.round(num.caja[0] * W) - ox, y0: Math.round(num.caja[1] * H) - oy,
       x1: Math.round(num.caja[2] * W) - ox, y1: Math.round(num.caja[3] * H) - oy,
-      sx: Math.round(num.sin_tocar[0] * W) - ox, sy: Math.round(num.sin_tocar[1] * H) - oy
+      sx: Math.round(num.sin_tocar[0] * W) - ox, sy: Math.round(num.sin_tocar[1] * H) - oy,
+      rayas: !!num.rayas
     };
   }
 
