@@ -408,9 +408,10 @@
    "archivo": "pose_arquero_despeje_celeste.webp",
    "quien": "arquero",
    "n": "TU arquero: la despeja",
+   "_14nov": "Auditoría del 14/nov: tu arquero ataja con buzo azul #1D4FD6 (el de KITS.arqMio, avatar_arte.js) y no con la celeste de los de campo; la pelota pintada (blanca y negra) pasó a cuero, como la del juego. Hecho sobre el archivo; el original sigue en assets/_fuente/poses.",
    "tonos": {
     "piel": "#f6be92",
-    "camiseta": "#7bbbde"
+    "camiseta": "#1d4fd6"
    },
    "tolerancias": {
     "piel": 80,
@@ -422,9 +423,10 @@
    "archivo": "pose_arquero_vuela_celeste.webp",
    "quien": "arquero",
    "n": "TU arquero: la estirada",
+   "_14nov": "Auditoría del 14/nov: tu arquero ataja con buzo azul #1D4FD6 (el de KITS.arqMio, avatar_arte.js) y no con la celeste de los de campo; la pelota pintada (blanca y negra) pasó a cuero, como la del juego. Hecho sobre el archivo; el original sigue en assets/_fuente/poses.",
    "tonos": {
     "piel": "#da9b73",
-    "camiseta": "#8dbedb"
+    "camiseta": "#1d4fd6"
    },
    "tolerancias": {
     "piel": 80,
@@ -490,9 +492,10 @@
    "archivo": "pose_arquero_estirada_celeste.webp",
    "quien": "arquero",
    "n": "TU arquero: el salto lento",
+   "_14nov": "Auditoría del 14/nov: tu arquero ataja con buzo azul #1D4FD6 (el de KITS.arqMio, avatar_arte.js) y no con la celeste de los de campo; la pelota pintada (blanca y negra) pasó a cuero, como la del juego. Hecho sobre el archivo; el original sigue en assets/_fuente/poses.",
    "manos": { "x": 0.955, "y": 0.223 },
    "alto_rel": 0.76,
-   "tonos": { "piel": "#f8b894", "camiseta": "#8dbfda" },
+   "tonos": { "piel": "#f8b894", "camiseta": "#1d4fd6" },
    "tolerancias": { "piel": 80, "camiseta": 95 },
    "_17oct": "Pedido de Rodri del 17/oct. La misma estirada con tu arquero: la usa la Definición cuando te rematan. 960x490: alto_rel 1,48 / 1,96 = 0,76. El celeste salió más gris que el de arquero_vuela_celeste y se igualó por canal (la sombra y la luz de la camiseta y las medias a las de esa pose: luz #8dbfda contra #8dbfdb, sombra #4790b9 contra #478fba)."
   },
@@ -508,9 +511,10 @@
    "archivo": "pose_arquero_caido_celeste.webp",
    "quien": "arquero",
    "n": "TU arquero vencido, en el piso",
+   "_14nov": "Auditoría del 14/nov: tu arquero ataja con buzo azul #1D4FD6 (el de KITS.arqMio, avatar_arte.js) y no con la celeste de los de campo; la pelota pintada (blanca y negra) pasó a cuero, como la del juego. Hecho sobre el archivo; el original sigue en assets/_fuente/poses.",
    "alto_rel": 0.57,
    "cabeza": { "x": 0.794, "y": 0.392 },
-   "tonos": { "piel": "#feae7e", "camiseta": "#8dc0db" },
+   "tonos": { "piel": "#feae7e", "camiseta": "#1d4fd6" },
    "tolerancias": { "piel": 80, "camiseta": 95 },
    "_17oct": "Pedido de Rodri del 17/oct. El gol en contra de la Definición: antes tu arquero quedaba estirado en el aire. Mismo encuadre que r_arquero_caido. El celeste salió más saturado que el de arquero_vuela_celeste y se igualó como en arquero_estirada_celeste."
   },
