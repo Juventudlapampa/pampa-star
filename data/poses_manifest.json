@@ -8,6 +8,7 @@
   "remate": {
    "archivo": "pose_remate.webp",
    "jugadora": "pose_remate_jugadora.webp",
+   "numero_jugadora": {"caja": [0.3078, 0.2225, 0.4189, 0.3536], "sin_tocar": [0.3078, 0.2225], "dibujado": 10, "centro": [0.3603, 0.2854], "alto": 0.1516, "ancho": 0.053, "inclinacion": 38.5, "trazo": 0.229, "linea": "#001126"},
    "quien": "heroe",
    "n": "Remate de derecha",
    "pelota": {
@@ -43,6 +44,8 @@
   "chilena": {
    "archivo": "pose_chilena.webp",
    "jugadora": "pose_chilena_jugadora.webp",
+   "numero": {"caja": [0.3133, 0.5572, 0.4589, 0.678], "sin_tocar": [0.3133, 0.5572], "dibujado": 10, "centro": [0.3833, 0.6147], "alto": 0.145, "ancho": 0.0983, "inclinacion": -115.1, "trazo": 0.151, "linea": "#000b1c"},
+   "numero_jugadora": {"caja": [0.3144, 0.561, 0.46, 0.6818], "sin_tocar": [0.3144, 0.561], "dibujado": 10, "centro": [0.3845, 0.618], "alto": 0.1457, "ancho": 0.0992, "inclinacion": -115.0, "trazo": 0.154, "linea": "#00142d"},
    "quien": "heroe",
    "n": "Chilena invertida",
    "pelota": {
@@ -62,6 +65,8 @@
   "cabezazo": {
    "archivo": "pose_cabezazo.webp",
    "jugadora": "pose_cabezazo_jugadora.webp",
+   "numero": {"caja": [0.4956, 0.3556, 0.5944, 0.524], "sin_tocar": [0.4956, 0.3556], "dibujado": 10, "centro": [0.5401, 0.4404], "alto": 0.1583, "ancho": 0.0979, "inclinacion": 12.8, "trazo": 0.13, "linea": "#00101f"},
+   "numero_jugadora": {"caja": [0.4933, 0.3544, 0.5933, 0.5228], "sin_tocar": [0.4933, 0.3544], "dibujado": 10, "centro": [0.5386, 0.4395], "alto": 0.1586, "ancho": 0.0979, "inclinacion": 12.8, "trazo": 0.13, "linea": "#082437"},
    "quien": "heroe",
    "n": "Salto de cabeza",
    "pelota": {
@@ -133,6 +138,8 @@
   "gambeta_gana": {
    "archivo": "pose_gambeta_gana.webp",
    "jugadora": "pose_gambeta_gana_jugadora.webp",
+   "numero": {"caja": [0.3689, 0.1886, 0.5044, 0.3672], "sin_tocar": [0.3689, 0.1886], "dibujado": 10, "centro": [0.4222, 0.2795], "alto": 0.1672, "ancho": 0.1137, "inclinacion": 35.2, "trazo": 0.13, "linea": "#00070f"},
+   "numero_jugadora": {"caja": [0.3456, 0.1886, 0.5056, 0.3694], "sin_tocar": [0.3456, 0.1886], "dibujado": 10, "centro": [0.4219, 0.2796], "alto": 0.1659, "ancho": 0.1136, "inclinacion": 36.8, "trazo": 0.13, "linea": "#01081b"},
    "quien": "heroe",
    "n": "Gambeta ganada, quiebre limpio",
    "pelota": {
@@ -152,6 +159,8 @@
   "gambeta_pierde": {
    "archivo": "pose_gambeta_pierde.webp",
    "jugadora": "pose_gambeta_pierde_jugadora.webp",
+   "numero": {"caja": [0.3456, 0.1735, 0.4967, 0.3361], "sin_tocar": [0.3456, 0.1735], "dibujado": 10, "centro": [0.4145, 0.2546], "alto": 0.1686, "ancho": 0.0989, "inclinacion": 51.8, "trazo": 0.13, "linea": "#000812"},
+   "numero_jugadora": {"caja": [0.3367, 0.1771, 0.4944, 0.3398], "sin_tocar": [0.3367, 0.1771], "dibujado": 10, "centro": [0.4123, 0.2579], "alto": 0.1676, "ancho": 0.0986, "inclinacion": 52.2, "trazo": 0.13, "linea": "#0b182b"},
    "quien": "heroe",
    "n": "Gambeta perdida, trastabillando",
    "tonos": {
@@ -166,6 +175,8 @@
   "pared": {
    "archivo": "pose_pared.webp",
    "jugadora": "pose_pared_jugadora.webp",
+   "numero": {"caja": [0.3444, 0.195, 0.4967, 0.3558], "sin_tocar": [0.3444, 0.195], "dibujado": 10, "centro": [0.4168, 0.2722], "alto": 0.1505, "ancho": 0.1098, "inclinacion": 41.1, "trazo": 0.13, "linea": "#000813"},
+   "numero_jugadora": {"caja": [0.3411, 0.1938, 0.4922, 0.3523], "sin_tocar": [0.3411, 0.1938], "dibujado": 10, "centro": [0.4131, 0.2699], "alto": 0.1496, "ancho": 0.109, "inclinacion": 41.1, "trazo": 0.13, "linea": "#000d1c"},
    "quien": "heroe",
    "n": "Pared, toque de primera",
    "pelota": {
@@ -192,6 +203,8 @@
   "corriendo": {
    "archivo": "pose_corriendo.webp",
    "jugadora": "pose_corriendo_jugadora.webp",
+   "numero": {"caja": [0.4633, 0.1826, 0.6244, 0.3096], "sin_tocar": [0.4633, 0.1826], "dibujado": 10, "centro": [0.5424, 0.2443], "alto": 0.1583, "ancho": 0.0919, "inclinacion": 53.3, "trazo": 0.13, "linea": "#000a17"},
+   "numero_jugadora": {"caja": [0.46, 0.1837, 0.62, 0.3107], "sin_tocar": [0.46, 0.1837], "dibujado": 10, "centro": [0.5384, 0.2452], "alto": 0.1573, "ancho": 0.0912, "inclinacion": 53.2, "trazo": 0.13, "linea": "#011128"},
    "quien": "heroe",
    "n": "La corrida a fondo",
    "_tonos": "V7-1 §4 recolor por pinta: tonos base planos del PNG (muestreados). pelo_y1 limita la regla del pelo a la banda de arriba (los botines también son negros).",
@@ -331,6 +344,8 @@
   "de_espaldas": {
    "archivo": "pose_de_espaldas.webp",
    "jugadora": "pose_de_espaldas_jugadora.webp",
+   "numero": {"caja": [0.4314, 0.181, 0.6583, 0.328], "sin_tocar": [0.4314, 0.181], "dibujado": 10, "centro": [0.5376, 0.2535], "alto": 0.1335, "ancho": 0.2273, "inclinacion": 8.7, "trazo": 0.203, "linea": "#020608"},
+   "numero_jugadora": {"caja": [0.4331, 0.1772, 0.6626, 0.3253], "sin_tocar": [0.4331, 0.1772], "dibujado": 10, "centro": [0.541, 0.25], "alto": 0.1348, "ancho": 0.2295, "inclinacion": 8.6, "trazo": 0.205, "linea": "#020513"},
    "quien": "heroe",
    "n": "De espaldas con la pelota (P6-B: el que la tira en el plano profundo)",
    "tonos": {
@@ -345,6 +360,7 @@
   "de_espaldas_sin_pelota": {
    "archivo": "pose_de_espaldas_sin_pelota.webp",
    "jugadora": "pose_de_espaldas_sin_pelota_jugadora.webp",
+   "numero_jugadora": {"caja": [0.3452, 0.2034, 0.6376, 0.346], "sin_tocar": [0.3452, 0.2034], "dibujado": 10, "centro": [0.4899, 0.2744], "alto": 0.147, "ancho": 0.2977, "inclinacion": 2.5, "trazo": 0.178, "linea": "#04040e"},
    "quien": "heroe",
    "n": "De espaldas sin la pelota",
    "numero": { "caja": [0.33, 0.195, 0.65, 0.355], "sin_tocar": [0.33, 0.195], "dibujado": 10, "centro": [0.4997, 0.2684], "alto": 0.1481, "ancho": 0.3058, "inclinacion": -18.3, "trazo": 0.16, "linea": "#030505", "_pintar": "23/oct, Rodri: de frente al arco quien patea se veía con el 10 aunque fuera otro. centro, alto, ancho, inclinacion, trazo y linea: el 10 medido con Pillow sobre el archivo (lo blanco y opaco de la caja). match.js, conSuNumero, lo borra en memoria y escribe el de quien patea (logic/halo.js, dorsal); VOS con el 10 queda con el original.", "_23oct": "El tiro libre de ellos (scenes/frente_ui.js) se ve desde atrás de quien patea, con esta pose teñida de naranja: sin esto salía con el 10 de la espalda y la placa decía otro número. caja: el 10, en fracciones del dibujo (en 872x1711: x 290-565, y 335-605). El archivo no se toca: la copia naranja lo borra en memoria (logic/halo.js, borrarNumero)." },
@@ -517,6 +533,8 @@
   "corriendo_izq": {
    "archivo": "pose_corriendo_izq.webp",
    "jugadora": "pose_corriendo_izq_jugadora.webp",
+   "numero": {"caja": [0.3792, 0.184, 0.5309, 0.31], "sin_tocar": [0.3792, 0.184], "dibujado": 10, "centro": [0.4533, 0.2468], "alto": 0.1491, "ancho": 0.092, "inclinacion": -46.3, "trazo": 0.13, "linea": "#031930"},
+   "numero_jugadora": {"caja": [0.3772, 0.182, 0.5289, 0.308], "sin_tocar": [0.3772, 0.182], "dibujado": 10, "centro": [0.452, 0.2451], "alto": 0.1478, "ancho": 0.0925, "inclinacion": -46.4, "trazo": 0.134, "linea": "#03182e"},
    "quien": "heroe",
    "n": "La corrida a fondo, mirando a la izquierda",
    "tonos": { "pelo": "#0c2424", "piel": "#fccca4", "camiseta": "#54bcec" },
@@ -528,6 +546,8 @@
   "corriendo_rulos": {
    "archivo": "pose_corriendo_rulos.webp",
    "jugadora": "pose_corriendo_rulos_jugadora.webp",
+   "numero": {"caja": [0.463, 0.2033, 0.6223, 0.3278], "sin_tocar": [0.463, 0.2033], "dibujado": 10, "centro": [0.5416, 0.2632], "alto": 0.1528, "ancho": 0.0915, "inclinacion": 52.6, "trazo": 0.13, "linea": "#000812"},
+   "numero_jugadora": {"caja": [0.4619, 0.2078, 0.62, 0.3322], "sin_tocar": [0.4619, 0.2078], "dibujado": 10, "centro": [0.5399, 0.2677], "alto": 0.152, "ancho": 0.091, "inclinacion": 52.7, "trazo": 0.13, "linea": "#000b24"},
    "quien": "heroe",
    "de_cara": "rulos",
    "n": "La corrida a fondo con rulos",
@@ -540,6 +560,8 @@
   "corriendo_rulos_izq": {
    "archivo": "pose_corriendo_rulos_izq.webp",
    "jugadora": "pose_corriendo_rulos_izq_jugadora.webp",
+   "numero": {"caja": [0.3832, 0.198, 0.5307, 0.332], "sin_tocar": [0.3832, 0.198], "dibujado": 10, "centro": [0.4559, 0.2651], "alto": 0.1378, "ancho": 0.0879, "inclinacion": -47.6, "trazo": 0.13, "linea": "#001526"},
+   "numero_jugadora": {"caja": [0.3811, 0.194, 0.5266, 0.33], "sin_tocar": [0.3811, 0.194], "dibujado": 10, "centro": [0.4523, 0.2626], "alto": 0.1376, "ancho": 0.0894, "inclinacion": -47.5, "trazo": 0.13, "linea": "#08223a"},
    "quien": "heroe",
    "de_cara": "rulos",
    "n": "La corrida a fondo con rulos, mirando a la izquierda",
@@ -551,6 +573,8 @@
   "corriendo_melena": {
    "archivo": "pose_corriendo_melena.webp",
    "jugadora": "pose_corriendo_melena_jugadora.webp",
+   "numero": {"caja": [0.4633, 0.1798, 0.6233, 0.309], "sin_tocar": [0.4633, 0.1798], "dibujado": 10, "centro": [0.5421, 0.2429], "alto": 0.1592, "ancho": 0.0918, "inclinacion": 53.0, "trazo": 0.13, "linea": "#000a17"},
+   "numero_jugadora": {"caja": [0.46, 0.1831, 0.62, 0.3112], "sin_tocar": [0.46, 0.1831], "dibujado": 10, "centro": [0.539, 0.2451], "alto": 0.1597, "ancho": 0.0921, "inclinacion": 53.0, "trazo": 0.13, "linea": "#071529"},
    "quien": "heroe",
    "de_cara": "melena",
    "n": "La corrida a fondo con melena",
@@ -562,6 +586,8 @@
   "corriendo_melena_izq": {
    "archivo": "pose_corriendo_melena_izq.webp",
    "jugadora": "pose_corriendo_melena_izq_jugadora.webp",
+   "numero": {"caja": [0.384, 0.1741, 0.53, 0.3138], "sin_tocar": [0.384, 0.1741], "dibujado": 10, "centro": [0.4568, 0.2441], "alto": 0.143, "ancho": 0.0873, "inclinacion": -48.1, "trazo": 0.13, "linea": "#001d2d"},
+   "numero_jugadora": {"caja": [0.382, 0.1781, 0.53, 0.3138], "sin_tocar": [0.382, 0.1781], "dibujado": 10, "centro": [0.4562, 0.2425], "alto": 0.1453, "ancho": 0.0886, "inclinacion": -50.1, "trazo": 0.13, "linea": "#0a1a2b"},
    "quien": "heroe",
    "de_cara": "melena",
    "n": "La corrida a fondo con melena, mirando a la izquierda",
@@ -573,6 +599,8 @@
   "corriendo_rapado": {
    "archivo": "pose_corriendo_rapado.webp",
    "jugadora": "pose_corriendo_rapado_jugadora.webp",
+   "numero": {"caja": [0.4633, 0.1695, 0.6233, 0.3003], "sin_tocar": [0.4633, 0.1695], "dibujado": 10, "centro": [0.5425, 0.2334], "alto": 0.1604, "ancho": 0.0913, "inclinacion": 52.9, "trazo": 0.13, "linea": "#000f1d"},
+   "numero_jugadora": {"caja": [0.4589, 0.1741, 0.62, 0.3049], "sin_tocar": [0.4589, 0.1741], "dibujado": 10, "centro": [0.5385, 0.2372], "alto": 0.1607, "ancho": 0.0916, "inclinacion": 53.0, "trazo": 0.13, "linea": "#03152c"},
    "quien": "heroe",
    "de_cara": "rapado",
    "n": "La corrida a fondo con la cabeza rapada",
@@ -583,6 +611,8 @@
   "corriendo_rapado_izq": {
    "archivo": "pose_corriendo_rapado_izq.webp",
    "jugadora": "pose_corriendo_rapado_izq_jugadora.webp",
+   "numero": {"caja": [0.384, 0.1639, 0.53, 0.3053], "sin_tocar": [0.384, 0.1639], "dibujado": 10, "centro": [0.4563, 0.2353], "alto": 0.1449, "ancho": 0.0885, "inclinacion": -48.3, "trazo": 0.13, "linea": "#022034"},
+   "numero_jugadora": {"caja": [0.38, 0.1598, 0.526, 0.3012], "sin_tocar": [0.38, 0.1598], "dibujado": 10, "centro": [0.4522, 0.231], "alto": 0.1453, "ancho": 0.0889, "inclinacion": -48.3, "trazo": 0.13, "linea": "#031e36"},
    "quien": "heroe",
    "de_cara": "rapado",
    "n": "La corrida a fondo con la cabeza rapada, mirando a la izquierda",
@@ -593,6 +623,8 @@
   "corriendo_colorado": {
    "archivo": "pose_corriendo_colorado.webp",
    "jugadora": "pose_corriendo_colorado_jugadora.webp",
+   "numero": {"caja": [0.4633, 0.1806, 0.6233, 0.3093], "sin_tocar": [0.4633, 0.1806], "dibujado": 10, "centro": [0.5424, 0.2427], "alto": 0.1593, "ancho": 0.0915, "inclinacion": 53.1, "trazo": 0.13, "linea": "#000e1b"},
+   "numero_jugadora": {"caja": [0.4633, 0.1783, 0.6256, 0.3081], "sin_tocar": [0.4633, 0.1783], "dibujado": 10, "centro": [0.5433, 0.2415], "alto": 0.1611, "ancho": 0.0928, "inclinacion": 53.2, "trazo": 0.13, "linea": "#000c24"},
    "quien": "heroe",
    "de_cara": "colorado",
    "n": "La corrida a fondo con el pelo colorado",
@@ -605,6 +637,8 @@
   "corriendo_colorado_izq": {
    "archivo": "pose_corriendo_colorado_izq.webp",
    "jugadora": "pose_corriendo_colorado_izq_jugadora.webp",
+   "numero": {"caja": [0.384, 0.1748, 0.53, 0.313], "sin_tocar": [0.384, 0.1748], "dibujado": 10, "centro": [0.4555, 0.2445], "alto": 0.144, "ancho": 0.0887, "inclinacion": -48.5, "trazo": 0.13, "linea": "#031f30"},
+   "numero_jugadora": {"caja": [0.384, 0.1768, 0.53, 0.313], "sin_tocar": [0.384, 0.1768], "dibujado": 10, "centro": [0.4565, 0.2454], "alto": 0.144, "ancho": 0.0885, "inclinacion": -48.6, "trazo": 0.13, "linea": "#052238"},
    "quien": "heroe",
    "de_cara": "colorado",
    "n": "La corrida a fondo con el pelo colorado, mirando a la izquierda",
@@ -617,6 +651,8 @@
   "corriendo_flequillo": {
    "archivo": "pose_corriendo_flequillo.webp",
    "jugadora": "pose_corriendo_flequillo_jugadora.webp",
+   "numero": {"caja": [0.4633, 0.1777, 0.6233, 0.306], "sin_tocar": [0.4633, 0.1777], "dibujado": 10, "centro": [0.5421, 0.2392], "alto": 0.1586, "ancho": 0.0913, "inclinacion": 52.9, "trazo": 0.13, "linea": "#000c18"},
+   "numero_jugadora": {"caja": [0.4656, 0.1766, 0.6244, 0.306], "sin_tocar": [0.4656, 0.1766], "dibujado": 10, "centro": [0.5438, 0.2388], "alto": 0.1585, "ancho": 0.0918, "inclinacion": 53.0, "trazo": 0.13, "linea": "#000b22"},
    "quien": "heroe",
    "de_cara": "flequillo",
    "n": "La corrida a fondo con flequillo",
@@ -628,6 +664,8 @@
   "corriendo_flequillo_izq": {
    "archivo": "pose_corriendo_flequillo_izq.webp",
    "jugadora": "pose_corriendo_flequillo_izq_jugadora.webp",
+   "numero": {"caja": [0.384, 0.1721, 0.53, 0.3097], "sin_tocar": [0.384, 0.1721], "dibujado": 10, "centro": [0.4552, 0.2418], "alto": 0.1428, "ancho": 0.0887, "inclinacion": -47.9, "trazo": 0.13, "linea": "#001929"},
+   "numero_jugadora": {"caja": [0.38, 0.1721, 0.528, 0.3117], "sin_tocar": [0.38, 0.1721], "dibujado": 10, "centro": [0.4527, 0.2422], "alto": 0.143, "ancho": 0.09, "inclinacion": -48.0, "trazo": 0.13, "linea": "#092338"},
    "quien": "heroe",
    "de_cara": "flequillo",
    "n": "La corrida a fondo con flequillo, mirando a la izquierda",
@@ -639,6 +677,8 @@
   "corriendo_mohicano": {
    "archivo": "pose_corriendo_mohicano.webp",
    "jugadora": "pose_corriendo_mohicano_jugadora.webp",
+   "numero": {"caja": [0.4633, 0.1832, 0.6222, 0.3117], "sin_tocar": [0.4633, 0.1832], "dibujado": 10, "centro": [0.5419, 0.2453], "alto": 0.1574, "ancho": 0.0918, "inclinacion": 52.9, "trazo": 0.13, "linea": "#000a16"},
+   "numero_jugadora": {"caja": [0.46, 0.1855, 0.62, 0.314], "sin_tocar": [0.46, 0.1855], "dibujado": 10, "centro": [0.5388, 0.2474], "alto": 0.1582, "ancho": 0.092, "inclinacion": 53.1, "trazo": 0.13, "linea": "#010f26"},
    "quien": "heroe",
    "de_cara": "mohicano",
    "n": "La corrida a fondo con mohicano",
@@ -650,6 +690,8 @@
   "corriendo_mohicano_izq": {
    "archivo": "pose_corriendo_mohicano_izq.webp",
    "jugadora": "pose_corriendo_mohicano_izq_jugadora.webp",
+   "numero": {"caja": [0.384, 0.1791, 0.53, 0.3159], "sin_tocar": [0.384, 0.1791], "dibujado": 10, "centro": [0.4557, 0.2478], "alto": 0.1423, "ancho": 0.0897, "inclinacion": -48.3, "trazo": 0.13, "linea": "#011c29"},
+   "numero_jugadora": {"caja": [0.38, 0.173, 0.526, 0.3099], "sin_tocar": [0.38, 0.173], "dibujado": 10, "centro": [0.4518, 0.2427], "alto": 0.1434, "ancho": 0.0887, "inclinacion": -48.0, "trazo": 0.13, "linea": "#072037"},
    "quien": "heroe",
    "de_cara": "mohicano",
    "n": "La corrida a fondo con mohicano, mirando a la izquierda",

@@ -1818,6 +1818,9 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
   conSuNumero(k, j, poseId, espejo) {
     const AA = window.PampaAvatarArte;
     if (!k || !j || j.numero == null || !AA || !AA.renumerarImagen) return k;
+    /* 14/nov: la pose de VOS ya sale numerada de poseHeroeTenida; si después
+       se pide espejada, se parte del dibujo y no de la copia */
+    k = k.replace(/_n\d+e?$/, "");
     let num = null, pintado = null;
     if (k.indexOf("ident_") === 0) {
       const base = k.replace(/_(izq|remate)$/, "");
@@ -1827,7 +1830,8 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       num = /_izq$/.test(k) ? d.numero_izq : /_remate$/.test(k) ? (d.remate && d.remate.numero) : d.numero;
     } else if (poseId) {
       const man = this.game.registry.get("poses"), P = man && man.poses && man.poses[poseId];
-      num = P && P.numero && P.numero.alto ? P.numero : null;
+      const nj = k.indexOf(window.PampaGenero ? window.PampaGenero.SUFIJO : "__jugadora") >= 0 && P && P.numero_jugadora;
+      num = nj && nj.alto ? nj : P && P.numero && P.numero.alto ? P.numero : null;
       pintado = num && num.dibujado;
     }
     /* la copia naranja del rival ya viene sin número (pedidoRivalNaranja):
@@ -2139,7 +2143,13 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
        donde iba un festejo. L06 (texturas-presupuesto): la clave es la
        misma que la del Master ("poseT_…", scenes/avatar_arte.js): antes
        eran "poseV_…" acá y "poseM_…" allá, la misma pose teñida dos veces */
-    return window.PampaAvatarArte.poseTenida(this, id, j.look);
+    const k = window.PampaAvatarArte.poseTenida(this, id, j.look);
+    /* 14/nov, auditoría: elegías la 9 y la camiseta seguía diciendo 10. La
+       pose sale con tu número (data/poses_manifest.json, numero y
+       numero_jugadora); quien la espeja vuelve a pedir conSuNumero */
+    if (j.numero == null) return k;
+    const kn = this.conSuNumero(k || src, j, id, false);
+    return kn === (k || src) ? k : kn;
   }
   updatePanelEscena(delta) {
     if (!this._split || !this.panelJug) return;
