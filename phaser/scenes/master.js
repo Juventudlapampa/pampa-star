@@ -2550,6 +2550,12 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     const hastaPanel = this.children.list.length;
     /* LAS CUATRO, a la vista. ENTRENAR lleva adentro sus tres botones */
     const piel = balS.piel, anchoC = 222, altoC = 140, gap = 8;
+    /* auditoría jugando del 14/nov: el marco del foco (foco_ui.js, escuadras a
+       6 px más su trazo) sobresale unos 10 px del botón y tapaba el segundo
+       renglón de ENTRENAR, que terminaba a 5 px. Entre el texto y los botones
+       va esto, y los botones bajan dentro de la tarjeta sin agrandarla: más alta,
+       en el teléfono de 640 JUGAR se sale de la pantalla */
+    const AIRE_FOCO = 10;
     const yC = Math.round(window.PampaPiel.yDeOpcion(0, 2, altoC, piel));
     const TECLAS = ["ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX"];
     const foco = [];
@@ -2580,7 +2586,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
         /* revisión final del 23/oct: medían 46x23 px reales en el teléfono. El
            dibujo crece y la zona táctil llega al piso de un dedo (piel.tap_min
            de alto, a 740x360 son 44 px reales) */
-        const sel = elegida && el.que === k, bx = cx + (q - 1) * 72, by = top + 90, bw = 70, bh = 46;
+        const sel = elegida && el.que === k, bx = cx + (q - 1) * 72, by = Math.max(top + 90, T.efe.getBounds().bottom + AIRE_FOCO + 23), bw = 70, bh = 46;
         const b = this.add.rectangle(bx, by, bw, bh, sel ? 0x0a1f13 : 0xffffff, 1).setStrokeStyle(sel ? 4 : 2, 0x0a1f13, 1);
         const n = !touch ? this.add.text(bx, by - 11, String(foco.length + 1), { fontFamily: window.PF.display, fontSize: "13px", color: sel ? "#ffd84d" : "#365a41" }).setOrigin(0.5) : null;
         const t = this.add.text(bx, touch ? by : by + 9, k.toUpperCase(), { fontFamily: window.PF.texto, fontSize: "13px", fontStyle: "bold", color: sel ? "#f6efdc" : "#0a1f13" }).setOrigin(0.5);
@@ -2627,7 +2633,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
         if (T.num) T.num.setY(topC + 6);
         T.tit.setY(topC + 6);
         T.efe.setY(T.tit.getBounds().bottom + 2);
-        const by = T.efe.getBounds().bottom + 6 + 23;
+        const by = T.efe.getBounds().bottom + AIRE_FOCO + 23;
         T.botones.forEach(([b, n, t]) => { const dy = by - b.y; b.y += dy; t.y += dy; if (n) n.y += dy; });
         T.fec.setY(topC + pideC - 6);
       });

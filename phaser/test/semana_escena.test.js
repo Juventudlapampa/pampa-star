@@ -60,6 +60,10 @@ function revisar(nombre, s, envuelve) {
     assert(!!tar && b.y > tar.bottom, nombre + ": la escena va abajo de su tarjeta");
     assert(b.bottom <= 540 && b.y >= 0, nombre + ": la frase queda adentro de la pantalla");
   });
+  /* auditoría jugando del 14/nov: el marco del foco tapaba el segundo renglón de ENTRENAR */
+  const efe = s.children.list.find((o) => o.type === "Text" && o.text === SEM.cuatro[0].efecto);
+  const btns = s.children.list.filter((o) => o.type === "Rectangle" && o.width === 70);
+  assert(!!efe && btns.length === 3 && btns.every((b) => caja(b).y - caja(efe).bottom >= 10), nombre + ": SÍNTOMA: los botones de ENTRENAR quedan a 10 px o más de su texto (" + (efe && btns.length ? Math.round(caja(btns[0]).y - caja(efe).bottom) : "?") + ")");
   const jugar = s.children.list.find((o) => o.type === "Text" && /JUGAR/.test(o.text));
   assert(!!jugar && caja(jugar).y > Math.max(...marcos.map((R) => R.bottom)) && caja(jugar).bottom <= 540, nombre + ": JUGAR abajo de las escenas y adentro de la pantalla");
   return marcos;
