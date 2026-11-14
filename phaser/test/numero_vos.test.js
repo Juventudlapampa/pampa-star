@@ -26,7 +26,7 @@ corridas.concat(["gambeta_gana", "gambeta_pierde", "pared", "cabezazo", "chilena
   assert(sano(P[id].numero), "[1] " + id + ": numero medido, con el centro adentro de la caja");
   if (P[id].jugadora) assert(sano(P[id].numero_jugadora), "[1] " + id + ": numero_jugadora medido sobre la variante");
 });
-assert(sano(P.remate.numero_jugadora), "[1] el remate de la jugadora, medido");
+assert(sano(P.remate.numero) && sano(P.remate.numero_jugadora), "[1] el remate, medido en las dos variantes");
 console.log("[1] " + (corridas.length + 6) + " poses de VOS con su 10 medido, y sus variantes de jugadora");
 
 /* [2] conSuNumero: la variante usa su medida, y pedirla de nuevo (espejada)

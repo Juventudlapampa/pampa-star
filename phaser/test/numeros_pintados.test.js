@@ -97,7 +97,8 @@ console.log("[1] " + mios.length + " identidades tuyas con su número medido, y 
   assert(s.conSuNumero("poseR_de_espaldas_sin_pelota", { nombre: "Eze", numero: 10 }, "de_espaldas_sin_pelota") === "poseR_de_espaldas_sin_pelota_n10", "[4] el rival con el 10: la copia naranja viene sin número y se le escribe");
   const n = pedidos.length;
   assert(s.conSuNumero("ident_rival_mohicano", { numero: 3 }) === "ident_rival_mohicano" && pedidos.length === n, "[4] las del rival (a rayas) quedan como están");
-  assert(s.conSuNumero("pose_remate", { numero: 3 }, "remate") === "pose_remate", "[4] una pose sin medidas para escribir queda como está");
+  /* 14/nov: el remate ya tiene medido su 10 (numero_vos.test.js); la pose sin medidas es la volea */
+  assert(s.conSuNumero("pose_volea", { numero: 3 }, "volea") === "pose_volea", "[4] una pose sin medidas para escribir queda como está");
   const V9 = fs.readFileSync(path.join(RAIZ, "phaser/scenes/escenas_v9.js"), "utf8");
   /* revisión del 23/oct: ahora con flip, para que la espejada lleve el número al revés ([5]) */
   assert(/this\.add\.image\(x, y, this\.conSuNumero \? this\.conSuNumero\(k, j, poseId, !!flip\) : k\)/.test(V9), "[4] el cine (figuraDePlano) pide la copia con su número");

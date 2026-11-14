@@ -141,12 +141,15 @@
     prepararTomaDelRemate: function () {
       if (!this.puedeTomaDelRemate()) return false;
       var def = this.game.registry.get("poses").poses.remate;
-      var key = this.poseKey("remate"), img = this.textures.get(key).getSourceImage();
+      var key = this.poseKey("remate");
+      var vos = this.st && this.st.mios ? this.st.mios.find(function (j) { return j.esVos; }) : null;
+      var keyT = (vos && this.poseHeroeTenida && this.poseHeroeTenida(vos, "remate")) || key;
+      /* con tu número la copia es más chica (ALTO_COPIA): los pesos se calculan
+         con su tamaño, que es el que va a pedir la toma */
+      var img = this.textures.get(keyT).getSourceImage();
       var GX = ((this.BAL && this.BAL.toma) || {}).malla || 48;
       var PI = window.PampaPierna, tw = img.width, th = img.height;
       var B = PI.huesos(def.pierna, tw, th);
-      var vos = this.st && this.st.mios ? this.st.mios.find(function (j) { return j.esVos; }) : null;
-      var keyT = (vos && this.poseHeroeTenida && this.poseHeroeTenida(vos, "remate")) || key;
       /* la malla de ensayo: la de la toma, casi transparente y fuera de
          cuadro, en la lista de dibujo de la escena (se dibuja de verdad), y
          con la pierna posada como en el primer cuadro de la toma */
