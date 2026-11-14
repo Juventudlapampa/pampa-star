@@ -148,7 +148,9 @@ window.PampaEditor = class PampaEditor extends Phaser.Scene {
         g.fillStyle(0x0a1f13, 1);
         if (d < 0) g.fillTriangle(x - 9, fy, x + 7, fy - 10, x + 7, fy + 10);   // ◄ dibujado, no glifo
         else g.fillTriangle(x + 9, fy, x - 7, fy - 10, x - 7, fy + 10);        // ► dibujado
-        r.on("pointerdown", (p, xx, yy, ev) => { ev && ev.stopPropagation && ev.stopPropagation(); this.filaSel = ci; this.mover(c.k, d); });
+        /* auditoría jugando del 14/nov: al tocar una flecha el ► pasaba a esa
+           fila y las escuadras del foco se quedaban en la primera */
+        r.on("pointerdown", (p, xx, yy, ev) => { ev && ev.stopPropagation && ev.stopPropagation(); this.filaSel = ci; if (this._foco) this._foco.mover(ci, true); this.mover(c.k, d); });
         return r;
       };
       /* EDITOR: el control se agrupa. Antes las flechas estaban en cx-92 y

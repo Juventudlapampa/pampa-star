@@ -98,6 +98,8 @@ var EDITOR = leer("phaser/scenes/editor.js");
   /* y los botones de abajo tienen que ser alcanzables: antes no había forma */
   assert(/this\._botones\.push/.test(EDITOR), "los botones tienen que entrar al recorrido");
   assert(/keydown-ENTER/.test(EDITOR), "y ENTER tiene que confirmarlos");
+  /* auditoría jugando del 14/nov: tocar la flecha de otra fila movía el ► y dejaba las escuadras en la primera */
+  assert(/this\.filaSel = ci; if \(this\._foco\) this\._foco\.mover\(ci, true\); this\.mover\(c\.k, d\)/.test(EDITOR), "SÍNTOMA: al tocar la flecha de una fila, el foco va a esa fila");
   console.log("[5] el editor conserva ◄► para el valor y suma los botones al recorrido");
 })();
 
