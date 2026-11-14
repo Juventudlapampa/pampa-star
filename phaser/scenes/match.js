@@ -886,13 +886,18 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     const txt = this.add.text(bx + 12, by + bh / 2, "", { fontFamily: window.PF.texto, fontSize: "24px", color: "#0a1f13", wordWrap: { width: bw - 24 }, lineSpacing: 2 }).setOrigin(0, 0.5);
     this._vin = this.add.container(0, 0, [g, cara, marco, nombre, txt]).setVisible(false);
     this._vinTxt = txt;
+    this._vinAlto = bh;
     this.hudLayer.add(this._vin);
   }
   _pintarVinieta(f) {
     if (!this._vin) this.armarVinieta();
     this.tweens.killTweensOf(this.tickerTxt);
     this.tickerTxt.setAlpha(0);
-    this._vinTxt.setText(f);
+    /* auditoría jugando del 14/nov: la frase larga del final se cortaba
+       contra el borde del globo. La letra baja de a 2 px hasta que entre */
+    let px = 24;
+    this._vinTxt.setFontSize(px + "px").setText(f);
+    while (this._vinTxt.height > this._vinAlto - 16 && px > 14) { px -= 2; this._vinTxt.setFontSize(px + "px"); }
     this._vin.setVisible(true);
     /* el tiempo a la vista lo lleva un tween, como el del ticker: corre con
        el delta del loop (scenes/reloj.js) y se corta seco al terminar */
