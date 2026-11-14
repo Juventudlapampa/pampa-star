@@ -292,6 +292,7 @@
   {
    "id": "micro",
    "categoria": "pueblo",
+   "condicion": "visita",
    "texto": "Fletaron el micro de la hinchada. Van treinta de la localidad a verte.",
    "opciones": [
     {
@@ -336,10 +337,10 @@
      },
      "frase_relator": "Trajiste a tu hermanito: si hacés un gol ya sabemos para quién es.",
      "vuelta": {
-      "gol": "Tu hermanito grita el gol en la tribuna de madera hasta quedarse sin voz. En el micro de vuelta no te suelta la mano.",
+      "gol": "Tu hermanito grita el gol en la tribuna de madera hasta quedarse sin voz. A la salida de la cancha no te suelta la mano.",
       "gano": "Tu hermanito vuelve con la bandera del club atada al cuello. Ya pregunta cuándo es el próximo partido.",
-      "empato": "Tu hermanito se durmió en el micro de vuelta con la gorra del club puesta. Mañana te va a contar el partido a vos.",
-      "perdio": "Tu hermanito no sabe de tablas. En el micro de vuelta te pregunta si el domingo que viene puede volver."
+      "empato": "Tu hermanito se durmió en la vuelta a casa con la gorra del club puesta. Mañana te va a contar el partido a vos.",
+      "perdio": "Tu hermanito no sabe de tablas. A la salida de la cancha te pregunta si el domingo que viene puede volver."
      }
     },
     {
@@ -743,7 +744,7 @@
      },
      "frase_relator": "Te perdiste la fiesta de la localidad por este partido: llegás con resto.",
      "vuelta": {
-      "gano": "Cuando llega el micro, en la plaza de {pueblo} todavía queda música. Te guardaron una torta frita."
+      "gano": "Cuando llegás a la plaza de {pueblo}, todavía queda música. Te guardaron una torta frita."
      }
     }
    ],
@@ -756,6 +757,7 @@
   {
    "id": "colectivo",
    "categoria": "vida",
+   "condicion": "visita",
    "texto": "Se rompió el colectivo camino al partido. Llegaron sobre la hora.",
    "opciones": [
     {
@@ -851,8 +853,8 @@
      },
      "frase_relator": "En la radio nombraste a todo el plantel: el equipo se agrandó.",
      "vuelta": {
-      "gano": "En el micro de vuelta cantan uno por uno los nombres que dijiste en la nota del sábado.",
-      "perdio": "En la nota del sábado nombraste al plantel completo. En el micro de vuelta nadie se sienta solo."
+      "gano": "En el vestuario cantan uno por uno los nombres que dijiste en la nota del sábado.",
+      "perdio": "En la nota del sábado nombraste al plantel completo. En el vestuario nadie se queda solo."
      }
     },
     {
@@ -972,6 +974,7 @@
   {
    "id": "viaje_largo",
    "categoria": "viaje",
+   "condicion": "visita",
    "divisiones": [
     "regional"
    ],

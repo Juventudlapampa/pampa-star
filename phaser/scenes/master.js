@@ -2971,6 +2971,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     const ctx = {
       fecha: t.fecha, division: this.save.division,
       clasico: this.esClasico(rival),
+      visita: ((t.fixture || [])[t.fecha] || []).some(p => p.visita === t.miClub),
       posMia: idxMio + 1, posRival: idxRival + 1, racha: this.save.racha | 0,
       marcas: (this.save.origen && this.save.origen.marcas) || []
     };

@@ -66,13 +66,17 @@
   }
 
   /* la línea de LA VUELTA después del partido: en la pensión desde el
-     fichaje, en la localidad hasta ahí; por fecha, sin azar */
+     fichaje, en la localidad hasta ahí; por fecha, sin azar.
+     14/nov: el micro y la ruta (localidad_visita) solo si el partido que se
+     acaba de jugar fue afuera; la fecha ya avanzó, así que es el de fecha - 1 */
   function lineaDeVuelta(save, data, res) {
     var v = data.vuelta;
     var lejos = !!(save.fichaje && save.fichaje.grande) && (save.division === "nacional" || save.division === "mundial");
     var dif = (res.golesMio | 0) - (res.golesRival | 0);
-    var lista = v[lejos ? "pension" : "localidad"][dif > 0 ? "gano" : dif < 0 ? "perdio" : "empato"];
+    var r = dif > 0 ? "gano" : dif < 0 ? "perdio" : "empato";
     var t = save.temporada || {};
+    var visita = ((t.fixture || [])[(t.fecha | 0) - 1] || []).some(function (p) { return p.visita === t.miClub; });
+    var lista = lejos ? v.pension[r] : v.localidad[r].concat(visita && v.localidad_visita ? v.localidad_visita[r] : []);
     return poner(lista[((save.temporadaN | 0) * 31 + (t.fecha | 0)) % lista.length], save, data);
   }
 

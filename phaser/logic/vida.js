@@ -51,7 +51,7 @@
   }
 
   /* ---------- PARTE 2: LA SEMANA ----------
-     ctx = { fecha, division, clasico, posRival, posMia, racha, marcas } */
+     ctx = { fecha, division, clasico, posRival, posMia, racha, marcas, visita } */
   function aplicaCondicion(ev, ctx) {
     /* 4/nov: los eventos de la localidad no salen en la pensión de Buenos Aires, ni al revés */
     if (ev.divisiones && ctx && ctx.division && ev.divisiones.indexOf(ctx.division) < 0) return false;
@@ -66,6 +66,8 @@
       case "campo": return (ctx.marcas || []).indexOf("cosecha") >= 0;
       case "escuela": return (ctx.marcas || []).indexOf("escuela") >= 0;
       case "primera": return (ctx.fecha | 0) === 0;
+      /* 14/nov: el micro de la hinchada viaja cuando jugás afuera */
+      case "visita": return !!ctx.visita;
       default: return true;
     }
   }

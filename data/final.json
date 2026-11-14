@@ -58,24 +58,33 @@
       "tabla": "En la tabla quedás {posicion}º. Arriba de todo está {puntero}.",
       "localidad": {
         "gano": [
-          "En el micro de vuelta cantan hasta la tranquera. En {pueblo} te esperan con bocinas.",
           "El kiosco de la plaza abrió de nuevo a las once para festejar con el plantel de {club}.",
           "Tu abuela grabó el relato de la radio en el celular. Te lo hace escuchar tres veces seguidas.",
-          "En la estación de servicio de la ruta, el playero toca bocina cuando pasa el micro.",
           "A la mañana, en el almacén, te guardaron el diario de la localidad con tu foto chiquita en la última página."
         ],
         "empato": [
           "En la cena nadie habla del partido. Tu hermana te pasa la sal y te guiña un ojo.",
+          "Llegás de noche. En la cocina hay una milanesa tapada con un plato y una nota: «bien jugado»."
+        ],
+        "perdio": [
+          "El lunes, en la panadería, te dicen que el domingo que viene se gana. Te regalan una medialuna.",
+          "Al otro día llueve. Te quedás pateando contra la pared del galpón hasta que se te pasa.",
+          "El Profe te manda un mensaje corto: «el martes a las seis, como siempre»."
+        ]
+      },
+      "localidad_visita": {
+        "_nota": "14/nov, auditoría jugando: el micro, la ruta y el empate afuera, solo cuando jugaste de visitante (logic/capitulos.js, lineaDeVuelta); de local salía «micro de vuelta».",
+        "gano": [
+          "En el micro de vuelta cantan hasta la tranquera. En {pueblo} te esperan con bocinas.",
+          "En la estación de servicio de la ruta, el playero toca bocina cuando pasa el micro."
+        ],
+        "empato": [
           "Volvés por la ruta oscura. El Profe se baja del micro y te dice: «el domingo que viene».",
-          "Llegás de noche. En la cocina hay una milanesa tapada con un plato y una nota: «bien jugado».",
           "En el micro de vuelta, alguien saca un mazo de cartas y la ruta se hace corta.",
           "Tu abuela dice que un empate afuera vale como un triunfo. Nadie le discute."
         ],
         "perdio": [
-          "Ruta de noche y el micro en silencio. Alguien abre la ventanilla y entra olor a tierra mojada.",
-          "El lunes, en la panadería, te dicen que el domingo que viene se gana. Te regalan una medialuna.",
-          "Al otro día llueve. Te quedás pateando contra la pared del galpón hasta que se te pasa.",
-          "El Profe te manda un mensaje corto: «el martes a las seis, como siempre»."
+          "Ruta de noche y el micro en silencio. Alguien abre la ventanilla y entra olor a tierra mojada."
         ]
       },
       "pension": {
