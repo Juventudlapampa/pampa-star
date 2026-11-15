@@ -4,7 +4,7 @@
    lateral, no había cartel ni marcador que saltara, y gol_festejo sonaba
    recién al final del partido. Ahora la explosión del gol (efectoGol) pone un
    cartel que dice GOL y quién lo hizo, hace saltar una vez el número que
-   cambió, pide gol_festejo y frena el partido (frenarJuego) hasta el saque
+   cambió, baja el tema (desde el 15/nov ya no pide gol_festejo, el acorde del final) y frena el partido (frenarJuego) hasta el saque
    del medio. El gol en contra va sobrio: cartel y freno, sin festejo ni
    tema. Movimiento suave: sin sacudida de cámara ni rebote.
    node phaser/test/gol_frena.test.js */
@@ -55,6 +55,7 @@ function escena() {
     SFX: { festejo: function () { r.festejo++; }, crowd: function () { r.crowd++; }, golEnContra: function () {} },
     sacudir: function () { r.sacudidas++; },
     pedirMusica: function (m) { r.musica.push(m); },
+    musicaDuck: function (ms) { r.musica.push("duck:" + ms); },
     frenarJuego: function (ms) { r.frenos.push(ms); },
     msV: function (x) { return x; }
   };
@@ -71,7 +72,9 @@ var todo = a.r.textos.join(" | ");
 assert(a.r.textos.some(function (t) { return /GOL/.test(t); }) && /JUAN/.test(todo), "el cartel dice GOL y quién lo hizo, con letras (" + todo + ")");
 assert(/VOS 1/.test(todo) && /0 Rescoldo FC/.test(todo), "el cartel trae el marcador nuevo");
 assert(a.r.frenos.length === 1 && a.r.frenos[0] === G.gol_ms, "el gol frena el partido gol_ms (" + a.r.frenos.join(",") + ")");
-assert(a.r.festejo === 1 && a.r.musica.indexOf("gol_festejo") >= 0, "suena la tribuna una vez y entra gol_festejo");
+/* 15/nov, Rodri: "cuando se hacen goles se cambia la música". gol_festejo es
+   el acorde de cierre del partido: en el gol el tema baja y no se cambia */
+assert(a.r.festejo === 1 && a.r.musica.indexOf("gol_festejo") < 0 && a.r.musica.indexOf("duck:" + G.gol_ms) >= 0, "suena la tribuna una vez y el tema baja, sin el acorde de cierre (" + a.r.musica.join(",") + ")");
 assert(a.r.sacudidas === 0, "sin sacudida de cámara");
 var salto = a.r.tweens.filter(function (t) { return t.scale != null; });
 assert(salto.length === 1 && !(t => t.repeat > 0)(salto[0]), "el número que cambió salta una sola vez");

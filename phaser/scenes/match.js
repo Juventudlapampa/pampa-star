@@ -147,6 +147,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this._fotoEnCurso = ""; this._enCursoCerrado = false;
     this._afueraDichos = {}; this._identPlantel = {};
     this._remRival = null;
+    this._temaTrasGol = false;
     /* FEATURE FLAGS por etapa (regla de la sesión): se apagan desde balance.json → flags.
        Apagado = comportamiento de la etapa anterior. partido_phaser (fusión) vive en la Etapa Final. */
     this.FLAGS = Object.assign({ e3_menus: true, e4_arte: true, e5_guts: true, e6_cine: true, v4_vista: true, v4_escenas: true, v4_musica: true, v4_relator: true, v4_aereo: true, v4_retratos64: true, v6_tempo: true, v6_definicion: true, v6_secuencias: true, pantalla_partida: true, pulso: true }, this.BAL.flags || {});
@@ -1098,9 +1099,19 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
 
   /* 25/oct, Rodri: "la música tiene que seguir al partido, como en los juegos
      de fútbol de NES" (flags.musica_sigue). La vuelta del remate o del
-     jugadón: el tramo final si ya entró; si no, con o sin la pelota */
-  musicaDelJuego() {
+     jugadón: el tramo final si ya entró; si no, con o sin la pelota.
+     15/nov, Rodri: "cuando se hacen goles se cambia la música". Después del
+     gol saca el rival y la posesión pedía la defensa, que arrancaba de cero.
+     Con trasGol vuelve el tema que sonaba antes del remate, donde iba; si el
+     rival se queda con la pelota, seguirMusica cambia como siempre */
+  musicaDelJuego(trasGol) {
     if (this._temaFinalPuesto) { this.pedirMusica("partido_final"); return; }
+    const antes = this._musicaSigue.suena;
+    if (trasGol && (antes === "partido" || antes === "defensa")) {
+      this.pedirMusica(antes);
+      this._musicaSigue.cambio = this.time.now;
+      return;
+    }
     const sinPelota = this.FLAGS.musica_sigue && this.st.posesion === "rival";
     if (sinPelota) this.pedirMusica("defensa"); else this.pedirMusica("partido");
     this._musicaSigue.suena = sinPelota ? "defensa" : "partido";
@@ -2851,7 +2862,8 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this.time.delayedCall(ms, () => {
       this._frenado = false;
       this.SFX && this.SFX.whistle();
-      this.musicaDelJuego();
+      this.musicaDelJuego(this._temaTrasGol);
+      this._temaTrasGol = false;
       if (alSeguir) alSeguir(); else this.sacarDelMedio();
     });
   }
@@ -6078,7 +6090,10 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this.hudLayer.add(piezas);
     this.cameras.main.ignore(piezas);
     piezas.forEach(p => p.setAlpha(0));
-    if (!enContra) this.pedirMusica("gol_festejo");
+    /* 15/nov: gol_festejo es el acorde de cierre del partido (data/audio.json
+       lo avisa): en el gol cortaba el tema y sonaba a final. El gol lo grita
+       la tribuna con el tema bajo, y al saque vuelve el mismo tema */
+    if (!enContra && this.musicaDuck) this.musicaDuck(ms);
     /* revisión en pantalla del 5/nov: el gol explota adentro del cine y el
        HUD vuelve 1,4 s después; el cartel se veía 1,7 s de 3,5. Si el HUD
        está apagado, el partido queda quieto y el reloj del cartel arranca
@@ -6091,6 +6106,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       this.tweens.add({ targets: piezas, alpha: 1, duration: 250 });
       this.tweens.add({ targets: enContra ? der : izq, scale: 1.35, duration: 260, delay: 400, yoyo: true, ease: "Sine.easeInOut" });
       this.tweens.add({ targets: piezas, alpha: 0, delay: ms - 400, duration: 400, onComplete: () => piezas.forEach(p => p.destroy()) });
+      this._temaTrasGol = true;
       this.frenarJuego(ms);
     };
     if (this.hudLayer.visible !== false) { arrancar(); return; }
