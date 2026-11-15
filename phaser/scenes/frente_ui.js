@@ -837,6 +837,7 @@
     frenteRivalResuelto(res, tiradorIdx) {
       var st = this.st, C = this.BAL.frente;
       if (res.resultado === "afuera" || res.resultado === "palo") {
+        window.PampaPartido.contarRemate(st, res.resultado, true);
         /* saque del fondo para tu equipo */
         st.posesion = "mia";
         var iDef = st.mios.findIndex(function (m) { return m.pos === "DEF"; });

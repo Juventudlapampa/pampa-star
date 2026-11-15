@@ -6174,9 +6174,10 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     if (st.golesMio) renglones.push("De tu equipo: " + golesDe(true));
     if (st.golesRival) renglones.push("De " + this.nombreRival + ": " + golesDe(false));
     /* auditoría del 14/nov: el final no decía nada de cómo se jugó */
-    const rem = st.rematesMios | 0, ataj = st.atajadasTuArquero | 0;
-    renglones.push((rem ? "Tu equipo remató " + rem + (rem === 1 ? " vez" : " veces") + ", " + (st.alArcoMios | 0) + " al arco"
-      : "Tu equipo no remató en todo el partido")
+    const ataj = st.atajadasTuArquero | 0;
+    const remates = (n, arco) => n ? n + " (" + arco + " al arco)" : "ninguno";
+    renglones.push("Remates: tu equipo " + remates(st.rematesMios | 0, st.alArcoMios | 0)
+      + ", " + this.nombreRival + " " + remates(st.rematesRival | 0, st.alArcoRival | 0)
       + (ataj ? ". Tu arquero atajó " + ataj : ""));
     /* el save es el de antes de esta fecha (anotarResultadoEnLaCarrera lo
        dejó a mano): si no sabe tus goles (null), no se afirma el primero */

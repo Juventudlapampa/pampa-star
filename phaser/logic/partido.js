@@ -75,7 +75,7 @@
       desc1: bal.ritmo.descuento_min + Math.floor(rng() * (bal.ritmo.descuento_max - bal.ritmo.descuento_min + 1)),
       desc2: dosMin + Math.floor(rng() * (dosMax - dosMin + 1)),
       golesMio: 0, golesRival: 0,
-      rematesMios: 0, alArcoMios: 0, atajadasTuArquero: 0,   // para el final (contarRemate, resolverAtajada)
+      rematesMios: 0, alArcoMios: 0, rematesRival: 0, alArcoRival: 0, atajadasTuArquero: 0,   // para el final (contarRemate, resolverAtajada)
       envion: 0, _envionHasta: 0,               // V6 §2 R3: mérito acumulado (0..envion.max)
       posesion: "mia", modo: "juego",
       ctrl: idxDelVos(null), pelota: { x: W / 2, y: H / 2 },
@@ -1636,16 +1636,20 @@
     if (ops[2].pct - comun.pct < AE.super_ventaja_min) { ops[2].puede = false; ops[2].no = "no da más que " + comun.n; }
     return ops;
   }
-  /* cada remate de tu equipo, para el final: lo llaman desenlaceRemate (cine,
-     frente, EL TOQUE, sin escenas) y la Definición. Afuera, palo y bloqueado
-     no van al arco */
-  function contarRemate(st, outcome) {
-    st.rematesMios = (st.rematesMios | 0) + 1;
-    if (outcome !== "afuera" && outcome !== "bloqueado") st.alArcoMios = (st.alArcoMios | 0) + 1;
+  /* cada remate, para el final. Los tuyos: desenlaceRemate (cine, frente,
+     EL TOQUE, sin escenas) y la Definición. Los del rival (rival = true):
+     resolverAtajada cuenta todos los que van al arco; el bloqueado y el
+     afuera los cuentan escenaRemateRival, la Definición y el frente.
+     Afuera, palo y bloqueado no van al arco */
+  function contarRemate(st, outcome, rival) {
+    var t = rival ? "rematesRival" : "rematesMios", a = rival ? "alArcoRival" : "alArcoMios";
+    st[t] = (st[t] | 0) + 1;
+    if (outcome !== "afuera" && outcome !== "palo" && outcome !== "bloqueado") st[a] = (st[a] | 0) + 1;
   }
   function resolverAtajada(st, eleccion, rng, bonus, esGol, elige) {
     rng = rng || Math.random;
     var d = duelAtajada(st, eleccion, bonus, elige);
+    contarRemate(st, "arco", true);
     var AE = st.bal.partido.arquero_elige;
     if (elige && eleccion === "super" && AE && AE.activo) {
       var arqS = st.mios.find(function (j) { return j.pos === "ARQ"; });

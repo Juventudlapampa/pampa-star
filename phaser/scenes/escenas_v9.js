@@ -501,6 +501,7 @@
          vuelve dentro de la lectura y el duelo juega el mismo % del botón */
       var opsArq = !frena && !lectura.eleccion && this.preguntarArquero ? P.eleccionArquero(st, lectura.bonusArquero) : null;
       if (opsArq) { this.preguntarArquero(tiradorIdx, superDef, lectura, opsArq); return; }
+      if (lectura.bloqueado) P.contarRemate(st, "bloqueado", true);
       var res = lectura.bloqueado
         ? { golRival: false, bloqueado: true }
         : frena ? { golRival: false, quedaRival: true }

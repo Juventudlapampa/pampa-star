@@ -674,6 +674,7 @@
       }
       var res = bloqueado ? { golRival: false, bloqueado: true } : P.resolverAtajada(st, "atajar", null, bonus);
       if (bloqueado) {
+        P.contarRemate(st, "bloqueado", true);
         P.saltoReloj(st);   // el bloqueo también es un MOMENTO (consume su bloque de reloj)
         st.posesion = "mia"; st.ctrl = st.mios.findIndex(function (x) { return x.pos === "DEF"; });
         st.modo = "juego"; st.cooldown = st.bal.ritmo.cooldown_encuentro_ms;
