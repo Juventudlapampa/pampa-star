@@ -3872,7 +3872,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
         W: { texto: "CABEZAZO", sub: sub(cab), bloqueada: cab.bloqueada, motivo: cab.motivo, cb: () => this.resolverTiroAereo("cabezazo") },
         N: { texto: "VOLEA", sub: sub(vol), bloqueada: vol.bloqueada, motivo: vol.motivo, cb: () => this.resolverTiroAereo("volea") },
         S: { texto: "CHILENA", sub: chi.bloqueada ? null : sub(chi) + " · ¡la gloria!", bloqueada: chi.bloqueada, motivo: chi.motivo, cb: () => this.resolverTiroAereo("chilena") },
-        E: { texto: "BAJARLA", sub: "control y a jugar", cb: () => { P.bajarla(st); this.reanudarLibre(); } }
+        E: { texto: "BAJARLA", sub: "control y a jugar", cb: () => { this.SFX && this.SFX.pecho(); P.bajarla(st); this.reanudarLibre(); } }
       },
       volver: null
     });
@@ -3929,14 +3929,14 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
         sub: gol ? (tirador.esVos ? "" : "el " + tirador.numero + " · ") + (id === "chilena" ? "el momento más épico del potrero · " + fb : fb) : fb.charAt(0).toUpperCase() + fb.slice(1) + ". " + d.sub,
         color: d.color,
         /* el contacto en la revelación; lo que pasó, un instante después */
-        sfx: "kick", alRevelar: () => d.sentir(),
+        sfx: id === "cabezazo" ? "cabeza" : "kick", alRevelar: () => d.sentir(),
         alFinal: () => {
           this.relatar(gol ? "gol" : (atajo ? "atajada" : "afuera"), { jugador: tirador.esVos ? "VOS" : tirador.nombre, palo: !!d.palo });
         }
       });
       return;
     }
-    snd && snd.kick();
+    snd && (id === "cabezazo" ? snd.cabeza() : snd.kick());
     this.mostrarResolucion((gol ? "¡GOOOL DE " + NOM[id] + "!" : d.titulo) + "\n" + fb,
       "#" + d.color.toString(16).padStart(6, "0"), { anim: id === "cabezazo" ? "cabezazo" : "volea", gana: gol });
   }

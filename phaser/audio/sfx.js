@@ -76,7 +76,7 @@
      ══════════════════════════════════════════════════════════════════════ */
   var MEZCLA = {
     bus: 0.8,
-    kick: 0.46, kickFuerte: 0.46, net: 0.59, gloves: 0.83, palo: 0.46, choque: 0.23,
+    kick: 0.46, kickFuerte: 0.46, cabeza: 0.46, pecho: 0.46, net: 0.59, gloves: 0.83, palo: 0.46, choque: 0.23,
     whistle: 0.16, afuera: 0.15, festejo: 0.21, crowd: 0.4, cama: 0.24, whoosh: 0.15, ui: 0.11,
     golEnContra: 0.15, riserRemate: 0.6
   };
@@ -173,7 +173,7 @@
     if (p && p.catch) p.catch(function () { });   // el error ya lo dijo el callback
   }
   /* la muestra k por el bus, con la ganancia del efecto que suena (con()).
-     o: { gain, rate (playbackRate), desde (s), loop } */
+     o: { gain, rate (playbackRate), desde (s), loop, corte (Hz de un pasabajos) } */
   function muestra(k, o) {
     var b = buffers[k];
     if (!ctx || muted || !b) return null;
@@ -183,7 +183,12 @@
     s.loop = !!o.loop;
     if (o.rate) s.playbackRate.value = o.rate;
     g.gain.value = (o.gain != null ? o.gain : 1) * ganancia;
-    s.connect(g); g.connect(master);
+    if (o.corte) {
+      var f = ctx.createBiquadFilter();
+      f.type = "lowpass"; f.frequency.value = o.corte;
+      s.connect(f); f.connect(g);
+    } else s.connect(g);
+    g.connect(master);
     s.start(now(), o.desde || 0);
     return { src: s, g: g };
   }
@@ -921,6 +926,11 @@
     kick: function () { if (ensure()) muestra("patada"); },
     /* el contacto del súper tiro: más cuerpo y el chasquido del cuero */
     kickFuerte: function () { if (ensure()) muestra("patada_fuerte"); },
+    /* 15/nov, sonidos del cuerpo: la pelota no suena igual en la frente ni en
+       el pecho que en el botín. Salen de la misma patada grabada: la cabeza
+       más grave y sin el chasquido del cuero; el pecho, un golpe sordo */
+    cabeza: function () { if (ensure()) muestra("patada", { rate: 0.78, corte: 1100, gain: 0.9 }); },
+    pecho: function () { if (ensure()) muestra("patada", { rate: 0.55, corte: 450, gain: 0.8 }); },
     /* 7/nov: con el cartel del gol arriba no suena ningún whoosh, venga de
        donde venga (el silbido de patadaEpica sale de un setTimeout que la
        escena no ve). callarWhoosh(ms) lo pide efectoGol, en tiempo real */
@@ -1025,7 +1035,7 @@
      de MEZCLA (arriba de todo) sin tocar la muestra. La cama no pasa por acá:
      lee MEZCLA.cama en ponerCama, porque su nivel cambia mientras suena (el
      duck). */
-  ["kick", "kickFuerte", "choque", "whoosh", "net", "gloves", "palo", "afuera", "whistle", "crowd",
+  ["kick", "kickFuerte", "cabeza", "pecho", "choque", "whoosh", "net", "gloves", "palo", "afuera", "whistle", "crowd",
     "festejo", "golEnContra", "ui", "riserRemate"].forEach(function (k) {
     var f = SFX[k]; if (typeof f !== "function") return;
     SFX[k] = function () { var a = arguments, self = this; return con(k, function () { return f.apply(self, a); }); };
