@@ -1088,6 +1088,7 @@
   },
   {
    "id": "subte",
+   "vineta": "subte",
    "categoria": "ciudad",
    "divisiones": [
     "nacional",
@@ -1114,6 +1115,7 @@
   },
   {
    "id": "mate_terraza",
+   "vineta": "mate_terraza",
    "categoria": "pension",
    "divisiones": [
     "nacional",
@@ -1142,6 +1144,7 @@
   },
   {
    "id": "diario",
+   "vineta": "diario",
    "categoria": "ciudad",
    "divisiones": [
     "nacional",
@@ -1175,6 +1178,7 @@
   },
   {
    "id": "estadio_lleno",
+   "vineta": "estadio_lleno",
    "categoria": "partido",
    "divisiones": [
     "nacional",
@@ -1200,6 +1204,7 @@
   },
   {
    "id": "himno",
+   "vineta": "himno",
    "categoria": "partido",
    "divisiones": [
     "mundial"

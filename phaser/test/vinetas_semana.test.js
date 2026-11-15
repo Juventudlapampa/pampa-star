@@ -16,7 +16,7 @@ var ok = 0, mal = 0;
 function assert(c, m) { if (c) ok++; else { mal++; console.error("  ✗ " + m); } }
 var E = require(path.join(RAIZ, "data/eventos_temporada.json"));
 var conV = E.eventos.filter(function (e) { return e.vineta; });
-assert(conV.length >= 3, "[1] hay viñetas declaradas (" + conV.length + ")");
+assert(conV.length === E.eventos.length, "[1] los " + E.eventos.length + " eventos tienen su viñeta (faltan: " + E.eventos.filter(function (e) { return !e.vineta; }).map(function (e) { return e.id; }).join(", ") + ")");
 conV.forEach(function (e) {
   var f = path.join(RAIZ, "assets/vinetas", e.vineta + ".webp");
   var b = fs.existsSync(f) ? fs.readFileSync(f) : null;
