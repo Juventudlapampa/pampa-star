@@ -109,6 +109,20 @@
    },
    "_manos": "Revisión de OJOS (tanda 1.0): dónde están los guantes, normalizado como 'pelota' ({x,y} del ancho y del alto; con flip se espeja). Medido con Pillow sobre pose_arquero_vuela_v2.webp (900x748) y mirado sobre una grilla de 25 px: los guantes son lo opaco, gris o negro y poco saturado (luma menor a 110, croma menor a 40) arriba a la derecha, en dos manchas: la de arriba x 703-800 / y 1-128, la otra x 745-897 / y 44-259 (con el puño). Sin los puños, las palmas con los dedos tienen centro en 760,51 y 845,98; el punto del medio, 802,74, es donde se agarra la pelota. Lo usa planoDesenlace (scenes/match.js): en la atajada y el córner la pelota viaja a las manos del arquero estirado. Antes iba a un punto fijo de la boca pensado para la pose de rodillas y en el silencio quedaba clavada en la cadera (ojos_8)."
   },
+  "arquero_guardia": {
+   "archivo": "pose_arquero_guardia.webp",
+   "quien": "arquero",
+   "n": "El arquero RIVAL en guardia, de frente",
+   "_15nov": "Pedido de Rodri del 15/nov: 'en los tiros el arquero está siempre en la misma postura y delante, de costado'. En el frente del remate era arquero_ataja (de rodillas, de perfil, con el hueco de la pelota), la misma con la que termina la atajada. Esta es la espera: parado de frente, rodillas flexionadas, guantes abiertos. Hecha con Gemini sobre arquero_ataja (mismo estilo y ropa), recortada del verde."
+  },
+  "arquero_guardia_celeste": {
+   "archivo": "pose_arquero_guardia_celeste.webp",
+   "quien": "arquero",
+   "n": "TU arquero en guardia, de frente",
+   "_15nov": "La misma de arquero_guardia con el buzo azul #1D4FD6 y el 1, short blanco y guantes grises, como arquero_despeje_celeste.",
+   "tonos": { "piel": "#f6be92", "camiseta": "#1d4fd6" },
+   "tolerancias": { "piel": 80, "camiseta": 95 }
+  },
   "arquero_ataja": {
    "archivo": "pose_arquero_ataja_v2.webp",
    "quien": "arquero",

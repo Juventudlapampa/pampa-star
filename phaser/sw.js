@@ -306,6 +306,8 @@ const ASSETS_HUELLA = {
   "assets/poses/pose_arquero_caido_celeste.webp": "56546-0929b8eca6ac",
   "assets/poses/pose_arquero_despeje_celeste.webp": "117042-f54edce24b5f",
   "assets/poses/pose_arquero_estirada_celeste.webp": "58348-516ac3914711",
+  "assets/poses/pose_arquero_guardia.webp": "34108-f9485a7135d2",
+  "assets/poses/pose_arquero_guardia_celeste.webp": "35032-d609ef567265",
   "assets/poses/pose_arquero_vuela_celeste.webp": "85582-80669dc24acf",
   "assets/poses/pose_arquero_vuela_v2.webp": "65298-be4bfde78e00",
   "assets/poses/pose_barrida.webp": "96218-6c868c830341",

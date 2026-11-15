@@ -174,9 +174,21 @@
       bg.fillStyle(0xf6efdc, 1); bg.fillRect(B.x, B.y, B.w * f, 14);
     },
     /* el arquero se tira: a un costado estirado, arriba salta, abajo se agacha */
+    /* el arquero del frente que se tira: corte seco a la estirada de su bando,
+       mirando hacia donde va (la pose mira a la derecha). false si no hay arte */
+    frenteEstirada(f, haciaIzq) {
+      var id = f.rival ? "r_arquero_estirada" : "arquero_estirada_celeste", k = this.poseKey ? this.poseKey(id) : null;
+      if (!k) return false;
+      var alto = f.img.displayHeight;
+      f.img.setTexture(k).setAngle(0).setFlipX(!!haciaIzq);
+      f.img.setScale(this.escalaDePose(id, alto * this.BAL.frente.camara.arquero_estirada_alto, f.img));
+      return true;
+    },
     penalTirada(fr, f, dir, suave) {
       var img = f.img, x = img.x, y = f.y0, ang = 0;
-      if (dir === "izquierda" || dir === "derecha") { x = this.frentePuntoArco(fr, dir === "izquierda" ? -0.72 : 0.72, 0).x; ang = dir === "izquierda" ? -55 : 55; y = f.y0 - 0.12 * img.displayHeight; }
+      if ((dir === "izquierda" || dir === "derecha") && this.frenteEstirada(f, dir === "izquierda")) {
+        x = this.frentePuntoArco(fr, dir === "izquierda" ? -0.72 : 0.72, 0).x;
+      } else if (dir === "izquierda" || dir === "derecha") { x = this.frentePuntoArco(fr, dir === "izquierda" ? -0.72 : 0.72, 0).x; ang = dir === "izquierda" ? -55 : 55; y = f.y0 - 0.12 * img.displayHeight; }
       else if (dir === "arriba") y = f.y0 - 0.3 * img.displayHeight;
       else if (dir === "abajo") y = f.y0 + 0.06 * img.displayHeight;
       if (suave) { img.setPosition(x, y).setAngle(ang); return; }
@@ -344,9 +356,13 @@
         if (p.x < -80 || p.x > W + 80 || p.y < (fr.hz || K.horizonte) - 4) return;
         var alto = 0.74 * fr.hg * p.s, img;
         if (g.arq) {
-          var ka = rivalDeEllos ? (self.poseRivalNaranja && self.poseRivalNaranja("arquero_ataja")) : self.poseDePlano("arquero_ataja", q, false);
+          /* 15/nov, Rodri: "el arquero está siempre en la misma postura y
+             delante, de costado". Era la de rodillas de "la agarró"; antes del
+             tiro espera en guardia, de frente (sin el arte nuevo, la de antes) */
+          var idG = rivalDeEllos ? "arquero_guardia" : "arquero_guardia_celeste", kg = self.poseKey ? self.poseKey(idG) : null;
+          var ka = kg || (rivalDeEllos ? (self.poseRivalNaranja && self.poseRivalNaranja("arquero_ataja")) : self.poseDePlano("arquero_ataja", q, false));
           img = self.add.image(p.x, p.y, ka || self.figuraArquero("ataja", "frente (arquero)", rivalDeEllos)).setOrigin(0.5, 1);
-          img.setScale(self.escalaDePose("arquero_ataja", alto, img));
+          img.setScale(self.escalaDePose(kg ? idG : "arquero_ataja", kg ? alto * self.BAL.frente.camara.arquero_guardia_alto : alto, img));
           self.cineContent.add(img);
         } else {
           var enB = g.d.barrera && cfg.libre;
@@ -355,7 +371,7 @@
           img = self.figuraDePlano("bloqueo", q, rivalDeEllos, p.x, p.y, alto, flip);
           img.setOrigin(0.5, 1).setPosition(p.x, p.y);
         }
-        fr.figs.push({ img: img, d: g.d, arq: g.arq, y0: p.y });
+        fr.figs.push({ img: img, d: g.d, arq: g.arq, y0: p.y, rival: rivalDeEllos });
         rotulos.push([img, g.d.numero, rivalDeEllos, g.arq]);
       });
 
@@ -744,7 +760,10 @@
         var alto = f.y0 - 0.125 * f.img.displayHeight, xa = f.arq ? self.frentePuntoArco(fr, res.uArquero, 0).x : 0;
         if (f.d.barrera && fr.foto.salta) { if (suave) f.img.y = alto; else self.tweens.add({ targets: f.img, y: alto, duration: self.msV(220), yoyo: true }); }
         if (f.arq && fr.penal) self.penalTirada(fr, f, res.penal.dir, suave);
-        else if (f.arq && fr.foto.arquero.seTira) { if (suave) f.img.x = xa; else self.tweens.add({ targets: f.img, x: xa, duration: self.msV(260), ease: "Sine.easeOut" }); }
+        else if (f.arq && fr.foto.arquero.seTira) {
+          self.frenteEstirada(f, xa < f.img.x);
+          if (suave) f.img.x = xa; else self.tweens.add({ targets: f.img, x: xa, duration: self.msV(260), ease: "Sine.easeOut" });
+        }
       });
       /* la pelota sale por el camino de verdad: hasta el que la tapa, o un
          tramo, y corte seco al cine */

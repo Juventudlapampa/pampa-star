@@ -86,6 +86,8 @@ SACADAS_DESPUES.push("assets/poses/poseR_quite.webp", "assets/poses/poseR_arquer
 AGREGADAS_DESPUES.push("assets/poses/identidades/jugador_rulos_remate.webp", "assets/poses/identidades/jugador_largo_remate.webp",
   "assets/poses/identidades/jugador_rapado_remate.webp", "assets/poses/identidades/jugador_colorado_remate.webp",
   "assets/poses/identidades/rival_flequillo_remate.webp", "assets/poses/identidades/rival_mohicano_remate.webp");
+/* 15/nov, pedido de Rodri: el arquero en guardia del frente, de los dos bandos */
+AGREGADAS_DESPUES.push("assets/poses/pose_arquero_guardia.webp", "assets/poses/pose_arquero_guardia_celeste.webp");
 (function () {
   var tex = {};                       // clave → archivo
   var conflictos = [];
