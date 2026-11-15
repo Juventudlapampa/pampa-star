@@ -865,6 +865,7 @@
   },
   {
    "id": "radio",
+   "vineta": "radio",
    "categoria": "pueblo",
    "texto": "La radio de la localidad te quiere hacer una nota en vivo el sábado a la tarde.",
    "opciones": [
@@ -896,6 +897,7 @@
   },
   {
    "id": "cancha_rival",
+   "vineta": "cancha_rival",
    "categoria": "rival",
    "texto": "Fuiste a ver cómo está el piso de la cancha del rival. Está duro y pica alto.",
    "opciones": [
@@ -917,6 +919,7 @@
   },
   {
    "id": "racha",
+   "vineta": "racha",
    "categoria": "equipo",
    "condicion": "racha_buena",
    "texto": "El equipo viene invicto y en la localidad ya hablan de campeonato.",
@@ -940,6 +943,7 @@
   },
   {
    "id": "mala_racha",
+   "vineta": "mala_racha",
    "categoria": "equipo",
    "condicion": "racha_mala",
    "texto": "Hace tres fechas que no ganan y el vestuario está pesado.",
