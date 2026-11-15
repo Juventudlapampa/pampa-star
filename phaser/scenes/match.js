@@ -5689,6 +5689,13 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
           sp.setTexture(kFin);
           sp.setScale(360 / sp.height);
         }
+        /* 15/nov, Rodri: "no hay festejos, algún salto, alguna animación".
+           El que festeja salta: dos saltos cortos (feel.festejo_salto_*), quieto
+           con movimiento suave */
+        const FS = this.BAL.feel || {};
+        if (/^festejo/.test(finId || "") && !this.movimientoSuave()) {
+          this.tweens.add({ targets: sp, y: sp.y - FS.festejo_salto_px, duration: this.msV(FS.festejo_salto_ms), ease: "Quad.easeOut", yoyo: true, repeat: 1 });
+        }
         /* pelota naranja de arquero_ataja_v2: la del juego encima (aviso de arte) */
         const actual = sp.texture && sp.texture.key;
         if (actual === "pose_arquero_ataja" && this.textures.exists("ball")) {

@@ -409,6 +409,9 @@
     }
   },
   "feel": {
+    "_festejo_salto": "15/nov, Rodri: festejos con salto. El que festeja en la revelación del gol sube festejo_salto_px y baja, dos veces, cada subida en festejo_salto_ms.",
+    "festejo_salto_px": 38,
+    "festejo_salto_ms": 170,
     "_nota": "FEEL v3 (ver el doc de Feel v3 en docs/): timing del drama. Cada jugada clave se ANUNCIA (beat), se decide, se ejecuta y se resuelve con teatro — si dura menos de 3s entre anuncio y resolución, está mal.",
     "beat_encuentro_ms": 750,
     "beat_mega_ms": 1400,
