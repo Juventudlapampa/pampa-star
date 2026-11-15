@@ -627,6 +627,8 @@
           self.zona = { id: "rival", gy: (tirador.y < st.H / 2 ? 1 : -1) * 36 };
           self._remRival = {
             arquero: arqM,
+            /* 15/nov: la súper atajada tiene su momento (match.js, planoDesenlace) */
+            superAtajada: lectura.eleccion === "super" && !res.golRival && !res.dividida,
             revelar: function () {
               if (res.golRival) {
                 self.SFX && self.SFX.net && self.SFX.net();
@@ -639,7 +641,7 @@
                 /* lo que eligió es lo que se cuenta: de puños queda dividida */
                 var tit = res.dividida ? "¡DE PUÑOS!" : lectura.eleccion === "super" ? "¡SÚPER ATAJADA!" : lectura.eleccion === "atajar" ? "¡LA AGARRÓ!" : "¡ATAJADÓN!";
                 var sub = res.dividida ? "la sacó de puños · la dividida es " + (res.mia ? "nuestra" : "del rival") : self.porQueRemateRival(lectura, res) + eligio + deFigura;
-                self.punch(tit, sub, 0x5bb8e8);
+                self.punch(tit, sub, lectura.eleccion === "super" && !res.dividida ? 0xffd84d : 0x5bb8e8);
                 if (self.tribunaSaltando) self.tribunaSaltando();
                 self.SFX && self.SFX.crowd && self.SFX.crowd(1200, 150);
               }

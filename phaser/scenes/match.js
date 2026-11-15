@@ -4602,7 +4602,8 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
          agarra queda en sus manos, la del córner la toca con la punta de los
          dedos junto al palo y se le va por el costado */
       const corner = res.outcome === "corner";
-      arq.setPosition(gx + lado * (corner ? A.w / 2 - 40 : 40) - alcance, gy);
+      const superA = !!(RR && RR.superAtajada);
+      arq.setPosition(gx + lado * (corner || superA ? A.w / 2 - 40 : 40) - alcance, gy);
       /* LAS MANOS DE LA ESTIRADA (revisión de OJOS): la pelota viaja a los
          guantes, no a un punto fijo de la boca */
       destino = { x: arq.x + alcance, y: altoManos }; escFin = 1.6;
@@ -4610,6 +4611,41 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
         ball.setPosition(destino.x, destino.y);
         pintarArco(0);
         this.sacudir(this.uiCam, EP.atajada_shake_ms, EP.atajada_shake_int);
+        if (superA) {
+          /* 15/nov, Rodri: "la súper atajada es igual que el resto, hacele
+             cosas distintas". Va al ángulo y no la despeja: se queda volando
+             con la pelota en los guantes, un cuadro de impacto en tinta sobre
+             papel con líneas de foco, el sacudón grande, y recién después cae
+             abrazado a ella. La tribuna se para (RR.revelar) */
+          encuadrar(destino.x, destino.y, 1.6);
+          this.sacudir(this.uiCam, EP.shake_ms, EP.shake_intensidad);
+          if (!this.movimientoSuave() && this.cupoDestello()) {
+            const capa = [this.add.rectangle(W / 2, H / 2, W * 3, H * 3, 0xf6efdc), this.add.graphics()];
+            const g = capa[1];
+            for (let i = 0; i < 30; i++) {
+              const a = i / 30 * Math.PI * 2, r0 = 70 + (i * 37) % 40, r1 = 900;
+              g.lineStyle(i % 3 === 0 ? 6 : 2, 0x0a1f13, 0.9);
+              g.lineBetween(destino.x + Math.cos(a) * r0, destino.y + Math.sin(a) * r0, destino.x + Math.cos(a) * r1, destino.y + Math.sin(a) * r1);
+            }
+            [arq, ball].forEach((fig) => {
+              capa.push(this.add.image(fig.x, fig.y, fig.texture.key).setOrigin(fig.originX, fig.originY)
+                .setScale(fig.scaleX, fig.scaleY).setFlipX(fig.flipX).setAngle(fig.angle).setTintFill(0x0a1f13));
+            });
+            capa.forEach((o) => this.cineContent.add(o));
+            luego(this.msV(EP.super_impacto_ms), () => capa.forEach((o) => o.destroy()));
+          }
+          tw({ targets: arq, y: gy - 16, duration: this.msV(EP.super_vuelo_ms), ease: "Sine.easeOut" });
+          tw({ targets: ball, y: destino.y - 16, duration: this.msV(EP.super_vuelo_ms), ease: "Sine.easeOut" });
+          luego(this.msV(EP.super_vuelo_ms), () => {
+            alPiso();
+            tw({ targets: ball, x: arq.x + lado * 30, y: gy - 24, duration: 160, ease: "Quad.easeIn" });
+            this.dust(ox + arq.x * z, oy + gy * z);
+            this.SFX && this.SFX.caida && this.SFX.caida();
+          });
+          this.SFX && this.SFX.crowd && this.SFX.crowd(2400, 260);
+          RR.revelar();
+          return;
+        }
         if (RR) {
           /* tu arquero la despeja con los puños: la pose trae la pelota
              pintada, así que la del juego se esconde (o se ven dos) */

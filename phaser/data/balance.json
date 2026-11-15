@@ -791,6 +791,9 @@
     "atajada_shake_ms": 140,
     "atajada_shake_int": 0.006,
     "fanfarria_delay_ms": 90,
+    "_super": "15/nov, Rodri: la súper atajada igual que el resto. super_impacto_ms: el cuadro de impacto en tinta sobre papel; super_vuelo_ms: cuánto se queda volando con la pelota antes de caer.",
+    "super_impacto_ms": 170,
+    "super_vuelo_ms": 620,
     "_c3": "C3: se borraron 11 claves huerfanas de una version anterior del remate (corrida, windup, vuelo, curva, slowmo, zoom_remate, afuera_ms, mostrar_repetir, red_vida_frames, camara_reset). Las que QUEDAN si se usan: flash_ms y shake_* en el gol (match.js), atajada_shake_* y rebote_atajada_ms en la atajada, fanfarria_delay_ms en el sonido del gol, y red_sacudida_ms que ahora la lee feel_ui.redSacudida."
   },
   "tipografia": {
