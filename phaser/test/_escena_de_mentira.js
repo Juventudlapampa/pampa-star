@@ -125,6 +125,8 @@ function armar(opts) {
     s.scale = { width: 960, height: 540 };
     /* get: una textura con todos sus cuadros (la cara del relator de la previa) */
     s.textures = { exists: function () { return false; }, get: function () { return { has: function () { return true; }, add: function () { } }; } };
+    /* 15/nov: el cargador (la viñeta de la semana se baja en vistaEvento); anota lo pedido y no baja nada */
+    s.load = { pedidos: [], image: function (k, f) { s.load.pedidos.push(f); }, once: function () { }, start: function () { } };
     s._fundidos = [];
     s.cameras = { main: { setBackgroundColor: function () { return this; }, fadeIn: function () { s._fundidos.push([].slice.call(arguments)); return this; } } };
     /* L09 (textos-tactiles): el Master pregunta si hay pantalla táctil para

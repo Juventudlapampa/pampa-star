@@ -186,6 +186,7 @@
   },
   {
    "id": "barro",
+   "vineta": "barro",
    "categoria": "clima",
    "texto": "Llovió tres días. La cancha está pesada, hay barro hasta en el círculo central.",
    "opciones": [
@@ -208,6 +209,7 @@
   },
   {
    "id": "calor",
+   "vineta": "calor",
    "categoria": "clima",
    "texto": "Sol rajante, cuarenta grados a la sombra. Y no hay sombra.",
    "opciones": [
@@ -230,6 +232,7 @@
   },
   {
    "id": "helada",
+   "vineta": "helada",
    "categoria": "clima",
    "texto": "Heló anoche. El pasto está duro como una chapa y la pelota pica raro.",
    "opciones": [
@@ -257,6 +260,7 @@
   },
   {
    "id": "milanesas",
+   "vineta": "milanesas",
    "categoria": "pueblo",
    "texto": "Tu vieja hizo milanesas antes de salir. Están en la mesa, recién hechas.",
    "opciones": [
@@ -292,6 +296,7 @@
   },
   {
    "id": "micro",
+   "vineta": "micro",
    "categoria": "pueblo",
    "condicion": "visita",
    "texto": "Fletaron el micro de la hinchada. Van treinta de la localidad a verte.",
@@ -328,6 +333,7 @@
   },
   {
    "id": "hermanito",
+   "vineta": "hermanito",
    "categoria": "pueblo",
    "texto": "Tu hermanito te pidió ir a la cancha por primera vez.",
    "opciones": [
