@@ -586,7 +586,11 @@
       var L = 1.3;
       /* de costado la cancha gira alrededor del arco: la línea de gol baja
          del lado de quien patea */
-      c.save(); c.translate(vp.x, vp.y); c.rotate(giro); c.translate(-vp.x, -vp.y);
+      /* 15/nov, Rodri: "se volvió a correr la cancha mal". Giradas, las
+         líneas de cal (la de gol va de -W a 2W) cruzaban el cielo en
+         diagonal: se pintan solo sobre el pasto */
+      c.save(); c.beginPath(); c.rect(0, yHor - 7, W, H); c.clip();
+      c.translate(vp.x, vp.y); c.rotate(giro); c.translate(-vp.x, -vp.y);
       /* la línea de gol, de lado a lado */
       c.lineWidth = 2; linea(c, -W, yDe(1) + 1, 2 * W, yDe(1) + 1);
       /* el área grande y el área chica */
