@@ -1893,6 +1893,15 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     if (!j || j.esVos || j.pos === "ARQ") return null;
     return this.identidadDe(j, false);
   }
+  /* 15/nov, festejos (pedido de Rodri del 14/nov, "elegí vos"): tus goles
+     alternan el festejo de siempre con el especial, de espaldas señalando tu
+     número. Cuenta con st.golesVos, que ya sumó el gol que se festeja: con
+     especial_cada 2 el segundo, el cuarto... Sin el arte, el de siempre */
+  festejoDeVos() {
+    const cada = (this.BAL.festejos && this.BAL.festejos.especial_cada) | 0, n = (this.st && this.st.golesVos) | 0;
+    const toca = cada > 0 && n > 0 && n % cada === 0;
+    return toca && this.poseKey && this.poseKey("festejo_espalda") ? "festejo_espalda" : "festejo";
+  }
   /* TANDA DE ARTE A3 · EL CICLO DE CORRIDA. Si el manifest declara "ciclo"
      para la pose de correr, el panel alterna sus cuadros mientras el portador
      se mueve (y vuelve al cuadro quieto cuando frena). Los tres cuadros están
@@ -5356,7 +5365,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     if (a === "tiro" || a === "volea" || a === "remate") return "remate";
     if (a === "cabezazo") return "cabezazo";
     if (a === "chilena") return "chilena";
-    if (a === "festejo") return "festejo";
+    if (a === "festejo") return p.j.esVos ? this.festejoDeVos() : "festejo";
     if (a === "bloqueo") return "bloqueo";
     if (a === "pase") return p.esRival ? "barrida" : "pared";   // la barrida ES el defensor rival
     if (a === "gambeta") return "gambeta_gana";
@@ -5606,7 +5615,9 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       if (sp.active && sp._esPose) {
         /* la pose final ilustrada (festejo / arquero que atajó), si existe */
         const finId = this.poseParaEscena(cfg.prota, cfg.poseFinalProta || cfg.prota.anim);
-        const kFin = (finId === "festejo" && !cfg.prota.esRival && this.festejoDe(cfg.prota.j)) || (finId && this.poseKey(finId));
+        /* 15/nov: VOS festeja con tu pinta y tu número (antes salía la pose tal cual, con el 10) */
+        const kVos = finId && !cfg.prota.esRival && cfg.prota.j.esVos && this.poseHeroeTenida ? this.poseHeroeTenida(cfg.prota.j, finId) : null;
+        const kFin = kVos || (finId === "festejo" && !cfg.prota.esRival && this.festejoDe(cfg.prota.j)) || (finId && this.poseKey(finId));
         if (kFin && finId !== poseId && !cfg.pose) {
           sp.setTexture(kFin);
           sp.setScale(360 / sp.height);

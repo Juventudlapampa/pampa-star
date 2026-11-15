@@ -4075,6 +4075,114 @@
      "px": 22650
     }
    }
+  },
+  "pose_festejo_espalda": {
+   "fuente": "assets/poses/pose_festejo_espalda.webp",
+   "mascara": "assets/mascaras/pose_festejo_espalda.png",
+   "tam": [
+    264,
+    520
+   ],
+   "tonos": {
+    "piel": "#f4bd91",
+    "camiseta": "#7ebbdf",
+    "pelo": "#122c35"
+   },
+   "zonas": {
+    "pelo": {
+     "luz": [
+      11.8,
+      36.3,
+      79.1
+     ],
+     "rampa": [
+      "#020f16",
+      "#112b34",
+      "#375764"
+     ],
+     "px": 2670
+    },
+    "piel": {
+     "luz": [
+      148.8,
+      200.4,
+      231.4
+     ],
+     "rampa": [
+      "#c9855b",
+      "#f4bd91",
+      "#ffdaa7"
+     ],
+     "px": 15190
+    },
+    "camiseta": {
+     "luz": [
+      118.4,
+      172.9,
+      186.4
+     ],
+     "rampa": [
+      "#4d81a8",
+      "#7ebbdf",
+      "#94c6e7"
+     ],
+     "px": 21337
+    }
+   }
+  },
+  "pose_festejo_espalda__jugadora": {
+   "fuente": "assets/poses/pose_festejo_espalda_jugadora.webp",
+   "mascara": "assets/mascaras/pose_festejo_espalda_jugadora.png",
+   "tam": [
+    264,
+    520
+   ],
+   "tonos": {
+    "piel": "#fab893",
+    "camiseta": "#81b8de",
+    "pelo": "#22333e"
+   },
+   "zonas": {
+    "pelo": {
+     "luz": [
+      24.4,
+      45.5,
+      85.1
+     ],
+     "rampa": [
+      "#101a21",
+      "#20313c",
+      "#465a66"
+     ],
+     "px": 4641
+    },
+    "piel": {
+     "luz": [
+      146.8,
+      199.5,
+      231.2
+     ],
+     "rampa": [
+      "#c8825f",
+      "#fab893",
+      "#ffd5aa"
+     ],
+     "px": 15237
+    },
+    "camiseta": {
+     "luz": [
+      119.6,
+      171.9,
+      203.3
+     ],
+     "rampa": [
+      "#5280aa",
+      "#81b8de",
+      "#99daff"
+     ],
+     "px": 21428
+    }
+   }
   }
  }
 }

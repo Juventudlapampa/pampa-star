@@ -109,6 +109,65 @@
    },
    "_manos": "Revisión de OJOS (tanda 1.0): dónde están los guantes, normalizado como 'pelota' ({x,y} del ancho y del alto; con flip se espeja). Medido con Pillow sobre pose_arquero_vuela_v2.webp (900x748) y mirado sobre una grilla de 25 px: los guantes son lo opaco, gris o negro y poco saturado (luma menor a 110, croma menor a 40) arriba a la derecha, en dos manchas: la de arriba x 703-800 / y 1-128, la otra x 745-897 / y 44-259 (con el puño). Sin los puños, las palmas con los dedos tienen centro en 760,51 y 845,98; el punto del medio, 802,74, es donde se agarra la pelota. Lo usa planoDesenlace (scenes/match.js): en la atajada y el córner la pelota viaja a las manos del arquero estirado. Antes iba a un punto fijo de la boca pensado para la pose de rodillas y en el silencio quedaba clavada en la cadera (ojos_8)."
   },
+  "festejo_espalda": {
+  "archivo": "pose_festejo_espalda.webp",
+  "jugadora": "pose_festejo_espalda_jugadora.webp",
+  "quien": "heroe",
+  "n": "El festejo especial: de espaldas, se señala el número",
+  "numero": {
+   "caja": [
+    0.3068,
+    0.2173,
+    0.5833,
+    0.3577
+   ],
+   "sin_tocar": [
+    0.3068,
+    0.2173
+   ],
+   "dibujado": 10,
+   "centro": [
+    0.4432,
+    0.2865
+   ],
+   "alto": 0.1173,
+   "ancho": 0.2311,
+   "inclinacion": -9.9,
+   "trazo": 0.1311,
+   "linea": "#132b39"
+  },
+  "numero_jugadora": {
+   "caja": [
+    0.3068,
+    0.2173,
+    0.5833,
+    0.3577
+   ],
+   "sin_tocar": [
+    0.3068,
+    0.2173
+   ],
+   "dibujado": 10,
+   "centro": [
+    0.4432,
+    0.2865
+   ],
+   "alto": 0.1173,
+   "ancho": 0.2311,
+   "inclinacion": -10.0,
+   "trazo": 0.1311,
+   "linea": "#152a3d"
+  },
+  "tonos": {
+   "piel": "#f4bd91",
+   "camiseta": "#7ebbdf"
+  },
+  "tolerancias": {
+   "piel": 80,
+   "camiseta": 95
+  },
+  "_15nov": "Pedido de Rodri del 14/nov (festejos de gol, uno estándar y algunos especiales; 'elegí vos'). Este es el especial: se da vuelta, mira por encima del hombro y se señala el número de la espalda con los dos pulgares. Hecho con Gemini sobre festejo (la cara y la vincha) y de_espaldas_sin_pelota (el 10 de la espalda); la jugadora, la misma pose con su cara y su pelo. 520 px de alto: entra en el tope de peso (w1_peso) y en pantalla se ve a 360. numero: el 10 blanco medido con Pillow sobre el archivo (264x520: x 87-147, y 119-179, la caja con 6 px de aire para la línea); conSuNumero lo borra y escribe el tuyo. Originales en assets/_fuente/poses."
+ },
   "arquero_guardia": {
    "archivo": "pose_arquero_guardia.webp",
    "quien": "arquero",
