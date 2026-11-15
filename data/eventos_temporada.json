@@ -397,6 +397,7 @@
   },
   {
    "id": "asado",
+   "vineta": "asado",
    "categoria": "pueblo",
    "divisiones": [
     "primera_b",
@@ -434,6 +435,7 @@
   },
   {
    "id": "nueve",
+   "vineta": "nueve",
    "categoria": "equipo",
    "divisiones": [
     "primera_b",
@@ -469,6 +471,7 @@
   },
   {
    "id": "tecnico",
+   "vineta": "tecnico",
    "categoria": "equipo",
    "texto": "El técnico te llamó aparte durante la semana.",
    "opciones": [
