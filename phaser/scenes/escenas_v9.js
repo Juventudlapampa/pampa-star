@@ -571,6 +571,8 @@
       /* el arquero, al fondo, solo si la bloquean: si no, su momento es el
          desenlace del cine, y dos veces el mismo salto se lee repetido */
       var arqSpr = frena ? this.figuraDePlano("arquero_estirada_celeste", arqM, false, 840, Math.round(H * 0.46), 190, true) : null;
+      /* 15/nov, Rodri: el arquero estirado quedaba cortado contra el borde */
+      if (arqSpr) arqSpr.x = Math.min(arqSpr.x, W - arqSpr.displayWidth / 2 - 8);
       /* los globos de Nelda y el Tuli le caían encima al arquero: se corren
          adonde no tapen a nadie (tribuna_ui.js), los que ya están a la vista
          y los que salgan durante la escena */
@@ -590,8 +592,11 @@
           self.musicaDuck(tVuelo + silencio);
         }
         self.lineasVelocidad(360, H * 0.6, 1.1, 0xff8a50);
-        var destinoX = frena ? 560 : 830;
-        self.tweens.add({ targets: bola, x: destinoX, y: H * 0.5, angle: 900, duration: tVuelo, ease: "Sine.easeIn" });
+        /* 15/nov, Rodri: "el bloqueo es raro, le pega en el costado". La
+           que frenan va al pecho del que la bloquea (su figura), no a un
+           punto fijo */
+        var f0 = figs[0], destino = frena && f0 ? { x: f0.x - f0.displayWidth * 0.12, y: f0.y - f0.displayHeight * 0.12 } : { x: frena ? 560 : 830, y: H * 0.5 };
+        self.tweens.add({ targets: bola, x: destino.x, y: destino.y, angle: 900, duration: tVuelo, ease: "Sine.easeIn" });
         figs.forEach(function (f, i) {
           self.tweens.add({ targets: f, y: "-=" + (30 + i * 8), angle: -14, duration: 260, yoyo: true });   // saltan
         });
