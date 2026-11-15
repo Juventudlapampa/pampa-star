@@ -1210,7 +1210,11 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     /* revisión final del 23/oct: todos los rivales del Master salían con el
        mismo plantel (1 TOMI, 2 EZE, 3 LUCHO...), y el frente al arco los
        nombra. Cada club saca los suyos del pozo según su nombre */
-    const semR = mpE && mpE.rival ? String(mpE.rival).split("").reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) : null;
+    /* 15/nov: en el partido rápido también (no hay masterPartido, el rival
+       viene en partidoRapido): salían los mismos once contra cualquier club */
+    const prR = mpE ? null : this.game.registry.get("partidoRapido");
+    const clubR = (mpE && mpE.rival) || (prR && prR.rival);
+    const semR = clubR ? String(clubR).split("").reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) : null;
     const rivales = slots.map((s, i) => {
       if (estrella && estrella.posicion_motor === s) {
         const j = estrella; estrella = null;
