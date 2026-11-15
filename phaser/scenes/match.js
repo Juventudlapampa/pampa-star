@@ -4172,6 +4172,16 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this.cineLabel.setText("· el viaje ·");
     const { vp, nearY } = this.fugaDelViaje();
     this.dibujarCanchaProfunda(vp, nearY);
+    /* 15/nov: el arco del viaje estaba vacío y el del frente, con su arquero.
+       Espera en guardia sobre la línea, chico como el arco del fondo; de tu
+       arquero si te rematan (st.remateDesde.rival) */
+    const deEllos = !!(this.st && this.st.remateDesde && this.st.remateDesde.rival);
+    const idG = deEllos ? "arquero_guardia_celeste" : "arquero_guardia", kG = this.poseKey ? this.poseKey(idG) : null;
+    if (kG) {
+      const LGa = this.lugarDelViaje(), arq = this.add.image(vp.x, vp.y + 1, kG).setOrigin(0.5, 1);
+      arq.setScale(this.escalaDePose(idG, 34 * (LGa ? LGa.arcoH : 1) * C.arquero_viaje_alto, arq));
+      this.cineContent.add(arq);
+    }
     const TB0 = this.texPelota(16 * 4.2);
     const ball = this.add.sprite(W / 2, nearY, TB0.key).setScale(TB0.esc); this.cineContent.add(ball);
     const trail = this.add.particles(0, 0, "spark_sol", { lifespan: 300, speed: 0, scale: { start: 1.2, end: 0 }, alpha: { start: 0.6, end: 0 }, frequency: 18, follow: ball }); this.cineContent.add(trail);

@@ -9,6 +9,8 @@
      [2] el frente pone al arquero en guardia según su bando
      [3] cuando se tira (remate o penal a un costado) pasa a la estirada de su
          bando, mirando hacia donde va
+     [4] en el viaje de la pelota el arco tiene su arquero en guardia (estaba
+         vacío), el tuyo si te rematan
    node phaser/test/arquero_guardia.test.js */
 "use strict";
 var fs = require("fs"), path = require("path");
@@ -36,6 +38,13 @@ assert(/frenteEstirada\(f, haciaIzq\) \{[\s\S]{0,120}f\.rival \? "r_arquero_esti
 assert(/setFlipX\(!!haciaIzq\)/.test(F), "[3] mira hacia donde se tira");
 assert(/this\.frenteEstirada\(f, dir === "izquierda"\)/.test(F), "[3] en el penal se tira con la estirada");
 assert(/self\.frenteEstirada\(f, xa < f\.img\.x\)/.test(F), "[3] SÍNTOMA: en el remate se deslizaba sin cambiar de dibujo");
+
+/* [4] */
+var M = fs.readFileSync(path.join(RAIZ, "phaser/scenes/match.js"), "utf8").replace(/\r\n/g, "\n");
+var viaje = M.slice(M.indexOf("  planoViaje() {"), M.indexOf("  updateViaje(delta) {"));
+assert(/const idG = deEllos \? "arquero_guardia_celeste" : "arquero_guardia"/.test(viaje), "[4] SÍNTOMA: el arco del viaje sin arquero");
+assert(viaje.indexOf("this.cineContent.add(arq)") > 0 && viaje.indexOf("this.cineContent.add(arq)") < viaje.indexOf("this.cineContent.add(ball)"), "[4] el arquero va detrás de la pelota");
+assert(BAL.cine.arquero_viaje_alto > 0, "[4] su alto está en balance.cine");
 
 if (mal) { console.error("\n✗ " + mal + " fallaron, " + ok + " ok"); process.exit(1); }
 console.log("✓ TODOS OK — " + ok + " asserts, 0 fallaron.");

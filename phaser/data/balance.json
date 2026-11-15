@@ -735,6 +735,8 @@
     },
     "plano_pie_ms": 460,
     "plano_viaje_ms": 1050,
+    "_arquero_viaje": "15/nov: el arquero en guardia sobre la línea del arco del viaje (planoViaje). arquero_viaje_alto: su alto contra el del arco del fondo (34 px por arcoH).",
+    "arquero_viaje_alto": 0.78,
     "plano_esfuerzo_ms": 360,
     "plano_arquero_ms": 1300,
     "corte_ms": 90,
