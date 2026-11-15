@@ -76,7 +76,7 @@
      ══════════════════════════════════════════════════════════════════════ */
   var MEZCLA = {
     bus: 0.8,
-    kick: 0.46, kickFuerte: 0.46, cabeza: 0.46, pecho: 0.46, caida: 0.46, salto: 0.46, esfuerzo: 0.4, net: 0.59, gloves: 0.83, palo: 0.46, choque: 0.23,
+    kick: 0.46, kickFuerte: 0.46, cabeza: 0.46, pecho: 0.46, caida: 0.46, salto: 0.46, esfuerzo: 0.4, respiro: 0.35, net: 0.59, gloves: 0.83, palo: 0.46, choque: 0.23,
     whistle: 0.16, afuera: 0.15, festejo: 0.21, crowd: 0.4, cama: 0.24, whoosh: 0.15, ui: 0.11,
     golEnContra: 0.15, riserRemate: 0.6
   };
@@ -148,7 +148,10 @@
     /* 15/nov: el esfuerzo de quien patea, cuatro quejidos cortos de una misma
        voz (OpenGameArt, "Male Grunt/Yelling sounds" de HaelDB, CC0; recortados
        de 3grunt1, 3, 4 y 5). Los originales en assets/_fuente/sonidos */
-    esfuerzo_1: "esfuerzo_1.ogg", esfuerzo_2: "esfuerzo_2.ogg", esfuerzo_3: "esfuerzo_3.ogg", esfuerzo_4: "esfuerzo_4.ogg"
+    esfuerzo_1: "esfuerzo_1.ogg", esfuerzo_2: "esfuerzo_2.ogg", esfuerzo_3: "esfuerzo_3.ogg", esfuerzo_4: "esfuerzo_4.ogg",
+    /* y la respiración del que está fundido (OpenGameArt, "Breathing Tired"
+       de mikeask, CC0), tres segundos */
+    respiro: "respiro.ogg"
   };
   /* 12/nov: pedidas va por muestra. La que no bajó se suelta y la pide de
      nuevo la próxima llamada (match.js, create): antes una sola falla de red
@@ -964,6 +967,8 @@
       ultimoEsfuerzo = (ultimoEsfuerzo + 1 + Math.floor(Math.random() * 3)) % 4;
       muestra("esfuerzo_" + (ultimoEsfuerzo + 1), { rate: aguda ? 1.28 : 1 });
     },
+    /* 15/nov: VOS fundido respira agitado (match.js, cada respiro.cada_ms) */
+    respiro: function (aguda) { if (ensure()) muestra("respiro", { rate: aguda ? 1.12 : 1 }); },
     /* el pique para saltar: el pie contra el pasto, más corto y suave que la caída */
     salto: function () { if (ensure()) muestra("patada", { rate: 0.48, corte: 340, gain: 0.55 }); },
     /* 7/nov: con el cartel del gol arriba no suena ningún whoosh, venga de
@@ -1070,7 +1075,7 @@
      de MEZCLA (arriba de todo) sin tocar la muestra. La cama no pasa por acá:
      lee MEZCLA.cama en ponerCama, porque su nivel cambia mientras suena (el
      duck). */
-  ["kick", "kickFuerte", "cabeza", "pecho", "caida", "salto", "esfuerzo", "choque", "whoosh", "net", "gloves", "palo", "afuera", "whistle", "crowd",
+  ["kick", "kickFuerte", "cabeza", "pecho", "caida", "salto", "esfuerzo", "respiro", "choque", "whoosh", "net", "gloves", "palo", "afuera", "whistle", "crowd",
     "festejo", "golEnContra", "ui", "riserRemate"].forEach(function (k) {
     var f = SFX[k]; if (typeof f !== "function") return;
     SFX[k] = function () { var a = arguments, self = this; return con(k, function () { return f.apply(self, a); }); };

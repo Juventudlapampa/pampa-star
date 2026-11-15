@@ -14,6 +14,8 @@
      [5] el que le pega fuerte se queja: un quejido grabado (CC0) que rota
          sin repetir, más agudo para VOS jugadora, en el plano del pie, el
          frente y EL TOQUE
+     [6] VOS fundido respira agitado (grabación CC0) con la pelota en juego,
+         como mucho una vez cada respiro_cada_ms, más agudo si es jugadora
    node phaser/test/sonidos_cuerpo.test.js */
 "use strict";
 const fs = require("fs"), path = require("path");
@@ -88,6 +90,11 @@ const BAL = require(path.join(RAIZ, "phaser/data/balance.json"));
   assert(BAL.audio_mezcla.esfuerzo > 0, "[5] el esfuerzo tiene nivel en balance.audio_mezcla");
   [1, 2, 3, 4].forEach(n => assert(fs.existsSync(path.join(RAIZ, "assets/sonidos/esfuerzo_" + n + ".ogg")), "[5] esfuerzo_" + n + ".ogg está"));
 
+  /* [6] */
+  const rp = golpe(() => S.respiro(false)), rpa = golpe(() => S.respiro(true));
+  assert(rp.f && /respiro\.ogg$/.test(rp.f.buffer.ruta) && rp.f.playbackRate.value === 1 && rpa.f.playbackRate.value > 1, "[6] la respiración grabada, más aguda para la jugadora");
+  assert(BAL.audio_mezcla.respiro > 0 && BAL.aguante.respiro_desde > 0 && BAL.aguante.respiro_cada_ms > 0, "[6] su nivel y su regla en balance");
+
   /* [2] */
   const M = fs.readFileSync(path.join(RAIZ, "phaser/scenes/match.js"), "utf8");
   const i = M.indexOf("  dispararAereo(id, ej, prepFirulete) {"), resto = M.slice(i + 10), fin = resto.search(/\n  [A-Za-z_]+\([^)]*\) \{\n/);
@@ -109,6 +116,19 @@ const BAL = require(path.join(RAIZ, "phaser/data/balance.json"));
   assert(/this\.esfuerzoDe\(j\);/.test(pie), "[5] SÍNTOMA: el remate sin el esfuerzo de quien patea");
   assert(/if \(this\.esfuerzoDe\) this\.esfuerzoDe\(fr\.j\);/.test(fs.readFileSync(path.join(RAIZ, "phaser/scenes/frente_ui.js"), "utf8")), "[5] en el frente también");
   assert(/if \(this\.esfuerzoDe\) this\.esfuerzoDe\(tq\.j\);/.test(T), "[5] y en EL TOQUE");
+
+  /* [6] la regla, corrida con la función de verdad */
+  const iR = M.indexOf("  respirarSiFundido() {"), cuerpoR = M.slice(iR, M.indexOf("\n  }\n", iR) + 4).replace(/\r/g, "");
+  const respirar = new Function("return function " + cuerpoR.trim())();
+  const oidos = [];
+  const esc = (aguante, estado) => ({ estado, _respiroProx: 0, time: { now: 0 }, BAL: { aguante: BAL.aguante },
+    st: { mios: [{ esVos: true, aguante }] }, SFX: { respiro: a => oidos.push(a) }, game: { registry: { get: () => "jugadora" } } });
+  const e1 = esc(100, "LIBRE");
+  respirar.call(e1); e1.time.now = 3000; respirar.call(e1); e1.time.now = BAL.aguante.respiro_cada_ms + 1; respirar.call(e1);
+  assert(oidos.length === 2 && oidos[0] === true, "[6] fundido respira, no más de una vez cada respiro_cada_ms (" + oidos.length + ")");
+  respirar.call(esc(900, "LIBRE")); respirar.call(esc(100, "CINE"));
+  assert(oidos.length === 2, "[6] entero, o con la pelota quieta, no respira");
+  assert(/this\._respiroProx = 0;/.test(M.slice(M.indexOf("  init() {"), M.indexOf("\n  create() {"))), "[6] la cuenta se reinicia en init()");
 
   if (mal) { console.error("\n✗ " + mal + " fallaron, " + ok + " ok"); process.exit(1); }
   console.log("\n✓ TODOS OK — " + ok + " asserts, 0 fallaron.");

@@ -410,6 +410,7 @@ const ASSETS_HUELLA = {
   "assets/sonidos/patada.ogg": "5795-849b5fd5362a",
   "assets/sonidos/patada_fuerte.ogg": "8361-af4709185e64",
   "assets/sonidos/red.ogg": "12600-e48e778a6f83",
+  "assets/sonidos/respiro.ogg": "29612-ab85463d91ee",
   "assets/sonidos/silbato.ogg": "13165-d30bda76e31d",
   "assets/sonidos/silbato_final.ogg": "36377-8e931da00966",
   "assets/sonidos/ui_confirmar.ogg": "5828-056d280a6780",

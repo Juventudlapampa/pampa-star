@@ -320,6 +320,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this._hudDiv = null;
     this._hudEnvionEst = null;
     this._tribunaCansancio = null;
+    this._respiroProx = 0;
     this._escalonActual = null;
     this._poseArqueroUltima = null;
     this._megaGrito = null;
@@ -1148,6 +1149,15 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
   /* 25/oct · la patada épica: sus capas de sonido (audio/sfx.js, patadaEpica)
      y el corte de música. La piden el súper tiro, EL TOQUE al ángulo y el
      tiro de frente bien perfilado (balance.patada_epica) */
+  /* 15/nov: VOS fundido respira agitado mientras la pelota está en juego,
+     como mucho una vez cada respiro_cada_ms */
+  respirarSiFundido() {
+    const st = this.st, AG = this.BAL.aguante, vos = st && st.mios.find(j => j.esVos);
+    if (!vos || !(AG.respiro_desde > 0) || this.estado !== "LIBRE" || vos.aguante >= AG.respiro_desde) return;
+    if (this.time.now < this._respiroProx) return;
+    this._respiroProx = this.time.now + AG.respiro_cada_ms;
+    if (this.SFX && this.SFX.respiro) this.SFX.respiro(this.game.registry.get("genero") === "jugadora");
+  }
   /* el quejido de quien patea (SFX.esfuerzo): con la voz subida si es VOS
      y la carrera es de jugadora */
   esfuerzoDe(j) {
@@ -7426,6 +7436,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
         window.PampaTribunaUI.comentar(this, "cansancio");
       }
     }
+    this.respirarSiFundido();
     /* Feel B3: el botón ⚡ACCIÓN pulsa cuando hay acciones disponibles */
     if (this._btnPulso) {
       const activo = this.estado === "LIBRE" && st.posesion === "mia";
