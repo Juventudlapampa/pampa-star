@@ -707,6 +707,7 @@
   },
   {
    "id": "examen",
+   "vineta": "examen",
    "categoria": "vida",
    "texto": "Tenés examen el lunes y no estudiaste nada.",
    "opciones": [
@@ -739,6 +740,7 @@
   },
   {
    "id": "fiesta",
+   "vineta": "fiesta",
    "categoria": "vida",
    "texto": "Es la fiesta de la localidad el mismo día del partido.",
    "opciones": [
@@ -774,6 +776,7 @@
   },
   {
    "id": "colectivo",
+   "vineta": "colectivo",
    "categoria": "vida",
    "condicion": "visita",
    "texto": "Se rompió el colectivo camino al partido. Llegaron sobre la hora.",
@@ -802,6 +805,7 @@
   },
   {
    "id": "arquero",
+   "vineta": "arquero",
    "categoria": "equipo",
    "divisiones": [
     "primera_b",
