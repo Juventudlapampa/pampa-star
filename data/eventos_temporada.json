@@ -370,6 +370,7 @@
   },
   {
    "id": "botines",
+   "vineta": "botines",
    "categoria": "pueblo",
    "texto": "El almacenero te fió los botines nuevos. Todavía están duros.",
    "opciones": [
@@ -494,6 +495,7 @@
   },
   {
    "id": "capitan",
+   "vineta": "capitan",
    "categoria": "equipo",
    "texto": "Se lesionó el capitán. Alguien tiene que hablar en el vestuario.",
    "opciones": [
