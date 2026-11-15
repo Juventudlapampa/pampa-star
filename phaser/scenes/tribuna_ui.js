@@ -110,8 +110,10 @@
       /* revisión del 22/oct: durante el cine no se charla encima; lo último
          que comentaron sale cuando vuelve el partido (soltar). Lo mismo en
          EL TOQUE (segunda revisión del 22/oct) y en las viñetas, que van
-         en ESCENA: te rematan y el cut-in del SÚPER TIRO (23/oct) */
-      if (sc.estado === "CINE" || sc.estado === "TOQUE" || sc.estado === "ESCENA") { t.pendiente = { evento: evento, jugada: jugada }; return false; }
+         en ESCENA: te rematan y el cut-in del SÚPER TIRO (23/oct). 15/nov:
+         y frente al arco (FRENTE) o eligiendo con tu arquero (ARQUERO): en
+         el penal los globos tapaban el botón de la pegada */
+      if (sc.estado === "CINE" || sc.estado === "TOQUE" || sc.estado === "ESCENA" || sc.estado === "FRENTE" || sc.estado === "ARQUERO") { t.pendiente = { evento: evento, jugada: jugada }; return false; }
       var bloque = t.data.dialogos.find(function (d) { return d.evento === evento; });
       if (!bloque || !bloque.intercambios.length) return false;
       var n = bloque.intercambios.length;
