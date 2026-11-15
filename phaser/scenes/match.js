@@ -4878,6 +4878,8 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
   dust(x, y) {
     const e = this.add.particles(x, y, "spark", { lifespan: 480, speed: { min: 50, max: 150 }, scale: { start: 1.0, end: 0 }, alpha: { start: 0.5, end: 0 }, quantity: 14, angle: { min: 200, max: 340 }, tint: 0xdfeef6, emitting: false });
     this.cineLayer.add(e); e.explode(14); this.time.delayedCall(700, () => e.destroy());
+    /* el polvo sale donde cae el arquero que se tiró: suena el cuerpo */
+    this.SFX && this.SFX.caida();
   }
 
   /* qué MEGATIRO está disponible: de data (nombre pampeano), desbloqueado por nivel de

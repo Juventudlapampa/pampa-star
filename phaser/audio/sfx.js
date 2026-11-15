@@ -76,7 +76,7 @@
      ══════════════════════════════════════════════════════════════════════ */
   var MEZCLA = {
     bus: 0.8,
-    kick: 0.46, kickFuerte: 0.46, cabeza: 0.46, pecho: 0.46, net: 0.59, gloves: 0.83, palo: 0.46, choque: 0.23,
+    kick: 0.46, kickFuerte: 0.46, cabeza: 0.46, pecho: 0.46, caida: 0.46, net: 0.59, gloves: 0.83, palo: 0.46, choque: 0.23,
     whistle: 0.16, afuera: 0.15, festejo: 0.21, crowd: 0.4, cama: 0.24, whoosh: 0.15, ui: 0.11,
     golEnContra: 0.15, riserRemate: 0.6
   };
@@ -931,6 +931,9 @@
        más grave y sin el chasquido del cuero; el pecho, un golpe sordo */
     cabeza: function () { if (ensure()) muestra("patada", { rate: 0.78, corte: 1100, gain: 0.9 }); },
     pecho: function () { if (ensure()) muestra("patada", { rate: 0.55, corte: 450, gain: 0.8 }); },
+    /* el arquero que se tiró y cae al pasto: la misma patada, mucho más lenta
+       y cerrada, para que sea cuerpo contra el suelo y no pelota */
+    caida: function () { if (ensure()) muestra("patada", { rate: 0.36, corte: 230, gain: 0.85 }); },
     /* 7/nov: con el cartel del gol arriba no suena ningún whoosh, venga de
        donde venga (el silbido de patadaEpica sale de un setTimeout que la
        escena no ve). callarWhoosh(ms) lo pide efectoGol, en tiempo real */
@@ -1035,7 +1038,7 @@
      de MEZCLA (arriba de todo) sin tocar la muestra. La cama no pasa por acá:
      lee MEZCLA.cama en ponerCama, porque su nivel cambia mientras suena (el
      duck). */
-  ["kick", "kickFuerte", "cabeza", "pecho", "choque", "whoosh", "net", "gloves", "palo", "afuera", "whistle", "crowd",
+  ["kick", "kickFuerte", "cabeza", "pecho", "caida", "choque", "whoosh", "net", "gloves", "palo", "afuera", "whistle", "crowd",
     "festejo", "golEnContra", "ui", "riserRemate"].forEach(function (k) {
     var f = SFX[k]; if (typeof f !== "function") return;
     SFX[k] = function () { var a = arguments, self = this; return con(k, function () { return f.apply(self, a); }); };

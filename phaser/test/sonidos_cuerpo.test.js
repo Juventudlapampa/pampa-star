@@ -7,6 +7,8 @@
          más lenta y con pasabajos, el pecho más sordo que la cabeza
      [2] el cabezazo (menú de la pelota alta y EL TOQUE) suena a cabeza y
          BAJARLA suena a pecho
+     [3] el arquero que se tira cae con un golpe más sordo que el pecho, donde
+         sale el polvo
    node phaser/test/sonidos_cuerpo.test.js */
 "use strict";
 const fs = require("fs"), path = require("path");
@@ -60,6 +62,12 @@ const BAL = require(path.join(RAIZ, "phaser/data/balance.json"));
   assert(pe.filtro && cab.filtro && pe.filtro.frequency.value < cab.filtro.frequency.value && pe.f.playbackRate.value < cab.f.playbackRate.value, "[1] el pecho más sordo que la cabeza");
   console.log("[1] cabeza: x" + cab.f.playbackRate.value + " bajo " + cab.filtro.frequency.value + " Hz · pecho: x" + pe.f.playbackRate.value + " bajo " + pe.filtro.frequency.value + " Hz");
 
+  /* [3] */
+  const ca = golpe(() => S.caida());
+  assert(ca.f && /patada\.ogg$/.test(ca.f.buffer.ruta) && ca.filtro && ca.filtro.type === "lowpass", "[3] caida sale de la patada con pasabajos");
+  assert(ca.filtro && ca.filtro.frequency.value < pe.filtro.frequency.value && ca.f.playbackRate.value < pe.f.playbackRate.value, "[3] SÍNTOMA: la caída suena a pelota, no a cuerpo");
+  assert(BAL.audio_mezcla.caida > 0, "[3] la caída tiene nivel en balance.audio_mezcla");
+
   /* [2] */
   const M = fs.readFileSync(path.join(RAIZ, "phaser/scenes/match.js"), "utf8");
   const i = M.indexOf("  dispararAereo(id, ej, prepFirulete) {"), resto = M.slice(i + 10), fin = resto.search(/\n  [A-Za-z_]+\([^)]*\) \{\n/);
@@ -69,6 +77,9 @@ const BAL = require(path.join(RAIZ, "phaser/data/balance.json"));
   assert(/texto: "BAJARLA"[^\n]*this\.SFX\.pecho\(\)/.test(M), "[2] BAJARLA suena a pecho");
   const T = fs.readFileSync(path.join(RAIZ, "phaser/scenes/toque_ui.js"), "utf8");
   assert(/tecnica === "cabezazo" \? this\.SFX\.cabeza\(\) : this\.SFX\.kickFuerte\(\)/.test(T), "[2] EL TOQUE de cabeza suena a cabeza");
+
+  const dust = M.slice(M.indexOf("  dust(x, y) {"), M.indexOf("  dust(x, y) {") + 600);
+  assert(/this\.SFX\.caida\(\)/.test(dust.slice(0, dust.indexOf("\n  }\n"))), "[3] el polvo del arquero suena a caída");
 
   if (mal) { console.error("\n✗ " + mal + " fallaron, " + ok + " ok"); process.exit(1); }
   console.log("\n✓ TODOS OK — " + ok + " asserts, 0 fallaron.");
