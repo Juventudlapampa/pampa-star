@@ -145,6 +145,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this._limDestellos = null; this._ultSalteo = null; this.placasCine = null;
     /* 10/nov: la foto del partido en curso es de ESTE partido (guardarEnCurso) */
     this._fotoEnCurso = ""; this._enCursoCerrado = false;
+    this._afueraDichos = {};
     /* FEATURE FLAGS por etapa (regla de la sesión): se apagan desde balance.json → flags.
        Apagado = comportamiento de la etapa anterior. partido_phaser (fusión) vive en la Etapa Final. */
     this.FLAGS = Object.assign({ e3_menus: true, e4_arte: true, e5_guts: true, e6_cine: true, v4_vista: true, v4_escenas: true, v4_musica: true, v4_relator: true, v4_aereo: true, v4_retratos64: true, v6_tempo: true, v6_definicion: true, v6_secuencias: true, pantalla_partida: true, pulso: true }, this.BAL.flags || {});
@@ -4746,6 +4747,21 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     });
   }
   /* 25/oct: "saca corto para el 3, TOMI" (logic/partido.saqueArquero) */
+  /* 14/nov, auditoría jugando: dos remates afuera daban la misma frase exacta
+     y el de lejos también decía "por centímetros". Cada lista se recorre
+     entera antes de repetir y al volver a empezar no sale la última */
+  subDelAfuera(tipo) {
+    const L = {
+      por_poco: ["Se fue por centímetros.", "Pasó rozando el palo.", "Le ganó al arquero y se abrió al final.", "Salió pegada al poste."],
+      lejos: ["Desde tan lejos se le fue torcida.", "Le faltó dirección y salió lejos del arco.", "Se fue alta, el arquero ni la miró.", "Salió desviada por el fondo."]
+    }[tipo];
+    const m = this._afueraDichos[tipo] || (this._afueraDichos[tipo] = { usados: [], ultima: -1 });
+    if (m.usados.length >= L.length) m.usados = [];
+    const libres = L.map((_, k) => k).filter(k => m.usados.indexOf(k) < 0 && k !== m.ultima);
+    const i = libres[Math.floor(Math.random() * libres.length)];
+    m.usados.push(i); m.ultima = i;
+    return L[i];
+  }
   textoSaqueCorto(sq) {
     const r = sq && sq.receptorIdx != null && sq.receptorIdx !== sq.arqueroIdx ? this.st.rivales[sq.receptorIdx] : null;
     /* los nombres con inicial ("THIAGO A.") ya traen su punto */
@@ -4784,7 +4800,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
         ? { titulo: "¡DE LARGO!", sub: "Nadie la tocó y se fue por el fondo." + corto, color: 0xe3503e, gana: false, saque: true }
         : opts.palo
         ? { titulo: "¡AL PALO!", sub: "Pegó en el palo y se fue." + corto, color: 0xe3503e, gana: false, saque: true, palo: true }
-        : { titulo: "¡AFUERA!", sub: "Se fue por centímetros." + corto, color: 0xe3503e, gana: false, saque: true };
+        : { titulo: "¡AFUERA!", sub: this.subDelAfuera(res.porPoco === false ? "lejos" : "por_poco") + corto, color: 0xe3503e, gana: false, saque: true };
     }
     let sentido = false;
     d.sentir = (o) => {

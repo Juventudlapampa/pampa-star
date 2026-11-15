@@ -161,6 +161,9 @@
     return Object.freeze({
       outcome: outcome,
       keeperWins: keeperWins,
+      /* 14/nov: el afuera que le ganó al arquero y se abrió por la zona es por
+         poco; el otro es el de lejos que ni llegó. El cartel lo cuenta distinto */
+      porPoco: outcome === "afuera" && ganaTiro,
       chancePct: Math.round(chance * 100),
       basePct: Math.round(base * 100),
       factorDist: Math.round(fd * 1000) / 1000,
