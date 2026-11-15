@@ -146,7 +146,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     /* 10/nov: la foto del partido en curso es de ESTE partido (guardarEnCurso) */
     this._fotoEnCurso = ""; this._enCursoCerrado = false;
     this._afueraDichos = {}; this._identPlantel = {};
-    this._rematesMios = { total: 0, alArco: 0 }; this._remRival = null;
+    this._remRival = null;
     /* FEATURE FLAGS por etapa (regla de la sesión): se apagan desde balance.json → flags.
        Apagado = comportamiento de la etapa anterior. partido_phaser (fusión) vive en la Etapa Final. */
     this.FLAGS = Object.assign({ e3_menus: true, e4_arte: true, e5_guts: true, e6_cine: true, v4_vista: true, v4_escenas: true, v4_musica: true, v4_relator: true, v4_aereo: true, v4_retratos64: true, v6_tempo: true, v6_definicion: true, v6_secuencias: true, pantalla_partida: true, pulso: true }, this.BAL.flags || {});
@@ -4797,13 +4797,8 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
   desenlaceRemate(res, opts) {
     const st = this.st, P = window.PampaPartido;
     opts = opts || {};
-    /* para el final: todos los remates de tu equipo pasan por acá (cine,
-       frente, EL TOQUE, sin escenas); el del rival vuelve por RR y no cuenta */
-    if (!this._remRival) {
-      const RM = this._rematesMios || (this._rematesMios = { total: 0, alArco: 0 });
-      RM.total++;
-      if (res.outcome !== "afuera") RM.alArco++;
-    }
+    /* el remate del rival vuelve por este plano (RR): no es tuyo */
+    if (!this._remRival) P.contarRemate(st, res.outcome);
     let d;
     if (res.outcome === "gol") {
       const sub = this.subDelGol(), titulo = this.tituloDelGol();
@@ -6176,9 +6171,10 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     if (st.golesMio) renglones.push("De tu equipo: " + golesDe(true));
     if (st.golesRival) renglones.push("De " + this.nombreRival + ": " + golesDe(false));
     /* auditoría del 14/nov: el final no decía nada de cómo se jugó */
-    const RM = this._rematesMios || { total: 0, alArco: 0 };
-    renglones.push(RM.total ? "Tu equipo remató " + RM.total + (RM.total === 1 ? " vez" : " veces") + ", " + RM.alArco + " al arco"
-      : "Tu equipo no remató en todo el partido");
+    const rem = st.rematesMios | 0, ataj = st.atajadasTuArquero | 0;
+    renglones.push((rem ? "Tu equipo remató " + rem + (rem === 1 ? " vez" : " veces") + ", " + (st.alArcoMios | 0) + " al arco"
+      : "Tu equipo no remató en todo el partido")
+      + (ataj ? ". Tu arquero atajó " + ataj : ""));
     /* el save es el de antes de esta fecha (anotarResultadoEnLaCarrera lo
        dejó a mano): si no sabe tus goles (null), no se afirma el primero */
     const sv = this._masterPartido ? this._saveCarrera : null;

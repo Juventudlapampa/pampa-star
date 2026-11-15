@@ -483,7 +483,8 @@
       temporadaN: mp.temporadaN | 0, fecha: mp.fecha | 0, rival: String(mp.rival || ""),
       golesMio: st.golesMio | 0, golesRival: st.golesRival | 0, golesVos: st.golesVos | 0,
       minuto: Math.floor(st.minuto || 0), tiempo: st.tiempo === 2 ? 2 : 1,
-      goles: (goles || []).slice(0, 60)
+      goles: (goles || []).slice(0, 60),
+      remates: [st.rematesMios | 0, st.alArcoMios | 0, st.atajadasTuArquero | 0]
     };
   }
   /* true si retomó. Una foto de otra fecha, de otro rival, sin nada jugado o
@@ -497,6 +498,11 @@
     if (foto.minuto === 0 && foto.golesMio === 0 && foto.golesRival === 0) return false;
     st.golesMio = foto.golesMio; st.golesRival = foto.golesRival; st.golesVos = foto.golesVos;
     st.minuto = foto.minuto;
+    /* la foto de antes del 15/nov no trae remates: el final cuenta desde acá */
+    var R = foto.remates;
+    if (Array.isArray(R) && R.length === 3 && cuenta(R[0], 200) && cuenta(R[1], R[0]) && cuenta(R[2], 200)) {
+      st.rematesMios = R[0]; st.alArcoMios = R[1]; st.atajadasTuArquero = R[2];
+    }
     if (foto.tiempo === 2) { st.tiempo = 2; st.ladoVisual = 2; }
     return true;
   }

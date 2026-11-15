@@ -619,6 +619,7 @@
       else res = Duel.resolveShot({ shotPower: poder, keeperSkill: keeper, zone: { bonus: 0, fuera: dz >= 2 ? 0.04 : 0.08, gy: D.zona(this._def.zonaMia).gy }, cfg: { spread: this.BAL.duelo.spread, min: this.BAL.duelo.min, max: this.BAL.duelo.max },
         tiro: this.BAL.tiro });
       var gol = res.outcome === "gol";
+      P.contarRemate(st, res.outcome);
       if (bloqueado) P.tiroFallado(st);
       /* la verdad ahora; la fiesta, en la revelación (antes festejaba acá,
          con la pelota todavía volando, y la revelación lo repetía) */

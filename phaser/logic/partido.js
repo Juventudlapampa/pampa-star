@@ -75,6 +75,7 @@
       desc1: bal.ritmo.descuento_min + Math.floor(rng() * (bal.ritmo.descuento_max - bal.ritmo.descuento_min + 1)),
       desc2: dosMin + Math.floor(rng() * (dosMax - dosMin + 1)),
       golesMio: 0, golesRival: 0,
+      rematesMios: 0, alArcoMios: 0, atajadasTuArquero: 0,   // para el final (contarRemate, resolverAtajada)
       envion: 0, _envionHasta: 0,               // V6 §2 R3: mérito acumulado (0..envion.max)
       posesion: "mia", modo: "juego",
       ctrl: idxDelVos(null), pelota: { x: W / 2, y: H / 2 },
@@ -1635,6 +1636,13 @@
     if (ops[2].pct - comun.pct < AE.super_ventaja_min) { ops[2].puede = false; ops[2].no = "no da más que " + comun.n; }
     return ops;
   }
+  /* cada remate de tu equipo, para el final: lo llaman desenlaceRemate (cine,
+     frente, EL TOQUE, sin escenas) y la Definición. Afuera, palo y bloqueado
+     no van al arco */
+  function contarRemate(st, outcome) {
+    st.rematesMios = (st.rematesMios | 0) + 1;
+    if (outcome !== "afuera" && outcome !== "bloqueado") st.alArcoMios = (st.alArcoMios | 0) + 1;
+  }
   function resolverAtajada(st, eleccion, rng, bonus, esGol, elige) {
     rng = rng || Math.random;
     var d = duelAtajada(st, eleccion, bonus, elige);
@@ -1648,6 +1656,7 @@
     var ataja = esGol != null ? !esGol : rng() < Duel.duelChance(d.poder, d.atk, d.cfg);
     st.tiroFigura = null;
     if (!ataja) { st.golesRival++; kickoff(st, "mia"); return { golRival: true, eleccion: eleccion }; }
+    st.atajadasTuArquero = (st.atajadasTuArquero | 0) + 1;
     if (eleccion === "despejar") {
       /* dividida al medio: 50/50 */
       var mia = rng() < 0.5;
@@ -1743,7 +1752,7 @@
     golMio: golMio, tiroFallado: tiroFallado, cornerMio: cornerMio,
     saqueArquero: saqueArquero,   // A4: atajada y afuera dejan la pelota en el arquero rival
     saqueLargoPct: saqueLargoPct, saqueLargo: saqueLargo,
-    opcionesArquero: opcionesArquero, resolverAtajada: resolverAtajada, eleccionArquero: eleccionArquero,
+    opcionesArquero: opcionesArquero, resolverAtajada: resolverAtajada, contarRemate: contarRemate, eleccionArquero: eleccionArquero,
     repeticion: repeticion, pesosCPU: pesosCPU, teEstudian: teEstudian,
     cambiarA: cambiarA, cambiarAlMasCercano: cambiarAlMasCercano,
     poderRival: poderRival, rendido: rendido, aguanteRivalDe: aguanteRivalDe, figuraEspecial: figuraEspecial, figuraViene: figuraViene, masCercanoAPelota: masCercanoAPelota,
