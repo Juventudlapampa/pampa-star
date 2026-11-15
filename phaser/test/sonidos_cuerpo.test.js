@@ -11,6 +11,9 @@
          sale el polvo
      [4] el que salta (cabezazo, chilena, palomita) pica: más suave que la
          caída, cuando entra a la escena
+     [5] el que le pega fuerte se queja: un quejido grabado (CC0) que rota
+         sin repetir, más agudo para VOS jugadora, en el plano del pie, el
+         frente y EL TOQUE
    node phaser/test/sonidos_cuerpo.test.js */
 "use strict";
 const fs = require("fs"), path = require("path");
@@ -76,6 +79,15 @@ const BAL = require(path.join(RAIZ, "phaser/data/balance.json"));
   assert(sa.f && ca.f && sa.f.playbackRate.value > ca.f.playbackRate.value, "[4] el pique es distinto de la caída");
   assert(BAL.audio_mezcla.salto > 0, "[4] el salto tiene nivel en balance.audio_mezcla");
 
+  /* [5] */
+  const es = [0, 1, 2, 3, 4, 5].map(() => golpe(() => S.esfuerzo(false)));
+  assert(es.every(g => g.f && /esfuerzo_[1-4]\.ogg$/.test(g.f.buffer.ruta) && g.f.playbackRate.value === 1), "[5] el esfuerzo sale de las cuatro grabaciones, a su tono");
+  assert(es.every((g, i) => i === 0 || g.f.buffer.ruta !== es[i - 1].f.buffer.ruta), "[5] no repite el quejido anterior");
+  const ag = golpe(() => S.esfuerzo(true));
+  assert(ag.f && ag.f.playbackRate.value > 1, "[5] la jugadora, más aguda (" + (ag.f && ag.f.playbackRate.value) + ")");
+  assert(BAL.audio_mezcla.esfuerzo > 0, "[5] el esfuerzo tiene nivel en balance.audio_mezcla");
+  [1, 2, 3, 4].forEach(n => assert(fs.existsSync(path.join(RAIZ, "assets/sonidos/esfuerzo_" + n + ".ogg")), "[5] esfuerzo_" + n + ".ogg está"));
+
   /* [2] */
   const M = fs.readFileSync(path.join(RAIZ, "phaser/scenes/match.js"), "utf8");
   const i = M.indexOf("  dispararAereo(id, ej, prepFirulete) {"), resto = M.slice(i + 10), fin = resto.search(/\n  [A-Za-z_]+\([^)]*\) \{\n/);
@@ -91,6 +103,12 @@ const BAL = require(path.join(RAIZ, "phaser/data/balance.json"));
 
   assert(/salto: id === "cabezazo" \|\| id === "chilena" \|\| id === "palomita"/.test(aereo), "[4] cabezazo, chilena y palomita entran saltando");
   assert(/if \(cfg\.salto && this\.SFX\) this\.SFX\.salto\(\);/.test(M), "[4] la escena hace sonar el salto");
+
+  assert(/esfuerzoDe\(j\) \{\s+if \(this\.SFX && this\.SFX\.esfuerzo\) this\.SFX\.esfuerzo\(!!\(j && j\.esVos && this\.game\.registry\.get\("genero"\) === "jugadora"\)\);/.test(M), "[5] la voz aguda es la de VOS jugadora");
+  const pie = M.slice(M.indexOf("  planoPie() {"), M.indexOf("  planoViaje() {"));
+  assert(/this\.esfuerzoDe\(j\);/.test(pie), "[5] SÍNTOMA: el remate sin el esfuerzo de quien patea");
+  assert(/if \(this\.esfuerzoDe\) this\.esfuerzoDe\(fr\.j\);/.test(fs.readFileSync(path.join(RAIZ, "phaser/scenes/frente_ui.js"), "utf8")), "[5] en el frente también");
+  assert(/if \(this\.esfuerzoDe\) this\.esfuerzoDe\(tq\.j\);/.test(T), "[5] y en EL TOQUE");
 
   if (mal) { console.error("\n✗ " + mal + " fallaron, " + ok + " ok"); process.exit(1); }
   console.log("\n✓ TODOS OK — " + ok + " asserts, 0 fallaron.");

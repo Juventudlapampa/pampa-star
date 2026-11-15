@@ -80,7 +80,9 @@ var CARPETA = path.join(RAIZ, "assets/sonidos");
 (function () {
   var M = S.MUESTRAS || {};
   var declaradas = Object.keys(M).map(function (k) { return M[k]; });
-  assert(declaradas.length === 14, "son catorce muestras (hay " + declaradas.length + ")");
+  /* 15/nov: eran catorce; se sumaron los cuatro quejidos del esfuerzo de
+     quien patea (esfuerzo_1 a 4, 29 KB), pedido de Rodri del 14/nov */
+  assert(declaradas.length === 18, "son dieciocho muestras (hay " + declaradas.length + ")");
   declaradas.forEach(function (a) { assert(fs.existsSync(path.join(CARPETA, a)), "la muestra " + a + " está declarada y no existe en assets/sonidos/"); });
   var enDisco = fs.readdirSync(CARPETA);
   enDisco.forEach(function (a) { assert(declaradas.indexOf(a) >= 0, "assets/sonidos/" + a + " no lo declara nadie en LAS MUESTRAS"); });
@@ -141,10 +143,10 @@ var CARPETA = path.join(RAIZ, "assets/sonidos");
     "sin muestras cargadas la patada no suena (ni muestra ni síntesis)");
 
   assert(S.cargarMuestras("../assets/sonidos/") === true, "cargarMuestras arranca la carga");
-  assert(S.cargarMuestras("../assets/sonidos/") === false && pedidos.length === 14, "y una sola vez: catorce pedidos (" + pedidos.length + ")");
+  assert(S.cargarMuestras("../assets/sonidos/") === false && pedidos.length === 18, "y una sola vez: dieciocho pedidos (" + pedidos.length + ")");
   assert(pedidos.every(function (p) { return p.indexOf("../assets/sonidos/") === 0; }), "de la carpeta de las muestras");
   await esperar(); await esperar();
-  assert(c.decodificadas.length === 14 && S.muestrasListas().length === 14, "con el contexto ya creado se decodifican al llegar (" + S.muestrasListas().length + ")");
+  assert(c.decodificadas.length === 18 && S.muestrasListas().length === 18, "con el contexto ya creado se decodifican al llegar (" + S.muestrasListas().length + ")");
 
   var bus = c.nodos.filter(function (n) { return n.tipo === "gain"; })[0];
   S.kick();
@@ -199,10 +201,10 @@ var CARPETA = path.join(RAIZ, "assets/sonidos");
   var c2 = ctxs[ctxs.length - 1];
   S2.net();
   console.error = errorReal;
-  assert(S2.muestrasListas().length === 13 && S2.muestrasListas().indexOf("red") < 0, "sin red.ogg quedan trece");
+  assert(S2.muestrasListas().length === 17 && S2.muestrasListas().indexOf("red") < 0, "sin red.ogg quedan diecisiete");
   assert(fuentes(c2).length === 0 && c2.nodos.filter(function (n) { return n.tipo === "osc"; }).length === 0, "y la red no suena con nada");
   assert(errores.some(function (e) { return /red\.ogg/.test(e); }), "con un error claro en la consola");
-  assert(c2.decodificadas.length === 13, "las que llegaron antes del contexto se decodifican cuando nace");
+  assert(c2.decodificadas.length === 17, "las que llegaron antes del contexto se decodifican cuando nace");
 
   /* 12/nov: la que falló se pide de nuevo en la llamada siguiente, y solo esa */
   delete fallar["red.ogg"];
@@ -210,7 +212,7 @@ var CARPETA = path.join(RAIZ, "assets/sonidos");
   assert(S2.cargarMuestras("../assets/sonidos/") === true, "la muestra que no bajó se vuelve a pedir");
   assert(pedidos.length === antes + 1 && /red\.ogg$/.test(pedidos[pedidos.length - 1]), "solo la que faltaba (" + (pedidos.length - antes) + " pedidos)");
   await esperar(); await esperar();
-  assert(S2.muestrasListas().length === 14, "y al llegar quedan las catorce (" + S2.muestrasListas().length + ")");
+  assert(S2.muestrasListas().length === 18, "y al llegar quedan las dieciocho (" + S2.muestrasListas().length + ")");
   S2.net();
   assert(nombreDe(fuentes(c2).pop()) === "red", "la red ya suena");
   assert(S2.cargarMuestras("../assets/sonidos/") === false, "con todas en mano no pide nada");

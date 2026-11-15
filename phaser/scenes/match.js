@@ -1148,6 +1148,11 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
   /* 25/oct · la patada épica: sus capas de sonido (audio/sfx.js, patadaEpica)
      y el corte de música. La piden el súper tiro, EL TOQUE al ángulo y el
      tiro de frente bien perfilado (balance.patada_epica) */
+  /* el quejido de quien patea (SFX.esfuerzo): con la voz subida si es VOS
+     y la carrera es de jugadora */
+  esfuerzoDe(j) {
+    if (this.SFX && this.SFX.esfuerzo) this.SFX.esfuerzo(!!(j && j.esVos && this.game.registry.get("genero") === "jugadora"));
+  }
   patadaEpica() {
     const E = this.BAL.patada_epica;
     if (this.SFX) this.SFX.patadaEpica(E);
@@ -4175,6 +4180,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this.tweens.add({ targets: foco, scale: 1, duration: 260, ease: "Back.easeOut" });
     this.tweens.add({ targets: bola, x: bx + 640, y: by - 170, scale: TP.esc * 0.35, angle: 240, delay: 140, duration: this.msV(C.plano_pie_ms), ease: "Quad.easeIn" });
     this.SFX && this.SFX.kickFuerte();
+    this.esfuerzoDe(j);
     this.destello(this.uiCam, 90, 255, 255, 220);
     this.lineasVelocidad(W * 0.45, H * 0.5, 1, 0xffd84d);
     this._cineTimer = this.time.delayedCall(this.msV(C.plano_pie_ms + 240), () => this.corte(() => this.planoViaje()));

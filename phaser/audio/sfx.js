@@ -76,7 +76,7 @@
      ══════════════════════════════════════════════════════════════════════ */
   var MEZCLA = {
     bus: 0.8,
-    kick: 0.46, kickFuerte: 0.46, cabeza: 0.46, pecho: 0.46, caida: 0.46, salto: 0.46, net: 0.59, gloves: 0.83, palo: 0.46, choque: 0.23,
+    kick: 0.46, kickFuerte: 0.46, cabeza: 0.46, pecho: 0.46, caida: 0.46, salto: 0.46, esfuerzo: 0.4, net: 0.59, gloves: 0.83, palo: 0.46, choque: 0.23,
     whistle: 0.16, afuera: 0.15, festejo: 0.21, crowd: 0.4, cama: 0.24, whoosh: 0.15, ui: 0.11,
     golEnContra: 0.15, riserRemate: 0.6
   };
@@ -144,12 +144,17 @@
     silbato_final: "silbato_final.ogg", viento_remate: "viento_remate.ogg",
     hinchada_loop: "hinchada_loop.ogg", hinchada_uh: "hinchada_uh.ogg",
     hinchada_gol: "hinchada_gol.ogg",
-    ui_mover: "ui_mover.ogg", ui_confirmar: "ui_confirmar.ogg", ui_volver: "ui_volver.ogg"
+    ui_mover: "ui_mover.ogg", ui_confirmar: "ui_confirmar.ogg", ui_volver: "ui_volver.ogg",
+    /* 15/nov: el esfuerzo de quien patea, cuatro quejidos cortos de una misma
+       voz (OpenGameArt, "Male Grunt/Yelling sounds" de HaelDB, CC0; recortados
+       de 3grunt1, 3, 4 y 5). Los originales en assets/_fuente/sonidos */
+    esfuerzo_1: "esfuerzo_1.ogg", esfuerzo_2: "esfuerzo_2.ogg", esfuerzo_3: "esfuerzo_3.ogg", esfuerzo_4: "esfuerzo_4.ogg"
   };
   /* 12/nov: pedidas va por muestra. La que no bajó se suelta y la pide de
      nuevo la próxima llamada (match.js, create): antes una sola falla de red
      dejaba ese efecto mudo toda la sesión. Devuelve si pidió alguna */
   var bytes = {}, buffers = {}, pedidas = {};
+  var ultimoEsfuerzo = 0;
   function cargarMuestras(base) {
     var faltan = Object.keys(MUESTRAS).filter(function (k) { return !pedidas[k]; });
     faltan.forEach(function (k) {
@@ -951,6 +956,14 @@
     /* el arquero que se tiró y cae al pasto: la misma patada, mucho más lenta
        y cerrada, para que sea cuerpo contra el suelo y no pelota */
     caida: function () { if (ensure()) muestra("patada", { rate: 0.36, corte: 230, gain: 0.85 }); },
+    /* 15/nov, Rodri (más humano): el quejido de quien le pega fuerte. Rota
+       entre los cuatro sin repetir el anterior; aguda (VOS jugadora) sube el
+       tono, porque el paquete libre es de voces de hombre */
+    esfuerzo: function (aguda) {
+      if (!ensure()) return;
+      ultimoEsfuerzo = (ultimoEsfuerzo + 1 + Math.floor(Math.random() * 3)) % 4;
+      muestra("esfuerzo_" + (ultimoEsfuerzo + 1), { rate: aguda ? 1.28 : 1 });
+    },
     /* el pique para saltar: el pie contra el pasto, más corto y suave que la caída */
     salto: function () { if (ensure()) muestra("patada", { rate: 0.48, corte: 340, gain: 0.55 }); },
     /* 7/nov: con el cartel del gol arriba no suena ningún whoosh, venga de
@@ -1057,7 +1070,7 @@
      de MEZCLA (arriba de todo) sin tocar la muestra. La cama no pasa por acá:
      lee MEZCLA.cama en ponerCama, porque su nivel cambia mientras suena (el
      duck). */
-  ["kick", "kickFuerte", "cabeza", "pecho", "caida", "salto", "choque", "whoosh", "net", "gloves", "palo", "afuera", "whistle", "crowd",
+  ["kick", "kickFuerte", "cabeza", "pecho", "caida", "salto", "esfuerzo", "choque", "whoosh", "net", "gloves", "palo", "afuera", "whistle", "crowd",
     "festejo", "golEnContra", "ui", "riserRemate"].forEach(function (k) {
     var f = SFX[k]; if (typeof f !== "function") return;
     SFX[k] = function () { var a = arguments, self = this; return con(k, function () { return f.apply(self, a); }); };
