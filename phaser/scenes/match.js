@@ -6889,21 +6889,37 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     /* VER AL RIVAL: su defensa, en el lugar exacto */
     const fichas = st.rivales.map((j, i) => { const p = (this._vioAlRival && j.pos === "DEF") ? j : (posRiv[i] || j); return { x: mx(p.x), y: my(p.y) }; })
       .concat(st.mios.map(j => ({ x: mx(j.x), y: my(j.y) })));
-    const sep = 2 * RF + 2;
-    for (let vuelta = 0; vuelta < 6; vuelta++) {
-      for (let a = 0; a < fichas.length; a++) for (let b = a + 1; b < fichas.length; b++) {
-        const A = fichas[a], B = fichas[b];
-        let dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy);
-        if (d >= sep) continue;
-        if (d < 0.01) { dx = 1; dy = 0; d = 1; }
-        const em = (sep - d) / 2;
-        A.x -= dx / d * em; A.y -= dy / d * em; B.x += dx / d * em; B.y += dy / d * em;
-      }
-    }
+    /* 15/nov · auditoría del 14: en el saque, con los 22 juntos en el medio,
+       seis vueltas no alcanzaban y el borde volvía a encimar lo separado. Se
+       empuja hasta que no quede ningún par pisado, con el borde adentro de
+       cada vuelta. El tope de 150 solo se gasta con todo amontonado: con las fichas ya separadas corta en la primera vuelta. */
     fichas.forEach(f => {
       f.x = Phaser.Math.Clamp(f.x, R.x + RF, R.x + R.w - RF);
       f.y = Phaser.Math.Clamp(f.y, R.y + RF, R.y + R.h - RF);
     });
+    const sep = 2 * RF + 2;
+    for (let vuelta = 0; vuelta < 150; vuelta++) {
+      let pisadas = 0;
+      for (let a = 0; a < fichas.length; a++) for (let b = a + 1; b < fichas.length; b++) {
+        const A = fichas[a], B = fichas[b];
+        let dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy);
+        if (d >= sep - 0.5) continue;
+        pisadas++;
+        /* pegadas al borde quedan en la misma línea y el empujón sale derecho
+           contra la pared: un sesgo hacia el centro del mapa las despega */
+        dx += Math.sign(R.x + R.w / 2 - B.x) * 0.8; dy += Math.sign(R.y + R.h / 2 - B.y) * 0.8; d = Math.hypot(dx, dy);
+        if (d < 0.01) { dx = 1; dy = 0; d = 1; }
+        /* lo que el borde no le deja correr a una, lo corre la otra */
+        const ux = dx / d, uy = dy / d, em = (sep - d) / 2 + 0.25;
+        const ax = A.x, ay = A.y;
+        A.x = Phaser.Math.Clamp(A.x - ux * em, R.x + RF, R.x + R.w - RF);
+        A.y = Phaser.Math.Clamp(A.y - uy * em, R.y + RF, R.y + R.h - RF);
+        const resto = 2 * em - Math.max(0, (ax - A.x) * ux + (ay - A.y) * uy);
+        B.x = Phaser.Math.Clamp(B.x + ux * resto, R.x + RF, R.x + R.w - RF);
+        B.y = Phaser.Math.Clamp(B.y + uy * resto, R.y + RF, R.y + R.h - RF);
+      }
+      if (!pisadas) break;
+    }
     this._fichasMapa = { riv: fichas.slice(0, st.rivales.length), mios: fichas.slice(st.rivales.length) };
     /* rivales: TRIÁNGULOS #FF8A50 */
     st.rivales.forEach((j, i) => {
