@@ -4448,6 +4448,13 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     arq.setScale(this.escalaDePose(this._poseArqueroUltima || "arquero_vuela", A.h * 1.15, arq));
     arq.setOrigin(0.5, 1);
     arq.flipX = lado < 0;
+    /* tirado en el piso, mirando hacia donde fue (la pose mira a la derecha:
+       el flip del salto sirve igual) */
+    const alPiso = () => {
+      this.tweens.killTweensOf(arq);
+      arq.setTexture(this.figuraArquero("caido", quien, !RR)).setAngle(0);
+      arq.setScale(this.escalaDePose(this._poseArqueroUltima, A.h * 1.15, arq));
+    };
     this.cineContent.add(arq);
     /* 17/oct: de cerca, la pelota en alta (ball_hd): la de 16 px agrandada se
        veía borrosa. kB pasa las escalas pensadas para la de 16 px a la que tocó. */
@@ -4485,11 +4492,8 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
         abierto();
         /* 17/oct, pedido de Rodri: el arquero quedaba colgado en el aire
            durante el festejo. Corte seco a él tirado en el piso, mirando
-           hacia donde entró (la pose mira a la derecha: el flip del salto
-           sirve igual) */
-        this.tweens.killTweensOf(arq);
-        arq.setTexture(this.figuraArquero("caido", quien, !RR)).setAngle(0);
-        arq.setScale(this.escalaDePose(this._poseArqueroUltima, A.h * 1.15, arq));
+           hacia donde entró */
+        alPiso();
         /* la red se hunde donde entró la pelota y vuelve: los hilos de la
            malla (el mismo paso que dibujarArcoCine) se tiran hacia el punto
            del impacto, sobre un hueco oscuro que tapa los hilos rectos */
@@ -4600,6 +4604,8 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
         ball.setPosition(destino.x, destino.y);
         this.sacudir(this.uiCam, 120, 0.005);
         tw({ targets: ball, x: destino.x + lado * 210, y: gy - 6, scale: 0.8 * kB, angle: lado * 300, duration: 520, ease: "Quad.easeOut" });
+        /* 15/nov, Rodri: el arquero quedaba colgado en el aire con el AFUERA */
+        luego(240, alPiso);
         const d = this.desenlaceRemate(res, { palo: true });
         this.punch(d.titulo, d.sub, d.color);
       };
@@ -4611,6 +4617,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       revelar = () => {
         abierto();
         tw({ targets: ball, x: destino.x + lado * 170, y: destino.y - 60, scale: 0.7 * kB, alpha: 0.3, duration: 460, ease: "Quad.easeOut" });
+        luego(240, alPiso);
         const d = this.desenlaceRemate(res);
         this.punch(d.titulo, d.sub, d.color);
       };

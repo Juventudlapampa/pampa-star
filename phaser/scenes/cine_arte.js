@@ -450,6 +450,23 @@
       c.fillStyle = g; c.fillRect(0, 0, W, H);
     },
 
+    /* 15/nov, Rodri: "la cancha cuando se hace la transición del tiro queda
+       rarísima". En el pueblo el frente y las viñetas tienen la tribuna
+       ILUSTRADA (fondo_tribuna) y el viaje y el arquero la pintada, otro
+       edificio. Ahora la ilustrada entra en la pintura, con el pie en yPie y
+       teñida a la hora como en el frente (il: { img, tinte }) */
+    tribunaIlustrada: function (c, yPie, il) {
+      var h = Math.round(il.img.height * W / il.img.width), t = lienzo(W, h), g = t.getContext("2d");
+      g.drawImage(il.img, 0, 0, W, h);
+      if (il.tinte != null) {
+        g.globalCompositeOperation = "multiply";
+        g.fillStyle = "#" + ("000000" + il.tinte.toString(16)).slice(-6); g.fillRect(0, 0, W, h);
+        g.globalCompositeOperation = "destination-in"; g.drawImage(il.img, 0, 0, W, h);
+        g.globalCompositeOperation = "source-over";
+      }
+      c.drawImage(t, 0, Math.round(yPie) - h);
+    },
+
     /* el fondo lejano de una cancha: pueblo (campo, caldén, molino, tribuna de
        chapa, alambrado) o estadio (gradas y torres). Devuelve dónde empieza
        el pasto de la cancha. */
@@ -555,6 +572,7 @@
       P.nubes(f, yHor, pal, r, sol ? sol.x : null, 3, 0.6);
       P.lejano(f, yHor - 18, pal, r, { escala: 0.55, tribunaX: 0.08, tribunaW: 0.3, molinoX: 0.28, caldenX: 0.8 });
       c.filter = "blur(1px)"; c.drawImage(cv, 0, 0); c.filter = "none";
+      if (o.ilustrada) P.tribunaIlustrada(c, yHor - 18, o.ilustrada);
       P.pasto(c, yHor - 18, yHor - 7, pal, r, { paso: 0.35, peladas: pal.peladas ? 2 : 0 });
       /* las líneas de cal sobre el mismo pasillo que usa la pelota */
       function yDe(d) { return Pp ? Pp.aPantalla(d, { k: k, vpX: vp.x, vpY: vp.y, nearY: nearY }).y : vp.y + (nearY - vp.y) * (1 - d); }
@@ -605,6 +623,7 @@
       P.nubes(f, yHor, pal, r, sol ? sol.x : null, 4, 0.8);
       var yCancha = P.lejano(f, yHor, pal, r, { escala: 0.95, tribunaX: 0.18, tribunaW: 0.64, molinoX: 0.08, caldenX: 0.93 });
       c.filter = "blur(1.5px)"; c.drawImage(cv, 0, 0); c.filter = "none";
+      if (o.ilustrada) P.tribunaIlustrada(c, yCancha, o.ilustrada);
       P.pasto(c, yHor, yCancha, pal, r, { paso: 0.45, peladas: pal.peladas ? 3 : 0 });
       /* la sombra del arco: de día una, con torres dos (una por torre) */
       var dirs = pal.sol ? [((sol && sol.x > W / 2) ? -1 : 1) * 0.55] : [-0.4, 0.4];
@@ -1122,8 +1141,14 @@
       }
       var ct = this.textures.createCanvas(key, W, H);
       if (!ct) return null;
+      /* el viaje y el arquero, con la tribuna del pueblo que tienen el frente
+         y las viñetas (P.tribunaIlustrada) */
+      var il = null;
+      if ((tipo === "profunda" || tipo === "arco") && amb.pal.tribuna === "pueblo" && this.textures.exists("fondo_tribuna")) {
+        il = { img: this.textures.get("fondo_tribuna").getSourceImage(), tinte: this.tinteIlustrado ? this.tinteIlustrado() : null };
+      }
       try {
-        P.pintar(ct.getContext(), tipo, amb.pal, amb.data.golpe, Object.assign({ semilla: key }, o));
+        P.pintar(ct.getContext(), tipo, amb.pal, amb.data.golpe, Object.assign({ semilla: key, ilustrada: il }, o));
         ct.refresh();
         if (tipo !== "golpe") PINTADAS[key] = amb.id;
       } catch (e) {
