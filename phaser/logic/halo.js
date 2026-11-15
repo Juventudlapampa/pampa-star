@@ -171,7 +171,7 @@
      Devuelve cuántos píxeles cambió. */
   var NUM = { blanco: 190, aire: 5, borde: 3, croma: 60, brillo: 110, opaco: 250 };
   function borrarNumero(d, W, H, z, tela) {
-    var N = W * H, c = NUM;
+    var N = W * H, c = NUM, aire = z.aire || c.aire;   // 14/nov: la línea del 10 del remate a rayas mide más de 5 px
     function enCaja(x, y) { return x >= z.x0 && x <= z.x1 && y >= z.y0 && y <= z.y1 && !(x < z.sx && y < z.sy); }
     var opaco = new Uint8Array(N), blanco = new Uint8Array(N), i, x, y, k, dx, dy;
     for (i = 0; i < N; i++) {
@@ -218,7 +218,7 @@
       if (!opaco[i] || !enCaja(x, y)) continue;
       if (blanco[i]) { borrar[i] = 1; continue; }
       var junto = false;
-      for (dy = -c.aire; dy <= c.aire && !junto; dy++) for (dx = -c.aire; dx <= c.aire; dx++) {
+      for (dy = -aire; dy <= aire && !junto; dy++) for (dx = -aire; dx <= aire; dx++) {
         var xx = x + dx, yy = y + dy;
         if (xx >= 0 && yy >= 0 && xx < W && yy < H && blanco[yy * W + xx]) { junto = true; break; }
       }
@@ -335,7 +335,7 @@
       x0: Math.round(num.caja[0] * W) - ox, y0: Math.round(num.caja[1] * H) - oy,
       x1: Math.round(num.caja[2] * W) - ox, y1: Math.round(num.caja[3] * H) - oy,
       sx: Math.round(num.sin_tocar[0] * W) - ox, sy: Math.round(num.sin_tocar[1] * H) - oy,
-      rayas: !!num.rayas
+      rayas: !!num.rayas, aire: num.aire || 0
     };
   }
 

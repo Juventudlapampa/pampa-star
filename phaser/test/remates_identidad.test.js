@@ -161,7 +161,8 @@ const cinco = { esVos: false, nombre: "Toro", numero: 5 }, vos = { esVos: true, 
    lleva el 10 del héroe en la espalda. Ahora el rival usa una identidad solo
    si es la de SU número, y si no, la copia naranja de pose_remate sale con el
    número borrado en memoria (logic/halo.js, borrarNumero; el archivo no se
-   toca). */
+   toca). Desde el 14/nov el remate a rayas de la identidad se renumera
+   (remate.numero) y es ese el que sale con el número de quien remata. */
 (function () {
   const HALO = require(path.join(__dirname, "..", "logic", "halo.js"));
   const PNG = require("./_png.js");
@@ -173,7 +174,15 @@ const cinco = { esVos: false, nombre: "Toro", numero: 5 }, vos = { esVos: true, 
   s._identMan = MAN;
   s.textures = { exists: k => todas.indexOf(k) >= 0, get: () => ({ getSourceImage: () => ({ height: 16 }) }) };
   const seis = { esVos: false, nombre: "Axel", numero: 6 };
-  assert(s.remateDe(seis, true) === null, "SÍNTOMA: el 6 rival remata con la pose de otro número (" + JSON.stringify(s.remateDe(seis, true)) + ")");
+  /* 14/nov: los remates del rival traen remate.numero (a rayas): el 6 remata
+     con la camiseta a rayas de su identidad y con el 6 escrito encima, no
+     con la copia naranja lisa (corría a rayas y remataba liso) */
+  const r6 = s.remateDe(seis, true);
+  assert(r6 && /^ident_rival_(flequillo|mohicano)_remate$/.test(r6.key), "el 6 rival remata con la camiseta a rayas de su identidad (" + JSON.stringify(r6) + ")");
+  const AAantes = E.W.PampaAvatarArte;
+  E.W.PampaAvatarArte = { renumerarImagen: (sc, src, dst) => dst };
+  assert(r6 && s.conSuNumero(r6.key, seis) === r6.key + "_n6", "SÍNTOMA: el 6 rival remata con el número de otro (" + (r6 && s.conSuNumero(r6.key, seis)) + ")");
+  E.W.PampaAvatarArte = AAantes;
   assert(s.remateDe(cinco, true).key === "ident_rival_mohicano_remate", "el 5 rival sigue con la del mohicano, que es su número");
   const diez = { esVos: false, nombre: "Lucho", numero: 10 };
   assert(s.remateDe(diez, true).key === "ident_rival_flequillo_remate", "y el 10 rival con la del flequillo");

@@ -107,6 +107,7 @@
       },
       "izq": "rival_flequillo_izq.webp",
       "remate": {
+        "numero": {"caja": [0.5184, 0.296, 0.661, 0.4017], "sin_tocar": [0.5184, 0.296], "centro": [0.5897, 0.3489], "alto": 0.0966, "ancho": 0.1321, "inclinacion": 0, "trazo": 0.14, "linea": "#040100", "rayas": true, "aire": 12},
         "archivo": "rival_flequillo_remate.webp",
         "pelota": {
           "x": 0.498,
@@ -129,6 +130,7 @@
       },
       "izq": "rival_mohicano_izq.webp",
       "remate": {
+        "numero": {"caja": [0.5009, 0.2581, 0.5846, 0.367], "sin_tocar": [0.5009, 0.2581], "centro": [0.5428, 0.3126], "alto": 0.095, "ancho": 0.0698, "inclinacion": 0, "trazo": 0.166, "linea": "#110b0a", "rayas": true},
         "archivo": "rival_mohicano_remate.webp",
         "pelota": {
           "x": 0.833,

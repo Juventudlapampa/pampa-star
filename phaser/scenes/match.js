@@ -1855,8 +1855,10 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     const k = this.identidadDe(j, esRival);
     const d = k && this._identMan.identidades.find(x => "ident_" + x.id === k);
     /* 23/oct: el rival, solo con la de SU número (AXEL, el 6, salía con el
-       10 del flequillo); sin ella, la pose sin número (pedidoRivalNaranja) */
-    if (d && esRival && d.dorsal !== j.numero) return null;
+       10 del flequillo); sin ella, la pose sin número (pedidoRivalNaranja).
+       14/nov: con remate.numero medido, la de su identidad y conSuNumero le
+       escribe el suyo; si no, corría a rayas y remataba con camiseta lisa */
+    if (d && esRival && d.dorsal !== j.numero && !(d.remate && d.remate.numero)) return null;
     return d && d.remate && this.textures.exists(k + "_remate") ? { key: k + "_remate", pelota: d.remate.pelota } : null;
   }
   /* 23/oct, Rodri: el gol de un compañero se festejaba con tu ilustración.

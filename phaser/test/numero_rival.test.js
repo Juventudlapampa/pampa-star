@@ -4,6 +4,8 @@
    las rayas. Ahora las dos identidades del rival traen numero y numero_izq
    con rayas: true, y logic/halo.js (seguirRayas) rellena cada píxel del
    número caminando por la dirección de las rayas.
+   El remate de cada uno también (remate.numero): sin él, remateDe le daba
+   al rival de otro número la copia naranja lisa.
    node phaser/test/numero_rival.test.js */
 "use strict";
 const fs = require("fs");
@@ -22,7 +24,7 @@ const blanco = (d, i) => d[i + 3] >= 250 && d[i] > 190 && d[i + 1] > 190 && d[i 
 const rivales = MAN.identidades.filter(d => d.equipo === "rival");
 assert(rivales.length === 2, "[1] están los dos rivales");
 rivales.forEach(d => {
-  [["", d.numero], ["_izq", d.numero_izq]].forEach(([suf, num]) => {
+  [["", d.numero], ["_izq", d.numero_izq], ["_remate", d.remate && d.remate.numero]].forEach(([suf, num]) => {
     const n = d.id + suf;
     assert(num && num.rayas === true && num.alto > 0 && num.caja[0] < num.centro[0] && num.centro[0] < num.caja[2], "[1] " + n + ": número medido, a rayas");
     if (!num) return;
@@ -32,10 +34,12 @@ rivales.forEach(d => {
     let b0 = 0, enNumero = [];
     for (let y = z.y0; y <= z.y1; y++) for (let x = z.x0; x <= z.x1; x++) if (blanco(D, (y * W + x) * 4)) { b0++; enNumero.push(y * W + x); }
     assert(b0 > 300, "[2] " + n + ": control, el número está en la caja (" + b0 + " blancos)");
-    /* lo oscuro de la camiseta alrededor (las rayas), a 6-16 px de la caja */
+    /* lo oscuro de la camiseta a los costados (las rayas), en los mismos
+       renglones que el número y a 6-26 px de la caja: un anillo entero
+       agarraba el cuello y dos rayas de más en el remate del flequillo */
     let anillo = 0, anOsc = 0;
-    for (let y = z.y0 - 16; y <= z.y1 + 16; y++) for (let x = z.x0 - 16; x <= z.x1 + 16; x++) {
-      if (x >= z.x0 - 6 && x <= z.x1 + 6 && y >= z.y0 - 6 && y <= z.y1 + 6) continue;
+    for (let y = z.y0; y <= z.y1; y++) for (let x = z.x0 - 26; x <= z.x1 + 26; x++) {
+      if (x >= z.x0 - 6 && x <= z.x1 + 6) continue;
       const i = (y * W + x) * 4;
       if (D[i + 3] < 250) continue;
       anillo++; if (oscuro(D, i)) anOsc++;
