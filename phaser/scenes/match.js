@@ -146,6 +146,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     /* 10/nov: la foto del partido en curso es de ESTE partido (guardarEnCurso) */
     this._fotoEnCurso = ""; this._enCursoCerrado = false;
     this._afueraDichos = {}; this._identPlantel = {};
+    this._rematesMios = { total: 0, alArco: 0 }; this._remRival = null;
     /* FEATURE FLAGS por etapa (regla de la sesión): se apagan desde balance.json → flags.
        Apagado = comportamiento de la etapa anterior. partido_phaser (fusión) vive en la Etapa Final. */
     this.FLAGS = Object.assign({ e3_menus: true, e4_arte: true, e5_guts: true, e6_cine: true, v4_vista: true, v4_escenas: true, v4_musica: true, v4_relator: true, v4_aereo: true, v4_retratos64: true, v6_tempo: true, v6_definicion: true, v6_secuencias: true, pantalla_partida: true, pulso: true }, this.BAL.flags || {});
@@ -4796,6 +4797,13 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
   desenlaceRemate(res, opts) {
     const st = this.st, P = window.PampaPartido;
     opts = opts || {};
+    /* para el final: todos los remates de tu equipo pasan por acá (cine,
+       frente, EL TOQUE, sin escenas); el del rival vuelve por RR y no cuenta */
+    if (!this._remRival) {
+      const RM = this._rematesMios || (this._rematesMios = { total: 0, alArco: 0 });
+      RM.total++;
+      if (res.outcome !== "afuera") RM.alArco++;
+    }
     let d;
     if (res.outcome === "gol") {
       const sub = this.subDelGol(), titulo = this.tituloDelGol();
@@ -6153,10 +6161,10 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
        línea. Todo entre la línea (337) y las salidas (arriba en ~465) */
     this.anotarGoles();
     const gano = st.golesMio > st.golesRival, empate = st.golesMio === st.golesRival;
-    const franja = this.add.rectangle(480, 392, 960, 124, P.n.caja, 0.94);
+    const franja = this.add.rectangle(480, 396, 960, 132, P.n.caja, 0.94);
     const titulo = this.add.text(480, 352, empate ? "EMPATE" : (gano ? "GANASTE" : "PERDISTE"),
       { fontFamily: window.PF.display, fontSize: "18px", color: empate ? "#f6efdc" : (gano ? P.acento : P.calido) }).setOrigin(0.5);
-    const cifra = this.add.text(480, 384, "VOS " + st.golesMio + " - " + st.golesRival + " " + this.nombreRival,
+    const cifra = this.add.text(480, 378, "VOS " + st.golesMio + " - " + st.golesRival + " " + this.nombreRival,
       { fontFamily: window.PF.display, fontSize: "28px", color: "#f6efdc" }).setOrigin(0.5);
     if (cifra.width > 920) cifra.setScale(920 / cifra.width);
     const linea = this.add.rectangle(480, 337, 960, 2, P.n.acento, 0.65);
@@ -6167,6 +6175,10 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     const renglones = [];
     if (st.golesMio) renglones.push("De tu equipo: " + golesDe(true));
     if (st.golesRival) renglones.push("De " + this.nombreRival + ": " + golesDe(false));
+    /* auditoría del 14/nov: el final no decía nada de cómo se jugó */
+    const RM = this._rematesMios || { total: 0, alArco: 0 };
+    renglones.push(RM.total ? "Tu equipo remató " + RM.total + (RM.total === 1 ? " vez" : " veces") + ", " + RM.alArco + " al arco"
+      : "Tu equipo no remató en todo el partido");
     /* el save es el de antes de esta fecha (anotarResultadoEnLaCarrera lo
        dejó a mano): si no sabe tus goles (null), no se afirma el primero */
     const sv = this._masterPartido ? this._saveCarrera : null;
@@ -6179,9 +6191,9 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       hito = primerGol && primeraVictoria ? "Tu primer gol y tu primera victoria de la carrera"
         : primerGol ? "Tu primer gol de la carrera" : primeraVictoria ? "Tu primera victoria de la carrera" : null;
     }
-    const textos = renglones.map((r, i) => this.add.text(480, 412 + i * 18, r,
+    const textos = renglones.map((r, i) => this.add.text(480, 402 + i * 16, r,
       { fontFamily: window.PF.texto, fontSize: "14px", color: "#f6efdc", align: "center", wordWrap: { width: 900 } }).setOrigin(0.5));
-    if (hito) textos.push(this.add.text(480, 412 + renglones.length * 18, hito,
+    if (hito) textos.push(this.add.text(480, 402 + renglones.length * 16, hito,
       { fontFamily: window.PF.texto, fontSize: "14px", color: "#ffd84d", fontStyle: "bold" }).setOrigin(0.5));
     this.menuLayer.add([franja, linea, titulo, cifra].concat(textos));
   }
