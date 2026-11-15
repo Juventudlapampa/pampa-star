@@ -333,6 +333,8 @@
    "jugadora": "pose_festejo_jugadora.webp",
    "quien": "heroe",
    "n": "La risa del festejo, saltando",
+   "numero": {"caja": [0.513, 0.3511, 0.6145, 0.4367], "sin_tocar": [0.513, 0.3511], "dibujado": 10, "centro": [0.5631, 0.3943], "alto": 0.0649, "ancho": 0.0763, "inclinacion": 8.4, "trazo": 0.155, "linea": "#00263d", "_14nov": "El 10 blanco del pecho, medido sobre el dibujo (729x900: x 382-440, y 324-385). Lo escribe el Master (master.js, poseConTuPinta) con el número elegido."},
+   "numero_jugadora": {"caja": [0.5117, 0.35, 0.6145, 0.4367], "sin_tocar": [0.5117, 0.35], "dibujado": 10, "centro": [0.5626, 0.3937], "alto": 0.0651, "ancho": 0.0763, "inclinacion": 8.5, "trazo": 0.148, "linea": "#072e50"},
    "_cruce": "OJOS (tanda 1.0): CRUZADA con 'festejo'. La pide solo el ASADO CON LA BARRA de la semana (data/semana.json), y ahí la risa con los ojos en arquito tiene todo el sentido. Apunta a pose_festejo.webp con SUS tonos.",
    "tonos": {
     "piel": "#fcceb4",

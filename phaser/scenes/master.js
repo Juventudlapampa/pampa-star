@@ -2089,7 +2089,17 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     /* L06 (texturas-presupuesto): la misma clave que el partido ("poseT_…",
        scenes/avatar_arte.js). Antes era "poseM_…" y el partido teñía la
        misma pose otra vez como "poseV_…": 45 MB repetidos en memoria */
-    return AA.poseTenida(this, id, this.lookGuardado()) || base;
+    const k = AA.poseTenida(this, id, this.lookGuardado()) || base;
+    /* 14/nov: en LA SEMANA y los capítulos elegías la 9 y la camiseta decía
+       10. Con el número medido en el manifiesto (numero, numero_jugadora),
+       el dibujo sale con el tuyo, como en el partido (match.js, conSuNumero) */
+    const nro = this.save && this.save.numero;
+    if (nro == null) return k;
+    const def = this.game.registry.get("poses").poses[id];
+    const nj = k.indexOf(window.PampaGenero.SUFIJO) >= 0 && def.numero_jugadora;
+    const num = nj && nj.alto ? nj : def.numero;
+    if (!num || !num.alto || num.dibujado === nro) return k;
+    return AA.renumerarImagen(this, k, k + "_n" + nro, num, String(nro), false) || k;
   }
 
   /* el look guardado del editor, sin depender de que la escena lo tenga */
