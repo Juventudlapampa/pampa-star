@@ -158,6 +158,7 @@
  "eventos": [
   {
    "id": "pampero",
+   "vineta": "pampero",
    "categoria": "clima",
    "texto": "Se largó el pampero. La cancha del club es un pañuelo y el viento cruza de lado a lado.",
    "opciones": [
@@ -511,6 +512,7 @@
   },
   {
    "id": "pelea",
+   "vineta": "pelea",
    "categoria": "equipo",
    "divisiones": [
     "primera_b",
@@ -811,6 +813,7 @@
   },
   {
    "id": "chicos",
+   "vineta": "chicos",
    "categoria": "pueblo",
    "texto": "En la puerta de la escuela te espera la chiquilinada para que le firmes la pelota.",
    "opciones": [
