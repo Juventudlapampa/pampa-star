@@ -4620,19 +4620,17 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
           encuadrar(destino.x, destino.y, 1.6);
           this.sacudir(this.uiCam, EP.shake_ms, EP.shake_intensidad);
           if (!this.movimientoSuave() && this.cupoDestello()) {
-            const capa = [this.add.rectangle(W / 2, H / 2, W * 3, H * 3, 0xf6efdc), this.add.graphics()];
-            const g = capa[1];
+            /* el papel y las líneas de foco van en el fondo (cineBG, quieto
+               desde el freeze); el arquero y la pelota, en tinta */
+            const g = this.cineBG;
+            g.fillStyle(0xf6efdc, 1); g.fillRect(-W, -H, W * 3, H * 3);
             for (let i = 0; i < 30; i++) {
               const a = i / 30 * Math.PI * 2, r0 = 70 + (i * 37) % 40, r1 = 900;
               g.lineStyle(i % 3 === 0 ? 6 : 2, 0x0a1f13, 0.9);
               g.lineBetween(destino.x + Math.cos(a) * r0, destino.y + Math.sin(a) * r0, destino.x + Math.cos(a) * r1, destino.y + Math.sin(a) * r1);
             }
-            [arq, ball].forEach((fig) => {
-              capa.push(this.add.image(fig.x, fig.y, fig.texture.key).setOrigin(fig.originX, fig.originY)
-                .setScale(fig.scaleX, fig.scaleY).setFlipX(fig.flipX).setAngle(fig.angle).setTintFill(0x0a1f13));
-            });
-            capa.forEach((o) => this.cineContent.add(o));
-            luego(this.msV(EP.super_impacto_ms), () => capa.forEach((o) => o.destroy()));
+            arq.setTintFill(0x0a1f13); ball.setTintFill(0x0a1f13);
+            luego(this.msV(EP.super_impacto_ms), () => { arq.clearTint(); ball.clearTint(); pintarArco(0); });
           }
           tw({ targets: arq, y: gy - 16, duration: this.msV(EP.super_vuelo_ms), ease: "Sine.easeOut" });
           tw({ targets: ball, y: destino.y - 16, duration: this.msV(EP.super_vuelo_ms), ease: "Sine.easeOut" });

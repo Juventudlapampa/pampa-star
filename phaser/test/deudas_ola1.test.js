@@ -287,7 +287,7 @@ function refrescar(E) { return E.W.PampaMatch.prototype.refrescarHUD.call(E.s); 
     s.add.particles = function () { var o = s.add.rectangle(0, 0, 1, 1); o.stop = function () { }; return o; };
     var sprite = s.add.sprite;
     E.texturas = [];
-    s.add.sprite = function (x, y, tex) { var o = sprite(x, y); E.texturas.push(tex); o.setAngle = function () { return o; }; o.setTexture = function (k) { E.texturas.push(k); return o; }; return o; };
+    s.add.sprite = function (x, y, tex) { var o = sprite(x, y); E.texturas.push(tex); o.setAngle = function () { return o; }; o.setTexture = function (k) { E.texturas.push(k); return o; }; o.setTintFill = o.clearTint = function () { return o; }; return o; };
     s._bustoIlustrado = function (j) { return j ? "busto:" + (j.esVos ? "VOS" : j.nombre) : null; };
     s.figuraArquero = function (pose) { return "arquero:" + pose; };
     s.escalaDePose = function () { return 1; };

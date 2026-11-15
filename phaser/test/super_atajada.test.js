@@ -20,7 +20,7 @@ var i = M.indexOf("  planoDesenlace() {"), P = M.slice(i, M.indexOf("\n  }\n", i
 assert(/const superA = !!\(RR && RR\.superAtajada\);/.test(P) && /corner \|\| superA \? A\.w \/ 2 - 40 : 40/.test(P), "[2] la súper va al ángulo");
 var s = P.slice(P.indexOf("if (superA) {"), P.indexOf("if (RR) {\n          /* tu arquero la despeja"));
 assert(s.length > 0, "[2] la súper tiene su rama, antes que la de puños");
-assert(/!this\.movimientoSuave\(\) && this\.cupoDestello\(\)/.test(s) && /setTintFill\(0x0a1f13\)/.test(s), "[2] cuadro de impacto en tinta, con cupo y sin movimiento suave");
+assert(/!this\.movimientoSuave\(\) && this\.cupoDestello\(\)/.test(s) && /arq\.setTintFill\(0x0a1f13\)/.test(s) && /arq\.clearTint\(\)/.test(s), "[2] cuadro de impacto en tinta, con cupo y sin movimiento suave");
 assert(/EP\.super_impacto_ms/.test(s) && /EP\.super_vuelo_ms/.test(s) && /alPiso\(\)/.test(s) && /RR\.revelar\(\)/.test(s), "[2] se queda volando, cae y se revela");
 assert(!/despeje_celeste/.test(s), "[2] la súper no usa la pose de puños");
 assert(B.epica.super_impacto_ms > 0 && B.epica.super_impacto_ms <= 300 && B.epica.super_vuelo_ms > 0, "[2] los tiempos en balance.epica (impacto hasta 300 ms)");
