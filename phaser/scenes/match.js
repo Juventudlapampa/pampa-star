@@ -145,7 +145,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this._limDestellos = null; this._ultSalteo = null; this.placasCine = null;
     /* 10/nov: la foto del partido en curso es de ESTE partido (guardarEnCurso) */
     this._fotoEnCurso = ""; this._enCursoCerrado = false;
-    this._afueraDichos = {};
+    this._afueraDichos = {}; this._identPlantel = {};
     /* FEATURE FLAGS por etapa (regla de la sesión): se apagan desde balance.json → flags.
        Apagado = comportamiento de la etapa anterior. partido_phaser (fusión) vive en la Etapa Final. */
     this.FLAGS = Object.assign({ e3_menus: true, e4_arte: true, e5_guts: true, e6_cine: true, v4_vista: true, v4_escenas: true, v4_musica: true, v4_relator: true, v4_aereo: true, v4_retratos64: true, v6_tempo: true, v6_definicion: true, v6_secuencias: true, pantalla_partida: true, pulso: true }, this.BAL.flags || {});
@@ -1809,7 +1809,29 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     if (!man || !Array.isArray(man.identidades)) return null;
     const del = man.identidades.filter(d => d.equipo === (esRival ? "rival" : "mio"));
     if (!del.length) return null;
-    const d = del.find(x => x.dorsal === j.numero) || del[window.PampaAvatar.hashSemilla(j.nombre || "x") % del.length];
+    /* 14/nov, auditoría jugando: por nombre, 6 de los 10 compañeros corrían
+       con los rulos y 9 de los 11 rivales con el flequillo. Ahora, dentro del
+       plantel, el que lleva el dorsal pintado se queda con su dibujo y el resto
+       se reparte por número entre los menos usados */
+    const plantel = this.st && (esRival ? this.st.rivales : this.st.mios);
+    let d = null;
+    if (plantel && plantel.indexOf(j) >= 0) {
+      const lado = esRival ? "riv" : "mio";
+      const cache = this._identPlantel || (this._identPlantel = {});
+      let mapa = cache[lado];
+      if (!mapa || mapa.plantel !== plantel) {
+        mapa = cache[lado] = new Map();
+        mapa.plantel = plantel;
+        const usos = del.map(() => 0), juegan = plantel.filter(p => !p.esVos);
+        juegan.forEach(p => { const q = del.findIndex(x => x.dorsal === p.numero); if (q >= 0) { mapa.set(p, del[q]); usos[q]++; } });
+        juegan.filter(p => !mapa.has(p)).sort((x, y) => x.numero - y.numero).forEach(p => {
+          const q = usos.indexOf(Math.min.apply(null, usos));
+          mapa.set(p, del[q]); usos[q]++;
+        });
+      }
+      d = mapa.get(j) || null;
+    }
+    d = d || del.find(x => x.dorsal === j.numero) || del[window.PampaAvatar.hashSemilla(j.nombre || "x") % del.length];
     return this.textures.exists("ident_" + d.id) ? "ident_" + d.id : null;
   }
   /* 23/oct, Rodri: la ilustración trae pintado un número (el 8 del colorado,
