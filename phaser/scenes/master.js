@@ -3128,6 +3128,18 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
           this.add.text(W / 2, 100, "ELEGISTE: " + o.texto, { fontFamily: window.PF.display, fontSize: "13px", color: "#ffd84d", align: "center", wordWrap: { width: 760 } }).setOrigin(0.5);
           const tF = this.add.text(W / 2, H / 2 - 20, window.PampaGenero.resolver(frase, this.save), { fontFamily: window.PF.display, fontSize: window.PampaPiel.nivel(1), color: "#f6efdc", align: "center", wordWrap: { width: 800 }, lineSpacing: 10 }).setOrigin(0.5);
           tF.setFixedSize(tF.width, tF.height);
+          /* 15/nov: la viñeta del evento sigue a la vista, chica, entre la
+             frase y SEGUIR (ya está bajada: se vio en la pregunta) */
+          const claveV = ev.vineta ? "vineta_" + ev.vineta : null;
+          if (claveV && this.textures.exists(claveV)) {
+            const yV = (tF.y + tF.height / 2 + H - 70 - 28) / 2, img = this.textures.get(claveV).getSourceImage();
+            const kV = Math.min(1, (H - 70 - 28 - (tF.y + tF.height / 2) - 24) / img.height, 260 / img.width);
+            /* con una frase larga no entra: queda la frase sola */
+            if (kV > 0.25) {
+              this.add.rectangle(W / 2, yV, img.width * kV + 8, img.height * kV + 8, 0xf6efdc).setStrokeStyle(3, 0x0a1f13);
+              this.add.image(W / 2, yV, claveV).setScale(kV);
+            }
+          }
           this.escribir(tF, tF.text, "semana", () => {
             this.add.rectangle(W / 2, H / 2, W, H, 0x000000, 0).setInteractive().on("pointerdown", alSeguir);
             const b = this.boton(W / 2, H - 70, 300, "SEGUIR", 0x7ee08a, alSeguir);

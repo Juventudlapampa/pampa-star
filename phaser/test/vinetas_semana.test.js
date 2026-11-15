@@ -7,6 +7,7 @@
      [2] vistaEvento la baja recién ahí (no al arrancar) y la pone entre el
          texto y la franja de las opciones
      [3] el texto sube solo cuando hay viñeta
+     [4] después de elegir sigue a la vista, chica
    node phaser/test/vinetas_semana.test.js */
 "use strict";
 var fs = require("fs"), path = require("path");
@@ -31,6 +32,9 @@ assert(/this\.load\.image\(clave, "\.\.\/assets\/vinetas\/" \+ ev\.vineta \+ "\.
 assert(!/assets\/vinetas/.test(M.slice(0, i)), "[2] nada de viñetas antes: no pesan al arrancar");
 assert(/const y1 = window\.PampaPiel\.franja\(/.test(cuerpo) && /const y0 = tEv\.y \+ tEv\.height \/ 2/.test(cuerpo), "[2] entre el texto y la franja de las opciones");
 assert(/if \(ev\.vineta\) \{\n\s*tEv\.setY\(/.test(cuerpo), "[3] el texto sube solo con viñeta");
+
+/* [4] 15/nov: después de elegir, la misma viñeta, chica, entre la frase y SEGUIR */
+assert(/const claveV = ev\.vineta \? "vineta_" \+ ev\.vineta : null;/.test(cuerpo) && /if \(kV > 0\.25\)/.test(cuerpo), "[4] la viñeta sigue a la vista después de elegir");
 
 if (mal) { console.error("\n✗ " + mal + " fallaron, " + ok + " ok"); process.exit(1); }
 console.log("✓ TODOS OK — " + ok + " asserts, 0 fallaron.");
