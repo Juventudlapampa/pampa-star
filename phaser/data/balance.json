@@ -275,6 +275,8 @@
     "vol_archivo": 0.78,
     "_vol_archivo": "M3 · el volumen de crucero de los temas de archivo. Va por debajo de los efectos a propósito: la música acompaña, no tapa. El duck (hitstop, cartel de gol) baja de acá un 40% y vuelve. 17/oct: de 0,42 a 0,78. La música nueva viene toda a -16 LUFS y la vieja del partido andaba entre -11 y -13: con 0,42 el tema del partido quedaba 5,4 dB más bajo (mediana de ventanas de 400 ms: -24,2 dBFS contra -18,8 del viejo) y los efectos, que se mezclaron contra la música vieja, le pasaban por encima. Con 0,78 el partido vuelve a -18,8 y la mezcla de balance.audio_mezcla queda como se midió. Como ahora todos los temas tienen el mismo nivel, la semana suena más fuerte que antes (la vieja estaba 7 dB debajo del partido).",
     "entrada_ms": 11000,
+    "_memoria_15nov": "Pedido de Rodri del 15/nov (la música no se condice con el juego). memoria_ms: un tema en loop que se apaga (cambio de posesión, remate, jugadón) y vuelve antes de este tiempo sigue desde donde iba; si tarda más, o se pidió silencio, arranca de 0 (audio/sfx.js, MEMORIA). 0 = siempre de 0, como antes.",
+    "memoria_ms": 45000,
     "vigia_ms": 2500,
     "vigia_intentos": 3,
     "_vigia": "25/oct, Rodri: arranco el partido y es solo murmullo. Si a vigia_ms de pedir un tema sigue parado (su play() no arrancó) o dice que suena pero el cabezal no se mueve y no está bajando, se lo vuelve a pedir, hasta vigia_intentos veces (audio/sfx.js, EL TEMA QUE NO ARRANCÓ). 0 apaga el vigía.",

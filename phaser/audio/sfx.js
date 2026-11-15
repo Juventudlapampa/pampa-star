@@ -367,24 +367,38 @@
 
   /* el que sale: baja y SE PAUSA. Marcado como saliendo para que nadie lo
      cuente como "sonando" ni lo vuelva a agarrar a mitad de camino. */
-  function despedir(el, seco) {
+  /* 15/nov, Rodri: "la música no se condice con el juego". Con la música que
+     sigue a la pelota, cada cambio de posesión (y cada remate) apagaba el tema
+     y lo rebobinaba: al volver arrancaba otra vez desde la intro, cada pocos
+     segundos, y nunca llegaba a la parte del medio. Ahora el tema en loop que
+     se despide guarda dónde iba y, si vuelve antes de MEMORIA.ms, sigue de ahí
+     (musicaTema). El que no es loop, o el silencio pedido (pararArchivo:
+     rebobinar), vuelven a 0 como antes */
+  var MEMORIA = { ms: 0 };
+  function dejar(el, rebobinar) {
+    try {
+      if (el.loop && !rebobinar && MEMORIA.ms > 0) { el.pause(); el.__dejado = ahoraMs(); }
+      else { el.pause(); el.currentTime = 0; el.__dejado = null; }
+    } catch (e) {}
+  }
+  function despedir(el, seco, rebobinar) {
     if (!el) return;
-    if (seco) { detenerRampa(el); el.__saliendo = false; try { el.pause(); el.currentTime = 0; } catch (e) {} return; }
-    if (el.__saliendo) return;           // ya se está yendo: no se reinicia la bajada
-    el.__saliendo = true;
+    if (seco) { detenerRampa(el); el.__saliendo = false; dejar(el, rebobinar); return; }
+    if (el.__saliendo) { if (rebobinar) el.__rebobinar = true; return; }   // ya se está yendo: no se reinicia la bajada
+    el.__saliendo = true; el.__rebobinar = !!rebobinar;
     rampa(el, el.volume, 0, FUNDIDO_MS, function () {
       el.__saliendo = false;
-      try { el.pause(); el.currentTime = 0; } catch (e) {}
+      dejar(el, el.__rebobinar);
     });
   }
   /* regla 2: todo lo que suena y no es `menos`, afuera */
-  function despedirLosDemas(menos, seco) {
+  function despedirLosDemas(menos, seco, rebobinar) {
     elementos.forEach(function (el) {
       if (el === menos) return;
       var suena = false;
       try { suena = !el.paused; } catch (e) { }
-      if (suena) despedir(el, seco);
-      else detenerRampa(el);
+      if (suena) despedir(el, seco, rebobinar);
+      else { detenerRampa(el); if (rebobinar) el.__dejado = null; }
     });
   }
 
@@ -392,7 +406,7 @@
     archivoSonando = null;
     pendiente = null;          // L04: lo que se calló a propósito no vuelve al reanudar
     soltarDuckYa();
-    despedirLosDemas(null, seco);
+    despedirLosDemas(null, seco, true);
   }
 
   /* ══════════════════════════════════════════════════════════════════════
@@ -530,7 +544,7 @@
   /* cfg: balance.musica (vigia_ms, vigia_intentos), ver EL TEMA QUE NO ARRANCÓ */
   function registrarArchivos(mapa, volumen, cfg) {
     if (volumen != null) volBase = volumen;
-    if (cfg) { VIGIA.ms = cfg.vigia_ms | 0; VIGIA.intentos = cfg.vigia_intentos | 0; }
+    if (cfg) { VIGIA.ms = cfg.vigia_ms | 0; VIGIA.intentos = cfg.vigia_intentos | 0; MEMORIA.ms = cfg.memoria_ms | 0; }
     volArchivo = volBase * volMusica;
     /* UN ARCHIVO = UN ELEMENTO. definicion, jugadon y partido_final comparten
        pista (Last Ten Seconds); si cada uno tuviera su propio <audio>, entrar
@@ -732,6 +746,9 @@
         return;
       }
       despedirLosDemas(entrante, seco);
+      /* el loop que vuelve pronto sigue donde iba; pasado MEMORIA.ms, de 0 */
+      if (entrante.__dejado != null && ahoraMs() - entrante.__dejado > MEMORIA.ms) { try { entrante.pause(); entrante.currentTime = 0; } catch (e) {} }
+      entrante.__dejado = null;
       tocar(entrante);
       vigilar(entrante, 1);
       /* el volumen de destino es siempre el de crucero: el mute lo hace la
