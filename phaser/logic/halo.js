@@ -169,15 +169,23 @@
      de una pose ya vestida; con ella el color sale de la tela vestida,
      aunque sea blanca o negra, y no de lo que tiene color de verdad.
      Devuelve cuántos píxeles cambió. */
-  var NUM = { blanco: 190, aire: 5, borde: 3, croma: 60, brillo: 110, opaco: 250 };
+  /* 14/nov: el 10 del festejo es azul oscuro con su línea. z.relleno (rgb
+     del número, del manifiesto) hace que lo que se borra sea lo que está a
+     menos de NUM.tinta de ese color; la sombra de la camiseta queda a 55 */
+  var NUM = { blanco: 190, aire: 5, borde: 3, croma: 60, brillo: 110, opaco: 250, tinta: 38 };
   function borrarNumero(d, W, H, z, tela) {
     var N = W * H, c = NUM, aire = z.aire || c.aire;   // 14/nov: la línea del 10 del remate a rayas mide más de 5 px
     function enCaja(x, y) { return x >= z.x0 && x <= z.x1 && y >= z.y0 && y <= z.y1 && !(x < z.sx && y < z.sy); }
+    function deTinta(i) {
+      var r = d[i * 4] - z.relleno[0], g = d[i * 4 + 1] - z.relleno[1], b = d[i * 4 + 2] - z.relleno[2];
+      return r * r + g * g + b * b < c.tinta * c.tinta;
+    }
     var opaco = new Uint8Array(N), blanco = new Uint8Array(N), i, x, y, k, dx, dy;
     for (i = 0; i < N; i++) {
       opaco[i] = d[i * 4 + 3] >= c.opaco ? 1 : 0;
       /* con máscara, la tela vestida de blanco no es número */
-      blanco[i] = enCaja(i % W, (i / W) | 0) && !(tela && tela[i]) && d[i * 4] > c.blanco && d[i * 4 + 1] > c.blanco && d[i * 4 + 2] > c.blanco ? 1 : 0;
+      blanco[i] = enCaja(i % W, (i / W) | 0) && !(tela && tela[i]) && (z.relleno ? deTinta(i)
+        : d[i * 4] > c.blanco && d[i * 4 + 1] > c.blanco && d[i * 4 + 2] > c.blanco) ? 1 : 0;
     }
     /* en una pose vestida (con máscara), lo encerrado por el número (el
        hueco del 4) también es número: en la barrida a rayas, el pedazo de
@@ -335,7 +343,8 @@
       x0: Math.round(num.caja[0] * W) - ox, y0: Math.round(num.caja[1] * H) - oy,
       x1: Math.round(num.caja[2] * W) - ox, y1: Math.round(num.caja[3] * H) - oy,
       sx: Math.round(num.sin_tocar[0] * W) - ox, sy: Math.round(num.sin_tocar[1] * H) - oy,
-      rayas: !!num.rayas, aire: num.aire || 0
+      rayas: !!num.rayas, aire: num.aire || 0,
+      relleno: num.relleno ? [1, 3, 5].map(function (k) { return parseInt(num.relleno.substr(k, 2), 16); }) : null
     };
   }
 

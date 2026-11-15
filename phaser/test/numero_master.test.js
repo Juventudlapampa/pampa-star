@@ -18,15 +18,14 @@ function assert(c, m) { if (c) ok++; else { mal++; console.error("✗ " + m); } 
 
 /* [1] las que se pidieron y tienen un 10 a la vista (mirado en los dibujos):
    recibiendo, cansado, banco, calden y pelota_vieja no lo muestran.
-   'festejo' (pose_celebracion.webp) SÍ: un 10 azul oscuro sin contorno, y
-   halo.js borrarNumero solo reconoce números blancos. Queda afuera hasta
-   que se sepa borrar uno oscuro; el día que se mida, sale de esta lista */
+   'festejo' (pose_celebracion.webp) lleva un 10 azul oscuro: se mide con
+   relleno (numero_oscuro.test.js) */
 const usadas = new Set();
 ["data/semana.json", "data/final.json", "data/eventos_temporada.json", "data/entrevista.json"].forEach(f => {
   for (const x of fs.readFileSync(path.join(RAIZ, f), "utf8").matchAll(/"pose": *"([a-z_]+)"/g)) usadas.add(x[1]);
 });
 for (const x of fs.readFileSync(path.join(RAIZ, "phaser/scenes/master.js"), "utf8").matchAll(/poseConTuPinta\("([a-z_]+)"\)/g)) usadas.add(x[1]);
-const SIN_NUMERO_A_LA_VISTA = ["recibiendo", "cansado", "banco", "calden", "pelota_vieja", "festejo"];
+const SIN_NUMERO_A_LA_VISTA = ["recibiendo", "cansado", "banco", "calden", "pelota_vieja"];
 usadas.forEach(id => {
   if (SIN_NUMERO_A_LA_VISTA.indexOf(id) >= 0 || !POSES[id]) return;
   assert(POSES[id].numero && POSES[id].numero.alto, "[1] SÍNTOMA: el Master pide '" + id + "' y su número no está medido");
@@ -47,7 +46,7 @@ W.PampaAvatarArte = {
 const s = A.nueva();
 s.textures = { exists: () => true };
 s.lookGuardado = () => ({});
-const medidas = ["celebracion", "remate", "pared", "de_espaldas"];
+const medidas = ["celebracion", "festejo", "remate", "pared", "de_espaldas"];
 
 s.save = { numero: 9 };
 medidas.forEach(id => {

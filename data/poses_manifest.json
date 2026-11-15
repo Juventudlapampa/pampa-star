@@ -123,6 +123,8 @@
    "archivo": "pose_celebracion.webp",
    "jugadora": "pose_celebracion_jugadora.webp",
    "quien": "heroe",
+   "numero": {"caja": [0.5413, 0.3255, 0.6437, 0.3881], "sin_tocar": [0.5413, 0.3255], "dibujado": 10, "centro": [0.5972, 0.3564], "alto": 0.0512, "ancho": 0.0932, "inclinacion": -10.5, "trazo": 0.147, "linea": "#000f28", "relleno": "#23548e", "_14nov": "El 10 del pecho es azul oscuro con línea negra, no blanco: relleno es su color, el que borra halo.js (borrarNumero) y con el que se escribe el nuevo (avatar_arte.js, renumerarImagen). Medido sobre el dibujo (1016x2074: x 556-648, y 681-799)."},
+   "numero_jugadora": {"caja": [0.5413, 0.3394, 0.6447, 0.4041], "sin_tocar": [0.5413, 0.3394], "dibujado": 10, "centro": [0.5986, 0.3701], "alto": 0.0512, "ancho": 0.094, "inclinacion": -11, "trazo": 0.152, "linea": "#00153e", "relleno": "#2c558a"},
    "n": "Festejo de gol: el grito con los brazos arriba",
    "_cruce": "OJOS (tanda 1.0): CRUZADA con 'celebracion'. Esta entrada es la que piden el gol (remate, tiro aéreo, Definición, jugadón), el opening y el precalentado; apuntaba a pose_festejo.webp, que tiene los ojos cerrados en arquito (la risa del anime) y en el teléfono, a 360-430 px, se lee como ojos cerrados: es la cara con los ojos cerrados que más veces se ve en el juego, una por gol. Ahora apunta a pose_celebracion.webp (ojos abiertos, el grito, los brazos arriba) con SUS tonos. Los archivos no se tocan; para volver, intercambiar 'archivo' y 'tonos' con 'celebracion'.",
    "tonos": {

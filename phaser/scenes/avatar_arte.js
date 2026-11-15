@@ -560,7 +560,7 @@ window.PampaAvatarArte = (function () {
       });
     });
     c.lineJoin = "round"; c.lineCap = "round";
-    [[D.linea, D.grosor + 2 * D.borde], ["#ffffff", D.grosor]].forEach(function (capa) {
+    [[D.linea, D.grosor + 2 * D.borde], [numero.relleno || "#ffffff", D.grosor]].forEach(function (capa) {
       c.strokeStyle = capa[0]; c.lineWidth = capa[1];
       D.trazos.forEach(function (pl) {
         c.beginPath(); c.moveTo(pl[0].x, pl[0].y);
