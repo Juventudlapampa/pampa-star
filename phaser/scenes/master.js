@@ -1426,6 +1426,9 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     const pSel = ubic.find(p => p.nombre === sel);
     const est = pSel ? this.add.text(aX(pSel.x) - 26, aY(pSel.y), "★", { fontFamily: window.PF.texto, fontSize: "16px", color: "#ffd84d" }).setOrigin(0.5) : null;
     if (est) _nombresMapa.push(est.getBounds());
+    /* 15/nov: el anillo de la elegida tapaba el nombre de la vecina
+       (Winifreda sobre General Pico): los nombres lo esquivan como a otro nombre */
+    if (pSel) _nombresMapa.push(new Phaser.Geom.Rectangle(aX(pSel.x) - 16, aY(pSel.y) - 16, 32, 31));
     ubic.forEach(p => {
       const x = aX(p.x), y = aY(p.y);
       const esSel = p.nombre === sel;
@@ -1446,16 +1449,22 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
       /* en el teléfono la letra crece y dos nombres vecinos se pisan: el que
          llega después prueba arriba de su punto, a la derecha y a la izquierda */
       const d = esSel ? 16 : 11;
-      const lugares = [[x, y + d, 0.5, 0], [x, y - d, 0.5, 1], [x + d, y, 0, 0.5], [x - d, y, 1, 0.5]];
-      const pisa = () => { const b = nom.getBounds(); return _nombresMapa.some(o => b.x < o.right && o.x < b.right && b.y < o.bottom && o.y < b.bottom); };
+      /* 15/nov: y en diagonal; si no hay lugar libre, el que menos pisa
+         (antes volvía abajo y quedaba encima del vecino) */
+      const lugares = [[x, y + d, 0.5, 0], [x, y - d, 0.5, 1], [x + d, y, 0, 0.5], [x - d, y, 1, 0.5],
+        [x + d * 0.7, y + d * 0.7, 0, 0], [x - d * 0.7, y + d * 0.7, 1, 0], [x + d * 0.7, y - d * 0.7, 0, 1], [x - d * 0.7, y - d * 0.7, 1, 1]];
+      const cuantoPisa = () => { const b = nom.getBounds(); return _nombresMapa.reduce((t, o) => t + Math.max(0, Math.min(b.right, o.right) - Math.max(b.x, o.x)) * Math.max(0, Math.min(b.bottom, o.bottom) - Math.max(b.y, o.y)), 0); };
       const afuera = () => { const b = nom.getBounds(); return b.x < C.x || b.right > C.x + C.w; };
-      if (pisa()) {
-        let k = 1;
-        for (; k < lugares.length; k++) {
+      if (cuantoPisa() > 0) {
+        let mejor = 0, menos = Infinity;
+        for (let k = 0; k < lugares.length; k++) {
           nom.setPosition(lugares[k][0], lugares[k][1]).setOrigin(lugares[k][2], lugares[k][3]);
-          if (!pisa() && !afuera()) break;
+          if (afuera()) continue;
+          const p2 = cuantoPisa();
+          if (p2 < menos) { menos = p2; mejor = k; }
+          if (p2 === 0) break;
         }
-        if (k === lugares.length) nom.setPosition(lugares[0][0], lugares[0][1]).setOrigin(0.5, 0);
+        nom.setPosition(lugares[mejor][0], lugares[mejor][1]).setOrigin(lugares[mejor][2], lugares[mejor][3]);
       }
       _nombresMapa.push(nom.getBounds());
       capa.add(nom);
@@ -3057,6 +3066,31 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     /* 20/oct · el texto sale letra por letra: con el tamaño ya medido sobre
        el texto entero, así el centro no baila mientras se escribe */
     tEv.setFixedSize(tEv.width, tEv.height);
+    /* 15/nov, Rodri: "en el medio ... alguna gráfica de caricatura o
+       historieta para que no queden las conversaciones ahí". La viñeta del
+       evento (ev.vineta, assets/vinetas/) va entre el texto y las opciones:
+       el texto sube y el dibujo ocupa lo que queda hasta la franja. Se baja
+       recién acá, la de esta semana sola */
+    if (ev.vineta) {
+      tEv.setY(66 + tEv.height / 2);
+      const clave = "vineta_" + ev.vineta;
+      const y0 = tEv.y + tEv.height / 2 + 12;
+      const y1 = window.PampaPiel.franja((this.game.registry.get("balance") || {}).piel).y0 - 8;
+      const poner = () => {
+        if (!tEv.scene || !this.textures.exists(clave)) return;
+        const img = this.textures.get(clave).getSourceImage();
+        const k = Math.min((y1 - y0) / img.height, 760 / img.width);
+        const yc = y0 + img.height * k / 2;
+        this.add.rectangle(W / 2, yc, img.width * k + 10, img.height * k + 10, 0xf6efdc).setStrokeStyle(3, 0x0a1f13);
+        this.add.image(W / 2, yc, clave).setScale(k);
+      };
+      if (this.textures.exists(clave)) poner();
+      else {
+        this.load.image(clave, "../assets/vinetas/" + ev.vineta + ".webp");
+        this.load.once("filecomplete-image-" + clave, poner);
+        this.load.start();
+      }
+    }
     /* 20/oct, Rodri: las opciones se podían tocar antes de que el evento
        terminara de escribirse; aparecen cuando terminó o lo completa un toque */
     const ponerOpciones = () => {

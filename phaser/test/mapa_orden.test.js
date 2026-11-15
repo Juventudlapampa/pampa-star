@@ -9,6 +9,7 @@
          sigue siendo por zonas (ninguna trae x/y)
      [2] adentro de cada zona: más al norte = más arriba, más al oeste = más
          a la izquierda, entre las que comparten zona
+     [2] con tres o menos en la zona, en diagonal (15/nov, nombres pisados)
      [3] el contorno recorta abajo a la izquierda y las diez caen adentro
    node phaser/test/mapa_orden.test.js */
 "use strict";
@@ -40,6 +41,12 @@ nombres.forEach(function (a) {
     if (A.y < B.y) assert(C[a].latlon[0] >= C[b].latlon[0], "[2] " + a + " está arriba de " + b + " y es más del sur");
   });
 });
+
+/* [2] 15/nov: con tres o menos en la zona, cada una en su fila (en diagonal):
+   Winifreda y Santa Rosa compartían altura y los nombres se pisaban */
+var centro = u.filter(function (p) { return p.zona === "centro"; });
+assert(centro.length === 3 && new Set(centro.map(function (p) { return p.y.toFixed(3); })).size === 3 && new Set(centro.map(function (p) { return p.x.toFixed(3); })).size === 3,
+  "[2] SÍNTOMA: en el centro dos localidades a la misma altura");
 
 /* [3] */
 var K = M.CONTORNO;

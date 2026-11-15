@@ -92,6 +92,10 @@
           lista = lista.concat(porLat.slice(f0 * cols, f0 * cols + cols).sort(function (a, b) { return a.latlon[1] - b.latlon[1]; }));
         }
       }
+      var diagonal = n > 1 && n <= 3 && lista.every(function (p) { return p && p.latlon; }) ? {
+        lat: lista.slice().sort(function (a, b) { return b.latlon[0] - a.latlon[0]; }),
+        lon: lista.slice().sort(function (a, b) { return a.latlon[1] - b.latlon[1]; })
+      } : null;
       lista.forEach(function (p, i) {
         if (typeof p.x === "number" && typeof p.y === "number") {
           out.push({ nombre: p.nombre, zona: z, x: clamp(p.x, 0, 1), y: clamp(p.y, 0, 1), exacto: true });
@@ -102,6 +106,10 @@
            borde de la caja y las etiquetas tienen aire */
         var fx = cols > 1 ? (c + 0.5) / cols : 0.5;
         var fy = filas > 1 ? (f + 0.5) / filas : 0.5;
+        /* con tres o menos, cada una en su fila y su columna (en diagonal):
+           en la grilla de dos columnas Winifreda y Santa Rosa compartían
+           altura y los nombres se pisaban */
+        if (diagonal) { fx = (diagonal.lon.indexOf(p) + 0.5) / n; fy = (diagonal.lat.indexOf(p) + 0.5) / n; }
         out.push({
           nombre: p.nombre, zona: z, exacto: false,
           x: caja.x0 + fx * (caja.x1 - caja.x0),
