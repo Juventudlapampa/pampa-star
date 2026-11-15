@@ -93,7 +93,7 @@
       var ayuda = this.add.text(18, H - 50, tactil
         ? (otro ? "arrastrá para mover a " + otro : "arrastrá para acomodarte") + " · tocá ¡PEGALE! cuando llega"
         : (otro ? "mouse o flechas: movés a " + otro + " · clic o ESPACIO: le pega" : "mouse o flechas: te acomodás · clic o ESPACIO: le pegás"),
-        { fontFamily: window.PF.texto, fontSize: "16px", color: "#f6efdc", stroke: "#0a1f13", strokeThickness: 4 }).setOrigin(0, 0.5);
+        { fontFamily: window.PF.texto, fontSize: "16px", color: "#f6efdc", stroke: "#0a1f13", strokeThickness: 4, backgroundColor: "#0a1f13b8", padding: { x: 8, y: 4 } }).setOrigin(0, 0.5);
       /* 20/oct, Rodri: nada decía qué hay que hacer con el anillo. La primera
          vez va grande y en dos renglones; después, corto. Ola 3: la primera
          vez de todas, guardada con el resto del tutorial (logic/tutorial.js) */
@@ -102,12 +102,12 @@
          su cara. Revisión jugando del 4/nov: en el teléfono la letra crece
          (index.html, tamReal) y el renglón de mirar se cortaba en el borde */
       tq.consigna = guia ? this.add.text(W / 2 - 250, 96, guia.quien + "\n" + guia.mirar + "\n" + (tactil ? guia.pegar_tactil : guia.pegar_teclado),
-        { fontFamily: window.PF.texto, fontSize: "16px", color: "#f6efdc", stroke: "#0a1f13", strokeThickness: 5, lineSpacing: 2, wordWrap: { width: W / 2 + 250 - 18 } })
+        { fontFamily: window.PF.texto, fontSize: "16px", color: "#f6efdc", stroke: "#0a1f13", strokeThickness: 5, backgroundColor: "#0a1f13b8", padding: { x: 8, y: 4 }, lineSpacing: 2, wordWrap: { width: W / 2 + 250 - 18 } })
       : this.add.text(W / 2, 104, primera
         ? (otro ? "Acomodá a " + otro : "Acomodate") + " para que la SOMBRA de la pelota\ncaiga en el ANILLO " +
           (alta ? (otro ? "· viene alta: le da de CABEZA" : "· viene alta: le das de CABEZA") : (otro ? "de su PIE " : "de tu PIE ") + pie)
         : "la sombra de la pelota, en el anillo",
-        { fontFamily: window.PF.texto, fontSize: primera ? "22px" : "16px", color: "#f6efdc", stroke: "#0a1f13", strokeThickness: 5, align: "center" }).setOrigin(0.5, 0);
+        { fontFamily: window.PF.texto, fontSize: primera ? "22px" : "16px", color: "#f6efdc", stroke: "#0a1f13", strokeThickness: 5, backgroundColor: "#0a1f13b8", padding: { x: 8, y: 4 }, align: "center" }).setOrigin(0.5, 0);
       [info, tq.lectura, ayuda, tq.consigna].forEach(function (o) { self.cineContent.add(o); });
       /* la cara del Profe: el cuadro de su retrato (portraits_manifest), como master.caraDeRelator */
       if (guia && this.textures.exists("relator_profe")) {

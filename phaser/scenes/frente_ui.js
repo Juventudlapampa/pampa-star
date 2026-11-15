@@ -112,7 +112,7 @@
       var lado = cfg.cpu.pista.dir;
       /* la postura: el cuerpo inclinado para el lado de la pista */
       if (fr.tirador && (lado === "izquierda" || lado === "derecha")) fr.tirador.setAngle(lado === "izquierda" ? -7 : 7);
-      fr.dedoTxt = this.add.text(X_DEDO, 452, "SE LE VE: " + cfg.cpu.pista.texto, { fontFamily: window.PF.texto, fontSize: "16px", color: "#f6efdc", stroke: "#0a1f13", strokeThickness: 5, align: "center", wordWrap: { width: 380 } }).setOrigin(0.5, 0);
+      fr.dedoTxt = this.add.text(X_DEDO, 452, "SE LE VE: " + cfg.cpu.pista.texto, { fontFamily: window.PF.texto, fontSize: "16px", color: "#f6efdc", stroke: "#0a1f13", strokeThickness: 5, backgroundColor: "#0a1f13b8", padding: { x: 8, y: 4 }, align: "center", wordWrap: { width: 380 } }).setOrigin(0.5, 0);
       fr.perfilaTxt = this.add.text(fr.barra.x, fr.barra.y - 6, "SE PERFILA", { fontFamily: window.PF.display, fontSize: "13px", color: "#f6efdc", stroke: "#0a1f13", strokeThickness: 4 }).setOrigin(0, 1);
       [fr.dedoTxt, fr.perfilaTxt].forEach(function (o) { self.cineContent.add(o); });
       var NOMBRES = { izquierda: "◀ IZQUIERDA", medio: "MEDIO", derecha: "DERECHA ▶", arriba: "▲ ARRIBA", abajo: "▼ ABAJO" };
@@ -130,9 +130,9 @@
         var b = self.jugadonBoton(X_BOT, 150 + i * 58, ANCHO_BOT, NOMBRES[d], 0xf6efdc, function () { elegir(d); });
         fr.botones.push({ tid: d, b: b, t: self._jg.botones[self._jg.botones.length - 1], n: NOMBRES[d] });
       });
-      fr.dice = this.add.text(X_BOT, 150 + 5 * 58 - 22, "Todavía no elegiste: no te movés", { fontFamily: window.PF.texto, fontSize: "14px", color: "#f6efdc", stroke: "#0a1f13", strokeThickness: 4, align: "center", wordWrap: { width: ANCHO_BOT } }).setOrigin(0.5, 0);
+      fr.dice = this.add.text(X_BOT, 150 + 5 * 58 - 22, "Todavía no elegiste: no te movés", { fontFamily: window.PF.texto, fontSize: "14px", color: "#f6efdc", stroke: "#0a1f13", strokeThickness: 4, backgroundColor: "#0a1f13b8", padding: { x: 8, y: 4 }, align: "center", wordWrap: { width: ANCHO_BOT } }).setOrigin(0.5, 0);
       fr.ayuda = this.add.text(X_BOT - ANCHO_BOT / 2, 486, tactil ? "Tocá un lado del arco o un botón antes de que patee"
-        : "Flechas o 1 a 5 · ENTER: al medio · clic en el arco", { fontFamily: window.PF.texto, fontSize: "14px", color: "#f6efdc", stroke: "#0a1f13", strokeThickness: 4, wordWrap: { width: ANCHO_BOT } }).setOrigin(0, 0);
+        : "Flechas o 1 a 5 · ENTER: al medio · clic en el arco", { fontFamily: window.PF.texto, fontSize: "14px", color: "#f6efdc", stroke: "#0a1f13", strokeThickness: 4, backgroundColor: "#0a1f13b8", padding: { x: 8, y: 4 }, wordWrap: { width: ANCHO_BOT } }).setOrigin(0, 0);
       [fr.dice, fr.ayuda].forEach(function (o) { self.cineContent.add(o); });
       this.frenteColumna(fr, fr.perfilaTxt, []);
       var tocar = function (p, sobre) {
@@ -403,7 +403,7 @@
       var quien = cfg.j.esVos ? "VOS" : String(cfg.j.numero || "") + " " + String(cfg.j.nombre || "").toUpperCase();
       fr.lectura = this.add.text(W / 2 - 60, 54, "", { fontFamily: window.PF.display, fontSize: "22px", color: "#ffd84d", stroke: "#0a1f13", strokeThickness: 6, align: "center" }).setOrigin(0.5);
       var leyenda = this.frenteLeyenda(fr, quien);
-      fr.leyenda = this.add.text(18, 84, leyenda, { fontFamily: window.PF.texto, fontSize: "15px", color: "#f6efdc", stroke: "#0a1f13", strokeThickness: 4, wordWrap: { width: 700 } });
+      fr.leyenda = this.add.text(18, 84, leyenda, { fontFamily: window.PF.texto, fontSize: "15px", color: "#f6efdc", stroke: "#0a1f13", strokeThickness: 4, backgroundColor: "#0a1f13b8", padding: { x: 8, y: 4 }, wordWrap: { width: 700 } });
       [fr.lectura, fr.leyenda].forEach(function (o) { self.cineContent.add(o); });
       if (cfg.aviso) {
         fr.aviso = this.add.text(W / 2 - 60, 138, cfg.aviso, { fontFamily: window.PF.display, fontSize: "17px", color: "#0a1f13", backgroundColor: "#ffd84d", padding: { x: 10, y: 6 }, align: "center", wordWrap: { width: 640 } }).setOrigin(0.5, 0);
@@ -452,7 +452,7 @@
       fr.ayuda = this.add.text(X_BOT - ANCHO_BOT / 2, 486, conDedo ? "Arrastrá y soltá. Largo: fuerza. Curvo: efecto."
         : tactil ? "Arrastrá la mira al hueco y soltá: le pegás"
         : "Mouse: apuntá · rueda, Q o E: la pegada · clic: le pegás",
-        { fontFamily: window.PF.texto, fontSize: "14px", color: "#f6efdc", stroke: "#0a1f13", strokeThickness: 4, wordWrap: { width: ANCHO_BOT } }).setOrigin(0, 0);
+        { fontFamily: window.PF.texto, fontSize: "14px", color: "#f6efdc", stroke: "#0a1f13", strokeThickness: 4, backgroundColor: "#0a1f13b8", padding: { x: 8, y: 4 }, wordWrap: { width: ANCHO_BOT } }).setOrigin(0, 0);
       this.cineContent.add(fr.ayuda);
       var dichos = [];
       cfg.menu.forEach(function (tid) { var T = C.tipos[tid]; dichos.push(T.dice); Object.keys(T.dice_pie || {}).forEach(function (k) { dichos.push(T.dice_pie[k]); }); });

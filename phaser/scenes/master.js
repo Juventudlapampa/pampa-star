@@ -3250,6 +3250,10 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
         ? "Tu carrera sigue como estaba. Elegí dónde jugás y con qué número: en la cancha te vas a ver con ese número y la palabra VOS."
         : "Elegí dónde jugás y con qué número: en la cancha te vas a ver con ese número y la palabra VOS.", {
         fontFamily: window.PF.texto, fontSize: "14px", color: "#f6efdc", align: "center", wordWrap: { width: 760 } }).setOrigin(0.5, 0);
+      /* 15/nov · auditoría del 14: "barrita" no se explicaba en ningún lado */
+      const pb = cfg.barrita, nm = (k) => cfg.nombres[k].toLowerCase();
+      this.add.text(W / 2, 140, "La barrita de tu puesto se llena jugando: " + pb.por_partido + " por partido, " + pb.por_gol_tuyo + " más por cada gol tuyo de " + nm("ATA") + ", " + pb.por_triunfo + " por ganar de " + nm("VOL") + " y " + pb.por_valla_invicta + " por no recibir goles de " + nm("DEF") + ".", {
+        fontFamily: window.PF.texto, fontSize: "13px", color: "#dcd6c2", align: "center", wordWrap: { width: 760 } }).setOrigin(0.5, 0);
       PU.PUESTOS.forEach((p, i) => {
         const d = cfg.destrabes[p][0];
         const prog = ((this.save.barrita || {})[p]) | 0;
