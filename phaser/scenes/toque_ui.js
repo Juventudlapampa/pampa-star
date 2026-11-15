@@ -322,6 +322,7 @@
       var pq = T.porQue(res, C, !tq.j.esVos);
       var t2 = this.add.text(W / 2, 88, texto + " · " + zona.n + (pq ? "\n" + pq : ""), { fontFamily: window.PF.texto, fontSize: "20px", color: "#f6efdc", stroke: "#0a1f13", strokeThickness: 5, align: "center", lineSpacing: 4 }).setOrigin(0.5, 0);
       this.cineContent.add(t2);
+      tq.porque = t2;
       this.tweens.add({ targets: tq.lectura, scale: 1.25, duration: 160, yoyo: true });
       this.time.delayedCall(this.msV(1200), function () { self.toqueCerrar({ zona: zona, texto: texto, res: res }); });
     },
@@ -335,7 +336,15 @@
       /* revisión final del 22/oct: sin contacto no hubo remate. La cancha de
          EL TOQUE se queda para ver adónde fue la pelota (toqueSinRemate) */
       if (salida.res.contacto) this.limpiarContenido();
-      else this._tqSigue = tq;
+      else {
+        /* 15/nov, Rodri (cabezazo pifiado): "¡LA PIFIASTE!" y su porqué
+           quedaban encima del cartel de lo que siguió ("¡LA RECUPERÓ EL 3!").
+           Ya se leyeron (toqueResolver los dejó 1,2 s): la cancha se queda,
+           los textos se van */
+        tq.lectura.setVisible(false);
+        tq.porque.setVisible(false);
+        this._tqSigue = tq;
+      }
       this.estado = "RESOLUCION";
       tq.alFinal(salida);
     },
