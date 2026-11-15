@@ -552,6 +552,7 @@
   },
   {
    "id": "clasico",
+   "vineta": "clasico",
    "categoria": "rival",
    "condicion": "clasico",
    "texto": "Es el clásico. En la otra localidad andan diciendo que este año te comen crudo.",
@@ -584,6 +585,7 @@
   },
   {
    "id": "puntero",
+   "vineta": "puntero",
    "categoria": "rival",
    "condicion": "rival_arriba",
    "texto": "El rival viene puntero e invicto. En la localidad dicen que es imposible.",
@@ -613,6 +615,7 @@
   },
   {
    "id": "descendido",
+   "vineta": "descendido",
    "categoria": "rival",
    "condicion": "rival_abajo",
    "texto": "El rival viene último y enojado. Vienen a dejar todo para no perder de nuevo.",
@@ -635,6 +638,7 @@
   },
   {
    "id": "veedor",
+   "vineta": "veedor",
    "categoria": "rival",
    "texto": "Vino un veedor de un club grande de Santa Rosa a ver el partido.",
    "opciones": [
@@ -671,6 +675,7 @@
   },
   {
    "id": "cosecha",
+   "vineta": "cosecha",
    "categoria": "vida",
    "condicion": "campo",
    "texto": "Es la cosecha. Venís de doce horas arriba de la máquina.",
