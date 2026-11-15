@@ -9,6 +9,8 @@
          BAJARLA suena a pecho
      [3] el arquero que se tira cae con un golpe más sordo que el pecho, donde
          sale el polvo
+     [4] el que salta (cabezazo, chilena, palomita) pica: más suave que la
+         caída, cuando entra a la escena
    node phaser/test/sonidos_cuerpo.test.js */
 "use strict";
 const fs = require("fs"), path = require("path");
@@ -68,6 +70,12 @@ const BAL = require(path.join(RAIZ, "phaser/data/balance.json"));
   assert(ca.filtro && ca.filtro.frequency.value < pe.filtro.frequency.value && ca.f.playbackRate.value < pe.f.playbackRate.value, "[3] SÍNTOMA: la caída suena a pelota, no a cuerpo");
   assert(BAL.audio_mezcla.caida > 0, "[3] la caída tiene nivel en balance.audio_mezcla");
 
+  /* [4] */
+  const sa = golpe(() => S.salto());
+  assert(sa.f && sa.filtro && sa.filtro.type === "lowpass" && sa.f.playbackRate.value < 1, "[4] el salto sale de la patada, grave y con pasabajos");
+  assert(sa.f && ca.f && sa.f.playbackRate.value > ca.f.playbackRate.value, "[4] el pique es distinto de la caída");
+  assert(BAL.audio_mezcla.salto > 0, "[4] el salto tiene nivel en balance.audio_mezcla");
+
   /* [2] */
   const M = fs.readFileSync(path.join(RAIZ, "phaser/scenes/match.js"), "utf8");
   const i = M.indexOf("  dispararAereo(id, ej, prepFirulete) {"), resto = M.slice(i + 10), fin = resto.search(/\n  [A-Za-z_]+\([^)]*\) \{\n/);
@@ -80,6 +88,9 @@ const BAL = require(path.join(RAIZ, "phaser/data/balance.json"));
 
   const dust = M.slice(M.indexOf("  dust(x, y) {"), M.indexOf("  dust(x, y) {") + 600);
   assert(/this\.SFX\.caida\(\)/.test(dust.slice(0, dust.indexOf("\n  }\n"))), "[3] el polvo del arquero suena a caída");
+
+  assert(/salto: id === "cabezazo" \|\| id === "chilena" \|\| id === "palomita"/.test(aereo), "[4] cabezazo, chilena y palomita entran saltando");
+  assert(/if \(cfg\.salto && this\.SFX\) this\.SFX\.salto\(\);/.test(M), "[4] la escena hace sonar el salto");
 
   if (mal) { console.error("\n✗ " + mal + " fallaron, " + ok + " ok"); process.exit(1); }
   console.log("\n✓ TODOS OK — " + ok + " asserts, 0 fallaron.");

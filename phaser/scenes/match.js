@@ -3917,6 +3917,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
         prota: { j: tirador, esRival: false, anim: FIRU ? FIRU.pose : id },
         pose: FIRU ? FIRU.pose : id === "chilena" ? "chilena" : (id === "cabezazo" ? "cabezazo" : "remate"),
         protaAngle: id === "chilena" ? -115 : 0,       // la vuelta en el aire
+        salto: id === "cabezazo" || id === "chilena" || id === "palomita",
         especial: id === "chilena",
         /* V6 §1 F2: ante todo tiro al arco el arquero vuela, sin excepciones.
            Pedido de Rodri del 17/oct: entra estirándose y, si la retuvo, la
@@ -5492,6 +5493,8 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     } else {
       this.tweens.add({ targets: sp, x: W * 0.3, duration: F.entrada_ms || 420, ease: "Quad.easeOut" });
     }
+    /* el que entra saltando (cabezazo, chilena, palomita) pica contra el pasto */
+    if (cfg.salto && this.SFX) this.SFX.salto();
     /* rayas diagonales BARRIENDO la pantalla (fondo que corre, pose que se sostiene) */
     const rayas = [];
     for (let rk = 0; rk < 3; rk++) {
