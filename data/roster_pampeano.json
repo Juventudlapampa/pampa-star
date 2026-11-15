@@ -14,6 +14,7 @@
     41
    ],
    "zona": "centro",
+   "latlon": [-36.25, -64.233],
    "clasico": "Jagüel Viejo"
   },
   "Toay": {
@@ -26,6 +27,7 @@
     42
    ],
    "zona": "centro",
+   "latlon": [-36.667, -64.35],
    "clasico": "Capital de Santa Rosa"
   },
   "General Pico": {
@@ -38,6 +40,7 @@
     43
    ],
    "zona": "norte",
+   "latlon": [-35.659, -63.758],
    "clasico": "Estrella de General Pico"
   },
   "Santa Rosa": {
@@ -50,6 +53,7 @@
     44
    ],
    "zona": "centro",
+   "latlon": [-36.62, -64.29],
    "clasico": "Capital de Santa Rosa"
   },
   "Victorica": {
@@ -62,6 +66,7 @@
     45
    ],
    "zona": "oeste",
+   "latlon": [-36.217, -65.45],
    "clasico": "Camino de Victorica"
   },
   "Eduardo Castex": {
@@ -74,6 +79,7 @@
     46
    ],
    "zona": "norte",
+   "latlon": [-35.916, -64.296],
    "clasico": "Durmiente FC"
   },
   "Realicó": {
@@ -86,6 +92,7 @@
     47
    ],
    "zona": "norte",
+   "latlon": [-35.039, -64.247],
    "clasico": "Tranquera de Realicó"
   },
   "Intendente Alvear": {
@@ -98,6 +105,7 @@
     48
    ],
    "zona": "norte",
+   "latlon": [-35.233, -63.583],
    "clasico": "Surco Hondo"
   },
   "Guatraché": {
@@ -110,6 +118,7 @@
     49
    ],
    "zona": "sur",
+   "latlon": [-37.67, -63.54],
    "clasico": "Sal y Cal de Macachín"
   },
   "Macachín": {
@@ -122,6 +131,7 @@
     50
    ],
    "zona": "este",
+   "latlon": [-37.14, -63.66],
    "clasico": "Sal y Cal de Macachín"
   }
  },
@@ -1127,6 +1137,6 @@
    }
   }
  ],
- "_zonas": "D4 · EL MAPA POR ZONAS. La zona de cada pueblo (norte/centro/oeste/este/sur) es lo que usa el mapa esquematico de la eleccion de club, porque el proyecto NO TIENE coordenadas de ningun pueblo y la orden dice explicitamente que no se inventen. PENDIENTE DE RODRI: revisar estas zonas y, cuando quiera, cargar x/y exactos (0..1, 0,0 arriba a la izquierda del rectangulo de la provincia) al lado de la zona. El mapa usa la coordenada SI ESTA y la zona si no: conviven, no hay que migrar nada.",
+ "_zonas": "D4 · EL MAPA POR ZONAS. La zona de cada pueblo (norte/centro/oeste/este/sur) es lo que usa el mapa esquematico de la eleccion de club, porque el proyecto NO TIENE coordenadas de ningun pueblo y la orden dice explicitamente que no se inventen. PENDIENTE DE RODRI: revisar estas zonas y, cuando quiera, cargar x/y exactos (0..1, 0,0 arriba a la izquierda del rectangulo de la provincia) al lado de la zona. El mapa usa la coordenada SI ESTA y la zona si no: conviven, no hay que migrar nada. 15/nov (auditoría del 14/nov: Realicó e Intendente Alvear quedaban al sur de General Pico y Eduardo Castex, porque los cuatro del norte se repartían en la grilla en el orden del archivo): cada pueblo trae latlon, su latitud y longitud reales (Wikipedia y nomencladores públicos). El mapa sigue siendo por zonas, pero adentro de cada zona la grilla se llena de norte a sur y, en cada fila, de oeste a este (logic/mapa.js, ubicar). No son x/y: el mapa no se presenta como exacto.",
  "_clasicos": "EL CLASICO, DECLARADO. Antes se deducia buscando el nombre de tu pueblo ADENTRO del nombre del rival (rival.indexOf(save.pueblo) >= 0). Cruzado contra data/divisiones.json: para Toay, Eduardo Castex, Intendente Alvear y Guatrache no matcheaba NINGUN rival de NINGUNA division, y de los seis que si, cinco matcheaban SOLO en primera_a — o sea que en Primera B, donde empieza toda carrera, el clasico existia unicamente para Winifreda. En Regional, Nacional y Mundial no matcheaba nadie, porque ahi los rivales son nombres de region o de pais. El evento con mas carga emocional del juego era, para casi todo el mundo, contenido que no se veia nunca. Y la subcadena ademas PERDIA los derbis cuyo rival no lleva el nombre del pueblo. Ahora el rival clasico se declara acá y master.js compara por igualdad. Los dos que no tenian ninguno se resolvieron por vecindad REAL, no inventada: Toay y Santa Rosa son pueblos pegados y comparten la zona 'centro' en este mismo archivo, y Guatrache y Macachin son los dos del sudeste. [DECISION MIA] Esos dos son mi criterio: se revierten cambiando el string. Lo que NO se toca acá es en que division cae cada clasico — eso lo decide divisiones.json — asi que nueve de los diez clasicos viven en primera_a y solo Winifreda tiene el suyo en primera_b. Si Rodri quiere clasicos declarados tambien para Primera B, es agregar un segundo rival por pueblo. SECCION 11 (sept 2026): los rivales de Winifreda, Eduardo Castex e Intendente Alvear eran (o se leian como) clubes reales; ahora son Jagüel Viejo, Durmiente FC y Surco Hondo, ficticios."
 }

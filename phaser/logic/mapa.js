@@ -44,14 +44,19 @@
     oeste:  { n: "OESTE",  x0: 0.06, y0: 0.28, x1: 0.44, y1: 0.72 },
     centro: { n: "CENTRO", x0: 0.36, y0: 0.30, x1: 0.76, y1: 0.66 },
     este:   { n: "ESTE",   x0: 0.66, y0: 0.28, x1: 0.96, y1: 0.70 },
-    sur:    { n: "SUR",    x0: 0.16, y0: 0.66, x1: 0.86, y1: 0.94 }
+    sur:    { n: "SUR",    x0: 0.50, y0: 0.64, x1: 0.92, y1: 0.86 }
   };
 
-  /* el contorno esquemático: rectángulo con la esquina de abajo a la derecha
-     comida, que es la silueta que se reconoce. Puntos en 0..1. */
+  /* el contorno esquemático: rectángulo con la esquina de abajo a la
+     IZQUIERDA comida por el río Colorado, que es la silueta que se reconoce.
+     15/nov: estaba comida la de la derecha, al revés: el sur de la provincia
+     es el sureste (La Adela, -38,97 / -64,08, cae en 0,84 / 0,91) y el oeste
+     termina más arriba (25 de Mayo, -37,77 / -67,72, cae en 0,15 / 0,64).
+     Puntos en 0..1, con la misma cuenta que los x/y de las localidades
+     (data/roster_pampeano.json, _zonas). */
   var CONTORNO = [
-    [0.04, 0.02], [0.97, 0.02], [0.97, 0.62], [0.78, 0.79],
-    [0.62, 0.98], [0.04, 0.98]
+    [0.04, 0.02], [0.97, 0.02], [0.97, 0.98], [0.84, 0.91],
+    [0.15, 0.64], [0.04, 0.60]
   ];
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -77,6 +82,16 @@
       var n = lista.length;
       var cols = Math.ceil(Math.sqrt(n));
       var filas = Math.ceil(n / cols);
+      /* 15/nov: con latlon (latitud y longitud reales del roster) la grilla
+         se llena de norte a sur y cada fila de oeste a este; sin latlon, en
+         el orden en que vienen. Realicó caía abajo de General Pico */
+      if (lista.every(function (p) { return p && p.latlon; })) {
+        var porLat = lista.slice().sort(function (a, b) { return b.latlon[0] - a.latlon[0]; });
+        lista = [];
+        for (var f0 = 0; f0 < filas; f0++) {
+          lista = lista.concat(porLat.slice(f0 * cols, f0 * cols + cols).sort(function (a, b) { return a.latlon[1] - b.latlon[1]; }));
+        }
+      }
       lista.forEach(function (p, i) {
         if (typeof p.x === "number" && typeof p.y === "number") {
           out.push({ nombre: p.nombre, zona: z, x: clamp(p.x, 0, 1), y: clamp(p.y, 0, 1), exacto: true });
