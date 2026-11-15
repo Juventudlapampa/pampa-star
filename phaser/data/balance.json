@@ -565,6 +565,8 @@
       "_nota": "Pedido de Rodri del 5/nov: 'que tenga adrenalina de que te ataquen también (no que vivamos en nuestra cancha)'. Con la pelota, el rival arma su ataque: el portador corre a vel_mult de ritmo.rival_con_pelota, cada pase_cada_ms se la da al compañero más adelantado que esté a menos de pase_radio_px, al menos pase_adelanta_px más cerca de tu arco y sin uno de los tuyos a menos de pase_marca_px; pasando busca_area_desde (fracción del ancho) se cierra al medio a busca_area_cierra por segundo. Los tuyos le salen solos (el cruce, flujo.defensa) recién cuando entra a zona_cruce (fracción del ancho desde tu arco); antes solo lo cruzás si movés vos al marcador. defensa_bonus se suma (o se resta) a tu QUITE, CORTE y BLOQUEO contra su ataque: es lo que pesa el rival según la división. division pisa cualquiera de estas por división (Master). activo false = como antes. pase_viaje_ms: lo que tarda en el mapa la pelota en llegar de un pie al otro en ese pase (scenes/match.js dibujarPelota); nunca pasa de pulso.latido_juego_ms, así llega antes del latido siguiente.",
       "activo": true,
       "pase_viaje_ms": 220,
+      "_pase_visto": "15/nov, Rodri: \"ellos pueden dar pases y no hay animación cuando lo hacen\". El pase de ellos que deja al receptor más acá de peligro_desde del ancho (tu último tercio) se ve en la viñeta del pase (scenes/match.js verPaseRival, escenaPase con deEllos), uno por pelota. Es solo lo que se ve: la lógica del pase (paseRival) no cambia.",
+      "peligro_desde": 0.38,
       "vel_mult": 1,
       "pase_cada_ms": 1500,
       "pase_radio_px": 280,

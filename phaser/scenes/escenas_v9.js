@@ -880,10 +880,12 @@
        §2 · EL PASE — se acomoda, le pega, la pelota VIAJA, y si hay alguien
        en la línea el rival se TIRA a cortarla: freeze, silencio, desenlace.
        cfg = { alVacio, cortador, receptor, pateador, win, titulo, sub, alFinal }
+       15/nov: deEllos = el pase es del rival (paseRival): ellos la tocan y el
+       que se tira a cortarla es de los tuyos; win sigue siendo "el pase salió"
        ====================================================================== */
     escenaPase(cfg) {
       var self = this, feel = this.BAL.feel || {}, EP = this.BAL.escena_pase || {};
-      var hayCorte = !!cfg.cortador;
+      var hayCorte = !!cfg.cortador, ellos = !!cfg.deEllos, bueno = ellos ? !cfg.win : !!cfg.win;
       this._abrirEscena(cfg.etiqueta || (cfg.alVacio ? "· al vacío ·" : "· el pase ·"));
       var horizonte = this.fondoDeCancha(true);
 
@@ -894,17 +896,17 @@
 
       /* el que la toca: entra desde la izquierda con la pelota al pie */
       var yPie = Math.round(H * 0.66);
-      var pat = this.figuraDePlano("pared", cfg.pateador, false, 130, yPie, 300, false);
+      var pat = this.figuraDePlano("pared", cfg.pateador, ellos, 130, yPie, 300, false);
       /* a 0.82 y no a 0.9: la hinchada de abajo pasa por delante y tapaba la placa */
-      this.placaDePlano(180, H * 0.82, cfg.pateador, false);
+      this.placaDePlano(180, H * 0.82, cfg.pateador, ellos);
       var bola = this.bolaDePlano(pat), alPie = !!bola;
       if (!bola) { bola = this.add.sprite(180, yPie + 96, "ball").setScale(2.4); this.cineContent.add(bola); }
       this.tweens.add({ targets: [pat], x: 210, duration: tEntrada, ease: "Quad.easeOut" });
       this.tweens.add({ targets: [bola], x: alPie ? "+=80" : 258, duration: tEntrada, ease: "Quad.easeOut" });
 
       /* el que la espera: más chico y más arriba = más lejos */
-      var rec = this.figuraDePlano("corriendo", cfg.receptor, false, 806, Math.round(H * 0.5), 190, true);
-      if (cfg.receptor) this.placaDePlano(806, H * 0.7, cfg.receptor, false);
+      var rec = this.figuraDePlano("corriendo", cfg.receptor, ellos, 806, Math.round(H * 0.5), 190, true);
+      if (cfg.receptor) this.placaDePlano(806, H * 0.7, cfg.receptor, ellos);
       if (cfg.alVacio) this.tweens.add({ targets: rec, x: 750, y: H * 0.56, duration: tEntrada + tViaje, ease: "Sine.easeIn" });
 
       var destino = { x: cfg.alVacio ? 750 : 790, y: (cfg.alVacio ? H * 0.56 : H * 0.5) + 78 };
@@ -914,7 +916,7 @@
       /* LA ONDA (scenes/onda_ui.js): líneas hacia el que la recibe, la pelota
          con estela y el nombre de la jugada cuando le pega */
       var onda = window.PampaOnda ? window.PampaOnda.entrada(this, {
-        jugada: cfg.jugada || (cfg.alVacio ? "vacio" : "pase"), aFavor: !!cfg.win, flujo: 1, bola: bola,
+        jugada: cfg.jugada || (cfg.alVacio ? "vacio" : "pase"), aFavor: bueno, flujo: 1, bola: bola,
         tNombre: tEntrada, nombreX: W / 2
       }) : null;
 
@@ -934,8 +936,8 @@
       /* --- EL QUE SE TIRA: entra al cruce y todo se CLAVA (freeze + silencio) --- */
       if (hayCorte) {
         this.time.delayedCall(tEntrada + Math.round(tViaje * 0.18), function () {
-          cort = self.figuraDePlano("barrida", cfg.cortador, true, W + 120, cruce.y - 40, 250, true);
-          self.placaDePlano(W - 150, H * 0.82, cfg.cortador, true);
+          cort = self.figuraDePlano("barrida", cfg.cortador, !ellos, W + 120, cruce.y - 40, 250, true);
+          self.placaDePlano(W - 150, H * 0.82, cfg.cortador, !ellos);
           self.tweens.add({ targets: cort, x: cruce.x + 96, angle: -18, duration: Math.round(tViaje * 0.42), ease: "Quad.easeIn" });
           self.SFX && self.SFX.whoosh && self.SFX.whoosh();
         });
@@ -961,7 +963,7 @@
           if (cort && cort.active) self.tweens.add({ targets: cort, y: "+=26", angle: -74, alpha: 0.45, duration: 320 });
           if (rec && rec.active) self.tweens.add({ targets: rec, scale: rec.scale * 1.12, duration: 260 });
           self.punch(cfg.titulo || (hayCorte ? "¡PASÓ ENTRE LAS PIERNAS!" : "¡LA PUSO JUSTO!"),
-            cfg.sub || (cfg.alVacio ? "la dejó en el camino y pica al espacio" : "toque y a seguir"), 0x7ee08a);
+            cfg.sub || (cfg.alVacio ? "la dejó en el camino y pica al espacio" : "toque y a seguir"), bueno ? 0x7ee08a : 0xe3503e);
         } else {
           self.SFX && self.SFX.choque && self.SFX.choque();
           self.sacudir(self.uiCam, 220, 0.006);
@@ -970,7 +972,7 @@
             self.tweens.add({ targets: cort, scale: cort.scale * 1.14, angle: 0, duration: 280 });
           }
           self.punch(cfg.titulo || (hayCorte ? "¡CORTADO!" : "¡LA TIRÓ LARGA!"),
-            cfg.sub || (hayCorte ? "estaba parado en la línea de pase · pelota rival" : "nadie la alcanzó · pelota rival"), 0xe3503e);
+            cfg.sub || (hayCorte ? "estaba parado en la línea de pase · pelota rival" : "nadie la alcanzó · pelota rival"), bueno ? 0x7ee08a : 0xe3503e);
         }
       };
       var cerrarYa = function () {

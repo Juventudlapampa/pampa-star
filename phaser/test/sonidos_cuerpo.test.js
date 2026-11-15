@@ -96,13 +96,13 @@ const BAL = require(path.join(RAIZ, "phaser/data/balance.json"));
   assert(BAL.audio_mezcla.respiro > 0 && BAL.aguante.respiro_desde > 0 && BAL.aguante.respiro_cada_ms > 0, "[6] su nivel y su regla en balance");
 
   /* [2] */
-  const M = fs.readFileSync(path.join(RAIZ, "phaser/scenes/match.js"), "utf8");
+  const M = fs.readFileSync(path.join(RAIZ, "phaser/scenes/match.js"), "utf8").replace(/\r\n/g, "\n");
   const i = M.indexOf("  dispararAereo(id, ej, prepFirulete) {"), resto = M.slice(i + 10), fin = resto.search(/\n  [A-Za-z_]+\([^)]*\) \{\n/);
   const aereo = M.slice(i, i + 10 + fin);
   assert(/sfx: id === "cabezazo" \? "cabeza" : "kick"/.test(aereo), "[2] el cine del cabezazo suena a cabeza");
   assert(/id === "cabezazo" \? snd\.cabeza\(\) : snd\.kick\(\)/.test(aereo), "[2] sin cine, el cabezazo también");
   assert(/texto: "BAJARLA"[^\n]*this\.SFX\.pecho\(\)/.test(M), "[2] BAJARLA suena a pecho");
-  const T = fs.readFileSync(path.join(RAIZ, "phaser/scenes/toque_ui.js"), "utf8");
+  const T = fs.readFileSync(path.join(RAIZ, "phaser/scenes/toque_ui.js"), "utf8").replace(/\r\n/g, "\n");
   assert(/tecnica === "cabezazo" \? this\.SFX\.cabeza\(\) : this\.SFX\.kickFuerte\(\)/.test(T), "[2] EL TOQUE de cabeza suena a cabeza");
 
   const dust = M.slice(M.indexOf("  dust(x, y) {"), M.indexOf("  dust(x, y) {") + 600);
@@ -114,7 +114,7 @@ const BAL = require(path.join(RAIZ, "phaser/data/balance.json"));
   assert(/esfuerzoDe\(j\) \{\s+if \(this\.SFX && this\.SFX\.esfuerzo\) this\.SFX\.esfuerzo\(!!\(j && j\.esVos && this\.game\.registry\.get\("genero"\) === "jugadora"\)\);/.test(M), "[5] la voz aguda es la de VOS jugadora");
   const pie = M.slice(M.indexOf("  planoPie() {"), M.indexOf("  planoViaje() {"));
   assert(/this\.esfuerzoDe\(j\);/.test(pie), "[5] SÍNTOMA: el remate sin el esfuerzo de quien patea");
-  assert(/if \(this\.esfuerzoDe\) this\.esfuerzoDe\(fr\.j\);/.test(fs.readFileSync(path.join(RAIZ, "phaser/scenes/frente_ui.js"), "utf8")), "[5] en el frente también");
+  assert(/if \(this\.esfuerzoDe\) this\.esfuerzoDe\(fr\.j\);/.test(fs.readFileSync(path.join(RAIZ, "phaser/scenes/frente_ui.js"), "utf8").replace(/\r\n/g, "\n")), "[5] en el frente también");
   assert(/if \(this\.esfuerzoDe\) this\.esfuerzoDe\(tq\.j\);/.test(T), "[5] y en EL TOQUE");
 
   /* [6] la regla, corrida con la función de verdad */

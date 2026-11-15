@@ -148,6 +148,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this._afueraDichos = {}; this._identPlantel = {};
     this._remRival = null;
     this._temaTrasGol = false;
+    this._paseRivalVisto = false;
     /* FEATURE FLAGS por etapa (regla de la sesión): se apagan desde balance.json → flags.
        Apagado = comportamiento de la etapa anterior. partido_phaser (fusión) vive en la Etapa Final. */
     this.FLAGS = Object.assign({ e3_menus: true, e4_arte: true, e5_guts: true, e6_cine: true, v4_vista: true, v4_escenas: true, v4_musica: true, v4_relator: true, v4_aereo: true, v4_retratos64: true, v6_tempo: true, v6_definicion: true, v6_secuencias: true, pantalla_partida: true, pulso: true }, this.BAL.flags || {});
@@ -6211,6 +6212,22 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     const ej = this.ejDeLaSituacion(null, { bonus: FI.bonus, fuera: FI.fuera });
     this.dispararAereo(id, ej, window.PampaFlujo.prepararFirulete(this.st, id));
   }
+  /* 15/nov, Rodri: "ellos pueden dar pases y no hay animación cuando lo
+     hacen". El pase de ellos que se mete en tu último tercio (ataque_rival.
+     peligro_desde) se ve en la viñeta del pase (escenaPase con deEllos), uno
+     por pelota: ellos la tocan y el tuyo más cerca de la línea se tira y no
+     llega. La lógica del pase no cambia: esto es lo que se ve */
+  verPaseRival(de, a) {
+    const st = this.st, mitad = { x: (de.x + a.x) / 2, y: (de.y + a.y) / 2 };
+    let tuyo = null, dt = 1e9;
+    st.mios.forEach(j => { if (j.pos === "ARQ") return; const d = Math.hypot(j.x - mitad.x, j.y - mitad.y); if (d < dt) { dt = d; tuyo = j; } });
+    const sub = String(a.nombre || "").toUpperCase() + " la recibe en nuestro campo";
+    st.modo = "congelado";
+    this.quitarDuelo();
+    this.zoomBase();
+    this.escenaPase({ deEllos: true, etiqueta: "· el pase del rival ·", jugada: "pase", pateador: de, receptor: a,
+      cortador: tuyo, win: true, titulo: "¡TE LA FILTRARON!", sub: sub, alFinal: () => this.reanudarLibre() });
+  }
   reanudarLibre() {
     this.st.modo = "juego";
     this.quitarDuelo();
@@ -7787,6 +7804,14 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       evs = P.tick(st, delta, input);
     }
     this.verPelota(latio, paseDesde);
+    if (st.posesion === "mia") this._paseRivalVisto = false;
+    else if (paseDesde && !this._paseRivalVisto && this.estado === "LIBRE" && this.hayEscenas() && this.escenaPase
+      && st.rivales[st.portadorRival].x < st.W * window.PampaPartido.ataqueRival(st).peligro_desde) {
+      this._paseRivalVisto = true;
+      const de = st.rivales.reduce((m, j, i) => (i !== st.portadorRival && j.pos !== "ARQ" && Math.hypot(j.x - paseDesde.x, j.y - paseDesde.y) < Math.hypot(m.x - paseDesde.x, m.y - paseDesde.y) ? j : m), st.rivales[st.portadorRival === 0 ? 1 : 0]);
+      this.verPaseRival(de, st.rivales[st.portadorRival]);
+      return;
+    }
     /* modelo del 7/nov: la figura del rival agarra la pelota en tu campo */
     const viene = P.figuraViene(st);
     if (viene) {
