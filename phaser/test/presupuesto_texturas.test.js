@@ -88,6 +88,11 @@ AGREGADAS_DESPUES.push("assets/poses/identidades/jugador_rulos_remate.webp", "as
   "assets/poses/identidades/rival_flequillo_remate.webp", "assets/poses/identidades/rival_mohicano_remate.webp");
 /* 15/nov, pedido de Rodri: el arquero en guardia del frente, de los dos bandos */
 AGREGADAS_DESPUES.push("assets/poses/pose_arquero_guardia.webp", "assets/poses/pose_arquero_guardia_celeste.webp");
+/* 15/nov: cuatro retratos achicados a la mitad (pesaban 1.200 a 1.600 px para
+   verse a menos de 200): en la auditoría medían esto */
+var ACHICADAS_DESPUES = [["assets/retratos/retrato_profe.webp", 1214, 1298], ["assets/retratos/retrato_utilero.webp", 1461, 1483],
+  ["assets/retratos/retrato_nelda.webp", 1600, 1542], ["assets/retratos/retrato_tuli.webp", 1600, 1584]];
+function achicada(f) { return ACHICADAS_DESPUES.filter(function (a) { return a[0] === f; })[0]; }
 (function () {
   var tex = {};                       // clave → archivo
   var conflictos = [];
@@ -128,15 +133,15 @@ AGREGADAS_DESPUES.push("assets/poses/pose_arquero_guardia.webp", "assets/poses/p
 
   var antes = 0, base = 0, n = 0, topadas = [];
   Object.keys(tex).forEach(function (k) {
-    var d = medidas(tex[k].f);
-    antes += MEM.mb(d.w, d.h);
+    var d = medidas(tex[k].f), v = achicada(tex[k].f);
+    antes += v ? MEM.mb(v[1], v[2]) : MEM.mb(d.w, d.h);
     var m = MEM.medidaConTope(k, d.w, d.h, BAL.arte);
     if (m) topadas.push(k + " " + d.w + "x" + d.h + "→" + m.w + "x" + m.h);
     base += m ? MEM.mb(m.w, m.h) : MEM.mb(d.w, d.h);
     n++;
   });
   /* lo de antes, para el registro: las dos claves de la tribuna, sin tope */
-  TRIBUNA.personajes.forEach(function (p) { if (p.retrato) { var d = medidas(p.retrato); antes += MEM.mb(d.w, d.h); } });
+  TRIBUNA.personajes.forEach(function (p) { if (p.retrato) { var d = medidas(p.retrato), v = achicada(p.retrato); antes += v ? MEM.mb(v[1], v[2]) : MEM.mb(d.w, d.h); } });
   /* y lo que la tanda 1.0 sacó del preload DESPUÉS de la auditoría (OJOS: la
      cara de ojos cerrados y las dos poses que ya nadie pide). Se suma solo a
      "antes", para que el número siga replicando la medición de la auditoría
