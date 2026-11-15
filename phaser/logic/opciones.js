@@ -69,7 +69,13 @@
      y dos gustos o más, la MEZCLA rota solo entre esos */
   function paraRotar(bal, audio, gustos) {
     var todos = estilos(bal, audio).filter(function (e) { return e.disponible && e.k !== bal.musica.mezcla.k; }).map(function (e) { return e.k; });
-    if (!(bal.flags && bal.flags.musica_tres_estilos) || !gustos || gustos.length < 2) return todos;
+    /* 15/nov, Rodri: "pasó de salsa a rock, me gustó el rock, no la salsa".
+       Con gustos sin elegir, la mezcla saltea los de mezcla.fuera; marcado a
+       mano en OPCIONES, suena igual. Sin gustos (null) es la lista de los que
+       se pueden marcar, y ahí están todos */
+    if (!gustos) return todos;
+    var fuera = bal.musica.mezcla.fuera || [];
+    if (!(bal.flags && bal.flags.musica_tres_estilos) || gustos.length < 2) return todos.filter(function (k) { return fuera.indexOf(k) < 0; });
     return todos.filter(function (k) { return gustos.indexOf(k) >= 0; });
   }
   function leerMezcla(storage) {

@@ -228,7 +228,7 @@ function centro(s, texto) {
     vistos[k] = true; antes = k;
     assert(O.estiloQueSuena(ls, BAL_HOY, AU) === k, "lo que rota es lo que suena");
   }
-  assert(repetidos === 0 && Object.keys(vistos).sort().join() === "cuarteto,folklore,rap,rock", "60 partidos y semanas: ninguno repite el anterior y pasan los cuatro (" + Object.keys(vistos).join() + ")");
+  assert(repetidos === 0 && Object.keys(vistos).sort().join() === ["cuarteto", "folklore", "rap", "rock"].filter(function (k) { return (BAL_HOY.musica.mezcla.fuera || []).indexOf(k) < 0; }).join(), "60 partidos y semanas: ninguno repite el anterior y pasan todos menos los de mezcla.fuera, desde el 15/nov (" + Object.keys(vistos).join() + ")");
   var s1 = O.rotarMezcla(ls, BAL_HOY, AU, "semana:2:5", rng), s2 = O.rotarMezcla(ls, BAL_HOY, AU, "semana:2:5", rng);
   assert(s1 === s2, "volver a la misma semana no cambia el estilo");
   O.guardar(ls, Object.assign(O.porDefecto(BAL_HOY), { estilo: "rap" }));

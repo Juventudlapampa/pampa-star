@@ -72,7 +72,7 @@ var B = "../assets/musica/";
   var BAL0 = JSON.parse(JSON.stringify(BAL)); BAL0.flags.musica_tres_estilos = false;
   var todos = {};
   for (var j = 0; j < 60; j++) todos[O.rotarMezcla(st, BAL0, A, "g" + j, Math.random)] = 1;
-  assert(Object.keys(todos).length === 4, "con la perilla apagada rota entre los cuatro");
+  assert(Object.keys(todos).length === 4 - (BAL.musica.mezcla.fuera || []).length, "con la perilla apagada rota entre los cuatro, menos los de mezcla.fuera desde el 15/nov");
   console.log("[4] la MEZCLA rota entre los gustos (" + Object.keys(vistos).join(", ") + ")");
 })();
 
