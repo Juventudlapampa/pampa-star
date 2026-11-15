@@ -971,6 +971,7 @@
   },
   {
    "id": "primera_fecha",
+   "vineta": "primera_fecha",
    "categoria": "vida",
    "condicion": "primera",
    "texto": "Es tu primera fecha con esta camiseta. No dormiste en toda la noche.",
@@ -1000,6 +1001,7 @@
   },
   {
    "id": "viaje_largo",
+   "vineta": "viaje_largo",
    "categoria": "viaje",
    "condicion": "visita",
    "divisiones": [
@@ -1025,6 +1027,7 @@
   },
   {
    "id": "pension_fria",
+   "vineta": "pension_fria",
    "categoria": "pension",
    "divisiones": [
     "nacional",
@@ -1050,6 +1053,7 @@
   },
   {
    "id": "encomienda",
+   "vineta": "encomienda",
    "categoria": "casa",
    "divisiones": [
     "nacional",
