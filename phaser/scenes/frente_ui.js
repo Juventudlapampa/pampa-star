@@ -309,6 +309,8 @@
         mira: { u: 0, h: 0.35 }, tipo: cfg.menu[0], t: 0, ev: [], teclas: [], botones: [], figs: [], resuelto: false
       });
       if (cfg.cpu) fr.tipo = cfg.cpu.tipo;
+      /* 15/nov, Rodri: zurdo o diestro cambia la pegada (logic/frente.js, conPie) */
+      fr.pie = window.PampaToque ? window.PampaToque.pieDe(cfg.j) : null;
       /* revisión final del 23/oct: en el tiro libre la barrera de cinco tapaba
          entero al arquero. La cámara sube (alto_cam_libre) y se ve por arriba */
       if (cfg.libre && K.alto_cam_libre != null) { fr.altoCam = K.alto_cam_libre; fr.hz = K.horizonte_libre; }
@@ -378,17 +380,22 @@
       /* quien patea, de espaldas, abajo a la izquierda, y la pelota a su pie */
       var p0 = this.frenteP(fr, 0, 0, 0);
       var xT = Phaser.Math.Clamp(p0.x, 150, 300);
-      fr.tirador = this.figuraDePlano("de_espaldas_sin_pelota", cfg.j, cfg.esRival, xT, H + 28, 340, false);
+      /* 15/nov, Rodri: "la pelota, que no la tiene, rara la posición". Va
+         en el pasto delante del pie que le pega (del lado de su pie) y
+         DETRÁS de la figura (se agrega antes): antes se dibujaba encima del talón */
+      var TB = this.texPelota(40);
+      fr.bolaEsc = TB.esc;
+      fr.bola = this.add.image(xT, H - 45, TB.key).setScale(TB.esc);
+      this.cineContent.add(fr.bola);
+      /* el dibujo patea con la derecha: el zurdo, espejado (el número lo
+         pone conSuNumero al derecho) */
+      fr.tirador = this.figuraDePlano("de_espaldas_sin_pelota", cfg.j, cfg.esRival, xT, H + 28, 340, fr.pie === "izq");
       fr.tirador.setOrigin(0.5, 1).setPosition(xT, H + 28);
+      fr.bola.x = xT + (fr.pie === "izq" ? -1 : 1) * 0.27 * fr.tirador.displayWidth;
+      fr.bola0 = { x: fr.bola.x, y: fr.bola.y };
       /* los rótulos, después de todas las figuras (también de quien patea) y el del arquero arriba de todo */
       rotulos.sort(function (a, b) { return (a[3] ? 1 : 0) - (b[3] ? 1 : 0); });
       rotulos.forEach(function (r) { self.frenteNumero(r[0], r[1], r[2], r[3]); });
-      var TB = this.texPelota(40);
-      var pb = this.frenteP(fr, 9, 4, 0);
-      fr.bolaEsc = TB.esc;
-      fr.bola = this.add.image(xT + 0.2 * fr.tirador.displayWidth, Math.min(H - 22, pb.y), TB.key).setScale(TB.esc);
-      fr.bola0 = { x: fr.bola.x, y: fr.bola.y };
-      this.cineContent.add(fr.bola);
       fr.g = this.add.graphics();
       this.cineContent.add(fr.g);
 
@@ -447,7 +454,9 @@
         : "Mouse: apuntá · rueda, Q o E: la pegada · clic: le pegás",
         { fontFamily: window.PF.texto, fontSize: "14px", color: "#f6efdc", stroke: "#0a1f13", strokeThickness: 4, wordWrap: { width: ANCHO_BOT } }).setOrigin(0, 0);
       this.cineContent.add(fr.ayuda);
-      this.frenteColumna(fr, ahora, cfg.menu.map(function (tid) { return C.tipos[tid].dice; }));
+      var dichos = [];
+      cfg.menu.forEach(function (tid) { var T = C.tipos[tid]; dichos.push(T.dice); Object.keys(T.dice_pie || {}).forEach(function (k) { dichos.push(T.dice_pie[k]); }); });
+      this.frenteColumna(fr, ahora, dichos);
       this.frenteElegir(fr.tipo);
 
       var sobreBoton = function (sobre) { return !!(sobre && sobre.length); };
@@ -624,7 +633,15 @@
         o.b.setFillStyle(sel ? 0xffd84d : 0xf6efdc, 0.97).setStrokeStyle(sel ? 5 : 3, 0x0a1f13);
         o.t.setText((tactil ? "" : (i + 1) + "·") + (sel ? "▶ " : "") + o.n);
       });
-      if (fr.dice) fr.dice.setText(T.dice);
+      this.frentePegada(fr);
+    },
+    /* lo que dice la pegada y cómo se para quien patea, según su pie y el
+       lado de la mira: de cara interna o de tres dedos, cruzado o abierto */
+    frentePegada(fr) {
+      var C = this.BAL.frente, T = C.tipos[fr.tipo], Tp = window.PampaFrente.conPie(T, fr.mira, fr.pie, C);
+      var dice = Tp.pegada && T.dice_pie && T.dice_pie[Tp.pegada] ? T.dice_pie[Tp.pegada] : T.dice;
+      if (fr.dice && fr.dice.text !== dice) fr.dice.setText(dice);
+      if (fr.tirador && C.pie) fr.tirador.setAngle(T.curva ? (fr.pie === "izq" ? 1 : -1) * C.pie.perfil_grados : 0);
     },
 
     /* el gesto mientras arrastrás: la mira, la pegada y en palabras la
@@ -660,8 +677,8 @@
       /* en el penal de ellos no se ve adónde va: eso es lo que adivinás */
       if (fr.penalArq) { this.penalDibujar(fr); return; }
       g.clear();
-      var T = C.tipos[fr.tipo];
-      var L = Fr.leer(fr.foto, fr.mira, fr.tipo, C);
+      var L = Fr.leer(fr.foto, fr.mira, fr.tipo, C, fr.pie), T = L.tipo;
+      if (!fr.penalArq) this.frentePegada(fr);
       var tray = Fr.trayectoria(fr.foto.m, L.mira, T), m = fr.foto.m;
       var tapaT = 1;
       if (L.tapa) {
@@ -733,7 +750,7 @@
       fr.resuelto = true;
       var q = calidad != null ? calidad : Fr.calidadDePerfil(this.frentePos(fr), C);
       var j = fr.j;
-      var res = Fr.resolver(fr.foto, { mira: fr.mira, tipo: fr.tipo, calidad: q }, { tiro: (j.stats && j.stats.tiro) || 55, aguanteFrac: (j.aguante != null ? j.aguante : this.BAL.aguante.max) / this.BAL.aguante.max }, C, Math.random);
+      var res = Fr.resolver(fr.foto, { mira: fr.mira, tipo: fr.tipo, calidad: q }, { tiro: (j.stats && j.stats.tiro) || 55, aguanteFrac: (j.aguante != null ? j.aguante : this.BAL.aguante.max) / this.BAL.aguante.max, pie: fr.pie }, C, Math.random);
       res.calidad = q;
       /* el penal lo decide el arquero que se tiró (logic/penal.js): el tuyo
          donde elegiste, el de ellos adivina o se tira a la suerte */
@@ -768,7 +785,7 @@
       });
       /* la pelota sale por el camino de verdad: hasta el que la tapa, o un
          tramo, y corte seco al cine */
-      var m = fr.foto.m, tray = Fr.trayectoria(m, res.fin, C.tipos[fr.tipo]);
+      var m = fr.foto.m, tray = Fr.trayectoria(m, res.fin, Fr.conPie(C.tipos[fr.tipo], res.fin, fr.pie, C));
       var tFin = res.resultado === "bloqueo" || res.resultado === "desvio" ? this.frenteTDe(tray, res.quien) : 0.55;
       var o = { t: 0 }, b = fr.bola, b0 = fr.bola0;
       this.tweens.add({

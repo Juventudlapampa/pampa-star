@@ -1590,10 +1590,12 @@
     "alcance_defensor": 0.72,
     "alcance_barrera_salta": 1.05,
     "rasante_bajo": 0.14,
+    "_pie": "15/nov, Rodri: \"al momento de patear saber si es zurdo o diestro, que lo del efecto para pegarle mejore o no, o se posicione distinto\". logic/frente.js conPie: el diestro, de cara interna, la abre a la derecha y la cierra (la comba natural); el zurdo al revés. Para el otro lado es de tres dedos: la curva por contra_curva y el error por contra_error; la natural, el error por natural_error. COLOCADO (interna) sale cruzado al lado contrario del pie (cruzado_error) y abierto cuesta más (abierto_error). En pantalla quien patea se espeja si es zurdo, la pelota va del lado de su pie y con efecto se perfila (perfil_grados).",
+    "pie": { "natural_error": 0.8, "contra_error": 1.5, "contra_curva": 0.6, "cruzado_error": 0.85, "abierto_error": 1.2, "perfil_grados": 6 },
     "tipos": {
       "fuerte": { "n": "FUERTE", "dice": "a romper el arco", "arco": 0.12, "curva": 0, "vel": 1.35, "error": 1.7, "sube": 0.08, "bonus": 6, "arquero": 1 },
-      "colocado": { "n": "COLOCADO", "dice": "de cara interna, al lugar", "arco": 0.2, "curva": 0, "vel": 0.95, "error": 0.5, "sube": 0, "bonus": 0, "arquero": 1 },
-      "efecto": { "n": "CON EFECTO", "dice": "la abre y la cierra", "arco": 0.3, "curva": 26, "vel": 1.0, "error": 1.3, "sube": 0, "bonus": 2, "arquero": 0.95 },
+      "colocado": { "n": "COLOCADO", "dice": "de cara interna, al lugar", "arco": 0.2, "curva": 0, "vel": 0.95, "error": 0.5, "sube": 0, "bonus": 0, "arquero": 1, "interna": true, "dice_pie": { "cruzado": "de cara interna, cruzado: sale solo", "abierto": "abierto, contra tu pie: cuesta más" } },
+      "efecto": { "n": "CON EFECTO", "dice": "la abre y la cierra", "arco": 0.3, "curva": 26, "vel": 1.0, "error": 1.3, "sube": 0, "bonus": 2, "arquero": 0.95, "dice_pie": { "interna": "de cara interna: la abre y la cierra", "tres_dedos": "de tres dedos: curva menos y cuesta más" } },
       "por_arriba": { "n": "POR ARRIBA", "dice": "por arriba de la barrera", "arco": 0.95, "curva": 6, "vel": 0.8, "error": 0.85, "sube": 0, "bonus": 0, "arquero": 1, "h_min": 0.55 },
       "rasante": { "n": "RASANTE", "dice": "al ras del piso", "arco": 0, "curva": 0, "vel": 1.15, "error": 0.8, "sube": 0, "bonus": 2, "arquero": 1, "h_max": 0.12 },
       "al_palo": { "n": "AL PALO DEL ARQUERO", "dice": "fuerte, al palo donde está él", "arco": 0.1, "curva": 0, "vel": 1.3, "error": 1.1, "sube": 0.04, "bonus": 4, "arquero": 1, "al_palo_arquero": true }

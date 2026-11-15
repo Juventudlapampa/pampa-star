@@ -56,6 +56,27 @@
     };
   }
 
+  /* 15/nov, Rodri: "al momento de patear saber si es zurdo o diestro". La
+     comba natural de cada pie: el diestro, de cara interna, la abre a la
+     derecha y la cierra (lado +1, ver trayectoria); el zurdo al revés. Para
+     el otro lado es de tres dedos: curva menos y se escapa más. COLOCADO es
+     de cara interna y sale cruzado, al lado contrario del pie. Sin pie (la
+     CPU que no lo dice), la pegada queda como estaba */
+  function conPie(tipo, mira, pie, cfg) {
+    var P = cfg.pie;
+    if (!P || (pie !== "der" && pie !== "izq")) return tipo;
+    var nat = pie === "izq" ? -1 : 1, t = Object.assign({}, tipo), u = (mira && mira.u) || 0;
+    if (tipo.curva) {
+      var lado = (mira && mira.lado) || (u >= 0 ? 1 : -1);
+      if (lado === nat) { t.error = tipo.error * P.natural_error; t.pegada = "interna"; }
+      else { t.error = tipo.error * P.contra_error; t.curva = tipo.curva * P.contra_curva; t.pegada = "tres_dedos"; }
+    } else if (tipo.interna) {
+      if (u * nat <= 0) { t.error = tipo.error * P.cruzado_error; t.pegada = "cruzado"; }
+      else { t.error = tipo.error * P.abierto_error; t.pegada = "abierto"; }
+    }
+    return t;
+  }
+
   /* la foto: quién está, dónde y a qué profundidad, vista desde la pelota.
      defensores: [{ x, y, nombre, numero, ref }] (los reales del partido);
      arquero: { x, y, nivel }; barrera: [{...}] si es tiro libre */
@@ -112,11 +133,11 @@
 
   /* LA LECTURA: lo que se ve antes de patear (la barrera quieta y el arquero
      donde está; lo que esconden se sabe al patear) */
-  function leer(F, mira, tipoId, cfg) {
-    var tipo = cfg.tipos[tipoId], mi = ajustarMira(mira, tipo);
+  function leer(F, mira, tipoId, cfg, pie) {
+    var tipo = conPie(cfg.tipos[tipoId], mira, pie, cfg), mi = ajustarMira(mira, tipo);
     var c = cruces(F, trayectoria(F.m, mi, tipo), cfg, false);
     return {
-      mira: mi, tapa: c.tapa ? c.tapa.j : null, roza: c.roza ? c.roza.j : null,
+      mira: mi, tipo: tipo, tapa: c.tapa ? c.tapa.j : null, roza: c.roza ? c.roza.j : null,
       fuera: Math.abs(mi.u) > 1 || mi.h > 1,
       margen: margenArquero(F, mi, tipo, cfg, F.arquero.u)
     };
@@ -138,11 +159,11 @@
       * (1 + E.por_cansancio * (1 - clamp(jug.aguanteFrac != null ? jug.aguanteFrac : 1, 0, 1))) * (1 + F.m.dist / E.dist_px);
   }
 
-  /* LA VERDAD. dec: { mira, tipo, calidad }; jug: { tiro, aguanteFrac }.
+  /* LA VERDAD. dec: { mira, tipo, calidad }; jug: { tiro, aguanteFrac, pie }.
      resultado: bloqueo · desvio (al córner) · afuera · palo · al_arco */
   function resolver(F, dec, jug, cfg, r) {
     r = r || Math.random;
-    var tipo = cfg.tipos[dec.tipo], mi = ajustarMira(dec.mira, tipo);
+    var tipo = conPie(cfg.tipos[dec.tipo], dec.mira, jug && jug.pie, cfg), mi = ajustarMira(dec.mira, tipo);
     var sd = errorDe(F, tipo, jug, dec.calidad, cfg);
     var fin = { u: mi.u + gauss(r) * sd, h: clamp(mi.h + gauss(r) * sd * cfg.error.alto + (tipo.sube || 0), 0, 1.6) };
     if (mi.lado) fin.lado = mi.lado;
@@ -150,7 +171,7 @@
     var c = cruces(F, tray, cfg, F.salta);
     var D = cfg.desvio;
     var uArq = clamp(F.arquero.u + (F.arquero.seTira || 0), -1, 1);
-    var out = { tipo: dec.tipo, mira: mi, fin: fin, error: sd, salta: F.salta, uArquero: uArq, quien: null, desviada: false };
+    var out = { tipo: dec.tipo, pegada: tipo.pegada || null, mira: mi, fin: fin, error: sd, salta: F.salta, uArquero: uArq, quien: null, desviada: false };
     if (c.tapa && r() < D.bloquea) { out.resultado = "bloqueo"; out.quien = c.tapa.j; return out; }
     var roce = c.tapa || (c.roza && r() < D.roce ? c.roza : null);
     if (roce) {
@@ -301,7 +322,7 @@
   return {
     gesto: gesto,
     rng: rng, marco: marco, local: local, puntoDeArco: puntoDeArco, uDe: uDe,
-    trayectoria: trayectoria, foto: foto, leer: leer, resolver: resolver, hayFalta: hayFalta, tiroLibre: tiroLibre, barrera: barrera,
+    trayectoria: trayectoria, conPie: conPie, foto: foto, leer: leer, resolver: resolver, hayFalta: hayFalta, tiroLibre: tiroLibre, barrera: barrera,
     elegirCPU: elegirCPU, calidadDePerfil: calidadDePerfil
   };
 });
