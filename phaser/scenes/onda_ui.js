@@ -215,6 +215,12 @@
   }
 
   window.PampaOnda = {
+    /* 15/nov, Rodri: "los muñequitos atrás que saltan quedó mal" (la banda
+       azul de redondeles de tribunaSaltando). La hinchada del gol y de la
+       atajada es esta: en tinta, en primer plano, con los brazos arriba */
+    tribunaDeFestejo: function (sc) {
+      tribuna(sc, true, { quieto: sc.movimientoSuave() });
+    },
     cfg: cfg,
     NOMBRES: NOMBRES,
 

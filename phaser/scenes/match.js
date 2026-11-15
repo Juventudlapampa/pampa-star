@@ -6068,22 +6068,11 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       });
     });
   }
-  /* V6 §3.3 P5: LA HINCHADA ANIMADA — tribuna de siluetas que SALTAN en el gol */
+  /* V6 §3.3 P5: LA HINCHADA ANIMADA en el gol y la atajada. 15/nov: era una
+     banda azul arriba con redondeles de colores; ahora la de las jugadas
+     (onda_ui.js), en tinta y en primer plano */
   tribunaSaltando() {
-    const g = this.add.graphics();
-    g.fillStyle(0x0e2c44, 1); g.fillRect(0, 0, 960, 96);
-    this.cineContent.add(g);
-    for (let f = 0; f < 2; f++) {
-      for (let k = 0; k < 20; k++) {
-        const x = 24 + k * 48 + (f % 2) * 24, y = 34 + f * 34;
-        const tono = [0xf6efdc, 0xffd84d, 0x4fc3f7, 0xff8a50][(k + f) % 4];
-        const cab = this.add.circle(x, y, 7, tono, 0.9);
-        const cue = this.add.rectangle(x, y + 13, 12, 14, tono, 0.75);
-        this.cineContent.add(cab); this.cineContent.add(cue);
-        const salto = 8 + ((k * 7 + f * 5) % 8);
-        this.tweens.add({ targets: [cab, cue], y: "-=" + salto, duration: 210 + (k % 4) * 40, yoyo: true, repeat: -1, delay: (k % 5) * 60 });
-      }
-    }
+    if (window.PampaOnda) window.PampaOnda.tribunaDeFestejo(this);
   }
   /* la RED se sacude: sacudón + chispas en la boca del arco.
      El gol EN CONTRA se distingue también por sonido (notas que bajan) y chispas frías. */
