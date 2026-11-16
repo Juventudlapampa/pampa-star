@@ -825,7 +825,7 @@
     "_deuda": "los retratos de Nito y del Profe (relator_*) siguen en pixel chico dentro del mundo del juego, donde las figuras son anime: piden arte nuevo, que esta tanda no dibuja",
     "pasaje": { "velo": "#06120B", "fundido_ms": 450 },
     "estilos": {
-      "pintado": { "fondo": "pintura", "pintura": "i_pueblo", "velo_alpha": 0.72, "titulo_con": "display", "cuerpo_con": "texto", "cuerpo_px": 17 },
+      "pintado": { "fondo": "pintura", "pintura": "i_pueblo", "velo_alpha": 0.72, "titulo_con": "display", "cuerpo_con": "texto", "cuerpo_px": 17, "cuerpo_junto_y": 90, "cuerpo_junto_interlinea": 2 },
       "juego": { "fondo": "division", "velo_alpha": 0, "titulo_con": "display", "cuerpo_con": "texto" },
       "cancha": { "fondo": "cancha", "velo_alpha": 0, "titulo_con": "display", "cuerpo_con": "texto" }
     },

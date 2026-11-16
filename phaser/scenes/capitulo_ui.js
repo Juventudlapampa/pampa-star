@@ -113,34 +113,13 @@
       }
       this.add.text(24, 52, cap.rotulo, { fontFamily: window.PF.display, fontSize: window.PampaPiel.nivel(2), color: ORO }).setOrigin(0, 0);
       var colTexto = Math.round(W * 0.56);
-      /* 5/nov, en pantalla: con la cara a y 106 y el nombre desde y 104, en el
-         teléfono los dos quedaban pegados a la primera línea del cuerpo (y 128).
-         Cara y nombre van centrados en y 102: 6 px de aire abajo */
-      var quien = this.add.text(24, 102, "", { fontFamily: window.PF.texto, fontSize: "13px", color: ORO }).setOrigin(0, 0.5);
       var cuerpo = this.add.text(24, 128, "", { fontFamily: window.PF[EP.cuerpo_con], fontSize: EP.cuerpo_px + "px", color: CREMA, wordWrap: { width: colTexto }, lineSpacing: 10 }).setOrigin(0, 0);
-      var k = 0, etapa = "cortes", seguir = [];
-
-      /* segunda auditoría del 4/nov: cuando habla el Profe se ve su cara, como en
-         la previa; Nito, con su retrato de la entrevista (personaje_nito) */
-      var cara = null;
-      var mostrarCorte = function () {
-        var c = cap.cortes[k];
-        if (cara) { cara.destroy(); cara = null; }
-        if (c.quien === "profe") cara = self.caraDeRelator(44, 102, 40, "profe");
-        if (c.quien === "nito" && self.textures.exists("personaje_nito")) {
-          cara = self.add.image(44, 102, "personaje_nito");
-          cara.setScale(40 / cara.height);
-        }
-        quien.setX(cara ? 72 : 24);
-        quien.setText(QUIEN[c.quien] || "");
-        self.escribir(cuerpo, txt(c.texto), c.quien === "relato" ? "semana" : c.quien);
-      };
+      var etapa = "cortes", seguir = [];
       var opciones = [];
       var ponerPregunta = function () {
         etapa = "pregunta";
         seguir.forEach(function (o) { o.destroy(); });
-        quien.setText("");
-        if (cara) { cara.destroy(); cara = null; }
+        cuerpo.setLineSpacing(10).setY(128);
         self.escribir(cuerpo, txt(cap.pregunta), "semana", function () {
           var D = window.PampaDialogo, pielEv = (self.game.registry.get("balance") || {}).piel;
           /* revisión en pantalla del 5/nov: repartidas en toda la franja quedaban
@@ -175,27 +154,35 @@
         }
         self.guardar();
         opciones.forEach(function (o) { o.destroy(); });
-        quien.setText("");
-        if (cara) { cara.destroy(); cara = null; }
         var fin = txt(op.cierre) + (cap.epilogo ? "\n\n" + txt(cap.epilogo) : "");
         self.escribir(cuerpo, fin, "semana", function () {
           var b = self.boton(24 + 160, H - 60, 320, "▶ SEGUIR LA CARRERA", 0x7ee08a, function () { self.scene.restart(); });
           if (self.grupoFoco) self.grupoFoco([{ obj: b, cb: function () { self.scene.restart(); } }], { inicial: 0 });
         });
       };
+      /* 15/nov · auditoría del 14 (18 pantallas hasta la primera pelota): los
+         cortes iban de a uno y el capítulo eran cinco pantallas. Ahora van
+         todos juntos en una, cada voz con su nombre adelante: con la pregunta
+         y el cierre, tres pantallas */
+      var todosLosCortes = function () {
+        cuerpo.setLineSpacing(EP.cuerpo_junto_interlinea);
+        cuerpo.setY(EP.cuerpo_junto_y);
+        var junto = cap.cortes.map(function (c) {
+          return (QUIEN[c.quien] ? QUIEN[c.quien].split(" · ")[0] + ": " : "") + txt(c.texto);
+        }).join("\n\n");
+        self.escribir(cuerpo, junto, "semana");
+      };
       var avanzar = function () {
         if (etapa !== "cortes") return;
         if (self.completarEscritura()) return;
-        k++;
-        if (k < cap.cortes.length) mostrarCorte();
-        else ponerPregunta();
+        ponerPregunta();
       };
       var antes = this.children.list.length;
       this.boton(24 + 120, H - 60, 240, "SEGUIR", 0xf6efdc, avanzar);
       seguir = this.children.list.slice(antes);
       this.atajo("ENTER", avanzar);
       this.atajo("SPACE", avanzar);
-      mostrarCorte();
+      todosLosCortes();
     }
   };
 

@@ -7,6 +7,7 @@
        sin tocar el borde de abajo
    [4] en un capítulo con tu pose (quien "heroe"), una jugadora sin su
        ilustración ve la de siempre con el aviso; con la variante, la suya
+   [5] (15/nov) los cortes del capítulo van juntos en una sola pantalla
    node phaser/test/capitulo_vista.test.js */
 "use strict";
 const path = require("path"), fs = require("fs");
@@ -75,7 +76,13 @@ function capitulo(div, genero, existe) {
   const e = escena(save(genero), existe);
   const cap = FIN.historia.capitulos[div];
   e.vistaCapituloArmada(cap, "pose_" + cap.pose);
-  for (let k = 0; k < cap.cortes.length; k++) e.teclas("ENTER");
+  /* 15/nov · [5] todos los cortes van juntos en la primera pantalla y un
+     ENTER pasa a la pregunta (antes era un ENTER por corte) */
+  const ultimo = cap.cortes[cap.cortes.length - 1].texto.slice(-20);
+  const junto = texto(e, /\n\n/);
+  assert(junto && junto.text.replace(/\s+/g, " ").indexOf(ultimo.replace(/\s+/g, " ")) >= 0 && (junto.text.match(/\n\n/g) || []).length === cap.cortes.length - 1,
+    "[5] " + div + ": los " + cap.cortes.length + " cortes en una sola pantalla");
+  e.teclas("ENTER");
   return e;
 }
 (function () {
