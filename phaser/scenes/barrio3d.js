@@ -54,9 +54,9 @@
     this.lz = new C3.Lienzo();
     this.cv = this.lz.cv;
     this.escena = new T.Scene();
-    this.cam = new T.PerspectiveCamera(46, SW / SH, 0.3, 600);
+    this.cam = new T.PerspectiveCamera(38, SW / SH, 0.3, 600);
     this.t = 0;
-    this.aspas = []; this.vivos = []; this.anillos = {}; this.obstaculos = [];
+    this.aspas = []; this.vivos = []; this.figuras = []; this.anillos = {}; this.obstaculos = [];
     this.destino = null; this.zona = null; this.partida = null;
     this.pos = new T.Vector3(o.x != null ? o.x : 0, 0, o.z != null ? o.z : 6.2);
     this.mira = Math.PI;
@@ -96,7 +96,9 @@
       var sc = this.sol.shadow.camera; sc.left = -26; sc.right = 26; sc.top = 22; sc.bottom = -22; sc.near = 1; sc.far = 120; this.sol.shadow.bias = -0.0008;
       E.add(this.sol); E.add(this.sol.target);
       this.suelo(); this.casa(); this.club(); this.patio(); this.calle(); this.lejos(); this.marcas();
-      this.jugador = MU.delLook(this.o.piezas, { camiseta: this.o.camiseta || "#6ec3ec", medias: this.o.camiseta || "#6ec3ec", numero: this.o.numero != null ? this.o.numero : 10 });
+      /* tu jugador es el dibujo de siempre (lo pone la vista): acá va solo su
+         lugar en el piso y la sombra */
+      this.jugador = new T.Group(); this.jugador.add(this.sombra(0, 0, 0.6, true));
       this.jugador.position.copy(this.pos); E.add(this.jugador);
       this.camPos.set(this.pos.x, 5.2, this.pos.z + 9.5);
     },
@@ -227,11 +229,6 @@
       var ch = this.chapa("CLUB", 5.6, 1.1, "#0a3a22", "#f6c11d"); ch.position.set(0, 3.5, -23.6);
       this.caja(0.16, 4, 0.16, madera, -2.6, 2, -23.7); this.caja(0.16, 4, 0.16, madera, 2.6, 2, -23.7); this.escena.add(ch);
       this.obstaculos.push([-10.4, -12.5, 1.3], [-10.4, -14, 1.3], [-10.4, -11, 1.3]);
-      /* el Profe, con su gorra, mirando el entrenamiento */
-      var profe = MU.crear({ piel: "#c68e5f", pelo: "#b9b4a8", corte: "rapado", camiseta: "#0a3a22", pantalon: "#1d1a18", medias: "#1d1a18", largo: true, gorra: "#f6c11d", cejas: "gruesas", boca: "seria" });
-      profe.position.set(3.6, 0, -9.4); profe.rotation.y = -0.5; this.escena.add(profe);
-      this.vivos.push(function (t) { MU.posar(profe, "quieto", t + 2); profe.userData.j.hombroI.rotation.z = -0.9; profe.userData.j.codoI.rotation.x = -1.6; });
-      this.obstaculos.push([3.6, -9.4, 0.7]);
     },
 
     /* ── el patio del asado: parrilla, mesa, la barra y la guirnalda ── */
@@ -259,22 +256,10 @@
       this.caja(2.6, 0.1, 1.2, madera, x + 0.8, 0.8, z + 0.2); [[-1.1, -0.45], [1.1, -0.45], [-1.1, 0.45], [1.1, 0.45]].forEach(function (q) { self.caja(0.1, 0.8, 0.1, madera, x + 0.8 + q[0], 0.4, z + 0.2 + q[1]); });
       this.caja(2.6, 0.08, 0.35, madera, x + 0.8, 0.46, z - 0.8); this.caja(0.5, 0.08, 0.35, madera, x - 1.3, 0.46, z + 0.9);
       this.obstaculos.push([x + 0.8, z + 0.2, 1.7], [x - 3.4, z - 2.5, 1.3]);
-      /* la barra: dos en el banco y quien toca la guitarra */
-      var amigos = [
-        { o: { piel: "#8d5a3a", pelo: "#1c1613", corte: "rulos", camiseta: "#f6c11d", pantalon: "#2e5e7a", largo: true, medias: "#2e5e7a" }, x: x + 0.1, z: z - 0.8, g: 0, e: "sentado" },
-        { o: { piel: "#e9b58c", pelo: "#a53f1f", corte: "melena", camiseta: "#b0124f", pantalon: "#1d1a18", largo: true, medias: "#1d1a18", boca: "gritando" }, x: x + 1.5, z: z - 0.8, g: 0, e: "sentado" },
-        { o: { piel: "#c68e5f", pelo: "#4a2e15", corte: "flequillo", camiseta: "#2e7d32", pantalon: "#6a4326", largo: true, medias: "#6a4326" }, x: x - 1.3, z: z + 0.9, g: 0.9, e: "toca" }
-      ];
-      amigos.forEach(function (a, n) {
-        var m = MU.crear(a.o); m.position.set(a.x, 0, a.z); m.rotation.y = a.g; self.escena.add(m);
-        if (a.e === "toca") {
-          var viola = new T.Group(), caoba = MU.toon("#b9773a");
-          MU.pieza(new T.CylinderGeometry(0.22, 0.22, 0.1, 12), caoba, viola, 0, 0, 0, 0.012).rotation.x = Math.PI / 2;
-          MU.pieza(new T.BoxGeometry(0.07, 0.6, 0.05), MU.toon("#3d2616"), viola, 0, 0.4, 0, 0.01);
-          viola.position.set(0.05, 0.28, 0.28); viola.rotation.z = -1.1; m.userData.j.torso.add(viola);
-        }
-        self.vivos.push(function (t) { MU.posar(m, a.e, t + n * 1.7); });
-      });
+      /* la barra: las siluetas ilustradas de la hinchada, sentadas y paradas
+         alrededor de la mesa (las dibuja la vista encima del barrio) */
+      this.figuras.push({ k: "hincha_mate", x: x + 0.1, z: z - 0.9, alto: 1.3 }, { k: "hincha_parado", x: x + 2.6, z: z - 0.6, alto: 1.75 }, { k: "hincha_bombo", x: x - 1.5, z: z + 0.9, alto: 1.8 });
+      this.figuras.forEach(function (f) { self.sombra(f.x, f.z, 0.55); });
       /* la guirnalda de lamparitas */
       this.caja(0.1, 3.2, 0.1, madera, x - 5, 1.6, z + 2.6); this.caja(0.1, 3.2, 0.1, madera, x + 5, 1.6, z + 2.6);
       var foco = new T.MeshBasicMaterial({ color: col("#ffe9a8") }), tonos = ["#ffe9a8", "#ff9d5c", "#8fd3ff", "#ffe9a8"];
@@ -397,6 +382,15 @@
       /* el alambrado del club: se entra por el portón */
       if (p.z < -6.6 && p.z > -7.8 && Math.abs(p.x) > 2.6 && Math.abs(p.x) < 11.4) p.z = this._zAntes > -7.2 ? -6.6 : -7.8;
       if (Math.abs(p.x) > 10.5 && Math.abs(p.x) < 11.5 && p.z < -7.2) p.x = (p.x > 0 ? 1 : -1) * (Math.abs(this._xAntes) > 11 ? 11.5 : 10.5);
+      /* atrás de la casa y de la medianera del patio no se pasa: ahí tu dibujo
+         quedaría parado encima del techo */
+      var self = this;
+      [[-17, 6.8, -2.3], [17, 5.9, -8.1]].forEach(function (c) {
+        if (Math.abs(p.x - c[0]) < c[1] && p.z < c[2]) {
+          if (self._xAntes != null && Math.abs(self._xAntes - c[0]) >= c[1]) p.x = c[0] + (self._xAntes > c[0] ? 1 : -1) * c[1];
+          else p.z = c[2];
+        }
+      });
       this.obstaculos.forEach(function (o) { var ex = p.x - o[0], ez = p.z - o[1], d = Math.hypot(ex, ez); if (d < o[2] && d > 0.001) { p.x = o[0] + ex / d * o[2]; p.z = o[1] + ez / d * o[2]; } });
       this._xAntes = p.x; this._zAntes = p.z;
     },
@@ -414,7 +408,6 @@
       j.rotation.y += giro * Math.min(1, dt * 12);
       this.zona = null;
       ZONAS.forEach(function (q) { if (Math.hypot(q.x - p.x, q.z - p.z) < q.r) self.zona = q.k; });
-      MU.posar(j, this.andando ? "corre" : (this.zona && this.zona === this.elegida ? "festeja" : "quieto"), t);
       this.vivos.forEach(function (f) { f(t); });
       this.aspas.forEach(function (a) { a.rotation.z -= dt * 1.4; });
       for (var k in this.anillos) {
@@ -437,6 +430,34 @@
       this.sol.target.position.set(this.camPos.x, 0, this.camPos.z - 14);
       this.sol.position.set(this.camPos.x - 18, 34, this.camPos.z + 4);
       return this.zona;
+    },
+    /* la sombra redonda al pie de una figura ilustrada */
+    sombra: function (x, z, radio, suelta) {
+      var m = new T.Mesh(new T.CircleGeometry(radio, 16), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.3, depthWrite: false }));
+      m.rotation.x = -Math.PI / 2; m.scale.y = 0.55; m.position.set(x, 0.03, z);
+      if (!suelta) this.escena.add(m);
+      return m;
+    },
+    /* ¿hay una pared, un techo o el colectivo entre la cámara y ese lugar? */
+    tapado: function (x, z) {
+      var self = this;
+      if (!this.tapan) {
+        this.tapan = [];
+        this.escena.traverse(function (o) {
+          var g = o.isMesh && !o.isInstancedMesh && o.geometry && o.geometry.type === "BoxGeometry" && o.geometry.parameters;
+          if (g && g.width * g.height * g.depth > 2.5) self.tapan.push(o);
+        });
+      }
+      var hasta = new T.Vector3(x, 1, z), dir = hasta.clone().sub(this.cam.position), largo = dir.length();
+      this.rayo.set(this.cam.position, dir.normalize()); this.rayo.far = largo - 0.6;
+      var toca = this.rayo.intersectObjects(this.tapan, false).length > 0;
+      this.rayo.far = Infinity;
+      return toca;
+    },
+    /* dónde cae en pantalla un punto del piso (0..1) y cuánto mide ahí una figura */
+    pantalla: function (x, z, alto) {
+      var a = new T.Vector3(x, 0, z).project(this.cam), b = new T.Vector3(x, alto, z).project(this.cam);
+      return { x: (a.x + 1) / 2, y: (1 - a.y) / 2, alto: (b.y - a.y) / 2, ve: a.z > -1 && a.z < 1 };
     },
     dibujar: function () { this.lz.dibujar(this.escena, this.cam); },
     liberar: function () { this.muerto = true; this.lz.liberar(this.escena); }
@@ -536,7 +557,25 @@
         const s = b.mundo.sueloEn(p.x / W * SW, p.y / H * SH);
         if (s) b.mundo.irA(s.x, s.z);
       });
+      /* los personajes van con su ilustración, parados en el barrio: tu jugador
+         con tu pinta y tu camiseta, y la barra en el patio */
+      b.capa = this.add.container(0, 0); b.otros = [];
+      const capa = b.capa, pm = this.game.registry.get("poses"), base = "../" + ((pm && pm.base) || "assets/poses/");
+      const MIAS = ["corriendo", "corriendo_izq", "de_espaldas_sin_pelota", "celebracion"];
+      const armar = () => {
+        if (!capa.scene || this._barrio !== b) return;
+        b.posesYo = { der: this.poseConTuPinta("corriendo"), izq: this.poseConTuPinta("corriendo_izq"), lejos: this.poseConTuPinta("de_espaldas_sin_pelota"), feliz: this.poseConTuPinta("celebracion") };
+        b.mundo.figuras.forEach((f) => { if (this.textures.exists(f.k) && !b.otros.some((q) => q.f === f)) { const im = this.add.image(0, 0, f.k).setOrigin(0.5, 1); capa.add(im); b.otros.push({ f: f, im: im }); } });
+      };
+      b.posesYo = {}; armar();
+      b.yo = this.add.image(0, 0, b.posesYo.lejos || b.posesYo.der || "pose_recibiendo").setOrigin(0.5, 1); capa.add(b.yo); b.gestoYo = "lejos";
+      /* lo que todavía no está cargado entra cuando llega */
+      let falta = false;
+      MIAS.forEach((id) => { const d = pm && pm.poses && pm.poses[id]; if (d && d.archivo && !this.textures.exists("pose_" + id)) { this.load.image("pose_" + id, base + d.archivo); falta = true; } });
+      b.mundo.figuras.forEach((f) => { if (!this.textures.exists(f.k)) { this.load.image(f.k, base + f.k + ".webp"); falta = true; } });
+      if (falta) { this.load.once("complete", armar); this.load.start(); }
       /* arriba: la fecha, el rival y cómo llegás, con número */
+
       this.add.rectangle(W / 2, 0, W, 62, 0x0a1f13, 0.8).setOrigin(0.5, 0);
       this.add.text(W / 2, 16, "LA SEMANA · fecha " + ((this.save.temporada.fecha | 0) + 1) + " · contra " + rival.toUpperCase(), { fontFamily: PF.display, fontSize: "15px", color: "#f6efdc" }).setOrigin(0.5);
       this.add.text(W / 2, 42, "AGUANTE al " + lc.aguantePct + "%   ·   ÁNIMO " + lc.animo + "/100" + (el ? "   ·   ELEGISTE " + this.opDeLaSemana(D, el).n + " (la podés cambiar)" : "   ·   elegí UNA cosa para esta semana"),
@@ -614,6 +653,34 @@
       return true;
     },
 
+    /* cada dibujo en su lugar de la pantalla, del tamaño que le toca por la
+       distancia; el de más cerca tapa al de más lejos */
+    figurasDelBarrio(b) {
+      if (!b.yo || !b.yo.scene) return;
+      const m = b.mundo, W = this.scale.width, H = this.scale.height;
+      const poner = (im, x, z, alto, salto) => {
+        const p = m.pantalla(x, z, alto);
+        im.setVisible(p.ve && p.alto > 0).setPosition(p.x * W, p.y * H - (salto || 0)).setScale(p.alto * H / im.frame.height);
+      };
+      b.otros.forEach((q) => poner(q.im, q.f.x, q.f.z, q.f.alto));
+      /* tu jugador: corre para donde vas; quieto, se queda como venía */
+      let g = b.gestoYo;
+      if (m.andando) { const sx = Math.sin(m.mira), sz = Math.cos(m.mira); g = sz < -0.75 ? "lejos" : (sx < -0.15 ? "izq" : (sx > 0.15 ? "der" : g === "lejos" ? "der" : g)); }
+      else if (m.zona && m.zona === this.claveDeLaEleccion()) g = "feliz";
+      else if (g === "feliz") g = "lejos";
+      const clave = b.posesYo[g] || (g === "izq" ? b.posesYo.der : null) || b.posesYo.der;
+      if (clave && b.yo.texture.key !== clave) b.yo.setTexture(clave);
+      b.yo.setFlipX(g === "izq" && !b.posesYo.izq);
+      b.gestoYo = g;
+      const altos = { der: 1.62, izq: 1.62, lejos: 1.85, feliz: 2.15 };
+      poner(b.yo, m.pos.x, m.pos.z, altos[g], m.andando ? Math.abs(Math.sin(m.t * 11)) * 5 : 0);
+      /* detrás de una pared o del colectivo, tu dibujo se ve apenas */
+      b.yo.setAlpha(m.tapado(m.pos.x, m.pos.z) ? 0.3 : 1);
+      b.otros.forEach((q) => q.im.setAlpha(m.tapado(q.f.x, q.f.z) ? 0 : 1));
+      if (m.partida != null) b.yo.setVisible(false);
+      b.capa.sort("y");
+    },
+
     latidoDelBarrio(delta) {
       const b = this._barrio;
       if (!b || !b.latido) return;
@@ -629,6 +696,7 @@
       if (b.medidos >= 150) { if (b.lentos > 100) m.lz.bajar(); b.medidos = 0; b.lentos = 0; }
       m.dibujar();
       b.tex.source[0].update();
+      this.figurasDelBarrio(b);
       if (b.saliendo && m.partio()) { const alJugar = b.saliendo; b.saliendo = null; this.cerrarSemana(alJugar); }
     }
   });

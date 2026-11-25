@@ -25,7 +25,7 @@
   function col(h) { return new T.Color(h); }
 
   function Decorado(tipo, o) {
-    this.tipo = tipo; this.o = o; this.pal = o.pal; this.t = 0; this.vivos = [];
+    this.tipo = tipo; this.o = o; this.pal = o.pal; this.t = 0; this.vivos = []; this.figuras = [];
     this.r = FX.rngDe("set_" + tipo);
     this.lz = new C3.Lienzo(); this.cv = this.lz.cv;
     this.escena = new T.Scene();
@@ -36,9 +36,6 @@
     mat: function (hex) { return new T.MeshLambertMaterial({ color: col(hex) }); },
     caja: function (w, h, d, mat, x, y, z, padre) {
       var m = new T.Mesh(new T.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; (padre || this.escena).add(m); return m;
-    },
-    tuJugador: function () {
-      return MU.delLook(this.o.piezas, { camiseta: this.o.camiseta || "#6ec3ec", medias: this.o.camiseta || "#6ec3ec", numero: this.o.numero != null ? this.o.numero : 10 });
     },
 
     /* ── el estudio de la FM ── */
@@ -94,20 +91,10 @@
       /* el termo y el mate, que no falten */
       var termo = new T.Mesh(new T.CylinderGeometry(0.07, 0.07, 0.36, 10), this.mat("#2e5e7a")); termo.position.set(-1.25, 1.19, 0.3); E.add(termo);
       var mate = new T.Mesh(new T.CylinderGeometry(0.07, 0.05, 0.12, 10), this.mat("#6a4326")); mate.position.set(-1.0, 1.07, 0.38); E.add(mate);
-      /* Nito, de saco y con auriculares, y vos enfrente */
-      var nito = MU.crear({ piel: "#c68e5f", pelo: "#b9b4a8", corte: "flequillo", camiseta: "#6a4326", camiseta2: "#f6efdc", estilo: "cuello", pantalon: "#2a2a2e", medias: "#2a2a2e", largo: true, cejas: "gruesas" });
-      MU.pieza(new T.TorusGeometry(0.31, 0.03, 6, 14, Math.PI), MU.toon("#1d1a18"), nito.userData.j.cabeza, 0, 0.02, 0, 0.008);
-      [-1, 1].forEach(function (s) { MU.pieza(new T.CylinderGeometry(0.09, 0.09, 0.07, 10), MU.toon("#1d1a18"), nito.userData.j.cabeza, s * 0.31, 0, 0, 0.008).rotation.z = Math.PI / 2; });
-      nito.position.set(-1.25, 0.12, -0.25); nito.rotation.y = 1.0; E.add(nito);
-      var vos = this.tuJugador(); vos.position.set(1.25, 0.12, -0.25); vos.rotation.y = -1.0; E.add(vos);
+      /* Nito va con su retrato ilustrado, parado detrás de la mesa (lo pone
+         montarDecorado encima del estudio); la entrevista se mira desde tu silla */
+      this.figuras.push({ k: "set_nito", archivo: "../assets/retratos/retrato_nito.webp", x: -1.15, y: 0.98, z: -0.75, alto: 1.6 });
       [-1.25, 1.25].forEach(function (x) { self.caja(0.55, 0.08, 0.55, oscura, x, 0.56, -0.3); self.caja(0.55, 0.7, 0.08, oscura, x + (x < 0 ? -0.3 : 0.3), 0.95, -0.3).rotation.y = Math.PI / 2; });
-      this.vivos.push(function (t) {
-        MU.posar(nito, "sentado", t); MU.posar(vos, "sentado", t + 1.3);
-        /* Nito habla con las manos; vos escuchás y asentís */
-        nito.userData.j.hombroD.rotation.x = -1.0 + Math.sin(t * 2.6) * 0.25; nito.userData.j.codoD.rotation.x = -1.2 + Math.sin(t * 3.1) * 0.3;
-        nito.userData.j.cabeza.rotation.y = -0.15 + Math.sin(t * 1.1) * 0.12;
-        vos.userData.j.cabeza.rotation.x = 0.08 + Math.max(0, Math.sin(t * 1.6)) * 0.14;
-      });
       this.camara = function (t) { var a = Math.sin(t * 0.22) * 0.32; self.cam.position.set(Math.sin(a) * 6.2, 2.25, Math.cos(a) * 6.2); self.cam.lookAt(0, 1.45, -0.4); };
     },
 
@@ -152,12 +139,8 @@
       for (i = 0; i <= 6; i++) this.caja(0.16, 1, 2.4, crema, -3.92 + i * 1.3, 2.35, 0, bondi);
       var vid = new T.Mesh(new T.BoxGeometry(7.9, 0.9, 2.3), new T.MeshLambertMaterial({ color: col("#9fd0f2"), transparent: true, opacity: 0.28 })); vid.position.y = 2.35; bondi.add(vid);
       [[-2.6, 1.15], [-2.6, -1.15], [2.6, 1.15], [2.6, -1.15]].forEach(function (q) { var w = new T.Mesh(new T.CylinderGeometry(0.52, 0.52, 0.3, 12), negro); w.rotation.x = Math.PI / 2; w.position.set(q[0], 0.52, q[1]); w.castShadow = true; bondi.add(w); self.vivos.push(function (t) { w.rotation.y = -t * 9; }); });
-      var vos = this.tuJugador(); vos.scale.setScalar(0.95); vos.position.set(0.65, 1.15, 0.75); vos.rotation.y = 0.5; bondi.add(vos);
-      var otro = MU.crear({ piel: "#8d5a3a", pelo: "#1c1613", corte: "rulos", camiseta: this.o.camiseta || "#6ec3ec", numero: 5 }); otro.scale.setScalar(0.95); otro.position.set(-1.95, 1.15, 0.75); otro.rotation.y = 0.3; bondi.add(otro);
       E.add(bondi);
       this.vivos.push(function (t) {
-        MU.posar(vos, "sentado", t); MU.posar(otro, "sentado", t + 2);
-        vos.userData.j.cabeza.rotation.y = 0.5 + Math.sin(t * 0.5) * 0.3;
         bondi.position.y = Math.abs(Math.sin(t * 13)) * 0.03 + Math.sin(t * 2.1) * 0.02; bondi.rotation.z = Math.sin(t * 1.7) * 0.008;
         var av = t * 16;
         tr.offset.x = av / 16;
@@ -172,6 +155,11 @@
       var t = this.t; this.vivos.forEach(function (f) { f(t); });
       this.camara(t); this.cam.updateMatrixWorld();
       this.lz.dibujar(this.escena, this.cam);
+    },
+    /* dónde cae en pantalla un punto del decorado (0..1) y cuánto mide ahí un metro */
+    pantalla: function (x, y, z, alto) {
+      var a = new T.Vector3(x, y, z).project(this.cam), b = new T.Vector3(x, y + alto, z).project(this.cam);
+      return { x: (a.x + 1) / 2, y: (1 - a.y) / 2, alto: (b.y - a.y) / 2, ve: a.z > -1 && a.z < 1 };
     },
     liberar: function () { this.muerto = true; this.lz.liberar(this.escena); }
   };
@@ -204,11 +192,26 @@
       }
       var W = this.scale.width, H = this.scale.height;
       this.add.image(0, 0, "set3d").setOrigin(0, 0).setDisplaySize(W, H);
+      /* las figuras ilustradas del decorado: el dibujo de siempre, parado en su
+         lugar. Van en una capa propia, debajo del velo; si el dibujo todavía no
+         está cargado, entra cuando llega */
+      var capa = this.add.container(0, 0), figs = [];
+      var sumar = (f) => { if (capa.scene && this.textures.exists(f.k)) { var im = this.add.image(0, 0, f.k).setOrigin(0.5, 1); capa.add(im); figs.push({ f: f, im: im }); } };
+      s.mundo.figuras.forEach((f) => {
+        if (this.textures.exists(f.k)) return sumar(f);
+        this.load.image(f.k, f.archivo); this.load.once("complete", () => sumar(f)); this.load.start();
+      });
+      var ubicar = () => figs.forEach((q) => {
+        if (!q.im.scene) return;
+        var p = s.mundo.pantalla(q.f.x, q.f.y, q.f.z, q.f.alto);
+        q.im.setVisible(p.ve).setPosition(p.x * W, p.y * H).setScale(p.alto * H / q.im.frame.height);
+      });
       /* el velo: lo escrito se lee encima como se leía sobre la pintura */
       this.add.rectangle(0, 0, W, H, 0x0a1f13, tipo === "radio" ? 0.5 : 0.42).setOrigin(0, 0);
-      if (!s.latido) { s.latido = (time, delta) => { s.mundo.tick(Math.min(0.05, (delta || 16) / 1000)); s.tex.source[0].update(); }; this.events.on("update", s.latido); }
+      if (s.latido) this.events.off("update", s.latido);
+      s.latido = (time, delta) => { s.mundo.tick(Math.min(0.05, (delta || 16) / 1000)); s.tex.source[0].update(); ubicar(); }; this.events.on("update", s.latido);
       s.usado = true;
-      s.mundo.tick(0.016); s.tex.source[0].update();
+      s.mundo.tick(0.016); s.tex.source[0].update(); ubicar();
       return true;
     },
     pausarDecorado() {
