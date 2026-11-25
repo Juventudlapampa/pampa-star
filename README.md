@@ -51,6 +51,13 @@ celular: un link que anda en cualquier teléfono, sin descarga y sin trámite.
 - **El arte.** Poses ilustradas a mano que cortan a pantalla completa en
   cada jugada grande (la pose queda quieta y se mueve todo lo demás), con
   música y sonido que siguen lo que pasa en la cancha.
+- **La cancha en 3D.** Arriba del partido se ve una cancha armada en 3D:
+  la tribuna de cada división con su hinchada, los arcos con red, los
+  caldenes, el molino con el tanque y el alambrado de la cancha de la
+  localidad, con la luz de cada división. Se dibuja chica y se agranda con
+  el mismo grano del resto del juego, y las poses ilustradas quedan quietas
+  encima mientras se mueve la cámara. En la PAUSA elegís CANCHA: 3D o
+  PLANA; donde el aparato no dibuja 3D, va la cancha pintada de siempre.
 - **Accesible:** nada se distingue solo por color (siempre va con forma o
   con texto), los botones tienen tamaño de dedo y se puede manejar con el
   teclado.
@@ -103,6 +110,8 @@ pantalla de créditos completa (personas, ilustraciones y música) está en
 preparación para la 1.0.
 
 - **Motor:** Phaser 3.80.1, licencia MIT (en `phaser/vendor/`).
+- **3D:** three.js r170, licencia MIT (`phaser/vendor/three.min.js`, con su
+  licencia en `phaser/vendor/THREE_LICENSE`).
 - **Tipografías:** Archivo Black, Bowlby One, Pixelify Sans, Press Start 2P
   y VT323, SIL Open Font License 1.1 (detalle en
   [`assets/fonts/README.md`](assets/fonts/README.md)).

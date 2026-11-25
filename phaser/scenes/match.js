@@ -337,6 +337,8 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this._dolly = null;
     this._animIdle = null; this._corriendoDesde = 0; this._botePelota = 0; this._pelotaViaja = null; this._pelotaVista = null;
     this._hin = null;
+    /* nov 2026 · la cancha 3D de este partido (scenes/cancha3d.js) */
+    this._c3d = null; this.panel3d = null;
     this._hintEspacio = null;
     this._tutAccion = true;   /* el aviso de ACCIÓN espera la primera pelota (update) */
     this._uiTocado = 0;
@@ -7278,11 +7280,19 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     const sonidoTxt = () => (this.SFX && this.SFX.isMuted()) ? "SONIDO: NO" : "SONIDO: SÍ";
     const velTxt = () => this._velRapida ? "VELOCIDAD: RÁPIDA" : "VELOCIDAD: NORMAL";
     const velSub = () => this._velRapida ? "animaciones más cortas" : "animaciones enteras";
+    /* nov 2026 · CANCHA 3D (scenes/cancha3d.js): solo donde el aparato la
+       puede dibujar. Con ella la cruz pasa a dos por dos: la cancha a la
+       izquierda y la salida a la derecha */
+    const C3 = window.PampaCancha3D;
+    const con3D = !!(C3 && C3.hayWebGL() && !(this.BAL.flags && this.BAL.flags.cancha3d === false));
+    const canchaTxt = () => C3 && C3.prendida() ? "CANCHA: 3D" : "CANCHA: PLANA";
+    const canchaSub = () => C3 && C3.prendida() ? "la cámara se mueve" : "la pintura de siempre";
     const OPS = [
       { k: "seguir", x: 480, y: 252, color: 0x7ee08a, t: "▶ SEGUIR", s: "el reloj vuelve a correr", cb: () => this.cerrarPausa() },
       { k: "sonido", x: 250, y: 344, color: 0xf6efdc, t: sonidoTxt(), s: "música y efectos", cb: null },
       { k: "velocidad", x: 710, y: 344, color: 0xf6efdc, t: velTxt(), s: velSub(), cb: null },
-      { k: "salir", x: 480, y: 436, color: 0xdcd6c2,
+      ...(con3D ? [{ k: "cancha", x: 250, y: 436, color: 0xf6efdc, t: canchaTxt(), s: canchaSub(), cb: null }] : []),
+      { k: "salir", x: con3D ? 710 : 480, y: 436, color: 0xdcd6c2,
         t: enFecha ? "◀ SALIR DEL PARTIDO" : "◀ VOLVER AL MENÚ",
         s: enFecha ? "la fecha queda para jugarla de nuevo" : "el partido no cuenta",
         cb: () => this.salirDelPartido() }
@@ -7299,6 +7309,12 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
           if (!this.SFX) return;
           this.SFX.setMuted(!this.SFX.isMuted());
           t.setText(sonidoTxt());
+        };
+      }
+      if (op.k === "cancha") {
+        op.cb = () => {
+          if (this.alternarCancha3D) this.alternarCancha3D();
+          t.setText(canchaTxt()); s.setText(canchaSub());
         };
       }
       if (op.k === "velocidad") {

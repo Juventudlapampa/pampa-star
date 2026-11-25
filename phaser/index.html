@@ -354,7 +354,7 @@
   (function () {
     "use strict";
     var C = window.PampaCartel = {
-      SCRIPTS: 74, DATOS: 17,
+      SCRIPTS: 77, DATOS: 17,
       PESOS: { scripts: 0.73, datos: 0.18, escena: 0.09 },
       scripts: 0, datos: 0, escena: 0, pct: 0, fuera: false
     };
@@ -512,7 +512,7 @@
      de sw.js: informe.test.js lo controla. Se sube junto con la de sw.js en
      CADA publicación que toque phaser/, para que el informe diga de qué build
      viene. Subirla ya no barre el caché de assets (eso es CACHE, en sw.js). */
-  window.PAMPA_VERSION = "v24-1.0-epica";
+  window.PAMPA_VERSION = "v25-cancha-3d";
   (function () {
     "use strict";
     var R = window.PampaRed = {
@@ -1560,6 +1560,7 @@
   };
   </script>
   <script src="vendor/phaser.min.js"></script>
+  <script src="vendor/three.min.js"></script>
   <script>
   /* V8 F · EL SISTEMA TIPOGRÁFICO EN UN SOLO LUGAR: se re-registra la
      fábrica de Text de Phaser para que TODO texto del juego nazca con el
@@ -1715,6 +1716,8 @@
   <script src="scenes/escenas_v9.js"></script>
   <script src="scenes/cine_arte.js"></script>
   <script src="scenes/toma_remate.js"></script>
+  <script src="scenes/mundo3d.js"></script>
+  <script src="scenes/cancha3d.js"></script>
   <script>
   /* TANDA DE PIEL: el mixin de piel entra en todas las escenas. Va acá, al
      final, porque necesita que todas las clases estén definidas. */

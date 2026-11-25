@@ -48,7 +48,7 @@
    cada publicación que toque phaser/: ahora eso solo barre el código.
    ========================================================================== */
 "use strict";
-const VERSION = "v24-1.0-epica";
+const VERSION = "v25-cancha-3d";
 const CODIGO = "pampa-codigo-" + VERSION;
 const ASSETS = "pampa-assets";
 /* los temas que se bajan al instalar, por su clave de data/audio.json: el
@@ -71,6 +71,7 @@ const PRECACHE = [
   /* L08: el ícono que recortan los lanzadores de Android (metadatos.test.js) */
   "./icon-512-maskable.png",
   "./vendor/phaser.min.js",
+  "./vendor/three.min.js",
   "./logic/duel.js", "./logic/perspectiva.js", "./logic/partido.js",
   "./logic/relator.js", "./logic/dialogo.js", "./logic/definicion.js", "./logic/master.js",
   "./logic/temporada.js", "./logic/final.js", "./logic/capitulos.js", "./logic/puesto.js", "./logic/avatar.js", "./logic/tiro.js",
@@ -104,7 +105,7 @@ const PRECACHE = [
   "./audio/sfx.js",
   "./scenes/sprites.js", "./scenes/avatar_arte.js", "./scenes/intro.js",
   "./scenes/editor.js", "./scenes/master.js", "./scenes/ceremonia_ui.js", "./scenes/capitulo_ui.js", "./scenes/match.js",
-  "./scenes/definicion_ui.js", "./scenes/jugadon_ui.js", "./scenes/toque_ui.js", "./scenes/frente_ui.js", "./scenes/escenas_v9.js", "./scenes/cine_arte.js", "./scenes/toma_remate.js", "./scenes/piel_ui.js",
+  "./scenes/definicion_ui.js", "./scenes/jugadon_ui.js", "./scenes/toque_ui.js", "./scenes/frente_ui.js", "./scenes/escenas_v9.js", "./scenes/cine_arte.js", "./scenes/toma_remate.js", "./scenes/mundo3d.js", "./scenes/cancha3d.js", "./scenes/piel_ui.js",
   "./scenes/escudos_ui.js", "./scenes/semana_ui.js", "./scenes/tribuna_ui.js", "./scenes/feel_ui.js", "./scenes/onda_ui.js", "./scenes/reloj.js",
   "./scenes/cartas_ui.js", "./scenes/foco_ui.js",
   "./data/balance.json",
@@ -472,7 +473,8 @@ const ASSETS_HUELLA = {
   "phaser/icon-192.png": "5547-3f00ab2c0d5c",
   "phaser/icon-512-maskable.png": "19167-ebe6694fca13",
   "phaser/icon-512.png": "18225-880063768ecc",
-  "phaser/vendor/phaser.min.js": "1181917-62081f6a1b51"
+  "phaser/vendor/phaser.min.js": "1181917-62081f6a1b51",
+  "phaser/vendor/three.min.js": "690487-e1c3a61e527e"
 };
 
 /* ═══ RUTAS Y CLAVES ════════════════════════════════════════════════════ */
