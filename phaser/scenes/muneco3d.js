@@ -92,31 +92,69 @@
     return tex(c);
   }
 
-  /* el pelo: cada corte es una forma distinta */
+  /* EL PELO, de dibujo de los 80: mechones grandes en punta que salen del
+     cráneo. Cada mechón es un cono curvado (la punta se dobla), con su
+     contorno de tinta. dir = hacia dónde sale (se normaliza), dobla = hacia
+     dónde se curva la punta. */
+  function mechon(cabeza, m, R, dir, largo, ancho, dobla) {
+    var g = new T.ConeGeometry(ancho, largo, 6, 4); g.translate(0, largo / 2, 0);
+    var p = g.attributes.position, d = dobla || [0, 0, 0], i, k;
+    for (i = 0; i < p.count; i++) { k = p.getY(i) / largo; k = k * k; p.setX(i, p.getX(i) + d[0] * k * largo); p.setZ(i, p.getZ(i) + d[2] * k * largo); p.setY(i, p.getY(i) + d[1] * k * largo); }
+    g.computeVertexNormals();
+    var v = new T.Vector3(dir[0], dir[1], dir[2]).normalize();
+    var me = pieza(g, m, cabeza, v.x * R * 0.78, v.y * R * 0.78, v.z * R * 0.78, 0.014);
+    me.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), v);
+    return me;
+  }
+  function casco(cabeza, m, R, hasta, atras) {
+    var c = pieza(new T.SphereGeometry(R * 1.07, 16, 10, 0, 6.3, 0, hasta), m, cabeza, 0, 0.012, -0.012);
+    c.rotation.x = atras; return c;
+  }
   function peloDe(cabeza, o, R) {
     var m = toon(o.pelo), corte = o.corte || "corto", i, a;
     if (corte === "rapado") {
-      var casco = pieza(new T.SphereGeometry(R * 1.015, 14, 8, 0, 6.3, 0, 1.35), toon(new T.Color(o.pelo).lerp(new T.Color(o.piel), 0.45)), cabeza, 0, 0, 0, 0);
-      casco.rotation.x = -0.3;
+      casco(cabeza, toon(new T.Color(o.pelo).lerp(new T.Color(o.piel), 0.5)), R * 0.95, 1.3, -0.3).children.length = 0;
       return;
     }
-    var gorro = pieza(new T.SphereGeometry(R * 1.08, 14, 8, 0, 6.3, 0, 1.6), m, cabeza, 0, 0.01, -0.01);
-    gorro.rotation.x = -0.42;
     if (corte === "corto") {
-      /* las puntas de adelante, bien de dibujo de los 80 */
-      for (i = -2; i <= 2; i++) { var pua = pieza(new T.ConeGeometry(0.075, 0.2, 5), m, cabeza, i * 0.085, R * 0.93, R * 0.5 - Math.abs(i) * 0.03, 0.012); pua.rotation.x = 1.15; pua.rotation.z = -i * 0.22; }
+      /* el del héroe: todo en punta, parado y tirado para un costado */
+      casco(cabeza, m, R, 1.5, -0.45);
+      var P = [
+        [[0, 1, 0.1], 0.46, 0.15, [0.25, 0, 0]], [[-0.5, 1, 0], 0.44, 0.15, [-0.3, 0, 0]], [[0.5, 1, 0.05], 0.44, 0.15, [0.3, 0, 0]],
+        [[-0.95, 0.75, -0.1], 0.42, 0.14, [-0.1, 0.3, 0]], [[0.95, 0.75, -0.1], 0.42, 0.14, [0.1, 0.3, 0]],
+        [[-1, 0.25, -0.35], 0.36, 0.13, [0, 0.35, 0]], [[1, 0.25, -0.35], 0.36, 0.13, [0, 0.35, 0]],
+        [[0, 0.9, -0.7], 0.44, 0.16, [0, 0.3, 0]], [[-0.6, 0.6, -0.9], 0.4, 0.15, [0, 0.3, 0]], [[0.6, 0.6, -0.9], 0.4, 0.15, [0, 0.3, 0]],
+        [[0, 0.2, -1], 0.36, 0.15, [0, 0.4, 0]], [[-0.7, 0, -0.9], 0.3, 0.13, [0, 0.4, 0]], [[0.7, 0, -0.9], 0.3, 0.13, [0, 0.4, 0]],
+        /* las tres de la frente, que caen */
+        [[0, 0.95, 0.75], 0.3, 0.11, [0, -0.5, 0.15]], [[-0.45, 0.9, 0.68], 0.27, 0.1, [-0.15, -0.5, 0.1]], [[0.45, 0.9, 0.68], 0.27, 0.1, [0.2, -0.5, 0.1]]
+      ];
+      P.forEach(function (q) { mechon(cabeza, m, R, q[0], q[1], q[2], q[3]); });
     } else if (corte === "flequillo") {
-      for (i = -2; i <= 2; i++) pieza(new T.BoxGeometry(0.1, 0.17, 0.06), m, cabeza, i * 0.092, R * 0.56 - Math.abs(i) * 0.02, R * 0.86 - Math.abs(i) * 0.05, 0.012).rotation.x = -0.25;
+      casco(cabeza, m, R, 1.75, -0.35);
+      for (i = -3; i <= 3; i++) mechon(cabeza, m, R, [i * 0.26, 0.82, 0.8 - Math.abs(i) * 0.06], 0.3 - Math.abs(i) * 0.015, 0.1, [i * 0.04, -0.75, 0.12]);
+      [-1, 1].forEach(function (sd) { mechon(cabeza, m, R, [sd * 1, 0.25, 0.25], 0.34, 0.1, [0, -0.9, 0]); });
+      for (i = -2; i <= 2; i++) mechon(cabeza, m, R, [i * 0.4, -0.15, -1], 0.26, 0.12, [0, -0.5, 0]);
     } else if (corte === "rulos") {
-      for (i = 0; i < 22; i++) { a = i * 2.4; var hh = 0.25 + (i % 5) * 0.14; pieza(new T.SphereGeometry(0.105, 7, 6), m, cabeza, Math.cos(a) * R * Math.sin(hh + 0.3) * 1.02, R * Math.cos(hh) * 0.98, Math.sin(a) * R * Math.sin(hh + 0.3) * 1.02 - 0.03, 0.012); }
+      casco(cabeza, m, R, 1.5, -0.4);
+      for (i = 0; i < 34; i++) {
+        a = i * 2.399; var hh = 0.12 + (i / 34) * 1.45, rr = R * 1.08;
+        var z = Math.sin(a) * Math.sin(hh) * rr - 0.04, y = Math.cos(hh) * rr + 0.02;
+        if (z > R * 0.55 && y < R * 0.55) continue;
+        pieza(new T.SphereGeometry(0.1 + (i % 3) * 0.012, 7, 6), m, cabeza, Math.cos(a) * Math.sin(hh) * rr, y, z, 0.013);
+      }
     } else if (corte === "colita") {
-      pieza(new T.SphereGeometry(0.1, 8, 6), m, cabeza, 0, R * 0.55, -R * 1.05, 0.012);
-      var cola = pieza(tubo(0.085, 0.03, 0.42, 7), m, cabeza, 0, R * 0.5, -R * 1.12, 0.012); cola.rotation.x = -0.5;
-      cabeza.userData.cola = cola;
+      casco(cabeza, m, R, 1.6, -0.5);
+      for (i = -2; i <= 2; i++) mechon(cabeza, m, R, [i * 0.3, 0.9, 0.72], 0.2, 0.1, [i * 0.06, -0.5, 0.1]);
+      pieza(new T.TorusGeometry(0.07, 0.03, 6, 10), toon(o.vinchaColor || "#b0124f"), cabeza, 0, R * 0.62, -R * 1.0, 0.008).rotation.x = 0.9;
+      var cola = new T.Group(); cola.position.set(0, R * 0.62, -R * 1.02); cabeza.add(cola);
+      var c1 = mechon(cola, m, 0, [0, -0.35, -1], 0.62, 0.12, [0, -0.45, 0]); c1.position.set(0, 0, 0);
+      cabeza.userData.cola = cola; cola.userData.base = 0;
     } else if (corte === "melena") {
-      var atras = pieza(new T.SphereGeometry(R * 1.12, 12, 8, 0, 6.3, 0.5, 1.6), m, cabeza, 0, -0.1, -0.07);
-      atras.scale.set(1.04, 1.25, 0.9);
-      for (i = -2; i <= 2; i++) pieza(new T.BoxGeometry(0.1, 0.13, 0.06), m, cabeza, i * 0.092, R * 0.6, R * 0.84 - Math.abs(i) * 0.05, 0.012).rotation.x = -0.25;
+      casco(cabeza, m, R, 1.9, -0.25);
+      for (i = -3; i <= 3; i++) mechon(cabeza, m, R, [i * 0.24, 0.85, 0.78 - Math.abs(i) * 0.05], 0.24, 0.1, [i * 0.05, -0.7, 0.1]);
+      /* la cortina de atrás y de los costados, hasta los hombros, en puntas */
+      for (i = 0; i < 11; i++) { a = Math.PI * (0.02 + i / 10 * 0.96); mechon(cabeza, m, R, [Math.cos(a) * 1.02, -0.05, -Math.sin(a) * 0.95 - 0.05], 0.52 + (i % 2) * 0.06, 0.15, [0, -0.85, 0]); }
+      [-1, 1].forEach(function (sd) { mechon(cabeza, m, R, [sd * 0.98, 0.1, 0.3], 0.5, 0.11, [0, -0.95, 0]); });
     }
   }
 
@@ -229,7 +267,7 @@
       j.hombroI.rotation.x = z * 0.05; j.hombroD.rotation.x = -z * 0.05;
       j.cabeza.rotation.y = Math.sin(t * 0.6) * 0.25;
     }
-    if (j.cabeza.userData.cola) j.cabeza.userData.cola.rotation.x = -0.5 + Math.sin(t * (estado === "corre" ? 11 : 3)) * (estado === "quieto" ? 0.05 : 0.3);
+    if (j.cabeza.userData.cola) { var cl = j.cabeza.userData.cola; cl.rotation.x = Math.sin(t * (estado === "corre" ? 11 : 3)) * (estado === "quieto" ? 0.06 : 0.35) + (estado === "corre" ? 0.5 : 0); cl.rotation.z = Math.sin(t * 2.3) * 0.12; }
   }
 
   window.PampaMuneco = { crear: crear, delLook: delLook, posar: posar, toon: toon, pieza: pieza };

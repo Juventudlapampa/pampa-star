@@ -110,12 +110,15 @@
       }
       if (cineVivo) {
         c.cine.t += dt;
+        if (c.munecos) c.munecos.grupo.visible = false;
         c.mundo.dibujar(this.planoCine3D(c.cine));
       } else {
         /* LA CÁMARA DE A UN PIXEL (la técnica del juego en pixel art 3D): la
            cámara se mueve de a un pixel de la tribuna y la imagen se corre lo
            que sobra. Así el grano no tiembla cuando el panel acompaña la
            corrida */
+        if (this.munecosEnPartido()) { this.panelConMunecos(c, dt); c.tex.source[0].update(); return; }
+        if (c.munecos) c.munecos.grupo.visible = false;
         var q = 80 / (640 * (c.mundo.baja ? 320 : RW) / SW);
         var xs = Math.round(c.camX / q) * q;
         c.mundo.dibujar({ modo: "panel", fondo: "panel", x: xs, y: 4.2, z: 40 + c.camZ * 0.25, f: 640, hy: 92 });
@@ -159,6 +162,74 @@
       return { modo: "cine", fondo: "escena", x: (cn.x0 || 0) + t * 0.9, y: 1.55, z: 20, giro: Math.sin(t * 0.35) * 0.03, f: 600 * entra, hy: Math.round(SH * 0.62) };
     },
 
+    /* ══════════════════════════════════════════════════════════════════
+       PRUEBA · LOS 22 EN 3D EN EL PANEL (nov 2026, pedido de Rodri: "cómo
+       quedaría la cancha de arriba cuando se está jugando"). Apagada de
+       fábrica: se prende con balance.flags.munecos_partido o con
+       localStorage pampa_munecos = "1". Los 22 son los muñecos de
+       muneco3d.js con la pinta de cada quien, parados donde los pone la
+       simulación; la cámara sigue a quien lleva la pelota, como una
+       transmisión. La pose ilustrada del panel y las siluetas se apagan.
+       Los planos del cine no cambian.
+       ══════════════════════════════════════════════════════════════════ */
+    munecosEnPartido() {
+      if (!window.PampaMuneco || !this.st) return false;
+      var f = (this.BAL && this.BAL.flags) || {}, ls = null;
+      try { ls = window.localStorage.getItem("pampa_munecos"); } catch (e) { ls = null; }
+      return ls === "1" || (f.munecos_partido === true && ls !== "0");
+    },
+    armarMunecos(c) {
+      var MU = window.PampaMuneco, A = window.PampaAvatar, st = this.st, grupo = new T.Group(), lista = [];
+      var hacer = function (j, rival) {
+        var piezas = j.look && A ? A.resolver(j.look) : null;
+        var m = MU.delLook(piezas, rival
+          ? { camiseta: "#e8642c", camiseta2: "#1d1a18", estilo: "franjas", pantalon: "#1d1a18", medias: "#e8642c", numero: j.numero }
+          : { camiseta: "#6ec3ec", medias: "#6ec3ec", numero: j.numero });
+        m.scale.setScalar(1.5); grupo.add(m);
+        lista.push({ j: j, m: m, rival: rival, x: null, z: null, mira: 0, anda: 0, fase: lista.length * 0.7 });
+      };
+      st.mios.forEach(function (j) { hacer(j, false); });
+      st.rivales.forEach(function (j) { hacer(j, true); });
+      var pelota = new T.Mesh(new T.SphereGeometry(0.2, 10, 8), new T.MeshLambertMaterial({ color: 0xf1ede2 }));
+      pelota.castShadow = true; grupo.add(pelota);
+      var aro = new T.Mesh(new T.RingGeometry(0.75, 0.95, 28), new T.MeshBasicMaterial({ color: 0xffd84d, side: T.DoubleSide, transparent: true, opacity: 0.9 }));
+      aro.rotation.x = -Math.PI / 2; grupo.add(aro);
+      c.mundo.escena.add(grupo);
+      c.munecos = { grupo: grupo, lista: lista, pelota: pelota, aro: aro, t: 0, cx: 0, cz: 0 };
+    },
+    panelConMunecos(c, dt) {
+      var MU = window.PampaMuneco, st = this.st;
+      if (!c.munecos) this.armarMunecos(c);
+      var M = c.munecos, esp = (st.ladoVisual === 2) ? -1 : 1, p = this.portadorActual(), quien = null;
+      M.grupo.visible = true; M.t += dt;
+      M.lista.forEach(function (o) {
+        var x = (o.j.x / st.W - 0.5) * 100 * esp, z = (o.j.y / st.H - 0.5) * 62;
+        if (o.x == null) { o.x = x; o.z = z; o.mira = (o.rival ? -1 : 1) * esp * Math.PI / 2; }
+        var dx = x - o.x, dz = z - o.z, n = Math.hypot(dx, dz);
+        if (n > 0.01) { o.mira = Math.atan2(dx, dz); o.anda = 0.35; }
+        o.anda = Math.max(0, o.anda - dt);
+        var k = 1 - Math.pow(0.001, dt);
+        o.x += dx * k; o.z += dz * k;
+        o.m.position.set(o.x, 0, o.z);
+        var g = o.mira - o.m.rotation.y; while (g > Math.PI) g -= Math.PI * 2; while (g < -Math.PI) g += Math.PI * 2;
+        o.m.rotation.y += g * Math.min(1, dt * 10);
+        MU.posar(o.m, o.anda > 0 ? "corre" : "quieto", M.t + o.fase);
+        if (o.j === p.j) quien = o;
+        /* quien queda entre la cámara y la jugada no la tapa */
+        o.m.visible = o.j === p.j || o.z < M.cz + 5;
+      });
+      if (quien) {
+        M.aro.position.set(quien.x, 0.06, quien.z);
+        M.pelota.position.set(quien.x + Math.sin(quien.m.rotation.y) * 0.7, 0.2, quien.z + Math.cos(quien.m.rotation.y) * 0.7);
+        M.pelota.rotation.x += dt * (quien.anda > 0 ? 9 : 0);
+        var k2 = 1 - Math.pow(0.03, dt);
+        M.cx += (quien.x - M.cx) * k2; M.cz += (quien.z - M.cz) * k2;
+      }
+      [this.panelJug, this.panelPelota].concat(this.panelSil || []).forEach(function (o) { if (o) o.setVisible(false); });
+      if (this.panel3d) this.panel3d.x = 0;
+      c.mundo.dibujar({ modo: "panel", fondo: "panel", x: M.cx, y: 3.4, z: M.cz + 13, f: 640, hy: 92 });
+    },
+
     /* la opción de la PAUSA: se guarda y vale en el acto. Apagada, el panel
        vuelve a la pintura y cada plano pide su fondo de siempre */
     alternarCancha3D() {
@@ -180,6 +251,7 @@
   var fondoCineViejo = proto.fondoCine;
   proto.fondoCine = function (tipo, o) {
     var c = this._c3d;
+    if (c && c.munecos) c.munecos.grupo.visible = false;
     if (c && !c.apagada && TIPOS_3D[tipo] && this.cineFondo) {
       c.cine = { tipo: tipo, o: o || {}, t: 0, x0: c.camX };
       var plano = this.planoCine3D(c.cine);
