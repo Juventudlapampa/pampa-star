@@ -35,7 +35,15 @@ assert(pos("vendor/three.min.js") < pos("scenes/match.js"), "three.min.js va ant
 ["scenes/match.js", "scenes/escenas_v9.js", "scenes/cine_arte.js", "scenes/toma_remate.js"].forEach(function (f) {
   assert(pos("scenes/cancha3d.js") > pos(f) && pos(f) >= 0, "cancha3d.js se carga después de " + f + " (envuelve lo que define)");
 });
+/* nov 2026 · los muñecos y el barrio de la semana: después del mundo y de
+   la escena del Master que envuelven, y en el PRECACHE */
+assert(pos("scenes/muneco3d.js") > pos("scenes/mundo3d.js") && pos("scenes/barrio3d.js") > pos("scenes/muneco3d.js"), "muneco3d.js va después de mundo3d.js y barrio3d.js después de los dos");
+assert(pos("scenes/barrio3d.js") > pos("scenes/master.js") && pos("scenes/master.js") >= 0, "barrio3d.js se carga después de master.js (envuelve vistaSemanaCuatro)");
+var BARRIO = leer("phaser/scenes/barrio3d.js");
+assert(!/enLaCancha\(|elegirCuatro\(|cerrarSemanaCuatro\(/.test(BARRIO.replace(/S\.enLaCancha\(this\.save, el, cfg\)/, "")), "el barrio no hace cuentas de la semana: elige con ponerCuatro y juega con cerrarSemana, los de las tarjetas");
+assert(/this\.ponerCuatro\(/.test(BARRIO) && /this\.cerrarSemana\(/.test(BARRIO), "y los llama");
 var SW = leer("phaser/sw.js");
+assert(SW.indexOf('"./scenes/muneco3d.js"') >= 0 && SW.indexOf('"./scenes/barrio3d.js"') >= 0, "los dos archivos nuevos de la semana están en el PRECACHE");
 assert(pos("scenes/mundo3d.js") > pos("vendor/three.min.js") && pos("scenes/mundo3d.js") < pos("scenes/cancha3d.js"), "el mundo (mundo3d.js) se carga antes del mixin que lo usa");
 assert(["./vendor/three.min.js", "./scenes/mundo3d.js", "./scenes/cancha3d.js"].every(function (f) { return SW.indexOf('"' + f + '"') >= 0; }), "los tres archivos nuevos están en el PRECACHE: el juego instalado anda sin internet");
 

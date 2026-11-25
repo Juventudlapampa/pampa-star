@@ -58,6 +58,11 @@ celular: un link que anda en cualquier teléfono, sin descarga y sin trámite.
   el mismo grano del resto del juego, y las poses ilustradas quedan quietas
   encima mientras se mueve la cámara. En la PAUSA elegís CANCHA: 3D o
   PLANA; donde el aparato no dibuja 3D, va la cancha pintada de siempre.
+- **La semana, caminando el barrio.** Antes de cada fecha tu jugador,
+  modelado en 3D con tu pinta, camina su barrio: la cancha del club (el
+  arco, el paredón y los conos), tu casa con el caldén, el patio del asado
+  con la barra y la guitarra, la chata y el colectivo que sale para la
+  cancha. Te parás en un lugar y elegís. Con L volvés a la lista de siempre.
 - **Accesible:** nada se distingue solo por color (siempre va con forma o
   con texto), los botones tienen tamaño de dedo y se puede manejar con el
   teclado.

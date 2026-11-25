@@ -113,7 +113,7 @@
     this.rt.texture.colorSpace = T.SRGBColorSpace;
     this.blitEscena = new T.Scene();
     this.blitCam = new T.OrthographicCamera(0, 1, 1, 0, -1, 1);
-    this.blitQuad = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: this.rt.texture, depthTest: false, depthWrite: false }));
+    this.blitQuad = new T.Mesh(new T.PlaneGeometry(1, 1), conAcabado(new T.MeshBasicMaterial({ map: this.rt.texture, depthTest: false, depthWrite: false })));
     this.blitQuad.position.set(0.5, 0.5, 0);
     this.blitEscena.add(this.blitQuad);
     this.gl.outputColorSpace = T.SRGBColorSpace;
@@ -175,7 +175,7 @@
         var par = pares[Math.floor(r() * pares.length)], w = 3 + r() * 3, h = 0.9 + r() * 0.5;
         var c = lienzo(64, 16), g = c.getContext("2d"), fr = 3 + Math.floor(r() * 4);
         for (var k = 0; k < fr; k++) { g.fillStyle = par[k % 2]; g.fillRect(k * 64 / fr, 0, 64 / fr + 1, 16); }
-        var m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshLambertMaterial({ map: texDe(c), side: T.DoubleSide }));
+        var m = new T.Mesh(new T.PlaneGeometry(w, h, 10, 2), conViento(new T.MeshLambertMaterial({ map: texDe(c), side: T.DoubleSide }), "tela", 0.1));
         var x = x0 - largo / 2 + (i + 0.5) * largo / n + (r() - 0.5) * 3;
         var v = new T.Vector3(x, y - h / 2, z).applyEuler(new T.Euler(0, giro || 0, 0));
         m.position.copy(v); m.rotation.y = giro || 0; m.rotation.z = (r() - 0.5) * 0.06;
@@ -225,7 +225,8 @@
       g.beginPath(); g.arc(X(0), Z(0), 0.2 * k, 0, Math.PI * 2); g.fill();
       g.globalAlpha = 1;
       var t = texDe(c); t.anisotropy = 4;
-      var m = new T.Mesh(new T.PlaneGeometry(LARGO + 10, ANCHO + 10), new T.MeshLambertMaterial({ map: t }));
+      var nubes = pal.sol ? 0.2 : 0.06;
+      var m = new T.Mesh(new T.PlaneGeometry(LARGO + 10, ANCHO + 10), conViento(new T.MeshLambertMaterial({ map: t }), "pasto", nubes));
       m.rotation.x = -Math.PI / 2; m.receiveShadow = true;
       this.guardarCosa(m);
       /* la pampa alrededor: el campo, que se pierde en la bruma */
@@ -233,9 +234,19 @@
       gp.fillStyle = pal.campo[0]; gp.fillRect(0, 0, 256, 256);
       for (n = 0; n < 3000; n++) { gp.fillStyle = r() < 0.5 ? pal.campo[1] : pal.monte_luz; gp.globalAlpha = 0.25; gp.fillRect(r() * 256, r() * 256, 3, 2); }
       var tp = texDe(cp); tp.wrapS = tp.wrapT = T.RepeatWrapping; tp.repeat.set(60, 60);
-      var campo = new T.Mesh(new T.PlaneGeometry(1400, 1400), new T.MeshLambertMaterial({ map: tp }));
+      var campo = new T.Mesh(new T.PlaneGeometry(1400, 1400), conViento(new T.MeshLambertMaterial({ map: tp }), "pasto", nubes));
       campo.rotation.x = -Math.PI / 2; campo.position.y = -0.03; campo.receiveShadow = true;
       this.guardarCosa(campo);
+      /* las matas del borde, entre la cal y el alambrado, y las del campo */
+      var L = [];
+      for (n = 0; n < 1100; n++) {
+        var lado = r() < 0.7;
+        var mx = lado ? (r() - 0.5) * 112 : (r() < 0.5 ? -1 : 1) * (53.6 + r() * 2.2);
+        var mz = lado ? (r() < 0.5 ? -1 : 1) * (35 + r() * 2.2) : (r() - 0.5) * 74;
+        L.push([mx, mz, 0.25 + r() * 0.3]);
+      }
+      if (pal.tribuna === "pueblo") for (n = 0; n < 700; n++) { var a2 = r() * 6.3, d2 = 62 + r() * 40; L.push([Math.cos(a2) * d2 * 1.2, Math.sin(a2) * d2, 0.4 + r() * 0.6]); }
+      this.guardarCosa(matas(L, [pal.pasto[0], pal.pasto[1], pal.monte_luz], r));
     },
 
     /* ── un arco con su red; s = 1 el de la derecha ── */
@@ -270,11 +281,11 @@
     },
 
     banderines: function () {
-      var self = this, palo = new T.MeshLambertMaterial({ color: col("#f4f1ea") }), tela = new T.MeshLambertMaterial({ color: col("#e8642c"), side: T.DoubleSide });
+      var self = this, palo = new T.MeshLambertMaterial({ color: col("#f4f1ea") }), tela = conViento(new T.MeshLambertMaterial({ color: col("#e8642c"), side: T.DoubleSide }), "tela", 0.12);
       [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function (q) {
         var m = new T.Mesh(new T.CylinderGeometry(0.03, 0.03, 1.5, 5), palo);
         m.position.set(q[0] * 52.5, 0.75, q[1] * 34); self.guardarCosa(m);
-        var b = new T.Mesh(new T.PlaneGeometry(0.45, 0.32), tela);
+        var b = new T.Mesh(new T.PlaneGeometry(0.45, 0.32, 6, 2), tela);
         b.position.set(q[0] * 52.5 + 0.22, 1.32, q[1] * 34); self.guardarCosa(b);
       });
     },
@@ -527,6 +538,7 @@
     /* ── el latido de lo que vive: hinchada, aspas del molino, red ── */
     vivir: function (dt, hin) {
       this.t += dt;
+      RELOJ.value = this.t;
       var t = this.t;
       this.aspas.forEach(function (a) { a.rotation.z -= dt * 1.4; });
       var amp = hin ? Math.max(0, hin.amp) * 0.045 : 0.08, vel = hin ? hin.vel || 1 : 1, baja = hin ? (hin.hundida || 0) * 0.05 : 0;
@@ -620,12 +632,176 @@
     contar: function () { var i = this.gl.info.memory; return { geometrias: i.geometries, texturas: i.textures }; }
   };
 
+  /* ================================================================ SHADERS
+     El viento es uno solo para todo: la misma racha que aclara el pasto
+     inclina las matas y hace flamear las telas. Las nubes pasan y dejan su
+     sombra en la cancha. Todo cuelga del mismo reloj (RELOJ), que avanza
+     quien dibuja. */
+  var RELOJ = { value: 0 };
+  var RUIDO = [
+    "float pHash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }",
+    "float pRuido(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);",
+    "  return mix(mix(pHash(i), pHash(i + vec2(1.0, 0.0)), f.x), mix(pHash(i + vec2(0.0, 1.0)), pHash(i + vec2(1.0, 1.0)), f.x), f.y); }",
+    "float pFbm(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a * pRuido(p); p *= 2.03; a *= 0.5; } return s; }",
+    "float pRacha(vec2 p, float t){ return sin(p.x * 0.35 + t * 1.3 + sin(p.y * 0.5 + t * 0.7) * 1.5); }"
+  ].join("\n");
+  var VERT = {
+    pasto: "vMundo = (modelMatrix * vec4(transformed, 1.0)).xyz;",
+    tela: "transformed.z += sin(uv.x * 9.0 - uReloj * 5.0 + position.y * 2.0) * uFuerza * uv.x; vMundo = vec3(0.0);",
+    mata: [
+      "#ifdef USE_INSTANCING",
+      "vec3 raiz = instanceMatrix[3].xyz;",
+      "#else",
+      "vec3 raiz = vec3(0.0);",
+      "#endif",
+      "transformed.x += (pRacha(raiz.xz, uReloj) * 0.6 + sin(uReloj * 3.1 + raiz.z * 2.0) * 0.25) * uFuerza * uv.y * uv.y; vMundo = vec3(0.0);"
+    ].join("\n")
+  };
+  var FRAG_PASTO = [
+    "float racha = pRacha(vMundo.xz, uReloj) * 0.5 + 0.5;",
+    "diffuseColor.rgb *= 0.93 + 0.12 * racha;",
+    "float nube = smoothstep(0.48, 0.72, pFbm(vMundo.xz * 0.035 + vec2(uReloj * 0.02, uReloj * 0.008)));",
+    "diffuseColor.rgb *= 1.0 - uFuerza * nube;"
+  ].join("\n");
+  /* tipo: "pasto" (rachas y sombra de nubes; fuerza = cuánto oscurece la
+     nube), "tela" (flamea desde el borde atado) o "mata" (se inclina desde
+     la raíz) */
+  function conViento(mat, tipo, fuerza) {
+    mat.onBeforeCompile = function (sh) {
+      sh.uniforms.uReloj = RELOJ;
+      sh.uniforms.uFuerza = { value: fuerza };
+      sh.vertexShader = "uniform float uReloj; uniform float uFuerza; varying vec3 vMundo;\n" + RUIDO + "\n" +
+        sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n" + VERT[tipo]);
+      if (tipo === "pasto") {
+        sh.fragmentShader = "uniform float uReloj; uniform float uFuerza; varying vec3 vMundo;\n" + RUIDO + "\n" +
+          sh.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n" + FRAG_PASTO);
+      }
+    };
+    mat.customProgramCacheKey = function () { return "viento_" + tipo; };
+    return mat;
+  }
+
+  /* las matas de pasto: tres hojas por mata, en instancias, que el viento
+     inclina. lugares: [[x, z, alto], ...] */
+  function matas(lugares, tonos, r) {
+    var pos = [], uv = [], k, a, c, s, w = 0.07;
+    for (k = 0; k < 3; k++) {
+      a = k * 2.1; c = Math.cos(a); s = Math.sin(a);
+      pos.push(-w * c, 0, -w * s, w * c, 0, w * s, c * 0.12, 1, s * 0.12);
+      uv.push(0, 0, 1, 0, 0.5, 1);
+    }
+    var g = new T.BufferGeometry();
+    g.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
+    g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
+    g.computeVertexNormals();
+    var mat = conViento(new T.MeshLambertMaterial({ color: 0xffffff, side: T.DoubleSide }), "mata", 0.3);
+    var im = new T.InstancedMesh(g, mat, lugares.length);
+    var m4 = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), v = new T.Vector3(), sc = new T.Vector3();
+    lugares.forEach(function (l, i) {
+      e.set(0, r() * 6.3, 0); q.setFromEuler(e); v.set(l[0], 0, l[1]); sc.set(1, l[2], 1);
+      m4.compose(v, q, sc); im.setMatrixAt(i, m4);
+      im.setColorAt(i, col(tonos[Math.floor(r() * tonos.length)]));
+    });
+    im.receiveShadow = true;
+    return im;
+  }
+
+  /* el cielo con shader: el degradé de la paleta, el sol con su halo, nubes
+     de borde duro (cel de anime de los 80) que se corren, y estrellas de noche */
+  function cieloVivo(pal) {
+    var noche = !!(pal.luces && !pal.sol), S = pal.sol;
+    var az = S ? (S.x - 0.5) * 1.6 : 0, el = S ? 0.12 + (1 - S.y) * 0.5 : 0.5;
+    var mat = new T.ShaderMaterial({
+      side: T.BackSide, depthWrite: false, fog: false,
+      uniforms: {
+        c0: { value: col(pal.cielo[0]) }, c1: { value: col(pal.cielo[1]) }, c2: { value: col(pal.cielo[2]) }, c3: { value: col(pal.cielo[3]) },
+        uSol: { value: new T.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)).normalize() },
+        uSolCol: { value: col(S ? S.halo : "#000000") }, uSolOn: { value: S ? 1 : 0 }, uNoche: { value: noche ? 1 : 0 },
+        uNubeLuz: { value: col(pal.nube.luz) }, uNubeSombra: { value: col(pal.nube.sombra) }, uReloj: RELOJ
+      },
+      vertexShader: "varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+      fragmentShader: [
+        "uniform vec3 c0, c1, c2, c3, uSol, uSolCol, uNubeLuz, uNubeSombra; uniform float uSolOn, uNoche, uReloj; varying vec3 vDir;",
+        RUIDO,
+        "void main(){",
+        "  vec3 d = normalize(vDir); float h = clamp(d.y, 0.0, 1.0);",
+        "  vec3 c = mix(c3, c2, smoothstep(0.0, 0.1, h)); c = mix(c, c1, smoothstep(0.08, 0.38, h)); c = mix(c, c0, smoothstep(0.3, 0.85, h));",
+        "  float s = max(dot(d, uSol), 0.0);",
+        "  c += uSolCol * (smoothstep(0.9985, 0.9992, s) * 1.2 + pow(s, 14.0) * 0.3) * uSolOn;",
+        "  vec2 p = d.xz / (d.y + 0.22) * 1.5 + vec2(uReloj * 0.012, 0.0);",
+        "  float n = pFbm(p * 1.25);",
+        "  float m = smoothstep(0.55, 0.58, n) * smoothstep(0.015, 0.14, h);",
+        "  vec3 nube = mix(uNubeSombra, uNubeLuz, smoothstep(0.66, 0.68, n + s * 0.12));",
+        "  c = mix(c, nube, m * 0.95);",
+        "  float e = step(0.9975, pHash(floor(d.xz / (d.y + 0.4) * 90.0)));",
+        "  c += e * uNoche * (1.0 - m) * smoothstep(0.05, 0.3, h) * 0.9;",
+        "  gl_FragColor = vec4(c, 1.0);",
+        "  #include <colorspace_fragment>",
+        "}"
+      ].join("\n")
+    });
+    var m = new T.Mesh(new T.SphereGeometry(300, 24, 16), mat);
+    m.frustumCulled = false; m.renderOrder = -10;
+    return m;
+  }
+
+  /* el acabado del lienzo: viñeta suave y la paleta recortada con trama,
+     como una pantalla de los 80 */
+  function conAcabado(mat) {
+    mat.onBeforeCompile = function (sh) {
+      sh.fragmentShader = sh.fragmentShader.replace("#include <dithering_fragment>", [
+        "#include <dithering_fragment>",
+        "vec2 q = vMapUv - 0.5;",
+        "gl_FragColor.rgb *= 1.0 - dot(q, q) * 0.3;",
+        "float trama = mod(floor(gl_FragCoord.x * 0.5) + floor(gl_FragCoord.y * 0.5) * 2.0, 4.0) / 4.0 - 0.375;",
+        "gl_FragColor.rgb = floor(gl_FragColor.rgb * 28.0 + 0.5 + trama) / 28.0;"
+      ].join("\n"));
+    };
+    mat.customProgramCacheKey = function () { return "acabado"; };
+    return mat;
+  }
+
+  /* el lienzo de un mundo: dibuja chico, agranda con pixel nítido y le da
+     el acabado. Lo usan los mundos que no parten la pantalla (el barrio). */
+  function Lienzo() {
+    this.cv = lienzo(SW, SH);
+    this.gl = new T.WebGLRenderer({ canvas: this.cv, antialias: false, alpha: false, preserveDrawingBuffer: true, powerPreference: "low-power" });
+    this.gl.setPixelRatio(1); this.gl.setSize(SW, SH, false);
+    this.gl.outputColorSpace = T.SRGBColorSpace;
+    this.gl.shadowMap.enabled = true; this.gl.shadowMap.type = T.PCFShadowMap;
+    this.rt = new T.WebGLRenderTarget(RW, RH, { magFilter: T.NearestFilter, minFilter: T.NearestFilter, depthBuffer: true });
+    this.rt.texture.colorSpace = T.SRGBColorSpace;
+    this.blitEscena = new T.Scene();
+    this.blitCam = new T.OrthographicCamera(0, 1, 1, 0, -1, 1);
+    this.blitQuad = new T.Mesh(new T.PlaneGeometry(1, 1), conAcabado(new T.MeshBasicMaterial({ map: this.rt.texture, depthTest: false, depthWrite: false })));
+    this.blitQuad.position.set(0.5, 0.5, 0);
+    this.blitEscena.add(this.blitQuad);
+  }
+  Lienzo.prototype = {
+    dibujar: function (escena, cam) {
+      this.gl.setRenderTarget(this.rt); this.gl.render(escena, cam);
+      this.gl.setRenderTarget(null); this.gl.render(this.blitEscena, this.blitCam);
+    },
+    bajar: function () { if (this.baja) return false; this.baja = true; this.rt.setSize(320, 180); return true; },
+    liberar: function (escena) {
+      if (escena) escena.traverse(function (o) {
+        if (o.geometry) o.geometry.dispose();
+        if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) { if (m.map) m.map.dispose(); m.dispose(); });
+      });
+      this.rt.dispose(); this.blitQuad.geometry.dispose(); this.blitQuad.material.dispose();
+      this.gl.renderLists.dispose(); this.gl.dispose();
+      try { this.gl.forceContextLoss(); } catch (e) { /* ya estaba perdido */ }
+    }
+  };
+
   window.PampaCancha3D = {
     hayWebGL: hayWebGL,
     prendida: prendida,
     guardar: guardar,
     Mundo: Mundo,
     RW: RW, RH: RH, PANEL_H: PANEL_H,
+    fx: { reloj: RELOJ, imagen: imagen, conViento: conViento, matas: matas, cieloVivo: cieloVivo, lienzo: lienzo, texDe: texDe, rngDe: rngDe },
+    Lienzo: Lienzo,
     vivos: 0
   };
 

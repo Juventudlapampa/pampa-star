@@ -128,7 +128,13 @@
        la misma geometría que usaba la pintura, así las poses y el arco que
        dibuja la escena siguen apoyados donde estaban */
     planoCine3D(cn) {
-      var o = cn.o || {}, t = cn.t, c = this._c3d;
+      var o = cn.o || {}, t = cn.t;
+      /* LA ENTRADA DEL PLANO: la cámara llega cerrando el lente en medio
+         segundo. En el arco y en el viaje no: ahí el arco que dibuja la
+         escena tiene que caer justo sobre el del 3D desde el primer cuadro */
+      var k = 1 - Math.min(1, t / 0.5), entra = 1 - 0.1 * k * k * k;
+      var mov = this.game.registry.get("movimiento");
+      if (mov === "suave") entra = 1;
       if (cn.tipo === "arco" && o.arco) {
         var A = o.arco, yHor = Math.round(A.linea - A.h * 0.66), d = 14;
         var f = A.w * d / AW, h = AW * (A.linea - yHor) / A.w;
@@ -146,11 +152,11 @@
          horizonte donde la escena lo pide (y0); los arcos los dibuja la escena */
       if (cn.tipo === "cancha_alta") {
         var y0 = o.y0 || Math.round(SH * 0.34), hc = 5 + Math.max(0, (y0 - 184) / 40);
-        return { modo: "cine", fondo: "alta_" + y0, x: (cn.x0 || 0) + t * 0.6, y: hc, z: -2, giro: 0, f: 700, hy: y0, sinArco: 2 };
+        return { modo: "cine", fondo: "alta_" + y0, x: (cn.x0 || 0) + t * 0.6, y: hc, z: -2, giro: 0, f: 700 * entra, hy: y0, sinArco: 2 };
       }
       /* escena: a la altura de los ojos, de costado, con la cámara que se
          desliza despacio mientras la pose queda quieta */
-      return { modo: "cine", fondo: "escena", x: (cn.x0 || 0) + t * 0.9, y: 1.55, z: 20, giro: Math.sin(t * 0.35) * 0.03, f: 600, hy: Math.round(SH * 0.62) };
+      return { modo: "cine", fondo: "escena", x: (cn.x0 || 0) + t * 0.9, y: 1.55, z: 20, giro: Math.sin(t * 0.35) * 0.03, f: 600 * entra, hy: Math.round(SH * 0.62) };
     },
 
     /* la opción de la PAUSA: se guarda y vale en el acto. Apagada, el panel

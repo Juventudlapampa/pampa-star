@@ -40,7 +40,9 @@ agrandar `match.js`. Por ejemplo `toque_ui.js` (EL TOQUE, el remate en el
 área), `jugadon_ui.js`, `cartas_ui.js`, `cine_arte.js` y
 `toma_remate.js`. La cancha 3D son dos: `mundo3d.js` arma el mundo con
 three.js (no sabe nada de Phaser) y `cancha3d.js` lo usa en el panel de
-arriba y en los planos del cine. Tres entran en las cuatro escenas: `piel_ui.js` (la piel
+arriba y en los planos del cine. `muneco3d.js` modela a los
+personajes (cel de tres tonos con contorno de tinta) y `barrio3d.js` es la
+semana caminando el barrio, sobre la escena del Master. Tres entran en las cuatro escenas: `piel_ui.js` (la piel
 común y la única puerta de la música, `pedirMusica`), `foco_ui.js` (el
 cursor para jugar con el teclado) y `pantalla_ui.js` (la pantalla
 completa). `reloj.js` hace que las animaciones y las esperas avancen con un
