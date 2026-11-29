@@ -1,0 +1,1754 @@
+{
+  "_schema": "pampa-star/balance@1",
+  "_notas": "Constantes de balance del motor Phaser, AFUERA del código (portable a Godot). Afinás un número, recargás, probás. Unidades: velocidades en px de mundo por segundo; distancias/radios en px de mundo (mundo lógico 1050x680 = 105x68 m). El motor las lee de este JSON.",
+  "mundo": {
+    "ancho": 1050,
+    "alto": 680,
+    "arco_medio": 55,
+    "comentario": "arco_medio = media boca del arco en px (decisión de legibilidad, no escala simulador moderno exacta)"
+  },
+  "ritmo": {
+    "_nota": "TODO EL RITMO DEL PARTIDO EN UN SOLO LUGAR. FEEL v3 Bloque 1: TODO baja un cambio (~35% menos que la v2 — el drama por comandos es LENTO). Velocidades en px de mundo por segundo. OJO CON EL RELOJ: acá NO vive más. Hasta V6 el reloj compensaba con seg_por_minuto (24->16 en Feel 1, junto con las velocidades) para que el partido durara lo mismo en minutos reales; desde V6 §2 R4 el reloj es A SALTOS y lo manda el bloque `tempo` (minutos_por_momento 2.2 + goteo_seg_por_minuto 8). segPorMinuto() en logic/partido.js pregunta primero por tempo.minutos_por_momento y corta ahí: seg_por_minuto:16 quedó de RESERVA y hoy no lo lee nadie. Solo revive si borrás tempo entero (sin tempo.duracion_real_min tampoco). Si querés que el partido dure más o menos, tocá tempo, no este número.",
+    "portador_con_pelota": 55,
+    "defensor_cerrando": 68,
+    "perseguidor_sin_pelota": 61,
+    "rival_con_pelota": 64,
+    "posicionales_por_segundo": 36,
+    "_regla": "defensor_cerrando > portador → te alcanzan, pero con AIRE para jugar antes.",
+    "radio_encuentro": 26,
+    "cooldown_encuentro_ms": 3200,
+    "cruce_def": {
+      "_nota": "Pedido de Rodri del 22/oct: la cruz de defensa casi no salía (con la pelota del rival, solo el marcador que movías podía cruzarlo). Ahora el tuyo que está en el camino del portador se corre de costado hasta su línea y lo espera; si lo toca, abre QUITE / CORTE / BLOQUEO / NO MOVERSE con ese jugador. alcance_y = cuánto se corre de costado como máximo (px); por_posesion = tope de salidas automáticas por cada pelota del rival, para que no sea una seguidilla de menús (el marcador que movés vos cruza siempre, como antes). activo:false = solo el marcador, como antes. Visto jugando el 22/oct con 1: si perdías la cruz en la mitad de la cancha, el rival caminaba hasta tu área sin que nadie le saliera (en 300 pelotas medidas en node, 9 de cada 10 tiros llegaban hasta 19 latidos después de la última cruz). Con 2 sale la segunda línea: 49 de 300 pelotas tienen dos cruces (nunca tres, porque la segunda ya es en el área) y el tiro llega a 1 o 2 latidos de la última; entre una y otra corre el cooldown_encuentro_ms.",
+      "activo": true,
+      "alcance_y": 120,
+      "por_posesion": 1,
+      "_25oct": "Pedido de Rodri del 25/oct: 'por ahora no se puede jugar: es todo recuperar, recuperar, recuperar'. Como en el clásico de fútbol de NES, con la pelota del rival hay UNA defensa decisiva por pelota (por_posesion 1, y flujo.defensa.tope 1): si la ganás es tuya, si la perdés el partido salta al remate (salto_al_remate: el que te pasó queda a tiro y te rematan). bonus_decisiva es la ventaja de tu equipo en esa jugada grande (se suma a tu defensa). Medido en node antes y después en docs/TANDA_1_0.md.",
+      "bonus_decisiva": 6,
+      "salto_al_remate": true,
+      "_ultimo": "Revisión final del 22/oct: la pelota que el rival roba cerca de tu área (x 270 a 350) llegaba al remate durante el cooldown y sin ninguna cruz (en la página, 2 de 6 robos; 6 segundos mirando). Con ultimo:true, si en esa pelota no hubo cruz, antes del remate sale el tuyo que está más cerca, se pone delante del portador y abre la cruz aunque corra el cooldown. false = como antes.",
+      "ultimo": true
+    },
+    "persecutores": 1,
+    "marcadores": 2,
+    "marca_vel_mult": 1.3,
+    "modo_saltos": true,
+    "saltos_vel_mult": 1,
+    "_saltos": "V6 §2 R1: el partido es una sucesión de MOMENTOS. Con modo_saltos, portador y rival van rápido y esquemático (×saltos_vel_mult), nadie caza por atrás (los cruces son emboscadas de los que están adelante) y tras un robo hay separación real. Apagalo y vuelve el flujo continuo v4.",
+    "arranque_rival_ms": 1500,
+    "_reaccion": "cooldown largo = respirás entre cruces; 1 solo perseguidor = hay espacio; arranque_rival_ms = cuando pierden/reciben la pelota, el rival la pisa un momento antes de arrancar (tenés tiempo de reaccionar y elegir marcador).",
+    "seg_por_minuto": 16,
+    "salto_accion_min": 0.4,
+    "salto_accion_max": 0.9,
+    "descuento_min": 1,
+    "descuento_max": 3,
+    "_v7_tempo": "V7 §0.3: saltos_vel_mult bajó de 2.4 a 1.8 (la corrida del panel se lee, no pasa volando).",
+    "_v8_fix": "V8 playtest: saltos_vel_mult 1.8->1.0 - el multiplicador solo pega en los PORTADORES y con 1.8 tu latido era 3x el del resto (30px vs 11px). Con 1.0: tu tramo ~17px, cazador ~20px, posicionales ~11px - parejo. rival_con_pelota 38->64: con mult 1.0 el rival quedaba cazable (regla R1 rota); a 64 sigue inalcanzable (perseguidor 61) y su tramo (~19px) queda parejo con el tuyo (~17px)."
+  },
+  "vista": {
+    "_nota": "ANIME v4 Bloque A: VISTA TÁCTICA ELEVADA. La cámara sube hasta ver la cancha (cobertura = fracción del alto del mundo visible; 1.0 = cancha entera) y los 22 se ven como fichas simples. cambio_auto: marcador automático en defensa (histéresis en la lógica). OJO, ESTO ES EL MODO VIEJO: quedó acá porque cobertura/lerp/deadzone_* siguen siendo las perillas de esa cámara y son las que mandan si apagás flags.pantalla_partida. Con el flag prendido (que es el default en match.js, el bloque flags del JSON no lo apaga) el mundo ni se dibuja y manda el _v7 de acá abajo. Y lo del 'radar que desaparece y el pase sobre la cancha' ya no corre en ningún caso: desde V6 §1 F1 buildRadar() se llama siempre — el radar ES el mapa grande de abajo, y ahí se corre y se apunta el pase.",
+    "cobertura": 0.85,
+    "lerp": 0.08,
+    "deadzone_w": 60,
+    "deadzone_h": 40,
+    "cambio_auto": true,
+    "escala_portador": 0.6,
+    "escala_ficha": 1.3,
+    "zoom_beat_mult": 3,
+    "imprecision_ms": 750,
+    "imprecision_radio": 60,
+    "radio_silueta": 260,
+    "zancada": false,
+    "_zancada": "Pedido de Rodri del 17/oct. zancada = la figura grande del panel se mueve mientras corre: se inclina 3,5 grados adelante y atrás en latidos alternados (V8 §3) y rebota 4 px con un vaivén de 2 px (A4). Se leía como que iba y venía. false = la pose queda quieta y lo que se mueve es la pelota al pie; al cambiar de acción la pose cambia con corte seco. true vuelve a la de V8.",
+    "_v7": "CORRECCIÓN V7-1 (flag pantalla_partida): se elimina la cancha estilo simulador moderno. ARRIBA la escena (portador grande en ilustración con parallax), ABAJO el mapa de cancha completa — LA superficie de navegación. La ceguera MUERE: la reemplaza la IMPRECISIÓN — los rivales se ven en el mapa pero su posición se actualiza cada imprecision_ms con desvío de hasta imprecision_radio px; los tuyos y la pelota, precisos. radio_silueta: a esa distancia los rivales entran a la escena como SILUETAS (se revelan en el cruce).",
+    "parallax_pasto": 1.4,
+    "parallax_pasto_y": 0.7,
+    "parallax_tribuna": 0.35,
+    "_parallax": "V7 §0.3: factores del parallax del panel de escena (pasto rápido, tribuna lenta, cielo quieto) — bajados para que la corrida se LEA. Subilos si lo querés más vertiginoso.",
+    "hinchada": {
+      "_doc": "V9 §9 · LA HINCHADA VIVA del panel de juego. Tres estados: respira siempre (amp_base), se agita cuando la pelota entra a un último cuarto (amp_caliente) y estalla en el gol propio (amp_gol) o se hunde en el gol en contra (hundida). activa:false la apaga.",
+      "activa": true,
+      "siluetas": 26,
+      "y": 138,
+      "amp_base": 2,
+      "amp_caliente": 6,
+      "amp_gol": 16,
+      "hundida": 5,
+      "estallido_ms": 1800,
+      "alto_silueta": 30,
+      "_A4": "A4: con las siluetas ILUSTRADAS el ancla cambio. El dibujo viejo pintaba el cuerpo DESDE y hacia abajo; las imagenes van con origen en los pies, asi que con y=108 quedaban paradas sobre el techo de la tribuna. y=138 las apoya en las gradas. alto_silueta = cuantos px mide cada una."
+    },
+    "panel_techo_y": 34,
+    "panel_suelo_y": 278,
+    "panel_figura_frac": 0.86,
+    "panel_figura_x": 400,
+    "panel_velo_alpha": 0.45,
+    "panel_franja_y": 292,
+    "_panel_encuadre": "TANDA DE ARTE A4 · ENCUADRE DEL PANEL DE CINE. panel_techo_y / panel_suelo_y: el alto útil del panel (la figura se ancla por los PIES al suelo, nunca se le cortan). panel_figura_frac: qué fracción de ese alto ocupa el personaje (0.8 = 80%). panel_figura_x: dónde va parado. panel_velo_alpha: cuánto se oscurecen tribuna y pasto cuando el protagonista actúa. panel_franja_y: la banda del texto, que NUNCA va encima del sprite.",
+    "_panel_p8": "TANDA DE PIEL P8: los pies quedaban cortados. No era el borde del panel (el pasto llega a 304) ni una máscara: era la FRANJA DE TEXTO, un rect de 960x24 en y=292 (o sea 280..304) con alpha 0.82, casi opaco, que le pasaba por encima a los pies. Ahora panel_suelo_y=278 deja la figura apoyada JUSTO ARRIBA de la franja, y panel_figura_frac sube a 0.86 para que no se achique al perder alto útil (245*0.86 = 211px, contra los 213 de antes).",
+    "profundo": {
+      "_nota": "P6-B · LA CANCHA PROFUNDA. Cuando la jugada saca la camara de donde estaba, el panel de arriba cambia de MODO: de LATERAL (de perfil, para correr y gambetear) a PROFUNDO (la camara detras del que la tira, mirando al arco, con las lineas convergiendo al punto de fuga). El mapa de abajo NO cambia nunca: es el ancla para saber donde estas. activo:false vuelve todo al modo lateral de siempre.",
+      "activo": true,
+      "pase_dist": 260,
+      "tiro_dist": 260,
+      "megacorrida": true,
+      "saque": true,
+      "_umbrales": "pase_dist: a partir de cuantos px de mundo un pase es LARGO y corta de camara. CALIBRADO JUGANDO, no elegido a ojo: en 16 minutos de partido eligiendo siempre el receptor mas lejano, las 10 distancias reales fueron 156 175 180 200 219 219 220 273 274 369 (mediana 219, maxima 369). Con el 300 que habia puesto al principio disparaba 1 de cada 10 — o sea casi nunca, y el modo profundo habria quedado invisible. Con 260 dispara el tercio mas largo, que es lo que queremos que signifique pase largo. tiro_dist: idem para el remate, medido contra el arco.",
+      "vuelo_ms": 1150,
+      "vp_y": 62,
+      "near_y": 298,
+      "k": 3,
+      "_encuadre": "vp_y / near_y: el punto de fuga y la linea de cerca, en coordenadas del panel (que vive entre y=30 e y=304). k: fuerza de la perspectiva (mas alto = converge mas rapido).",
+      "receptor_d0": 0.94,
+      "receptor_d1": 0.42,
+      "tirador_d0": 0.1,
+      "tirador_d1": 0,
+      "tirador_sale": 0.55,
+      "tirador_crece": 1.8,
+      "corte_freno_ms": 90,
+      "_viaje": "Lo que hace que se sienta LA CAMARA AVANZANDO y no un dibujo moviendose: los DOS se acercan. El que tiro crece y se va de cuadro (tirador_crece, tirador_sale) y el que recibe viene de lejos (receptor_d0) a media distancia (receptor_d1). Si solo se moviera la pelota seria el mismo plano con un objeto cruzando, que es lo que habia antes.",
+      "receptor_escala_min": 0.16
+    }
+  },
+  "escena": {
+    "_nota": "ANIME v4 Bloque B: LA CAPA CINEMÁTICA (flags v4_escenas + e6_cine). OJO: ya NO corta a viñeta toda acción significativa — eso era la v4 y ERA el problema (un pase lateral costaba los mismos 2.600 ms que un gol de chilena; cuando todo es épico, nada lo es). Desde el BLOQUE A manda logic/drama.js: escalón 1 (pase, quite, corte, saque, salida del arquero) se resuelve EN LA CANCHA y no corta; escalón 2 (gambeta, remate, atajada, bloqueo) corta pero a la mitad; escalón 3 (gol, megatiro, chilena, final) es el único que se ve entero. El contexto sube de escalón: el mismo quite adentro del área sí corta. Estos entrada/pose/hold quedaron acá porque son el reparto del escalón 3 (500/800/1300 sobre 2.600) y el fallback por si drama.js no cargó — el reparto REAL lo calcula drama.planos() con las perillas de drama.escalon*_ms. El pase tiene su propia escena aparte (V9 §2), con perillas en escena_pase. Tiempos en ms. Y ojo con las ESCALAS: escala_prota 3.4 y escala_rival 2.9 son multiplicadores del muñequito paramétrico de 34x50 y HOY casi no se usan — con el manifest de poses cargado (que lo está siempre) el protagonista se escala por ALTO en píxeles (360, o 420 si es especial) y el antagonista por alto_rival (250), que ni siquiera está declarado acá. Quedaron como red de seguridad para cuando no hay ilustración. Si querés a la figura más grande, el número está en match.js, no acá — y hay un test (a_remate) que obliga a que estas constantes solo se apliquen al muñequito.",
+    "entrada_ms": 500,
+    "pose_ms": 800,
+    "hold_ms": 1300,
+    "escala_prota": 3.4,
+    "escala_rival": 2.9,
+    "_v7": "V7 §0.3: entrada/pose/hold alargados ~15-20% para que las viñetas respiren."
+  },
+  "intro": {
+    "_nota": "ADDENDUM v6 Parte A: EL OPENING (flag flags.intro_opening; se ve una vez por aparato desde la tanda 1.0 —ver _una_vez—, salteable con cualquier toque). Duraciones de los 8 planos en ms y los textos. El arte sale de assets/poses/ y assets/ui/: si falta un archivo, el plano se saltea solo.",
+    "planos_ms": [
+      3000,
+      2000,
+      4000,
+      2000,
+      1000,
+      1500,
+      2000,
+      4000
+    ],
+    "golpes_ganancia": 0.5,
+    "_golpes": "20/oct: los efectos grabados de la intro (patada, súper tiro, whoosh, guantes, choque, red y la tribuna del grito, en p3, p4, p6, p7 y p8) suenan multiplicados por este número para quedar por debajo del tema del opening (scenes/intro.js, golpe). 0.5 = 6 dB menos que en el partido: la patada queda unos 3,5 dB debajo de la música. 1 = como en el partido.",
+    "compuerta": true,
+    "t_compuerta": "TOCÁ PARA EMPEZAR",
+    "t_compuerta_teclado": "(o apretá cualquier tecla)",
+    "_compuerta": "L04b · la COMPUERTA sin pisarse a 800x360 (scenes/intro.js, compuerta). compuerta_logo_alto: el alto del logo en el lienzo (se escala por alto, con el tope de 540 de ancho de antes); con 330, el dibujo de pampa-star-logo.webp (filas 22 a 2115 de 2200, medido por el alfa del archivo) va de y≈15 a y≈329. compuerta_logo_y: dónde arranca la imagen arriba. compuerta_toca_y y compuerta_tecla_y: los renglones 'TOCÁ PARA EMPEZAR' (15 px, late al 106%: de 350 a 370) y '(o apretá cualquier tecla)' (12 px: de 386 a 399). El techo es 425: ahí arranca el aviso 'Tocá ATRÁS otra vez para salir' (DOM, 18 px fijos, 50 de alto medido, 18 del borde de abajo) en el teléfono apaisado más bajo, 568x320; a 800x360 arranca en 438. Más abajo, el aviso tapa el renglón por 2 s.",
+    "compuerta_logo_alto": 330,
+    "compuerta_logo_y": 12,
+    "compuerta_toca_y": 360,
+    "compuerta_tecla_y": 392,
+    "t_pueblo": "En alguna localidad de La Pampa…",
+    "t_grito": "¡CALDENAZO!",
+    "t_grito_sin_nombre": "¡SÚPER TIRO!",
+    "t_bajada": "DEL POTRERO AL MUNDIAL",
+    "_carga": "TANDA 1.0 (L06, carga-liviana). poses_intro y fondos_intro: LO QUE USA EL OPENING y nada más. La intro las baja con la compuerta a la vista (antes de la compuerta baja solo el logo); el resto de las poses las pide el partido, y el editor y el Master las bajan antes en segundo plano. Antes el preload de la intro pedía las 40 imágenes de los manifiestos (3,33 MB) y el opening usa 18 (1,45 MB): la compuerta llegaba con 4,28 MB bajados en negro, 35 s a 1 Mbps. Si un plano nuevo usa otra pose, va acá: carga_liviana.test.js corre los ocho planos y falla si una pose que se usa no está en la lista (o si la lista pasa de 1,6 MB).",
+    "poses_intro": ["pelota_vieja", "remate", "chilena", "cabezazo", "barrida", "arquero_vuela", "festejo"],
+    "fondos_intro": ["tribuna"],
+    "_espera": "REVISIÓN DEL LOTE L06. t_cargando_intro: lo que dice la compuerta si se toca antes de que baje lo de la intro ('CARGANDO LA INTRO… 43%'); decía 'CARGANDO EL OPENING', y el botón del editor que lleva a esta misma pantalla dice '▶ VER INTRO'. tema_tope_ms: la espera también espera a que el tema del opening pueda sonar entero (se baja con la compuerta a la vista: antes se registraba recién en p2 y con poca señal el opening arrancaba mudo, 4,2 s medidos), pero como mucho tema_tope_ms después de que llegan las imágenes: con la red colgada, el opening arranca igual y el tema entra cuando llega (desde el 17/oct se pide en p1 y suena de corrido hasta el logo). Si no se toca la compuerta, el tope corre igual y no se nota.",
+    "t_cargando_intro": "CARGANDO LA INTRO…",
+    "tema_tope_ms": 4000,
+    "_una_vez": "TANDA 1.0 (L08, opening-una-vez). una_vez_por_aparato: el opening se ve una vez por APARATO y no por sesión. Antes la marca vivía solo en el registry (introVista) y moría con la página: cada vez que se abría el link o se recargaba, otra vez los 19,5 s de planos (la suma de planos_ms) y los 1,45 MB del opening. Ahora va también a localStorage (pampa_intro_vista = '1'), escrita cuando el opening arranca de verdad. Con la marca, la compuerta queda (su toque desbloquea el audio y en Android pide la pantalla completa) pero lleva directo al editor, sin bajar ni armar nada del opening. VER INTRO del editor lo sigue mostrando. En false: una vez por sesión, como antes.",
+    "una_vez_por_aparato": true,
+    "_compuerta": "La pantalla previa cuyo TOQUE desbloquea el audio del navegador y dispara el opening CON sonido desde el primer plano (sin ella, el opening automático sería siempre mudo). compuerta:false la saca."
+  },
+  "musica": {
+    "_nota": "ADDENDUM v6 Parte B · OJO: ESTO ES EL BRIEF, NO LO QUE SUENA HOY. EL MOTIVO de 4 notas (semitonos: tónica→quinta→sexta→octava) era la dirección musical de cuando la música se SINTETIZABA. Desde M3, el sintetizador está borrado (ver el acta en audio/sfx.js) y la música son los doce OGG que mapea data/audio.json. De todo este bloque, el código HOY lee tres cosas y nada más: `motivo`, `gol_bpm` y `lamento_bpm` — y solo para dos efectos cortos, el grito de gol y el lamento del gol en contra (sfx.js, goal() y golEnContra()). El bloque `temas` (tonica/modo/bpm/prog/percusion/motivo/segunda_menor) y `viento` NO los lee nadie: quedan como partitura escrita, para que el día que se quiera volver a generar música haya de dónde arrancar y no se pierda la dirección (i–VI–III–VII heroica, cromática descendente para el rival, viento pampeano de fondo). Tocar esos números no cambia una nota. Para cambiar la música de verdad: data/audio.json (qué archivo suena en cada momento) y `vol_archivo` acá abajo (cuánto).",
+    "vol": 0.5,
+    "_estilos": "20/oct, pedido de Rodri: el estilo de música se elige en OPCIONES (scenes/titulo.js, logic/opciones.js). La lista va en el orden de la pantalla. FOLKLORE son los temas de data/audio.json → temas. Los otros van en audio.json → estilos.<k>.<id del tema> (los mismos ids que temas: partido, semana, espera…) y se pueden elegir cuando traen el del partido; mientras no lo traen aparecen con próximamente. Un momento que el estilo no tenga suena el tema base del momento y después el partido del mismo estilo, nunca el FOLKLORE (logic/musica.js, mapaCompleto). Desde el 20/oct: CUARTETO, ROCK y RAP con partido, semana y espera (la espera es el de la semana).",
+    "estilo_por_defecto": "folklore",
+    "_mezcla": "23/oct, pedido de Rodri: la música es toda folklore, ya me aburrió. Con flags.musica_mezcla, MEZCLA va primero en OPCIONES y es la de fábrica: el juego suena en uno de los cuatro estilos y cambia en cada partido y en cada semana, nunca al mismo que venía (logic/opciones.js, rotarMezcla; el que suena, en pampa_mezcla). Las opciones v1 guardadas con FOLKLORE pasan a MEZCLA: no se puede saber si FOLKLORE era elegido o de fábrica. estilo_por_defecto sigue siendo FOLKLORE: es el estilo base (los temas de audio.json, temas) y el de fábrica con la perilla en false.",
+    "_mezcla_fuera": "15/nov, Rodri: \"me gustó el rock, no la salsa\" (el cuarteto). La mezcla de fábrica no lo pone; si lo marcás entre tus estilos en OPCIONES, vuelve.",
+    "mezcla": { "k": "mezcla", "n": "MEZCLA", "d": "cambia cada partido y semana", "fuera": ["cuarteto"] },
+    "estilos": [
+      { "k": "folklore", "n": "FOLKLORE", "d": "guitarra criolla, bombo y acordeón" },
+      { "k": "cuarteto", "n": "CUARTETO" },
+      { "k": "rock", "n": "ROCK" },
+      { "k": "rap", "n": "RAP" }
+    ],
+    "viento": 0.014,
+    "motivo": [
+      0,
+      7,
+      9,
+      12
+    ],
+    "temas": {
+      "propia_propio": {
+        "tonica": 220,
+        "modo": "menor",
+        "bpm": 92,
+        "prog": [
+          0,
+          8,
+          3,
+          10
+        ],
+        "percusion": 0.35,
+        "motivo": "insinuado"
+      },
+      "propia_rival": {
+        "tonica": 261.63,
+        "modo": "mayor",
+        "bpm": 112,
+        "prog": [
+          0,
+          9,
+          5,
+          7
+        ],
+        "percusion": 1,
+        "motivo": "completo"
+      },
+      "rival": {
+        "tonica": 220,
+        "modo": "menor",
+        "bpm": 100,
+        "prog": [
+          0,
+          -1,
+          -2,
+          -3
+        ],
+        "percusion": 0.8,
+        "motivo": "invertido",
+        "segunda_menor": true
+      },
+      "urgente": {
+        "tonica": 220,
+        "modo": "menor",
+        "bpm": 138,
+        "prog": [
+          0,
+          8,
+          3,
+          10
+        ],
+        "percusion": 1,
+        "motivo": "completo",
+        "tictac": true
+      },
+      "opening": {
+        "tonica": 220,
+        "modo": "menor_a_mayor",
+        "bpm": 140,
+        "prog": [
+          0,
+          8,
+          3,
+          10
+        ],
+        "percusion": 1,
+        "motivo": "principal"
+      },
+      "final": {
+        "tonica": 196,
+        "modo": "menor",
+        "bpm": 66,
+        "prog": [
+          0,
+          8,
+          3,
+          10
+        ],
+        "percusion": 0.15,
+        "motivo": "insinuado",
+        "_nota": "_nota\": \"P5, MUERTO DESDE M3 · EL CIERRE QUE YA NO SUENA. Esto era el motivo de cierre del SINTETIZADOR: lento y bajo (66 BPM, percusión 0.15) para decir 'el partido terminó'. Hoy no suena, y por dos razones distintas. Una: el generador de chiptune se borró en M3 (ver 'ACTA DE LO QUE SE FUE' en phaser/audio/sfx.js) — de todo este bloque `temas` no lee nadie nada; de `musica` el código solo usa vol, motivo, gol_bpm y lamento_bpm. Dos: el cierre lo maneja cerrarMusica() (phaser/scenes/match.js:545), que pide el momento 'gol_festejo' — After_the_Rain_Stops.ogg, Sol# mayor, LUMINOSO —, lo deja sonar final_ms y recién ahí pide 'silencio'; ahí mismo está anotado por qué: antes pedía 'final' y 'final' no es un momento de PampaMusica.MOMENTOS (phaser/logic/musica.js), así que caía en el vacío. O sea: el cierre de hoy es el festejo, no este tema lento. El bloque queda como partitura de referencia de la dirección musical, pero tocar estos números NO cambia una nota. Para cambiar el cierre de verdad son dos lugares: el momento que pide cerrarMusica() y el archivo que ese momento tiene en data/audio.json."
+      }
+    },
+    "gol_bpm": 150,
+    "lamento_bpm": 70,
+    "_P5_como_cambiar_la_musica": "P5 · PARA CAMBIAR LA MÚSICA SIN TOCAR CÓDIGO. Hoy los temas suenan DE ARCHIVO: doce OGG en assets/musica/, mapeados momento por momento en data/audio.json y pedidos por una sola puerta, phaser/logic/musica.js (pedir(momento)). El sintetizador de música se BORRÓ en la tanda M3 — el acta está en phaser/audio/sfx.js (líneas 93-130): se fueron el secuenciador programar(), la capa de viento vientoOn(), el bus musEnsure() y musicaZona(). Se borró porque era una fuga: los momentos que nadie había mapeado (la intro, la definición, el jugadón) caían al chiptune sin avisar, quedaba prendido y contaminaba lo que venía después — cinco bugs reportados, una sola causa. Ahora, si un momento no tiene archivo hay SILENCIO y un console.warn (sfx.js ~línea 300): un momento sin tema es un bug de datos y se arregla en audio.json, no tapándolo con música vieja. Entonces, para cambiar un tema hay dos caminos y NINGUNO pasa por acá: (A) pisá el .ogg en assets/musica/ con el mismo nombre, o (B) editá la clave 'archivo' de ese momento en data/audio.json. Lo que SÍ sigue vivo en este bloque: `vol` a 0 apaga la música entera, y los GOLPES CORTOS sintetizados (cambio de posesión, cruce de mitad, tictac final, lamento del gol en contra, el gol) que suenan ENCIMA del tema puesto — esos son efectos, no música, y por eso no se declaran en audio.json. Y `temas` de acá abajo (tonica/modo/bpm/prog/percusion/motivo) quedó de cuando la música se generaba: hoy no mueve nada, se conserva como la partitura que documenta EL MOTIVO y la tonalidad que se buscaron al elegir los doce OGG.",
+    "archivos": {
+      "_nota": "M2 · el mapa vive en data/audio.json, no acá: esta clave quedó de la tanda del playtest y ya no se usa para elegir archivos. Se conserva vacía porque borrarla rompería a quien busque la clave, no porque sirva. OJO, acá decía que la música se apagaba bajando musica.vol a 0 y eso ya no es cierto: vol era el volumen del sintetizador, y el sintetizador se borró en M3 (ver el ACTA en phaser/audio/sfx.js). Hoy nadie lee musica.vol. El volumen de la música es musica.vol_archivo — lo levanta piel_ui.js y se lo pasa a SFX.registrarArchivos(mapa, vol), que es lo que termina en el volume de los OGG. Ponelo en 0 y la música se apaga; el botón SONIDO del juego es otra cosa (flag muted en localStorage, compartido con el clásico)."
+    },
+    "final_ms": 2600,
+    "_final": "P5 · cuánto dura el motivo de cierre antes del silencio de vestuario. 0 = corta seco, sin motivo.",
+    "final_tramo_min": 78,
+    "final_perdiendo_min": 62,
+    "_sigue": "25/oct, pedido de Rodri: la música sigue al partido, como en los juegos de fútbol de NES (flags.musica_sigue). Con la pelota suena el partido del estilo; sin la pelota, su defensa; el cine del remate corta con el tema del remate y al volver suena el que toque. El tramo final sigue como estaba. estable_ms: cuánto tiene que durar la posesión para cambiar de tema; minimo_ms: el tiempo mínimo entre dos cambios, para que la música no prenda y apague (logic/musica.js, seguirPosesion). Fundido: el de audio/sfx.js, 300 ms.",
+    "sigue": { "estable_ms": 1500, "minimo_ms": 6000 },
+    "_tres_estilos": "25/oct, pedido de Rodri: que te gusten tres estilos (flags.musica_tres_estilos). En OPCIONES y al crear la carrera se marcan los que te gustan, hasta \"gustos_max\"; la MEZCLA rota solo entre los marcados (logic/opciones.js, paraRotar). Con menos de dos marcados rota entre todos.",
+    "gustos_max": 3,
+    "_M5": "M5 · CUÁNDO ENTRA 'Last Ten Seconds' (musica.temas.partido_final de audio.json). final_tramo_min: a partir de qué minuto del SEGUNDO tiempo entra el tema de urgencia. final_perdiendo_min: si vas perdiendo, entra antes. MEDIDO JUGANDO un partido entero: con 78 y 62 entró una vez, en el minuto 78, y no antes — que es lo que se buscaba. Si entra siempre o no entra nunca, estos dos números están mal.",
+    "vol_archivo": 0.78,
+    "_vol_archivo": "M3 · el volumen de crucero de los temas de archivo. Va por debajo de los efectos a propósito: la música acompaña, no tapa. El duck (hitstop, cartel de gol) baja de acá un 40% y vuelve. 17/oct: de 0,42 a 0,78. La música nueva viene toda a -16 LUFS y la vieja del partido andaba entre -11 y -13: con 0,42 el tema del partido quedaba 5,4 dB más bajo (mediana de ventanas de 400 ms: -24,2 dBFS contra -18,8 del viejo) y los efectos, que se mezclaron contra la música vieja, le pasaban por encima. Con 0,78 el partido vuelve a -18,8 y la mezcla de balance.audio_mezcla queda como se midió. Como ahora todos los temas tienen el mismo nivel, la semana suena más fuerte que antes (la vieja estaba 7 dB debajo del partido).",
+    "entrada_ms": 11000,
+    "_memoria_15nov": "Pedido de Rodri del 15/nov (la música no se condice con el juego). memoria_ms: un tema en loop que se apaga (cambio de posesión, remate, jugadón) y vuelve antes de este tiempo sigue desde donde iba; si tarda más, o se pidió silencio, arranca de 0 (audio/sfx.js, MEMORIA). 0 = siempre de 0, como antes.",
+    "memoria_ms": 45000,
+    "vigia_ms": 2500,
+    "vigia_intentos": 3,
+    "_vigia": "25/oct, Rodri: arranco el partido y es solo murmullo. Si a vigia_ms de pedir un tema sigue parado (su play() no arrancó) o dice que suena pero el cabezal no se mueve y no está bajando, se lo vuelve a pedir, hasta vigia_intentos veces (audio/sfx.js, EL TEMA QUE NO ARRANCÓ). 0 apaga el vigía.",
+    "_nota_entrada": "Cuanto dura como mucho la entrada a la cancha (Under the Floodlights, tema de una pasada) antes de que entre el tema del partido. Manda el final REAL del archivo si el navegador lo deja sonar; esto es el tope por si el audio esta bloqueado. En 0 se saltea la entrada y el partido arranca con su tema."
+  },
+  "toma": {
+    "_nota": "LA TOMA DEL REMATE (oct 2026, scenes/toma_remate.js + logic/pierna.js). Rodri: que se frene o quede suspendido el jugador, la cámara enfocándolo en 3D, mientras sube o baja la pierna. ms = duración de la toma del remate común (el contacto cae al 73,5%: ahí suena la patada); especial_ms = la del súper tiro, que además reemplaza la viñeta de carga y el plano del pie. alto/alto_especial = alto del jugador en pantalla (px de 960x540). malla = cuadrícula de la deformación (48x48 = 13.824 vértices; más baja la rodilla se quiebra en ángulos). La coreografía (cuánto sube la pierna, cuánto gira la cámara) vive en logic/pierna.js → COREO. Para apagarla: flags.toma_remate = false y vuelven la viñeta EL REMATE y la carga + plano del pie.",
+    "ms": 1650, "especial_ms": 2300, "alto": 400, "alto_especial": 420, "malla": 48
+  },
+  "patada_epica": {
+    "_nota": "25/oct, Rodri: hay que hacer sonido y efecto cuando patea épicamente. La patada épica (súper tiro, EL TOQUE al ángulo, el tiro de frente bien perfilado) suma al golpe fuerte el silbido de la pelota (silbido_ms después), la hinchada que se levanta (hinchada_ms, sube en hinchada_sube_ms) y el corte de música (musica_corte_ms). frente_q_min: desde qué calidad de perfil el tiro de frente cuenta como épico.",
+    "silbido_ms": 70,
+    "hinchada_ms": 1800,
+    "hinchada_sube_ms": 350,
+    "musica_corte_ms": 1400,
+    "frente_q_min": 0.75
+  },
+  "audio_mezcla": {
+    "_nota": "LA MEZCLA DE LOS EFECTOS. Multiplicador de ganancia de cada efecto; bus = el volumen del bus de efectos, que pasa por un pasabajos de 4 kHz y termina en un limitador a -6 dBFS (sfx.js). Desde el 17/oct los golpes, el silbato, la hinchada, el whoosh y la interfaz son MUESTRAS grabadas (assets/sonidos/, todas con el pico en -3 dBFS) y estos números las nivelan; goal, riser, riserGrande, temaPosesion, temaCampo, temaUrgente y golEnContra siguen sintetizados y sus números son sobre la síntesis. Medido renderizando cada efecto del sfx.js real en un OfflineAudioContext, disparado medio segundo después del arranque (por el limitador), en dBFS como RMS de la ventana más fuerte de 50 ms (la cama y la música, mediana de ventanas de 400 ms), contra la música del partido en -21,7 (The Winning Strike a volumen 0,42): los golpes apenas arriba de la música (patada -19,2, patada del súper tiro -18,9, red -18,9, guantes -19,5, palo -19,5) y todo lo demás por debajo: festejo de la hinchada -24,1, silbato -25,1 (el del final -23,7), afuera (el uhhh) -26,5, rumor de tensión -27 a -30 (depende de qué pedazo del loop toque), whoosh -29,0, gol (el motivo) -26,3, la cama de hinchada -34,3 y la interfaz de -33,4 a -38,5. ui es la ganancia de toda la interfaz; cada uno de los siete tiene además su ganancia relativa en sfx.js (VOZ). Para subir o bajar un efecto se toca su número acá: 2 = +6 dB, 0,5 = -6 dB. Detalle en docs/TANDA_1_0.md, Pedido de Rodri del 17/oct. 17/oct, más tarde: choque es la patada 6 dB más baja (quite, corte, bloqueo, gambeta perdida), porque los guantes quedan solo para el arquero; golEnContra es el uhhh grave al nivel de afuera; riser y los golpes cortos de posesión, campo y urgencia son el rumor de hinchada y suenan con la perilla crowd.",
+    "bus": 0.8, "kick": 0.46, "kickFuerte": 0.46, "cabeza": 0.46, "pecho": 0.46, "caida": 0.46, "salto": 0.46, "esfuerzo": 0.4, "respiro": 0.35, "net": 0.59, "gloves": 0.83, "palo": 0.46, "choque": 0.23,
+    "whistle": 0.16, "afuera": 0.15, "festejo": 0.21, "crowd": 0.4, "cama": 0.24, "whoosh": 0.15, "ui": 0.11,
+    "golEnContra": 0.15
+  },
+  "secuencias": {
+    "_nota": "V6 §3.4: las SECUENCIAS encadenan escenas en una sola acción épica (flag v6_secuencias, firma del crack). MEGACORRIDA: N rivales quedan atrás uno a uno y rematás (si un duelo se pierde, muere ahí). COMBINADA: pared, se suma el compañero, elegís CENTRO o AL PIE y ÉL define. Desbloqueo por nivel de carrera, costo alto a propósito.",
+    "megacorrida_nivel": 2,
+    "megacorrida_aguante": 300,
+    "megacorrida_rivales": 2,
+    "combinada_nivel": 2,
+    "combinada_aguante": 160,
+    "bonus_duelo": 8
+  },
+  "envion": {
+    "_nota": "V6 §2 R3, V9 C1 y L04b: el MEDIDOR DE ENVIÓN — mérito acumulado, no reflejo. Se llena ganando duelos (gana_duelo por victoria) y lleno se gasta en UNA de dos cosas, como dice el GDD 5.4: POTENCIAR al equipo (potencia_bonus a todos los duelos por potencia_ms), con 🌟 POTENCIAR adentro de ★ ESPECIAL cuando tenés la pelota (pedido de Rodri del 17/oct: antes era un botón suelto del HUD); o la SÚPER DEFENSA, que bloquea un remate de forma segura. La súper defensa estuvo sin puerta desde V9 C1 (su botón vivía en la pantalla de gestión defensiva, que se sacó porque plantarse/achicar/aguantar no son fútbol); desde L04b, cuando el rival te va a rematar y tenés el envión lleno, la escena 'te rematan' pregunta antes del remate: 🌟 SÚPER DEFENSA (gasta el envión: el remate no entra y la pelota es tuya) o ◀ GUARDAR EL ENVIÓN (atajan tu defensa y tu arquero, como siempre). Es una decisión, sin reloj: mérito, no reflejo. super_pregunta: false apaga la pregunta (el envión vuelve a tener un solo destino). super_espera_ms: cuánto después de abrirse la pregunta los botones empiezan a responder; ESPACIO es la acción del partido y en el cursor confirma, así que con 0 quien venía apretando ESPACIO gastaba el envión sin leer la pregunta (el mismo motivo que pausa.final_espera_ms). Al balancear max y gana_duelo, el mérito tiene dos destinos. Siempre se muestra con NÚMERO además de la barra.",
+    "max": 100,
+    "gana_duelo": 18,
+    "potencia_bonus": 10,
+    "potencia_ms": 20000,
+    "super_pregunta": true,
+    "super_espera_ms": 450
+  },
+  "definicion": {
+    "_nota": "V6 §4 · LA DEFINICIÓN v2 (flag v6_definicion), con lo que quedó VIVO después de V9. Fase 1: los defensores se acercan a def_acercan_px_s (más esperás, mejor ángulo, más cerca los tenés; al contacto te la sacan). Fase 2: el duelo de zonas (coincide/a_una/a_dos modulan al arquero) + timing (dulce/floja/pasada) — la grilla interna sigue siendo de 6, pero desde V9 §4 al jugador se le ofrecen TRES (al palo / al medio / al ángulo). Bloqueo del defensor en línea. ACHICAR: achicar_bonus (14) y achicar_vendido (18) están APAGADOS en este build. La regla que describen es cierta —el arquero que sale gana abajo y queda vendido al ángulo alto—, pero efectoAchicar() se llama en un solo lugar (definicion_ui.js, defVueloDef) y esa cadena arranca en defBotonesDef, la pantalla de gestión defensiva que V9 C1 sacó: hoy no hay jugada que los toque. Se dejan acá, y no se borran, porque los tests de definicion.js los cubren y porque son los números ya medidos por si el achicar vuelve alguna vez como ACCIÓN del arquero (no como botón de gestión, que es lo que se pidió sacar). Lo defensivo que sí corre está en _remate_rival, más abajo; carga_ms ya no vive en este archivo, quedó solo en el fallback de index.html.",
+    "def_acercan_px_s": 34,
+    "contacto_px": 34,
+    "jugador_px_s": 160,
+    "angulo_peso": 16,
+    "zona_timing": 0.2,
+    "dulce_bonus": 8,
+    "floja_penal": 22,
+    "timing_desvio": 0.3,
+    "timing_peso_stat": 0.6,
+    "timing_peso_tanque": 0.4,
+    "_timing_nota": "LA EJECUCION DEL REMATE, y el bug que la tuvo dada vuelta desde que existe. La escena armaba el desvio como off = (0.5 - pun) * 0.5 con pun = tiro*0.6 + tanque*0.4, o sea que CUANTO MEJOR DEFINIAS Y MAS ENTERO LLEGABAS, MAS LEJOS QUEDABA LA ZONA DULCE. Medido con este balance: con el tanque lleno los cinco niveles de tiro (58, 70, 82, 90, 99) comian floja_penal -22, y el dulce_bonus de +8 no se veia NUNCA en ese estado. Para llegar al punto dulce habia que estar fundido, tanto mas cuanto mejor fueras: tiro 58 al 88% del tanque, tiro 99 al 27%. Ahora la formula vive en logic/definicion.desvioDeEjecucion() —en la LOGICA PURA, que es donde se puede simular— y es monotona: desvio = (1 - pun) * timing_desvio, o sea que mejorar SIEMPRE te acerca al cero. El LADO lo decide lo que te falta: si te sobra muñeca y te falta tanque la pegas floja, y si te sobra tanque y te falta muñeca se te va larga (asi las dos colas de efectoTiming siguen vivas; con una sola, pasada_fuera_mult y pasada_fuera_max quedaban de adorno). CALIBRACION de timing_desvio, en goles por remate promediando 20 combinaciones de tiro x tanque, con el duelo de zonas adentro: hoy 62,1%. Con 0.25 da 66,1%, con 0.30 da 63,6%, con 0.40 da 60,6% y con 0.50 da 58,8%. Se eligio 0.30 porque da vuelta la direccion entera SIN mover la dificultad: 1,5 puntos de diferencia con lo que Rodri viene jugando. Lo que cambia no es cuantos goles se hacen sino QUIEN los hace: a tanque lleno suben los cinco niveles (tiro 58 de 33% a 63%, tiro 99 de 71% a 80%) y a tanque bajo bajan (tiro 58 al 25% del tanque, de 56% a 26%). Llegar entero paso a valer. Subir la perilla endurece (mas remates fuera de la zona dulce), bajarla afloja.",
+    "pasada_fuera_mult": 1.6,
+    "pasada_fuera_max": 0.55,
+    "coincide": 55,
+    "a_una": 10,
+    "a_dos": -25,
+    "bloqueo_base": 0.18,
+    "bloqueo_radio": 120,
+    "bloqueo_cercania": 0.25,
+    "bloqueo_max": 0.6,
+    "achicar_bonus": 14,
+    "achicar_vendido": 18,
+    "remate_lejos": 420,
+    "arquero_peso_nivel": 0.6,
+    "arquero_peso_aguante": 20,
+    "arquero_peso_lejos": 18,
+    "_remate_rival": "V9 C1 · TE REMATAN sin pantalla de gestión: remate_lejos = 420 NO es un corte, es la ESCALA de la distancia. El código hace lejos = largo / 420 topeado en 1, así que el bonus del arquero por distancia (lejos × arquero_peso_lejos) crece parejo desde el primer píxel y recién se planta cuando el remate llega a 420 — de un remate a 100 px el arquero ya se lleva su parte. Subirlo achata la curva (hace falta más distancia para el mismo bonus), bajarlo la satura antes. El único corte de verdad es el del relato: el desenlace se cuenta como 'de lejos' cuando lejos pasa 0,75, o sea a los 315 px. Los tres arquero_peso_* son cuánto pesan el nivel del arquero, su aguante y esa distancia en el bonus de atajada.",
+    "bloqueo_reparto": {
+      "corner": 0.35,
+      "rebote": 0.3
+    },
+    "bloqueo_salidas": {
+      "_nota": "Pedido de Rodri del 25/oct, EL BLOQUEO, en 'te rematan' (scenes/escenas_v9.js pasa estas perillas a remateRivalAuto; logic/definicion.js, bloqueoDelTiro y poseDeBloqueo). Seis salidas: no la toca; la toca y no alcanza (sigue siendo del que patea); la roza y sigue con menos fuerza (roza_bonus para tu arquero); la desvía y descoloca al arquero (descoloca_malus); la bloquea y la agarra el mismo; la bloquea y la agarra otro de su equipo. toca = la chance de siempre (bloqueo_base, bloqueo_radio, bloqueo_cercania, bloqueo_max) por toca_mult, hasta toca_max. Entre lo que se toca reparten los pesos w: la fuerza (TIRO de quien patea, de tiro_desde a tiro_desde + tiro_escala) y estar corrido de la línea (hasta lat_ref px) suben el roce y el desvío y bajan el bloqueo; estar pegado al que patea (a menos de cerca_ref px) sube que le pegue en el cuerpo y rebote. La agarra otro con otro_base, más otro_por_companero por cada compañero a menos de companero_px y otro_por_pegado, hasta otro_max. La pose: a menos de espaldas_px del que patea se da vuelta; a más de costado_px de la línea se tira al piso de costado; si no, salta de frente. Calibrado para que lo que se frena (bloquea o no alcanza) quede cerca del bloqueo de antes: medido en phaser/test/bloqueo_salidas.test.js. activo:false = el bloqueo de siempre (una tirada, la pelota tuya).",
+      "activo": true,
+      "toca_mult": 1.35,
+      "toca_max": 0.8,
+      "tiro_desde": 40,
+      "tiro_escala": 50,
+      "lat_ref": 120,
+      "cerca_ref": 160,
+      "w": { "queda_atacante": 0.12, "roza": 0.12, "descoloca": 0.06, "bloquea": 0.6 },
+      "otro_base": 0.15,
+      "otro_por_companero": 0.12,
+      "otro_por_pegado": 0.25,
+      "otro_max": 0.6,
+      "companero_px": 140,
+      "roza_bonus": 12,
+      "descoloca_malus": 25,
+      "espaldas_px": 110,
+      "costado_px": 55
+    },
+    "_bloqueo_reparto_nota": "A3 · que pasa DESPUES de un bloqueo. corner = la desvio afuera y el corner es tuyo. rebote = queda picando, seguis vos ahi mismo. El resto (1 - corner - rebote) es despeje: la pelota es de ellos. Medido en 20.000 remates: con el rebote adentro los goles por remate pasan de 51,7% a 46,0% y los corners suben 49%. La chance de que te bloqueen sale de bloqueo_base, que es COMPARTIDA con el remate del rival contra vos: bajarla afloja los dos arcos."
+  },
+  "tempo": {
+    "_nota": "V6 §2 R4: EL RELOJ A SALTOS (perilla única). minutos_por_momento = cuántos minutos de partido consume cada momento de decisión; el reloj entre momentos solo GOTEA (goteo_seg_por_minuto segundos reales por minuto de juego). Presets: se elige uno al crear la carrera (ver _tempo_1). Si se borra minutos_por_momento, vuelve el reloj continuo v4 (duracion_real_min).",
+    "minutos_por_momento": 2.2,
+    "_variacion": "Sexta auditoría del 7/nov (BRECHA 4): las fechas 1 y 3 pasaron por los mismos minutos (0:15, 8:15, gol a los 17', 16:45, 20:45) porque cada momento gastaba exactamente minutos_por_momento. Ahora cada momento dura minutos_por_momento × (1 ± variacion), sorteado con el azar del partido (st._azar: Math.random en la escena, la semilla en los tests). En promedio el partido dura lo mismo. 0 = como antes. Medido en phaser/test/partido_distinto.test.js.",
+    "variacion": 0.3,
+    "goteo_seg_por_minuto": 8,
+    "presets": {
+      "relampago": 5,
+      "intermedio": 2.2,
+      "largo": 1.2
+    },
+    "duracion_real_min": 10,
+    "_v7": "V7 §0.3: intermedio 2.5→2.2 minutos por momento (unas 20 jugadas por tiempo — el partido rinde más).",
+    "tramo_seg": 15,
+    "_v8_reloj": "V8 E: el reloj del HUD muestra MM:SS y los segundos avanzan de a tramo_seg (10 o 15) para que se vea correr el partido.",
+    "_tempo_1": "TANDA 1.0 · TEMPO-1 (decisión de Rodri, 13/oct): el tempo se elige UNA vez, al crear la carrera (scenes/master.js, el paso del mapa), con NORMAL ya marcado, y no se cambia después. Antes era un menú ANTES DE CADA PARTIDO (18 veces la misma pregunta por temporada, en jerga: 'momentos', 'el clásico entero'). Va en el save (save.tempo, una clave de presets) y viaja en masterPartido.tempo; sin dato, INTERMEDIO (TEMPO_POR_DEFECTO en logic/save_master.js, que también valida el save). logic/save_master.js (tempoDe, minutosPorMomento, balConTempo) arma el balance del partido con el preset puesto, en una copia: el menú viejo escribía minutos_por_momento en este bloque, que es del juego entero, y un partido le dejaba su tempo al siguiente. opciones: lo que se lee en la creación, en el orden de la pantalla. Las duraciones las midió la auditoría con el simulador de partido completo hecho con la lógica pura (flujo por defecto de match.js y 2,5 s por decisión): RELÁMPAGO 2,9 min, INTERMEDIO 5,8 (p10-p90 5,5-6,2), LARGO 9,3. Los presets todavía cambian la dificultad (con menos momentos hay menos chances de gol): normalizarlos es del ítem curva-de-dificultad (lote L19), que depende de este.",
+    "opciones": [
+      { "k": "relampago", "n": "CORTO", "d": "unos 3 min" },
+      { "k": "intermedio", "n": "NORMAL", "d": "unos 6 min" },
+      { "k": "largo", "n": "LARGO", "d": "unos 9 min" }
+    ],
+    "titulo_creacion": "¿CUÁNTO DURA CADA PARTIDO?",
+    "dos": {
+      "_nota": "23/oct, pedido de Rodri: 'en los tiempos, partido corto y largo (pero no larguísimo), solo dos opciones'. Con flags.duracion_dos estas son las duraciones de OPCIONES, de la carrera nueva y del partido rápido; con false vuelven presets y opciones de arriba (tres). Los saves y las opciones guardadas no se reescriben: guardan su clave y logic/save_master.js (duracionesActivas, tempoDe) la traduce con migrar al leerla; apagar la perilla devuelve cada carrera a la que tenía. por_defecto: la que viene marcada en una carrera nueva y en OPCIONES de fábrica [DECISIÓN MÍA: CORTO, porque Rodri pidió que el partido fluya; una carrera sin dato era NORMAL y por eso va a LARGO]. Los minutos por momento salen de la medición: ver _medido.",
+      "presets": { "corto": 3.9, "largo": 2.0 },
+      "_medido": "23/oct, medido en el navegador con el partido rápido entero (nivel 3, Espejo de Sal), el reloj del juego y un piloto que decide a los 2,5 s, toca a quien recibe a los 1,2 s y le pega en EL TOQUE a los 1,4 s: con 3,4 minutos por momento el CORTO duraba 271 s (4,5 min, 23 decisiones); con 3,9, 253 s (4,2 min, 22 decisiones); el LARGO con 2,0 duró 413 s (6,9 min, 38 decisiones). Los tres terminaron 0 a 0: cada gol suma el festejo. Subir el número acorta el partido (menos momentos).",
+      "opciones": [
+        { "k": "corto", "n": "CORTO", "d": "unos 4 min" },
+        { "k": "largo", "n": "LARGO", "d": "unos 7 min" }
+      ],
+      "por_defecto": "corto",
+      "migrar": { "relampago": "corto", "intermedio": "largo", "largo": "largo" }
+    }
+  },
+  "feel": {
+    "_festejo_salto": "15/nov, Rodri: festejos con salto. El que festeja en la revelación del gol sube festejo_salto_px y baja, dos veces, cada subida en festejo_salto_ms.",
+    "festejo_salto_px": 38,
+    "festejo_salto_ms": 170,
+    "_nota": "FEEL v3 (ver el doc de Feel v3 en docs/): timing del drama. Cada jugada clave se ANUNCIA (beat), se decide, se ejecuta y se resuelve con teatro — si dura menos de 3s entre anuncio y resolución, está mal.",
+    "beat_encuentro_ms": 750,
+    "beat_mega_ms": 1400,
+    "beat_zoom_extra": 0.12,
+    "resolucion_min_ms": 1600,
+    "silencio_ms": 500,
+    "mega_x_caliente": 700,
+    "mega_prob_caliente": 0.45,
+    "comentario": "beat_encuentro_ms: aviso de tensión ANTES de abrir el menú (600-900). beat_mega_ms: cuando viene una megacosa rival, el beat se alarga. beat_zoom_extra: cuánto se acerca la cámara en el beat. resolucion_min_ms: NINGUNA resolución devuelve el control antes de esto. silencio_ms: el silencio previo a revelar un tiro/duelo grande (Bloque 8).",
+    "_c3": "C3: se borraron barra_periodo_ms y las cuatro barra_zona_* — eran de la BARRA DE AGUJA, que murio en V9 §4 cuando el timing dejo de decidirse con reflejos. Verificado con grep: solo aparecian en este archivo y en el fallback embebido de index.html.",
+    "quite_entrada_ms": 0.8,
+    "quite_lineas": 9,
+    "quite_alpha": 0.72,
+    "_P8": "P8 · LA ENTRADA DEL QUE VA A BUSCARLA. Cuando alguien sale a interceptar, su silueta cruza el panel con lineas de velocidad detras. quite_entrada_ms: fraccion del beat que dura la entrada (0.8 = el 80%). quite_lineas: cuantas lineas de velocidad. quite_alpha: que tan opaca es la silueta (0 = invisible, 1 = negro pleno). Antes esto no se dibujaba: el beat en pantalla partida solo sonaba.",
+    "quite_lineas_alpha": 0.5
+  },
+  "persecucion": {
+    "_nota": "Perseguir sin pelota drena aguante: no podés correr infinito.",
+    "aguante_por_segundo": 12,
+    "aguante_minimo_para_correr": 100,
+    "factor_trote": 0.6,
+    "comentario": "por debajo de aguante_minimo_para_correr, el jugador TROTA: su velocidad cae a factor_trote (60%)"
+  },
+  "conduccion": {
+    "aguante_por_segundo": 0.3,
+    "comentario": "v2 §7: mantener la gambeta consume ~3 aguante cada 10 segundos"
+  },
+  "aguante": {
+    "_nota": "V6 §5: economía calibrada contra los NÚMEROS DEL ORIGINAL sobre tanque 1000. El tiro top (Caldén 450) se usa EXACTAMENTE dos veces y chau — el 'dos' no es una regla, es aritmética. Regla de oro: el crack te puede ganar UN partido y no puede ganarte dos. Bajo 110 el jugador queda inútil (rendido). El entretiempo recupera ALTO: el crack vuelve cerca de 800.",
+    "max": 1000,
+    "umbral_rendido": 110,
+    "_respiro_15nov": "Pedido de Rodri del 14/nov (más humano, sonidos del cuerpo). Con tu aguante por debajo de respiro_desde y la pelota en juego (LIBRE), se oye tu respiración agitada, como mucho una vez cada respiro_cada_ms (match.js, respirarSiFundido). respiro_desde en 0 = nunca.",
+    "respiro_desde": 250,
+    "respiro_cada_ms": 9000,
+    "golpe_prob": 0.25,
+    "_golpe_nota": "LA MOLESTIA QUE NUNCA NACIA DEL PARTIDO. `this._golpeFuerte` se LEIA en match.js al armar masterResultado y no lo escribia NADIE en todo el proyecto, asi que lunesDespues() devolvia siempre molestia:false y la rama de lesion entera estaba apagada: los 15 puntos de penal_molestia y la accion CURAR, que solo se ofrece si hay molestia y por lo tanto no se ofrecia jamas. Y habia una segunda mitad: las acciones de la semana con riesgo_golpe escribian save.semana.molestia, pero al cerrar la semana ese objeto se anula y el lunes hacia save.molestia = lunes.molestia, que salia solo del partido — o sea que te lastimabas entrenando y el lunes no habia pasado nada, y CURAR tampoco se guardaba. El disparador NO inventa azar de contexto: es el momento en que el partido ya modela el castigo fisico — perdes un duelo poniendo el CUERPO (quite o bloqueo) y el gasto te deja por debajo del umbral de rendido. Es autolimitado por construccion: quite y bloqueo estan BLOQUEADOS por debajo de ese umbral, asi que la ventana es angosta (tenias entre 110 y 180 antes del duelo) y solo puede pasar una vez por partido. CALIBRACION en 2.000 partidos simulados con el tanque drenando, fechas que terminan con molestia: prob 1.00 da 26,1% arrancando con el tanque lleno y 48,4% arrancando al 50% (una cada dos fechas: demasiado); 0.50 da 13,9% / 26,2%; 0.35 da 9,7% / 18,5%; 0.25 da 6,7% / 14,2%; 0.15 da 4,1% / 8,8%. Se eligio 0.25: una cada siete u ocho fechas con el tanque tipico, o sea dos o tres lesiones por temporada — un evento que te acordas, no un impuesto. Y conserva el gradiente que hace que la semana importe: llegar entero casi divide el riesgo por dos. Subirla castiga mas al que juega fundido; en 0 vuelve a apagarse la rama.",
+    "costo_gambeta": 90,
+    "costo_pase": 20,
+    "costo_pared": 120,
+    "costo_tiro": 90,
+    "costo_quite": 50,
+    "costo_corte": 60,
+    "costo_bloqueo": 70,
+    "costo_calden": 450,
+    "costo_cabezazo": 200,
+    "costo_volea": 90,
+    "costo_chilena": 180,
+    "recupera_no_moverse": 30,
+    "recuperacion_por_segundo": 0.2,
+    "recuperacion_por_minuto_salto": 6,
+    "recuperacion_entretiempo_frac": 0.375,
+    "cpu_factor_costo": 0.75,
+    "cpu_umbral_frac": 0.3,
+    "cpu_picada": 0.62,
+    "comentario": "cpu_umbral_frac/cpu_picada: la CPU tiene aguante infinito pero con un LÍMITE INVISIBLE: pasado el umbral, sus habilidades caen en picada (trampa deliberada y elegante del original). Todo afinable acá; la lógica lee estas claves, nada hardcodeado."
+  },
+  "partido": {
+    "_nota": "HITO 2: el partido completo. Mundo lógico 1050×680 (x = avance hacia el arco rival, y = lateral). 11 por lado, formación 1-4-3-3 (anclas del v4 clásico, ya afinadas jugando).",
+    "formacion": [
+      {
+        "pos": "ARQ",
+        "n": 1,
+        "ax": 30
+      },
+      {
+        "pos": "DEF",
+        "n": 4,
+        "ax": 190
+      },
+      {
+        "pos": "VOL",
+        "n": 3,
+        "ax": 460
+      },
+      {
+        "pos": "ATA",
+        "n": 3,
+        "ax": 730
+      }
+    ],
+    "elasticidad": {
+      "ARQ": 0.02,
+      "DEF": 0.25,
+      "VOL": 0.45,
+      "ATA": 0.6
+    },
+    "dist_tiro": 525,
+    "bonus_arquero_vendido": 10,
+    "vacio_penal": 12,
+    "vacio_avance": 130,
+    "vacio_ventana_ms": 8000,
+    "dist_remate_rival": 200,
+    "pase_radio": 380,
+    "pase_penal_lejano": 0.05,
+    "separacion_duelo": 90,
+    "_superado_ms": "Tercera auditoría del 4/nov (BRECHAS 5): el mismo defensor volvía a cruzarte a los segundos de dejarlo atrás. El que pierde un duelo de ataque queda fuera de la jugada estos ms: no sale al cruce ni lo anuncia el flujo. Solo con flujo.activo; apagado, como antes.",
+    "superado_ms": 6000,
+    "avance": {
+      "_nota": "Pedido de Rodri del 22/oct: cada gambeta ganada avanzaba lo mismo (separacion_duelo, 212, 302, 392, 482). Ahora la base de la acción (gambeta 1, pared 0,7, el resto 0,4 de separacion_duelo) se multiplica por 1 + (stat - 50) x por_punto_stat + holgura x por_holgura (cuánto sobró de chance al ganar el duelo, 0 a 1) + por_zafar si esquivaste su lectura, entre min_mult y max_mult. costado_px: cuánto salís hacia el lado contrario al que dejaste atrás.",
+      "por_punto_stat": 0.008,
+      "por_holgura": 0.6,
+      "por_zafar": 0.15,
+      "min_mult": 0.7,
+      "max_mult": 1.8,
+      "costado_px": 40
+    },
+    "_rearme_azar_px": "Sexta auditoría del 7/nov (BRECHA 4): en el saque del medio y en el de arco cada uno vuelve a su lugar de la formación con hasta rearme_azar_px de diferencia a lo ancho (la mitad a lo largo), con el azar del partido. Sin esto, el auto-avance y la IA de los 21 repetían las mismas manos tras cada saque. 0 = como antes. Medido en phaser/test/partido_distinto.test.js.",
+    "rearme_azar_px": 30,
+    "saque_arquero": {
+      "_nota": "Pedido de Rodri del 25/oct: 'cuando saca el arquero es como si fuese un jugador: hacete cargo'. El arquero rival no corre con la pelota: después de una atajada o un saque de arco SACA CORTO, automático, al jugador de su equipo con puesto a (DEF) que tenga más lejos a los tuyos, y ese la recibe en su lugar. activo false = la lleva el arquero, como antes.",
+      "activo": true,
+      "a": "DEF"
+    },
+    "saque_largo": {
+      "_nota": "Pedido de Rodri del 25/oct: después de la atajada tu arquero elige SAQUE CORTO (al defensor, seguro: es lo de siempre) o SAQUE LARGO (al delantero tuyo más adelantado, que la baja entre x_min y x_max del ancho de la cancha). La chance: base, más por_pase por cada punto de PASE del arquero sobre 50, menos por_marca por cada rival a menos de marca_px de donde cae, entre min y max. Si sale mal, la gana el rival más cerca de la caída. activo false = no se pregunta, sale corto.",
+      "activo": true,
+      "base": 62,
+      "por_pase": 0.4,
+      "marca_px": 90,
+      "por_marca": 12,
+      "min": 25,
+      "max": 85,
+      "x_min": 0.5,
+      "x_max": 0.68
+    },
+    "reacomodo": {
+      "_nota": "Pedido de Rodri del 25/oct: 'cuando están todos juntos... que cambien los jugadores del campo'. Después de cada duelo (ganar o perder la pelota, ganar o perder la defensa) el equipo que la tiene sube sube_px y se abre a su franja (abre: qué fracción del camino hace), el otro baja baja_px y se arma (arma), y después nadie queda a menos de dist_min_px de otro: los dos se separan, y si uno es el portador se corre solo el otro. vueltas: pasadas de esa separación. Medido en node: cuántos latidos tienen 4 o más jugadores en 60 px (docs/TANDA_1_0.md). activo false = como antes.",
+      "activo": true,
+      "sube_px": 50,
+      "baja_px": 50,
+      "abre": 0.6,
+      "arma": 0.4,
+      "dist_min_px": 60,
+      "vueltas": 4
+    },
+    "remate_rival": {
+      "_nota": "Pedido de Rodri del 25/oct: 'en 5 partidos no me hicieron goles'. En su temporada de la Primera B: 12 atajadas y 0 goles en contra en 9 partidos. Tu arquero llegaba a 88 (base más nivel, tanque y distancia) contra un remate de 64 fijo en todas las divisiones: atajaba 9 de cada 10. extra se suma a todo remate rival y por_tiro por cada punto de TIRO de quien patea sobre 50 (sus stats ya vienen escaladas por la división en master.aplicar, así que en las altas pega más).",
+      "extra": 12,
+      "por_tiro": 0.2,
+      "_5nov": "Pedido de Rodri del 5/nov (que te ataquen, ver ataque_rival): con unos 6 remates del rival por partido en vez de 1 o 2, cada remate pega menos. extra bajó de 24 a 12 y por_tiro de 0.6 a 0.2 (medido en te_atacan.test.js: defendiendo bien, de 0.5 goles en contra en la Primera B a 1.3 en el Mundial)."
+    },
+    "figura_rival": {
+      "_nota": "Modelo del 7/nov (pedido de Rodri, 'Sí, aplicalo'): en el juego de fútbol de NES que se toma de modelo el rival no ataca más seguido, cada ataque asusta más porque sus figuras no se cansan y sacan el especial una y otra vez. La figura del rival es la estrella que nombra la previa (masterPartido.estrella); en el partido rápido, su delantero de más TIRO (logic/partido.js crearPartido, st.figura). aguante_factor: lo que siente ella de lo que gastó el tanque del equipo (0 = no se cansa, 0.5 = la mitad, 1 = como el resto); vale para su poder en la cruz y en el remate y para su barra. prob_duelo: la chance de que saque su especial cuando la cruzás con la pelota (bonus_duelo se suma a su ataque, el % de la cruz ya lo trae); prob_tiro: la chance de que su remate sea EL TIRO DE ella (bonus_tiro se suma al remate contra tu arquero: los botones bajan y lo dicen). El resto del equipo no tiene especial de ataque. La primera vez que lleva la pelota en tu campo sale el aviso '¡NOMBRE VIENE!' con la música de defensa. Por división, porque la figura del Mundial asusta más que la de la Primera B; sin Master no se aplica. activo false = como antes. Medido en te_atacan.test.js y figura_rival.test.js.",
+      "activo": true,
+      "division": {
+        "primera_b": { "aguante_factor": 0.5, "prob_duelo": 0.25, "bonus_duelo": 4, "prob_tiro": 0.5, "bonus_tiro": 6 },
+        "primera_a": { "aguante_factor": 0.5, "prob_duelo": 0.3, "bonus_duelo": 5, "prob_tiro": 0.55, "bonus_tiro": 7 },
+        "regional": { "aguante_factor": 0.4, "prob_duelo": 0.35, "bonus_duelo": 6, "prob_tiro": 0.6, "bonus_tiro": 8 },
+        "nacional": { "aguante_factor": 0.25, "prob_duelo": 0.3, "bonus_duelo": 4, "prob_tiro": 0.65, "bonus_tiro": 9 },
+        "mundial": { "aguante_factor": 0, "prob_duelo": 0.3, "bonus_duelo": 4, "prob_tiro": 0.7, "bonus_tiro": 10 }
+      }
+    },
+    "ataque_rival": {
+      "_nota": "Pedido de Rodri del 5/nov: 'que tenga adrenalina de que te ataquen también (no que vivamos en nuestra cancha)'. Con la pelota, el rival arma su ataque: el portador corre a vel_mult de ritmo.rival_con_pelota, cada pase_cada_ms se la da al compañero más adelantado que esté a menos de pase_radio_px, al menos pase_adelanta_px más cerca de tu arco y sin uno de los tuyos a menos de pase_marca_px; pasando busca_area_desde (fracción del ancho) se cierra al medio a busca_area_cierra por segundo. Los tuyos le salen solos (el cruce, flujo.defensa) recién cuando entra a zona_cruce (fracción del ancho desde tu arco); antes solo lo cruzás si movés vos al marcador. defensa_bonus se suma (o se resta) a tu QUITE, CORTE y BLOQUEO contra su ataque: es lo que pesa el rival según la división. division pisa cualquiera de estas por división (Master). activo false = como antes. pase_viaje_ms: lo que tarda en el mapa la pelota en llegar de un pie al otro en ese pase (scenes/match.js dibujarPelota); nunca pasa de pulso.latido_juego_ms, así llega antes del latido siguiente.",
+      "activo": true,
+      "pase_viaje_ms": 220,
+      "_pase_visto": "15/nov, Rodri: \"ellos pueden dar pases y no hay animación cuando lo hacen\". El pase de ellos que deja al receptor más acá de peligro_desde del ancho (tu último tercio) se ve en la viñeta del pase (scenes/match.js verPaseRival, escenaPase con deEllos), uno por pelota. Es solo lo que se ve: la lógica del pase (paseRival) no cambia.",
+      "peligro_desde": 0.38,
+      "vel_mult": 1,
+      "pase_cada_ms": 1500,
+      "pase_radio_px": 280,
+      "pase_adelanta_px": 70,
+      "pase_marca_px": 50,
+      "busca_area_desde": 0.4,
+      "busca_area_cierra": 0.8,
+      "zona_cruce": 0.42,
+      "defensa_bonus": 0,
+      "division": {
+        "primera_b": { "defensa_bonus": -13, "pase_cada_ms": 2000 },
+        "primera_a": { "defensa_bonus": -14, "pase_cada_ms": 1700 },
+        "regional": { "defensa_bonus": -15, "pase_cada_ms": 1500 },
+        "nacional": { "defensa_bonus": -16, "pase_cada_ms": 1300 },
+        "mundial": { "defensa_bonus": -17, "pase_cada_ms": 1100 }
+      }
+    },
+    "equipos_jefe": {
+      "_nota": "Equipos jefe del 7/nov (pedido de Rodri, 'Sí, aplicalo'): en cada división hay dos o tres equipos jefe (data/divisiones.json, campo jefes, más el clásico de tu localidad) mucho más duros que el resto, y el resto queda un poco más accesible para que el promedio de la división casi no se mueva. Lo aplica logic/master.js aplicar con el rol que manda la carrera (scenes/master.js irALaCancha → match.js); sin carrera Master no se aplica nada. Por rol y por división: mult multiplica las stats del rival encima de la división, keeper se suma al arquero rival, defensa_bonus se suma al de ataque_rival (negativo = te cuesta más defender) y figura_tiro se suma al tiro de su mejor delantero. ceremonia_extra_ms alarga el saque inicial de los partidos jefe (match.js) para la entrada con el aviso. Medido en te_atacan.test.js y equipos_jefe.test.js.",
+      "ceremonia_extra_ms": 1800,
+      "division": {
+        "primera_b": { "jefe": { "mult": 1.35, "keeper": 48, "defensa_bonus": -14, "figura_tiro": 10 }, "resto": { "mult": 1, "keeper": 0, "defensa_bonus": 0, "figura_tiro": 0 } },
+        "primera_a": { "jefe": { "mult": 1.4, "keeper": 33, "defensa_bonus": -10, "figura_tiro": 10 }, "resto": { "mult": 0.95, "keeper": -5, "defensa_bonus": 2, "figura_tiro": 0 } },
+        "regional": { "jefe": { "mult": 1.2, "keeper": 24, "defensa_bonus": -8, "figura_tiro": 10 }, "resto": { "mult": 0.95, "keeper": -6, "defensa_bonus": 2, "figura_tiro": 0 } },
+        "nacional": { "jefe": { "mult": 1.2, "keeper": 20, "defensa_bonus": -14, "figura_tiro": 10 }, "resto": { "mult": 0.93, "keeper": -8, "defensa_bonus": 3, "figura_tiro": 0 } },
+        "mundial": { "jefe": { "mult": 1.05, "keeper": 6, "defensa_bonus": -8, "figura_tiro": 10 }, "resto": { "mult": 0.92, "keeper": -10, "defensa_bonus": 4, "figura_tiro": 0 } }
+      }
+    },
+    "arquero_elige": {
+      "_nota": "Pedido de Rodri del 25/oct: 'el arquero tiene que elegir puños, atrapar, súper atajada, y que se cargue % de más acierto, y que dependa de qué tan bueno sea lo del otro'. Cuando te rematan, antes del cine elegís con tu arquero (scenes/escenas_v9.js, preguntarArquero; la lógica en logic/partido.js, eleccionArquero y duelAtajada). La fuerza del remate va de 0 (ataque de fuerza_desde) a 1 (fuerza_desde + fuerza_escala); el ataque es el del remate rival de siempre (remate_rival) menos por_angulo si le pega cerrado (el seno del ángulo contra el eje del arco pasa angulo_desde). ATRAPARLA pierde atrapar_por_fuerza de poder con la fuerza toda; DE PUÑOS es el despeje de siempre (8 más que atrapar) y suma punos_por_fuerza; SÚPER ATAJADA suma super_bonus y le saca super_costo de aguante a tu arquero (sin ese aguante no se ofrece). espera_ms: los botones responden recién ahí, como la súper defensa (ESPACIO venía apretado). activo:false = sin pregunta, tu arquero ataja como antes.",
+      "activo": true,
+      "fuerza_desde": 68,
+      "_fuerza_5nov": "Bajó de 80 a 68 con remate_rival.extra (24 a 12, pedido del 5/nov): el remate que antes contaba como fuerte lo sigue siendo.",
+      "fuerza_escala": 24,
+      "angulo_desde": 0.55,
+      "por_angulo": 10,
+      "atrapar_por_fuerza": 14,
+      "punos_por_fuerza": 4,
+      "super_bonus": 10,
+      "super_costo": 260,
+      "espera_ms": 450,
+      "_7nov": "Quinta auditoría del 7/nov (BRECHAS 1): en los seis remates del rival la mejor opción daba de 85 a 97% y el arquero no daba miedo. super_bonus bajó de 18 a 13 (sigue arriba de los puños con la fuerza toda: 8 + punos_por_fuerza) y atrapar_por_fuerza subió de 8 a 10. Con la pregunta, el remate suma te_gano si quien patea te ganó el duelo hace menos de te_gano_ms (perderDefensa lo anota); con eso se mide la fuerza, y después suma remate_extra. La chance de la pregunta usa max y techo propios en lugar de los de duelo (0,95 y 0,99). La mejor opción quedó entre 68 y 86 (p10 y p90 en te_atacan.test.js, antes 74 y 96).",
+      "remate_extra": -20,
+      "te_gano": 7,
+      "te_gano_ms": 6000,
+      "max": 0.86,
+      "techo": 0.89,
+      "_7nov_sexta": "Sexta auditoría del 7/nov (BRECHAS 1): en 9 remates la mejor opción dio 85 a 87 y la SÚPER 0 o 1 punto sobre DE PUÑOS. La mitad de los remates pasaba de max y el tope los juntaba a todos en 86. Ahora la pregunta tiene spread propio (107 en lugar de 58: la diferencia de poder pesa menos y no se aplasta arriba) y remate_extra bajó de -8 a -20 para que el remate típico quede en 78-79. En te_atacan.test.js la mejor opción común pasó de 66/82/86 (p10/p50/90) a 69/78/86. La SÚPER sale de DE PUÑOS más super_bonus (antes salía de ATRAPARLA: 13 menos 8 de los puños, y el tope se comía el resto) con su propio max y techo (super_max, super_techo), y da 7 a 10 sobre la mejor común; si da menos de super_ventaja_min no se ofrece y el botón dice por qué. atrapar_por_fuerza subió de 10 a 14: con el spread nuevo ATRAPARLA había quedado en 61% de mediana (antes 51) y defender mal dejó de costar goles en te_atacan; con 14 queda en 59, una opción de verdad porque retiene la pelota.",
+      "spread": 107,
+      "super_max": 0.92,
+      "super_techo": 0.95,
+      "super_ventaja_min": 6
+    },
+    "contexto_duelo": {
+      "_nota": "Quinta auditoría del 7/nov (BRECHAS 4): en tres partidos GAMBETA dio 69-72%, AL AIRE 72-76% y QUITE 59-60%, y elegir se volvía trámite. Dentro de chanceDuelo (logic/partido.js), así el % de la cruz sigue siendo el que resuelve, se suma al poder: en_su_area si atacás a menos de area_px de su arco y campo_propio si atacás en tu mitad; en_tu_area si defendés con el rival a menos de area_px de tu arco y arriba si lo marcás en su mitad; desde el minuto cansancio_desde, hasta cansancio_max de castigo al 90 según lo que te falte de aguante; desde marcador_desde, perdiendo en ataque y ganando en defensa; y por_rival por cada punto que el que te toca (en ataque el que te marca, por su quite; en defensa el que lleva la pelota, por su gambeta) se aparta del promedio de su equipo. La bajada de la carta dice el que más pesa. activo false = como antes.",
+      "activo": true,
+      "area_px": 170,
+      "en_su_area": -6,
+      "campo_propio": 3,
+      "en_tu_area": 3,
+      "arriba": -4,
+      "cansancio_desde": 55,
+      "cansancio_max": 10,
+      "marcador_desde": 60,
+      "perdiendo": 4,
+      "ganando": -4,
+      "por_rival": 0.3
+    },
+    "salida_arquero": {
+      "_nota": "Pedido de Rodri del 22/oct: después de cada atajada la pelota arrancaba siempre en x 200, al medio. Ahora el arquero se la da a uno de los dos defensores del lado contrario al remate; x sale entre x[0] y x[1] (más por_fisico por cada punto de físico del arquero sobre 50) y la altura, de la franja de ese defensor más o menos y_juego / 2.",
+      "x": [
+        160,
+        300
+      ],
+      "por_fisico": 1.2,
+      "y_juego": 60
+    },
+    "matriz_bonus": 12,
+    "_lee_repeticion": "25/oct, pedido de Rodri: que no se gane apretando ENTER. La CPU te lee la REPETICION en los duelos (logic/partido.js, repeticion): cada duelo anota lo que elegiste y lo viejo se olvida de a olvido por duelo; cuando una accion pasa de desde de lo ultimo (y hay al menos min_peso anotado), la CPU se corre hacia la que le gana, hasta peso_max (en ataque marca lo que le gana a tu jugada; en defensa evita lo que le gana tu defensa). Variar la deja en sus pesos. activo false: como antes. Medido en phaser/test/enter_siempre.test.js.",
+    "lee_repeticion": { "activo": true, "olvido": 0.25, "min_peso": 2.5, "desde": 0.55, "peso_max": 0.6 },
+    "cpu_pesos": {
+      "quite": 0.4,
+      "corte": 0.3,
+      "bloqueo": 0.3
+    },
+    "calden": {
+      "x_min": 680,
+      "mult": 1.3
+    },
+    "alto_desde": 240,
+    "alto_ventana_ms": 6000,
+    "cabezazo_mult": 0.95,
+    "volea_mult": 1.15,
+    "chilena": {
+      "aereo_min": 65,
+      "mult": 1.35
+    },
+    "comentario": "dist_tiro 525 = mitad rival: v2 §7 'desde campo propio no llega'. La caída de fuerza por distancia YA NO vive aca: la hace la curva G1 de logic/duel.js (factorDistancia, con tiro.referencia y tiro.media_vida). Este comentario documentaba tiro_lejos_desde/tiro_lejos_penal, que se borraron en C4 porque no las leia nadie. vacio_*: pase al vacio (penal de riesgo, metros que gana el receptor, ventana del arquero vendido). matriz_bonus: cuanto pesa acertar/errar la adivinanza. calden.x_min: linea que habilita el Calden (su COSTO vive en aguante.costo_calden). (El reloj y los perseguidores viven en el bloque ritmo.) La cantidad de jugadores sale de recorrer `formacion`, no de una clave.",
+    "descenso_plazas": 2,
+    "_descenso": "A4: cuántos puestos bajan al final de la temporada (los ÚLTIMOS n). 2 = 9º y 10º. Elegida sobre 'solo el último' porque esa no mordió ni una vez en 24 temporadas simuladas. Solo muerde a quien YA ASCENDIÓ: en la división más baja no hay a dónde bajar. Poner 0 desactiva el descenso.",
+    "corner_x": 30,
+    "corner_y": 40
+  },
+  "descuento": {
+    "_nota": "Descuento del 7/nov (pedido de Rodri, como en los juegos de fútbol de NES): el árbitro marca el descuento y el partido termina cuando termina, sin que sepas cuándo. SIEMPRE, con activo true o false: el reloj muestra 45+ o 90+ sin los minutos del descuento (scenes/match.js refrescarHUD) y al entrar suena el pitazo, sale cartel y habla Pichi (relatos descuento_ganando, descuento_perdiendo, descuento_empatando; la tribuna con ganando_final, perdiendo_final o empate) y en el segundo tiempo entra el tema del tramo final si no estaba. activo true cambia la simulación SOLO del segundo tiempo (el primero queda como estaba): desc2 se sortea entre minutos_min y minutos_max con la semilla del partido; el momento que cruza el 90 se queda en el 90 (antes podía saltar el descuento entero); cada momento del descuento gasta minutos_por_momento, en CORTO y en LARGO; cumplido el tiempo, el árbitro espera hasta espera_jugada_ms a que termine la jugada del que la tiene en el último tramo (espera_tramo, fracción del ancho); y si el rival no gana, empuje: su ataque_rival se multiplica (vel_mult, pase_mult sobre pase_cada_ms, zona_cruce_mult), defensa_bonus se suma a tu QUITE, CORTE y BLOQUEO y marca_bonus a su defensa cuando atacás vos. MEDIDO (te_atacan, 40 partidos por división, goles por partido de los dos, defendiendo bien y mal): CORTO 2,42 y 3,11 con false; 2,40 y 3,42 con true. LARGO 4,44 y 5,70; 4,57 y 6,06. Goles en el descuento del 2T, a favor y en contra, CORTO bien: 0,16 y 0,03 con false; 0,36 y 0,11 con true. 8/nov: PRENDIDO por decisión de Rodri. enter_siempre.test.js [2] Primera A comparaba ENTER SIEMPRE con y sin lectura en 40 partidos sin margen y con true dos empates sin lectura se perdían en el descuento (0,38 contra 0,42); con 200 partidos daba 0,36 contra 0,34 (ruido), y esa comparación tiene ahora margen de un partido con el OK de Rodri. Lo que vigila que ENTER no rinda (0 goles de jugada, gana <= 20%, menos de un tercio de ELIGE BIEN) pasa sin margen.",
+    "activo": true,
+    "minutos_min": 1,
+    "minutos_max": 5,
+    "minutos_por_momento": 1.2,
+    "espera_jugada_ms": 8000,
+    "espera_tramo": 0.4,
+    "cartel": "SE JUEGA EL DESCUENTO",
+    "empuje": {
+      "vel_mult": 1.3,
+      "pase_mult": 0.7,
+      "zona_cruce_mult": 1,
+      "defensa_bonus": -4,
+      "marca_bonus": 10
+    }
+  },
+  "duelo": {
+    "spread": 58,
+    "min": 0.07,
+    "max": 0.95,
+    "keeper_skill": {
+      "normal": 46,
+      "figura": 92
+    },
+    "comentario": "spread = cuánto pesa la diferencia de fuerza; min/max acotan la chance (siempre hay un '¿entra?'). keeper_skill = capacidad del arquero rival, pero OJO: EN EL JUEGO ESTA CLAVE NO MANDA. `normal` (46) es solo el default de crearPartido (logic/partido.js) y la referencia con la que se calibró la curva G1 de logic/duel.js; en cualquier partido real lo pisa master.js:50 (st.rivalKeeperSkill = division.keeper) con la capacidad FIJA de la división: 40/50/62/74/88, hardcodeadas en DIVISIONES de logic/master.js, porque match.js corre Ma.aplicar() siempre, salvo que alguien apague a mano el flag v6_master (que ni siquiera está en los defaults ni en flags). `figura` (92) ya no la lee nadie del juego: quedó como el arquero duro del banco de pruebas de test/g1_distancia.test.js. El 'toggle ARQUERO NORMAL/FIGURA' que nombraba este comentario era del HITO 1, vivía en la escena shot.js del prototipo y se borró hace rato (solo sobrevive la mención en phaser/README.md). Si querés tocar la dificultad del arquero, es master.js, no acá. (shot_power se borró en C4 y ya no va en este comentario.)",
+    "techo": 0.99,
+    "suavidad": 0.35,
+    "_d2": "D2: max ya no es un muro sino donde EMPIEZA la compresion. Por encima, el exceso se comprime hacia techo sin llegar nunca, asi que siempre queda sensibilidad. Antes, con diferencia de fuerza mayor a 26 la chance quedaba clavada en 0.95 y cualquier penalizacion que restara poder no movia NADA."
+  },
+  "tiro": {
+    "referencia": 90,
+    "media_vida": 210,
+    "media_vida_especial": 380,
+    "piso": 0.03,
+    "afuera_lejos": 0.6,
+    "riesgo_fuera_mult": 0.35,
+    "_riesgo_fuera_nota": "EL RIESGO QUE SE CALCULABA Y NO CONSUMIA NADIE. logic/tiro.tiroAuto devuelve riesgoFuera —el unico numero que mete la punteria, el aguante y los defensores en la chance de tirarla afuera— y los tres consumidores de match.js leian solo zona, ajustePoder y lectura. Quien decidia si se iba afuera era duel.resolveShot con zone.fuera, que son los cuatro valores cableados de tiroAuto (0.10, 0.07, 0.04, 0.02): un jugador fundido pateando entre tres tenia EXACTAMENTE el mismo riesgo que uno entero y solo. Se enchufa con multiplicador porque la formula nunca corrio y sus constantes (0.14 por punteria, 0.03 por defensor) jamas se calibraron contra el juego. Medido en 30.000 remates por caso, goles por remate: mult 0 (como hoy) 69,8% · 0.35 -> 67,5% · 0.50 -> 67,0% · 1.00 -> 63,2%. Se eligio 0.35 porque trae la FORMA entera sin mover la dificultad: el crack solo no cambia (78,6%), el crack entre tres baja de 78,4% a 75,2%, el normal fundido entre tres de 67,5% a 63,1%, y el promedio se mueve 2,3 puntos en vez de 6,6. Subirla a 1 aplica la formula completa y endurece el remate en situacion mala; bajarla a 0 vuelve al comportamiento de siempre.",
+    "retiene_min": 0.2,
+    "retiene_max": 0.9,
+    "_nota": "G1: la DISTANCIA al arco como factor propio, aplicado DESPUES del tope de duelo.min/max — antes entraba restandole poder al remate y el tope de 0.95 la tapaba (tiro 85 daba 95% desde el area y 91% desde el campo propio). Curva 1/(1+t^3) con t = (dist - referencia)/media_vida: plana adentro del area, se derrumba afuera. Los especiales usan media_vida_especial (aguantan mas metros, no son inmunes). afuera_lejos: cuanto de lo que NO entra se va afuera en vez de llegarle al arquero, proporcional a lo lejos que fue. retiene_min/max: acota la probabilidad de que el arquero AGARRE la pelota en vez de mandarla al corner.",
+    "retiene_base": 0.75,
+    "retiene_peso_fuerza": 116
+  },
+  "tiro_ejecucion": {
+    "_nota": "TIRO CON EJECUCIÓN — PERILLAS DORMIDAS (no tocan el partido). Esto alimentaba a PampaTiro.evaluarEjecucion (logic/tiro.js): el remate New-Star-style donde apuntabas, cargabas potencia y le dabas comba. En V9 §4 murieron las barras: esa función ya no la llama ninguna escena (su único consumidor hoy es test/tiro.test.js). El remate real lo resuelve PampaTiro.tiroAuto — match.js:3067 (ejDeLaSituacion) y :3162 (tiroPorComandos) —, que ni siquiera recibe cfg: la zona sale de la SITUACIÓN (desde dónde pateás, el ángulo, el cansancio, cuántos te estorban) y sus bonus/fuera/gy están cableados en el código (6/0.1/42, 4/0.07/34, -1/0.04/12, -4/0.02/0). O sea: mover estos números no cambia NADA de lo que pasa en cancha. Quedan acá a propósito, porque la lógica pura y sus 15 asserts siguen verdes: si algún día vuelve el tiro con ejecución, este es el bloque que hay que enchufar (y ahí sí van a ser las perillas). Si se decide que no vuelve, se borra el bloque junto con evaluarEjecucion, su test y la copia del fallback de index.html:162.",
+    "peso_destreza": 0.65,
+    "_peso": "_peso\": \"MUERTO desde V8 B, ojo. El único que lee peso_destreza es evaluarEjecucion (logic/tiro.js:54) y a esa función ya no la llama nadie del juego: el remate normal volvió a ser POR COMANDOS y lo resuelve tiroAuto(), que ni recibe este cfg (match.js:3067 y :3162). El camino alternativo (v8_tiro_comandos=false) tampoco pasa por acá: va a LA DEFINICIÓN de 4 fases, que lee balance.definicion. Lo dejamos en 0.65 y no lo borramos por dos razones: test/tiro.test.js todavía prueba la fórmula (incluido el caso peso_destreza=0), y si algún día vuelve el remate con puntería+potencia+comba el número ya está calibrado. Mientras tanto NO lo toques esperando que cambie algo: en 0, en 0.65 o en 1 el partido sale igual. Cuando revivía, el sentido era: 0 = la ejecución no pesa nada (todo stats), 1 = la ejecución manda.",
+    "ruido_max": 0.38,
+    "_ruido": "_ruido\": \"MUERTO POR AHORA, no lo toques esperando que cambie algo: es el temblor de puntería del remate MANUAL (evaluarEjecucion en logic/tiro.js) — con stat de tiro 30 la mano tiembla todo, con 90 el pulso es firme (ruido→0). Desde V8 B el tiro común volvió a ser POR COMANDOS y match.js llama a tiroAuto, donde el stat entra como 'puntería = stat/100*0.6 + aguante*0.4' y decide la CALIDAD de la zona (ángulo / palo / medio alto / medio) y el riesgoFuera. O sea: hoy los stats pesan eligiendo A DÓNDE va la pelota, no dando margen de error. La perilla queda porque evaluarEjecucion sigue testeada (test/tiro.test.js) y es el camino de vuelta si algún día repone el remate ejecutado a mano.",
+    "potencia_dulce": [
+      0.6,
+      0.88
+    ],
+    "penal_potencia_floja": 26,
+    "fuera_potencia_pasada": 0.5,
+    "bonus_esquina": 14,
+    "fuera_esquina": 0.16,
+    "fuera_borde": 0.8,
+    "curva_bonus": 5,
+    "gy_max": 44,
+    "comentario": "Solo para TIRO y TIRO ESPECIAL (Caldén). El resto de los comandos sigue siendo por decisión/lectura."
+  },
+  "_c3_juego": "C3: se borro el bloque `juego` entero (vel_jugador, vel_avance_auto, zona_remate_y). Era la cancha 3/4 con arco al fondo, que la vista partida de V7-1 reemplazo. Verificado con grep: NADIE abria el bloque (`.juego` no aparece en ningun .js), solo estaba copiado en el fallback de index.html. NOTA V9: cuando se escribio esto, `jugadon.vel_jugador` si vivia y era el falso positivo a esquivar. Ya no: V9 C2 paso el jugadon a la corrida vertical y las perillas ahora son vel_avance / vel_lateral / meta_d / contacto_d / contacto_lx. Si hoy grepeas `vel_jugador` vas a encontrar UN solo hit, index.html:178, y tambien es cascara: el balance de emergencia quedo con el esquema V8, asi que si el fetch de balance.json falla el jugadon corre con los defaults hardcodeados de scenes/jugadon_ui.js, no con eso. Cuando alguien toque ese fallback, que lo ponga al dia o lo saque.",
+  "cine": {
+    "_nota": "MODO CINE: la secuencia de PLANOS que cortan como película. La pelota viaja HACIA ADENTRO (perspectiva, profundidad). Tiempos en ms. persp.k = fuerza de la perspectiva.",
+    "persp": {
+      "k": 3.2
+    },
+    "plano_pie_ms": 460,
+    "plano_viaje_ms": 1050,
+    "_arquero_viaje": "15/nov: el arquero en guardia sobre la línea del arco del viaje (planoViaje). arquero_viaje_alto: su alto contra el del arco del fondo (34 px por arcoH).",
+    "arquero_viaje_alto": 0.78,
+    "plano_esfuerzo_ms": 360,
+    "plano_arquero_ms": 1300,
+    "corte_ms": 90,
+    "corte_flash_ms": 120,
+    "slowmo_desde": 0.72,
+    "slowmo_factor": 0.32,
+    "lineas_velocidad": 14,
+    "desenlace_hold_ms": 1200,
+    "_desenlace_leer": "Revisión del 22/oct: en 'te rematan' el porqué (la bajada del cartel) entra en 540 ms y se borra con el negro. 2100 deja 1,56 s completo; no lo acorta la velocidad RÁPIDA.",
+    "desenlace_leer_ms": 2100,
+    "zoom_viaje": 1.25,
+    "camara_pan_ms": 420,
+    "drift_mult": 1.4,
+    "pelota_escala_base": 0.5,
+    "pelota_escala_span": 3.7,
+    "arquero_en_arco": {
+      "_nota": "Pedido de Rodri del 25/oct: 'en la animación del arquero de ¡LA AGARRÓ! está arriba de las redes del arco, volando. Acomodá todas'. La que agarra (de rodillas, la del rival) y el despeje de tu arquero se escalaban al 115% y al 110% del alto del arco, más altos que el travesaño, y quedaban donde los había dejado el salto. Ahora (logic/perspectiva.js, arqueroEnArco) alto = fracción del alto del arco, los pies adelante px delante de la línea de gol y la figura entera entre los palos.",
+      "agarra": { "alto": 0.62, "adelante": 6 },
+      "despeje": { "alto": 0.95, "adelante": 6 }
+    },
+    "lugares": {
+      "_nota": "Pedido de Rodri del 25/oct: 'le pegué desde un ángulo de abajo, casi lateral, y me mostró la animación como si le pegara de mitad de cancha'. EL VIAJE del cine sale de donde se pateó (logic/perspectiva.js, lugarDelRemate; la posición la guarda prepararRemate en st.remateDesde). Lugares, en px de la cancha de 1050x680 (10 px por metro): ángulo cerrado si quien patea está a menos de angulo_dx de la línea de fondo y a más de palo_px del medio del arco (afuera de los palos); lateral si el ángulo contra el eje del arco pasa lateral_grados; si no, de frente, cerca o lejos según cerca_px. Cada vista: giro = cuánto se inclina la línea de gol en radianes (la parte cercana baja del lado de quien patea), corrido = cuánto se corre el arco del centro en fracción del ancho, vpY = altura del arco en fracción del alto, arco = [ancho, alto] del arco al fondo contra el de siempre (de costado se ve angosto), viaje = multiplicador del plano_viaje_ms. De la izquierda, la pintura de la derecha en espejo. activo:false = el viaje de siempre, de frente.",
+      "activo": true,
+      "angulo_dx": 70,
+      "palo_px": 75,
+      "lateral_grados": 38,
+      "cerca_px": 200,
+      "vistas": {
+        "frente_cerca": { "giro": 0, "corrido": 0, "vpY": 0.3, "arco": [1.45, 1.45], "viaje": 0.8 },
+        "frente_lejos": { "giro": 0, "corrido": 0, "vpY": 0.22, "arco": [0.85, 0.85], "viaje": 1.2 },
+        "lateral": { "giro": 0.22, "corrido": 0.1, "vpY": 0.26, "arco": [0.62, 1.1], "viaje": 0.95 },
+        "angulo": { "giro": 0.45, "corrido": 0.2, "vpY": 0.3, "arco": [0.3, 1.25], "viaje": 0.8 }
+      }
+    },
+    "camara_viva": { "_nota": "oct 2026, LA CÁMARA VIVA (match.js dollyCine): mientras la pose se sostiene la cámara se acerca; las figuras más que el fondo pintado, que además se corre al revés (paralaje de dos planos). Se clava en el silencio y en la revelación golpea con un zoom que entra y vuelve. acercar_* son fracciones de escala (0,035 = 3,5% más grande al final de la pose), corrida_fondo_px cuánto se desliza la pintura, golpe_zoom el golpe de la revelación. activa:false la apaga y las viñetas quedan como antes. 17/oct, pedido de Rodri: las animaciones 3D rompieron el juego; queda APAGADA (el código sigue, no se borra todavía).", "activa": false, "acercar_figuras": 0.035, "acercar_fondo": 0.02, "corrida_fondo_px": 6, "golpe_zoom": 0.045 },
+    "comentario": "plano_*_ms: duración de cada plano. corte_ms: negro seco entre planos. slowmo_desde: nombre heredado que MIENTE: no hay slow-motion en el viaje (nadie toca time.timeScale ni tweens.timeScale; la única cámara lenta es el salto del arquero, más abajo; el único hitstop del juego vive en feel_ui.js y es otra cosa). Lo que dispara este umbral, en match.js/updateViaje, es la CÁMARA: zoom a zoom_viaje + paneo al arco + la hinchada (SFX.crowd). Quedó con ese nombre de cuando el remate sí frenaba el tiempo (ver epica._c3, donde se borró la clave 'slowmo' huérfana). Ojo con el número: no se compara contra la fracción cruda del viaje sino contra la progresión ya suavizada d = 1-(1-raw)², así que 0.72 entra recién a la MITAD real del viaje (raw ≈ 0.47); si lo querés más sobre el final, subilo a ~0.91. slowmo_factor (0.32) es basura de la misma época: no la lee ningún archivo, sobrevive sólo porque está copiada en el literal de respaldo de index.html. zoom_viaje: acercamiento en el momento clave. drift_mult: cuánto se curva la pelota al palo apuntado. pelota_escala_*: tamaño de la pelota cerca (base+span) y lejos (base). plano_arquero_ms: el salto del arquero en cámara lenta (17/oct, pedido de Rodri: un solo momento del arquero en planoDesenlace); al 86% se clava (freeze), viene el silencio de feel.silencio_ms y el contacto a velocidad real. Los impacto_*_ms se borraron con el plano repetido.",
+    "titulo_y": 452,
+    "sub_y": 492,
+    "_titulo": "PASADA DE COHERENCIA · donde cae el cartel de la viñeta. Estaba en el medio vertical, o sea encima de la cara del jugador: la ilustracion es lo mejor que tiene la escena y el texto la partia al medio. Ahora va sobre la franja de pasto, que esta oscura y no tiene dibujo. Si algun dia el encuadre cambia, se mueve de aca."
+  },
+  "epica": {
+    "_nota": "Tiempos de efectos (ms): shake, flash, red, rebote. Afinables para que el remate emocione.",
+    "flash_ms": 120,
+    "shake_intensidad": 0.012,
+    "shake_ms": 260,
+    "red_sacudida_ms": 700,
+    "rebote_atajada_ms": 520,
+    "atajada_shake_ms": 140,
+    "atajada_shake_int": 0.006,
+    "fanfarria_delay_ms": 90,
+    "_super": "15/nov, Rodri: la súper atajada igual que el resto. super_impacto_ms: el cuadro de impacto en tinta sobre papel; super_vuelo_ms: cuánto se queda volando con la pelota antes de caer.",
+    "super_impacto_ms": 170,
+    "super_vuelo_ms": 620,
+    "_c3": "C3: se borraron 11 claves huerfanas de una version anterior del remate (corrida, windup, vuelo, curva, slowmo, zoom_remate, afuera_ms, mostrar_repetir, red_vida_frames, camara_reset). Las que QUEDAN si se usan: flash_ms y shake_* en el gol (match.js), atajada_shake_* y rebote_atajada_ms en la atajada, fanfarria_delay_ms en el sonido del gol, y red_sacudida_ms que ahora la lee feel_ui.redSacudida."
+  },
+  "tipografia": {
+    "_nota": "V8 F + TANDA DE PIEL: EL SISTEMA TIPOGRÁFICO, todo desde acá. display = resultado, minuto, títulos de escena y nombres de jugada; texto = cuerpo y datos. stroke_display/stroke_texto = grosor del contorno (0 = sin contorno). sombra = {x,y,blur,color,alpha} o null. letras = espaciado normal (px); el de las MAYÚSCULAS sale de piel.tracking_mayus (em). Cambiá acá y recargá: no hay que tocar código.",
+    "display": "'Archivo Black','Pixelify Sans',sans-serif",
+    "texto": "'VT323',monospace",
+    "stroke_display": 0,
+    "stroke_texto": 0,
+    "stroke_color": "#0a1f13",
+    "sombra": {
+      "x": 2,
+      "y": 2,
+      "blur": 0,
+      "color": "#0a1f13",
+      "alpha": 0.55
+    },
+    "letras": 1,
+    "_PUESTA": "A · ARCHIVO BLACK + PIXELIFY SANS. Es la que esta puesta ahora.",
+    "_LAS_DOS_CANDIDATAS": "I2 · QUEDAN DOS, y las dos estan cableadas: fuentes en assets/fonts/, @font-face en phaser/index.html y precache en sw.js. Para cambiar, pega el par display/texto de abajo aca arriba y recarga. No hay que tocar codigo ni pedir nada. Capturas del mismo cuadro (marcador arriba, carteles del menu abajo, mismo minuto, mismo rival) en .claude/shots/P9_A_archivo_black.png y P9_B_bowlby_one.png. || A · ARCHIVO BLACK + PIXELIFY (PUESTA) — display: \"'Archivo Black','Pixelify Sans',sans-serif\" · texto: \"'Pixelify Sans','VT323',monospace\". La mas compacta y la que mejor entra; el display es de palo seco muy negro y angosto, asi que un nombre de rival largo entra sin achicar. || B · BOWLBY ONE + VT323 — display: \"'Bowlby One','Pixelify Sans',sans-serif\" · texto: \"'VT323','Pixelify Sans',monospace\". El display tiene mas cara de afiche de potrero, mas redondo y gordo (~5% mas ancho). OJO con el cuerpo: VT323 se ve mas fino y mas chico que Pixelify, y ya venimos con deuda de legibilidad en telefono, asi que si se elige esta conviene subir un punto los textos de cuerpo.",
+    "_DESCARTADA": "I2 · PRESS START 2P quedo DESCARTADA (decision de Rodri sobre la captura P9_C_press_start.png). Era la mas arcade, 8 bits puro, pero rompe la maqueta en dos lugares: el marcador con un rival de nombre largo ocupa casi todo el ancho de arriba, y 'GAMBETA-TIRO (quedan 2)' se parte en dos renglones y se sale de su carta. La fuente sigue en assets/fonts/ porque la usa el fallback de PF, pero NO es candidata: si alguna vez se vuelve a probar, hay que achicar antes esos dos textos."
+  },
+  "estilo_por_vista": {
+    "_nota": "LA REGLA DE ESTILOS (7/nov, auditorías del 4/nov: tres estilos sin regla y dos juegos pegados). Cada vista dice a qué mundo pertenece y fondoDeEstilo (scenes/piel_ui.js) le pone el fondo y el velo de ese mundo. PINTADO = la historia y la puerta del juego: la calle de tierra pintada (i_pueblo) bajo el velo verde oscuro. JUEGO = la carrera: el radial de la piel y la cancha de la división desenfocada (fondoDelMaster), con poses y retratos anime encima. CANCHA = el partido en pixel chico y sus escenas grandes; esas escenas arman su fondo solas y acá solo se declaran. El PASAJE entre dos mundos dentro de la misma escena es un fundido corto desde el velo (fundido_ms); con MOVIMIENTO SUAVE es corte. Entre escenas manda piel.transicion. velo_alpha de la vista pisa al del estilo: el menú va a 0,55 para que se vea el logo. Letra: titulo_con = familia de rótulos, cuerpo_con = familia de todo texto largo (window.PF). La regla escrita está en DIRECCION_ARTE_SONIDO.md, sección LA REGLA DE ESTILOS.",
+    "_deuda": "los retratos de Nito y del Profe (relator_*) siguen en pixel chico dentro del mundo del juego, donde las figuras son anime: piden arte nuevo, que esta tanda no dibuja",
+    "pasaje": { "velo": "#06120B", "fundido_ms": 450 },
+    "estilos": {
+      "pintado": { "fondo": "pintura", "pintura": "i_pueblo", "velo_alpha": 0.72, "titulo_con": "display", "cuerpo_con": "texto", "cuerpo_px": 17, "cuerpo_junto_y": 90, "cuerpo_junto_interlinea": 2 },
+      "juego": { "fondo": "division", "velo_alpha": 0, "titulo_con": "display", "cuerpo_con": "texto" },
+      "cancha": { "fondo": "cancha", "velo_alpha": 0, "titulo_con": "display", "cuerpo_con": "texto" }
+    },
+    "vistas": {
+      "intro.p1": { "estilo": "pintado" },
+      "titulo.vistaMenu": { "estilo": "pintado", "velo_alpha": 0.55 },
+      "titulo.vistaOpciones": { "estilo": "pintado" },
+      "piel.barraDeCarga": { "estilo": "pintado", "velo_alpha": 0.62 },
+      "master.vistaCapituloArmada": { "estilo": "pintado" },
+      "master.vistaVueltaArmada": { "estilo": "pintado" },
+      "editor.create": { "estilo": "juego" },
+      "master.vistaElegir": { "estilo": "juego" },
+      "master.vistaOrigen": { "estilo": "juego" },
+      "master.vistaTemporada": { "estilo": "juego" },
+      "master.vistaPrevia": { "estilo": "juego" },
+      "master.vistaSemana": { "estilo": "juego" },
+      "master.vistaSemanaCuatro": { "estilo": "juego" },
+      "master.vistaEvento": { "estilo": "juego" },
+      "master.vistaPuesto": { "estilo": "juego" },
+      "master.vistaCodigo": { "estilo": "juego" },
+      "master.vistaBorrarCarrera": { "estilo": "juego" },
+      "master.vistaSaveRoto": { "estilo": "juego" },
+      "master.vistaCeremoniaArmada": { "estilo": "juego" },
+      "master.vistaCierre": { "estilo": "juego" },
+      "master.vistaTuCarrera": { "estilo": "juego" },
+      "master.vistaCreditos": { "estilo": "juego" },
+      "match.create": { "estilo": "cancha" },
+      "match.fondoCine": { "estilo": "cancha" },
+      "match.toqueFondo": { "estilo": "cancha" },
+      "match.defFondo": { "estilo": "cancha" }
+    }
+  },
+  "pulso": {
+    "_nota": "V8 EL PULSO - LA PERILLA DE VELOCIDAD ES ESTA: latido_ms = cadencia del tuc-tuc (mas ALTO = mas pausado; probá 380-500). dt_ms = cuanta simulacion corre cada latido (define el tamanio del tramo). El tercer dial es ritmo.saltos_vel_mult (velocidad del portador; 1.0 = pareja con el resto). flags.pulso=false = tiempo real viejo para comparar. Tercera auditoría del 4/nov: latido_juego_ms es el latido con que corre el partido en el mapa (cada latido sigue simulando dt_ms, así que goles y reloj no cambian; solo se espera menos en pantalla: la ACCIÓN sin rival cerca bajó de 4,7 a 2,6 s). latido_ms queda para el pulso del cursor y la zancada del panel.",
+    "latido_juego_ms": 240,
+    "latido_ms": 440,
+    "dt_ms": 300
+  },
+  "pausa_juego": {
+    "_nota": "Tercera auditoría del 4/nov: momentos en que el partido se frena (scenes/match.js frenarJuego). Mientras dura no corren latidos ni se abren duelos; al soltar suena el pitazo. entretiempo_ms = lo que dura el cartel del ENTRETIEMPO (el segundo tiempo arranca recién cuando se va). gol_ms = desde la explosión del gol propio hasta el saque del medio (cartel GOL con el nombre, marcador, tribuna y gol_festejo). gol_en_contra_ms = lo mismo para el gol del rival, en versión sobria.",
+    "entretiempo_ms": 2600,
+    "gol_ms": 3500,
+    "gol_en_contra_ms": 2400,
+    "_saque": "Brecha 10 de la tercera auditoría: el partido arrancaba en un duelo. saque_ms = lo que el arranque queda quieto en el saque del medio antes del pitazo. respiro_saque_ms = después del pitazo de cada saque del medio (arranque, segundo tiempo, cada gol), ms de simulación en que la pelota corre sin cruces ni decisiones del flujo (scenes/match.js sacarDelMedio).",
+    "saque_ms": 1800,
+    "respiro_saque_ms": 1500
+  },
+  "ia": {
+    "_nota": "V8 §2 LA IA DE LOS 21 (sobre el pulso): cada puesto hace lo suyo según la situación. def_colchon = px que el DEF se guarda ENTRE la pelota y su arco al defender; def_apoyo = cuánto sube el DEF en ataque; vol_sigue = cuánto sigue el VOL a la pelota (0-1); ata_descuelga = cuánto se adelanta el ATA a recibir; ata_baja = cuánto baja el ATA a defender; ata_abre = apertura a las bandas al ofrecerse. ia.v8=false = la elasticidad vieja, solo para comparar.",
+    "def_colchon": 60,
+    "def_apoyo": 90,
+    "vol_sigue": 0.7,
+    "vol_apoyo": 80,
+    "_vol_apoyo": "Pedido de Rodri del 25/oct: 'queda medio raro tantos atrás' (en el mapa, casi todos detrás de la pelota). En ataque el volante suma vol_apoyo px adelante de su altura de siempre. 0 = como antes.",
+    "ata_descuelga": 120,
+    "ata_baja": 140,
+    "ata_abre": 70,
+    "corre_linea": 0.5,
+    "_corre_linea": "20/oct: cuánto se corre cada línea hacia la altura de la pelota (0 = cada uno en el medio de su franja, 1 = la línea entera a la altura de la pelota). Cada jugador queda siempre adentro de su franja, así que dos de la misma línea no se pisan. Antes iban a la altura de la pelota recortada a su franja y los de dos franjas vecinas caían en el mismo punto (medido: distancia 0, casi dos pares por latido)."
+  },
+  "jugadon": {
+    "_doc": "Pedido de Rodri del 17/oct · LOS CRUCES DEL GAMBETA-TIRO: la corrida en profundidad (vel_avance, vel_lateral, meta_d, contacto_d, contacto_lx, vel_rival_lat) se fue con la corrida. Cada rival es una viñeta: te sale al cruce, elegís por dónde lo pasás, y corte seco al resultado. paso_ms = cuánto queda en pantalla la viñeta de lo dejaste atrás antes del rival siguiente o del remate; caida_ms = cuánto queda la de te la sacó antes de volver al partido. Las dos pasan por msV (la velocidad rápida las acorta).",
+    "paso_ms": 950,
+    "caida_ms": 1100
+  },
+  "escena_pase": {
+    "_doc": "V9 §2 · LA ESCENA DEL PASE: se acomoda, le pega, la pelota viaja y —si hay alguien en la línea— el rival se tira a cortarla (freeze + silencio antes de saber). entrada_ms: el que la toca entra al plano. viaje_ms: cuánto tarda la pelota en cruzar. hold_ms: cuánto queda el desenlace en pantalla.",
+    "entrada_ms": 340,
+    "viaje_ms": 620,
+    "hold_ms": 900
+  },
+  "relator": {
+    "_doc": "V9 §8 · EL RELATOR. y: la franja del ticker (subida de 520 a 300: en 520 pisaba la banda de abajo del mapa). hold_ms/fade_ms: cuánto queda la frase y cuánto tarda en irse.",
+    "y": 300,
+    "hold_ms": 2800,
+    "fade_ms": 500,
+    "_vinieta": "Playtest del 20/oct (punto 4): el relato chico 'ni te enterás'. ticker_px: el tamaño de los comentarios comunes (eran 13). fuertes: las situaciones que salen en VIÑETA grande con la cara del relator, a la izquierda del panel de escena, sobre la tribuna (la cara de x 15 a 117, el globo de x 134 a 330 y de y 104 a 280: la figura del panel arranca en x 348), con corte seco al entrar y al salir. vinieta_ms: cuánto queda. La cara sale de portraits_manifest.relator.",
+    "ticker_px": 16,
+    "fuertes": ["gol", "gol_rival", "atajada", "arquero_mio", "palo", "final", "descuento"],
+    "vinieta_ms": 3400,
+    "_corte": "Auditoría del 4/nov, brecha 6: perder un pase de 69 a 76% y que encima el relato se burle. Un pase, centro o pared especial cortado con un porcentaje mostrado desde corte_mala_suerte_desde se cuenta como mala suerte (relatos.json corte_mala_suerte) y la tribuna no lo comenta.",
+    "corte_mala_suerte_desde": 65
+  },
+  "dialogo": {
+    "_doc": "Playtest del 20/oct (punto 3): los diálogos del Master (entrevista, evento de la semana, previa de la fecha) aparecen letra por letra; un toque los completa. ms_letra: cada cuánto sale una letra. La VOZ es la muestra de madera de la interfaz (ui_mover) más aguda o más grave según quién habla (rate) y bajita (gain); piso_voz_ms es el mínimo entre dos golpes, así que con 30 ms por letra suena una de cada dos y no hace metralla. vuelta: el tono sube y baja un poco cada tres letras. corte_ms: a los cuántos ms se apaga cada golpe.",
+    "ms_letra": 30,
+    "piso_voz_ms": 62,
+    "corte_ms": 70,
+    "vuelta": [1, 1.06, 0.95],
+    "voces": {
+      "nito": { "rate": 0.8, "gain": 0.2 },
+      "vos": { "rate": 1.12, "gain": 0.17 },
+      "semana": { "rate": 0.95, "gain": 0.17 },
+      "profe": { "rate": 0.72, "gain": 0.2 },
+      "delfina": { "rate": 1.3, "gain": 0.16 },
+      "pichi": { "rate": 1.18, "gain": 0.18 }
+    }
+  },
+  "semana": {
+    "_doc": "LA VIDA v2 · LA SEMANA CON ENERGÍA. energia_max: el tope del medidor. animo_inicial: con cuánta cabeza empezás la carrera. aguante_piso_frac: con el tanque de energía en cero, qué fracción del aguante te queda igual (el piso jugable). envion_frac: cuánto del envión máximo puede darte el ánimo. permanente_max_semana: el tope de mejora permanente por semana (chiquito a propósito). penal_molestia: cuánta energía te come arrastrar un golpe. desgaste_max: cuánto puede cansarte un partido. animo_gana/empata/pierde/gol: cómo se mueve la cabeza el lunes.",
+    "energia_max": 100,
+    "animo_inicial": 60,
+    "aguante_max": 1000,
+    "aguante_piso_frac": 0.45,
+    "envion_max": 100,
+    "envion_frac": 0.5,
+    "permanente_max_semana": 3,
+    "penal_molestia": 15,
+    "desgaste_max": 40,
+    "animo_gana": 12,
+    "animo_empata": 2,
+    "animo_pierde": 10,
+    "animo_gol": 6,
+    "resaca_frac": 0.33,
+    "resaca_piso": 50,
+    "_resaca": "A3: la resaca de tu propia semana. Arrancás la siguiente penalizado por resaca_frac de lo que FALTÓ para llenar el tanque (no por el total), con resaca_piso como mínimo jugable. Con 0.33 y piso 50, medido con logic/semana.js sobre data/semana.json: 'entrenar siempre' —el que más gasta— se estabiliza en 54 de arranque, o sea justo arriba del piso, y descansar no lo nota. El piso muerde en la semana castigada (partido durísimo + molestia sin curar), y ahí está la razón de que sea 50 y no menos: con 50 te entran DOS entrenamientos de 25 aun en la peor semana; con 35 te entra uno solo y la semana se vuelve trámite. resaca_frac 0 la desactiva.\\n\\nOJO: el 35 que ves en logic/semana.js:41 es el DEFAULT del código para cuando no hay balance cargado, no el valor real — este JSON lo pisa. Hasta agosto de 2026 este comentario decía 'piso 35' porque copió el default en vez del valor puesto, y así la calibración que citaba estaba medida 15 puntos más abajo que el juego real. Si tocás resaca_piso, corregí también el comentario gemelo de logic/semana.js (arriba de resacaDeLaSemana), que arrastra el mismo número.",
+    "rendimiento_piso": 0.13,
+    "stat_techo": 99,
+    "stat_inicial": 50,
+    "_rendimiento": "A1 opcion (b): cuanto mas alta la stat, menos suma entrenar. factor = max(rendimiento_piso, (stat_techo - stat) / (stat_techo - stat_inicial)).\n\nCALIBRACION (medida con logic/semana.js, 90 semanas, tope permanente_max_semana=3, sumando las tres stats que arrancan en 150):\n  piso   entrenar-siempre   mixta   la stat mas alta\n  0.13         281.7        191.3        99.0\n  0.30         286.6        193.8        99.0\n  0.40         294.3        197.6        99.0\n  0.44         297.0        199.0        99.0   <- de aca en adelante TODO queda clavado en el techo\n\nSE ELIGIO 0.13, y la razon es el final de la carrera: el objetivo es que ENTRENAR SIGA SIGNIFICANDO ALGO EN LA ULTIMA TEMPORADA. Con 0.13, a la semana 90 el tiro y la gambeta quedan en 91.3 de 99 y en la ultima temporada (semanas 72 a 90) el total todavia gana +9.3: entrenar el ultimo domingo sirve. Con 0.44 o mas las tres stats estan en 99 bastante antes del final, y ahi entrenar deja de hacer literalmente nada, porque statEnElTecho() saltea la stat que ya llego. 0.40 es el borde: 294.3 de 297, o sea practicamente al tope.\n\nDESDE QUE STAT MANDA EL PISO. La cuenta es stat = 99 - piso*49, o sea que cada piso empieza a mandar en un lugar distinto: 0.13 recien arriba de 92.6, 0.30 arriba de 84.3, 0.40 arriba de 79.4 y 0.44 arriba de 77.4. (Una version anterior de esta nota decia \"arriba de 81\" para todos: era un solo numero para cuatro curvas distintas, y encima ninguno de los cuatro da 81. Con 0.13 la eleccion no cambia NADA hasta 92.6, casi doce puntos mas arriba.) Con stat 95: con piso 0.13 una sesion suma +0.130 y con 0.40 suma +0.400, o sea el triple.\n\nRESISTENCIA LLEGA A 99 CON CUALQUIER PISO porque entrenar_aguante da stat_mas=2 (el doble que las otras). Si algun dia molesta que sea la unica que se maxea, el arreglo es ese 2, no el piso.\n\nOJO CON ESTE COMENTARIO: hasta agosto de 2026 decia 'Se eligio 0.40' mientras el valor era 0.13, y daba el limite en 0.45 cuando medido esta en 0.44. Un comentario que miente es peor que un numero mal puesto, porque el que calibra despues arranca de una premisa falsa. Si cambias rendimiento_piso, cambia tambien esta tabla — se saca corriendo la simulacion, no a ojo.\n\nrendimiento_decreciente:false lo desactiva del todo.\n\nOJO, ESTO ESTUVO DORMIDO HASTA AGOSTO DE 2026. rendimiento() arranca con `if (!cfg || !cfg.stats || ...) return cuanto;` y los tres llamadores del master pasaban balance.semana pelado, SIN stats: la curva entera —y toda esta tabla— solo corria en el test. Medido: con la stat en 95 el juego sumaba +1,00 y el test +0,13. El comentario de la propia funcion lo decia sin querer (\"sin cfg.stats esto devuelve el valor entero y todo se comporta como antes: los llamadores viejos no se enteran\"): era un camino de migracion seguro y la migracion nunca se hizo. Ahora el master compone tus stats con statsDeHoy() y las pasa. Si algun dia esta tabla vuelve a no cuadrar con lo que se siente jugando, lo primero que hay que mirar es si el cfg sigue llevando stats.",
+    "reloj_seg": 0,
+    "_reloj": "D2 · MODO OPCIONAL, APAGADO. La semana es la unica pantalla tranquila del juego: todo lo demas te apura a proposito. Con reloj_seg en 0 (el default) no hay cuenta regresiva ni temporizador. Con un numero mayor a 0 aparece la cuenta y al llegar a cero se juega CON LO QUE HAYA elegido: el reloj nunca elige por vos.",
+    "cuatro": {
+      "_nota": "23/oct, pedido de Rodri: la semana de cuatro cosas (flags.semana_cuatro, logic/semana.js enLaCancha). entrenar_mas: lo que sube TIRO, PASE o GAMBETA, solo el próximo partido. llegada_base y llegada_por_desgaste: el AGUANTE con el que llegás sin descansar (85 menos la mitad de lo que te dejó el partido anterior: entre 65 y 85%); llegada_descanso: el que te da DESCANSAR. barra_animo: lo que suma SALIR CON LA BARRA al ÁNIMO de esa fecha. El ÁNIMO da poder en las jugadas grandes tuyas (SÚPER TIRO, EL TOQUE, tiro libre; partido.prepararRemate): (ÁNIMO - grande_desde) * grande_por_punto, entre 0 y grande_max. Con 60 de ánimo son +2; con la barra (80), +6; a 100, +10, lo mismo que entrenar el TIRO para un remate.",
+      "entrenar_mas": 8,
+      "_entrenar_siempre": "23/oct, decisión que Rodri delegó: cada vez que entrenás TIRO, PASE o GAMBETA queda entrenar_siempre en la carrera (save.mejoras, la cuenta en save.entrenado), hasta entrenar_siempre_tope por cualidad. El tope se midió en node con el partido del flujo y las cinco divisiones de master.js (150 partidos CORTO por caso, ganados por vos): sin nada B 79%, A 78%, Regional 70%, Nacional 65%, Mundial 43%; con +10 en las tres, B 85%, A 83%, Regional 75%, Nacional 68%, Mundial 49%; con +18, Regional 81% y Nacional 75%, más fácil que la A sin nada. Con 10 cada escalón con el tope sigue más difícil que el anterior sin nada; con 18 se rompe.",
+      "entrenar_siempre": 1,
+      "entrenar_siempre_tope": 10,
+      "llegada_base": 85,
+      "llegada_por_desgaste": 0.5,
+      "llegada_descanso": 100,
+      "barra_animo": 20,
+      "grande_desde": 50,
+      "grande_por_punto": 0.2,
+      "grande_max": 10,
+      "_barra_sobra": "Revisión final del 23/oct: el ÁNIMO se llena en tres victorias y desde ahí SALIR CON LA BARRA ofrecía lo mismo que no ir. Con barra_sobra_a_grande, lo que la barra no puede sumar al ánimo lleno va directo a las jugadas grandes (por grande_por_punto): la barra siempre suma 4. false = como antes.",
+      "barra_sobra_a_grande": true
+    },
+    "momento_ms": 950,
+    "_momento": "D3 · cuanto dura el momento de una accion de la semana (la pose con anticipacion y rebote sobre el escenario). Se puede saltear tocando. En 0 no se muestra."
+  },
+  "piel": {
+    "_nota": "TANDA DE PIEL (7/ago): LA PALETA, en un solo lugar. Antes los ~250 tonos de marco estaban a mano en 9 archivos. OJO: el VERDE DE LA CANCHA no vive acá — el pasto es campo de juego, no marco, y no se toca desde este bloque.",
+    "fondo_centro": "#14301F",
+    "fondo_borde": "#060F0A",
+    "caja": "#0A1F13",
+    "marco": "#0E2A1A",
+    "acento": "#F5C400",
+    "calido": "#FF6B4A",
+    "texto": "#F6EFDC",
+    "texto_apagado": "#9FB3A5",
+    "_boton": "P2 · el CUERPO del botón: canto = capa sólida del propio color oscurecido canto_oscurece, a canto_px abajo; sombra difusa negra a sombra_alpha. Al presionar el botón baja hunde_px y el canto se achica eso mismo.",
+    "canto_px": 7,
+    "canto_oscurece": 0.3,
+    "sombra_alpha": 0.45,
+    "sombra_dy": 6,
+    "sombra_blur": 10,
+    "radio_caja": 10,
+    "transicion": { "salida_ms": 200, "entrada_ms": 240, "color": 397066 },
+    "_transicion_nota": "LAS TRANSICIONES. Los nueve cambios de pantalla eran cortes de UN CUADRO: un cuadro estabas en el editor y al siguiente en la cancha. El juego entero esta hecho de momentos que respiran —el hitstop antes del desenlace, el freeze con silencio, la camara que empuja mientras decidis— y entre pantallas no habia nada. Es lo primero que hace sentir barato un juego que no lo es. Un FUNDIDO y nada mas: sin wipes ni deslizados, porque el proyecto ya decidio que la epica se hace con la pose quieta y el corte seco DENTRO del momento, asi que entre pantallas corresponde lo sobrio. salida_ms es cuanto tarda en irse a negro antes de arrancar la escena nueva, entrada_ms cuanto tarda en volver, y la suma (440 ms) es lo que se siente. El color es 0x060F0A, el fondo_borde de la paleta y no negro puro, para que el fundido sea del mismo mundo. Subir los dos hace el juego mas lento y solemne; bajarlos a 0 vuelve al corte seco de antes.",
+    "hunde_px": 4,
+    "_tracking": "P4 · las MAYÚSCULAS llevan aire. tracking_mayus va en em y se aplica solo a los textos que están todos en mayúscula (el resto usa tipografia.letras).",
+    "tracking_mayus": 0.16,
+    "_escala": "P5 · MECANISMO DORMIDO, a propósito. escala()/tam() (logic/piel.js) topean un factor de ancho entre esc_min y esc_max, pero HOY NO LOS LLAMA NINGUNA ESCENA: los únicos usos están en test/piel.test.js. Con Phaser.Scale.FIT el ancho lógico es SIEMPRE 960, así que escalar no arreglaba nada — el corte de ENVIÓN/AGUANTE se resolvió acomodando la maqueta adentro de 960x540, y los tamaños del HUD salen de nivel() (24/16/13/12 px fijos). La vista elevada tampoco pasa por acá: match.js decide a mano (_vista4 ? 24 : 12). Estos dos números quedan escritos, probados y listos para el día que el lienzo deje de ser fijo; tocarlos ahora no mueve un píxel.",
+    "esc_min": 0.85,
+    "esc_max": 1.15,
+    "franja_decision": {
+      "y_min": 296,
+      "y_max": 528,
+      "pad": 10,
+      "_nota": "O1 LA FRANJA DE DECISION. Un solo lugar en pantalla para acá elegís, el mismo en todas las pantallas. Medido antes: de 12 grupos de opciones, 10 ya vivian abajo y 2 arrancaban arriba (presets de tempo y=176, ranuras de la semana y=250). Todo lo que sea elegir una de varias se ubica con piel.yDeOpcion(); el guardián es phaser/test/o1_franja.test.js, que barre las escenas y falla si un rectángulo con pinta de opción cae fuera de la franja (no alcanza con probar el helper: el helper siempre da bien, el problema es no usarlo). El lienzo es 960x540: arriba de y_min va lo que se MIRA (la ilustracion, la cancha, la tabla), abajo lo que se TOCA."
+    },
+    "foco": {
+      "margen": 6,
+      "largo": 16,
+      "grosor": 3,
+      "escala": 1.04,
+      "ms": 90,
+      "pulso_min": 0.45,
+      "color": 16766285,
+      "contorno": 4,
+      "color_contorno": 663315,
+      "color_bloqueada": 14898750,
+      "depth": 950,
+      "gracia_ms": 250,
+      "_gracia_ms": "4/nov: ENTER apenas termina de escribirse Nito elegía sin ver las respuestas. Un ENTER o ESPACIO apretado antes de que pasen estos ms desde que aparece el cursor no confirma."
+    },
+    "_foco": "EL CURSOR. Antes habia CUATRO navegaciones por teclado con cuatro resaltes caseros distintos, y cinco grupos de opciones sin navegacion ninguna: si soltabas el mouse, el juego no te contestaba. Ahora hay uno solo (logic/foco.js decide a donde va, scenes/foco_ui.js lo dibuja) y usa CUATRO canales para que nunca dependa del color: FORMA (escuadras de esquina, la marca de arcade), ELEVACION (el item se levanta: escala), PULSO (las escuadras respiran al mismo latido que el mundo, balance.pulso.latido_ms) y VOZ (SFX.ui). margen/largo/grosor son las escuadras; escala cuanto se levanta el item; ms lo que tarda el cursor en VIAJAR de un item al otro (viaja, no se teletransporta: es lo que hace que el ojo lo siga); pulso_min el piso del titileo (en MOVIMIENTO SUAVE no titila). contorno es lo que el trazo oscuro de abajo (color_contorno) pasa al claro: con el doble trazo el cursor se ve sobre un boton claro y sobre el pasto (revision jugando del 4/nov, ARRANCAR). color_bloqueada avisa que ahi no vas a poder, pero igual se puede enfocar — saltear las bloqueadas seria peor, el jugador no se enteraria de que existen."
+  },
+  "legibilidad": {
+    "_nota": "PASE DE LEGIBILIDAD (8/ago). El numero de camiseta del mapa medía 9px lógicos = 6,5 px REALES en un teléfono (844x390, factor 0,7222). Su altura de mayúscula daba 5,8 minutos de arco y el umbral de agudeza 20/20 es 5: estaba por debajo del umbral de RESOLUCIÓN, no de lectura. Y el trazo medía 0,65 px reales, que con pixelArt:true el downscale nearest-neighbour DESCARTA. En el mapa te reconocés por el número tanto como por el color: si el número no se resuelve, queda el color solo.",
+    "num_mapa": 16,
+    "_num_mapa": "px lógicos del número de camiseta en el mapa. El piso son 16, al que convergen dos criterios independientes: agudeza (10 arcmin de altura de mayúscula para lectura al vuelo → ≥15,5) y que el trazo sobreviva al downscale (≥1 px real → ≥13,9).",
+    "ficha_r": 14,
+    "_ficha_r": "radio del círculo de los tuyos. El número de dos dígitos más ancho mide 20x17 lógicos a 16px (medido con la fuente real). A la altura del texto el ancho útil del círculo es 2·√(r²−(alto/2)²): con r=13 daba 19,7 y el número mide 20,0 — se salía por 0,3 y el test lo cazó. Con 14 da 22,3.",
+    "ficha_rival_base": 30,
+    "ficha_rival_alto": 26,
+    "_ficha_rival": "el triángulo del rival es el CASO PEOR: su área útil es la mitad que la de un círculo y el ancho crece hacia la base, así que el número va abajo. Va al 72% de la altura contada desde el ápice (match.js: `ap + TH * 0.72`, con el ápice en `y − TH·0,55`), y a esa altura el ancho del triángulo es base·0,72: con base 30 quedan 21,6 lógicos. El '88', que es el de dos dígitos más ancho, mide 20,0 a 16px medido con la fuente real — entra con 1,6 de aire. Más abajo no se puede ir: cerca de la base el dígito se pisa con la línea del borde. El test (legibilidad.test.js, FRAC = 0.72) usa la misma fracción, así que si tocás una hay que tocar las dos.",
+    "tap_min": 61,
+    "_tap_min": "área táctil mínima en px LÓGICOS = 44 CSS px reales (el piso de accesibilidad táctil) dividido por el factor de escala del teléfono, 0,7222. Es el ÁREA, no el dibujo: un botón puede verse de 40 y tener 61 de zona.",
+    "texto_info_min": 12,
+    "_texto_info_min": "px lógicos mínimos para un texto que lleva INFORMACIÓN (no decorativo). 12 lógicos = 8,7 px reales en teléfono. Los títulos y el cuerpo ya están por encima; esto es el piso duro.",
+    "texto_decision_min": 13,
+    "telefono": { "min_real_px": 13, "ref_logico_px": 13, "tope_factor": 1.59, "_tope_factor": "4/nov: con la barra del navegador a la vista el lienzo de 960 se ve a 0,63 y con 1,5 la letra quedaba en 12,3 px reales. 13 / (13 * 0,63) = 1,587, redondeado hacia arriba." },
+    "_telefono": "Pedido de Rodri del 25/oct: que se lea en el teléfono. El lienzo de 960x540 se ve a 640x360 en un apaisado de 360 de alto y 13 px lógicos daban 8,7 reales. Todo texto pasa por la fábrica de index.html (TextStyle._font): se le suma lo que le falta al de ref_logico_px para verse a min_real_px reales, y los más chicos crecen en proporción (logic/piel.js, factorTexto y tamTexto). A 740x360 el factor es 1,385 (13 lógicos → 18), a 844x390 1,278 (→ 16,6); en la PC (1280x720 o más) da 1 y nada cambia. tope_factor frena las ventanas muy chicas. Auditoría del 4/nov: a 12 reales la mayúscula de las cartas del duelo medía 8,4 px en un 812x375; min_real_px sube a 13 (factor 1,5 a 740x360, 1,385 a 844x390). Más de 13 no se puede sin que crezca la letra en una ventana de PC de 960, porque min_real_px no puede pasar a ref_logico_px.",
+    "_texto_decision_min": "TANDA 1.0 · L09 (legibilidad-partido). px lógicos mínimos para el texto con el que se DECIDE: la cruz del partido, su centro, los botones de la Definición y del jugadón, las fichas. Iban a 9-10 px: 6,5-7,2 px reales en un teléfono de 844x390 (factor 0,7222) y 6,0-6,7 en uno de 800x360 (factor 0,6667, el chico de referencia desde este lote). 13 lógicos son 9,4 reales en el de 844 y 8,7 en el de 800. Nunca se achica la letra para que un rótulo entre: se acomoda la caja o se recorta el texto (match.js, encajarTexto).",
+    "cruz": {
+      "N": [480, 340, 230, 44],
+      "S": [480, 450, 230, 44],
+      "W": [284, 395, 200, 46],
+      "E": [676, 395, 200, 46],
+      "C": [480, 395, 180, 46],
+      "SW": [268, 450, 180, 44],
+      "_SW": "23/oct: CENTRO / AL AIRE de balance.flujo, abajo de PASE (también es un pase). Va de 178 a 358: después del retrato de la izquierda (llega a 175, medido a 960x540) y antes de PARED (365).",
+      "SE": [690, 450, 176, 44],
+      "_SE": "Tercera auditoría del 4/nov: SEGUIR corriendo, abajo de TIRO. Estaba arriba a la derecha, fuera del racimo. Va de 602 a 778: después de PARED (595) y antes del retrato de la derecha (782).",
+      "aire": 12,
+      "lista": { "x": [332, 628], "y": [340, 395, 450, 505], "w": 290, "h": 44 },
+      "pase": { "x": 845, "y0": 356, "paso": 50, "w": 200, "h": 40 }
+    },
+    "_cruz_lista": "Pedido de Rodri del 17/oct: lista = la pantalla de ESPECIAL, dos columnas entre los retratos (que ocupan hasta x 178 y desde x 782) y hasta cuatro filas en las alturas de la cruz; la cuarta (y 505, con el canto termina en 534) es para VOLVER. pase = la columna de compañeros del PASE, a la derecha del mapa (que termina en x 728), debajo del ✕ (que termina en y 330).",
+    "_cruz": "L09 · la cruz del partido, [x, y, ancho, alto] de cada opción (C = el centro: la carta o el especial). Medido contra lo que la rodea: los retratos van centrados en x 104 y 856 y su marco más ancho mide 147 (retrato_nelda, 1600x1542 a 132 de alto, +10), o sea que ocupan hasta x 178 y desde x 782; W y E dejan 6 de aire con ellos y con el centro. Arriba está el título (y 306, hasta y 317) y abajo la fila de las fichas del jugadón (y 482 a 526); cada botón vestido suma 7 de canto debajo (piel.canto_px), así que entre filas quedan 3. aire = el margen de cada lado para el texto adentro del botón. Antes eran 176x50 y el centro 150, con los rótulos a 10 px: el centro se montaba sobre PASE y TIRO."
+  },
+  "lectura": {
+    "sube_por_uso": 0.34,
+    "baja_por_minuto": 0.022,
+    "max": 1,
+    "penal_max": 0.42,
+    "avisa_desde": 0.3,
+    "_nota": "_nota\": \"N2 EL RIVAL TE LEE LOS ESPECIALES. Cada especial tiene su propia lectura (que te lean el Tornado no les dice nada del Calden). Cada uso la sube sube_por_uso; el tiempo la baja baja_por_minuto. penal_max = 0.42 es el tope de la lectura y desde D2 pega en TRES lugares con el mismo numero: (1) le saca al MULTIPLICADOR del especial (poder *= 1 + (mult-1)*(1-pen)), (2) viaja como factor 1-pen sobre la chance YA resuelta en resolveShot, y (3) le come los metros — quedaDeEspecial va a 0 y el especial leido aguanta la distancia como un tiro normal (media_vida 210 en vez de 380). O sea: OJO, un especial leido SI termina peor que patear normal, y es a proposito. Medido con estos valores (tiro 85, arquero 55): al tope da 50% desde 200px contra 85% de un tiro normal, y 13% contra 23% desde 400px; con un solo uso ya empata. Eso es lo que hace que repetir el mismo especial los 90 minutos sea una MALA decision y no apenas una decision tibia — que era el agujero de N2, cuando la penalizacion vivia solo en el multiplicador y el tope de 0.95 de duelChance se la comia entera. Si te parece mucho castigo la perilla es esta, pero bajala sabiendo que bajas las tres cosas juntas. avisa_desde es a partir de que lectura aparece la etiqueta en el menu — antes de intentarlo, no despues de fallar, que es lo que hace que esto sea una decision y no una trampa. Con estos valores: 3 usos para te tienen leido, 4 para el tope, y 45 minutos sin usarlo para volver a cero.",
+    "arquero_bonus_max": 0,
+    "_d2": "D2: la lectura ahora viaja como FACTOR por resolveShot (penalizaciones), que es la via unica. arquero_bonus_max queda en 0: era un parche para esquivar el tope duro de duelChance, y ese tope ya no existe. Subilo si queres el comportamiento viejo."
+  },
+  "drama": {
+    "escalon1_ms": 420,
+    "escalon2_ms": 1250,
+    "escalon3_ms": 2600,
+    "intensidad": 1,
+    "tramite_con_vinieta": true,
+    "_tramite": "MISMA ACCIÓN, MISMA ANIMACIÓN (oct 2026). Rodri, cuarta vez: es azaroso, a veces tiene animación y a veces no. Era el escalón 1: el quite y el corte GANADOS en el medio de la cancha se resolvían con un renglón de texto y la pose en el panel, y los mismos cerca del área tenían viñeta; para el que juega es la misma acción, así que se veía al azar. Y la viñeta del corte en zona de peligro le pasaba accion corte a escenaCine, que cobraba escalon1_ms (420): duraba 0,6 s y casi no se veía. Ahora con esto en true TODO quite y corte ganado tiene su viñeta con el presupuesto de la jugada (escalón 2), y el escalón solo decide si va rápida (medio campo) o entera (zona de peligro). En false vuelve el Bloque A tal cual (texto en el medio, viñeta solo en zona).",
+    "_nota": "BLOQUE A LOS TRES ESCALONES DEL DRAMA. Antes TODA accion significativa cortaba a una viniera de 2600ms (500 entrada + 800 pose + 1300 hold) mas 500 de silencio: un pase lateral costaba lo mismo que un gol de chilena. Escalon 2 (jugada: gambeta, remate, atajada) corta pero a la mitad. Escalon 3 (momento: gol, megatiro, chilena, final) queda igual que hoy. OJO CON EL ESCALON 1: la idea original era que el tramite (pase, quite, corte) NO cortara y se resolviera en la cancha, y eso HOY solo se cumple en el quite y el corte GANADOS fuera del area (match.js gatea con escalonDe). Desde V9 el PASE tiene viniera SIEMPRE (V9 §2, 'el pase se ve, siempre y entero') y no se paga con escalon1_ms sino con la perilla escena_pase de este mismo archivo (~1860ms, ~2360 si hay alguien tirandose al corte); y las defensas FALLADAS (quite, corte, bloqueo) tambien cortan siempre y, como no le pasan la accion a escenaCine, cobran el presupuesto por defecto del remate, o sea escalon2_ms. Resultado: escalon1_ms casi no gobierna nada en pantalla (la excepción era la viñeta del corte en zona, que lo cobraba y duraba 0,6 s: ver _tramite), queda como el numero que usan la logica pura y los tests. La clasificacion vive en logic/drama.js porque es diseno, no ajuste; estos numeros son las perillas."
+  },
+  "oficio": {
+    "intensidad": 1,
+    "hitstop_chico_ms": 40,
+    "hitstop_fuerte_ms": 90,
+    "hitstop_gol_ms": 140,
+    "latigazo_ms": 150,
+    "latigazo_veloc": 1.35,
+    "anticipacion_ms": 120,
+    "anticipacion_px": 10,
+    "accion_ms": 180,
+    "rebote": 1.7,
+    "estela_fantasmas": 4,
+    "estela_ms": 220,
+    "estela_desde_px_s": 420,
+    "deformacion_max": 0.45,
+    "deformacion_vuelta_ms": 100,
+    "segunda_accion_ms": 90,
+    "push_camara_ms": 900,
+    "push_camara_zoom": 0.06,
+    "_nota": "BLOQUE B EL OFICIO DE LA ANIMACION. intensidad es la perilla GLOBAL: multiplica todos estos tiempos de una, para subir o bajar la intensidad entera con un numero (0 = todo instantaneo, 1 = como esta calibrado, 1.5 = mas teatral). hitstop_*: cuanto se congela TODO en un impacto (chico/fuerte/gol) — es el recurso que mas peso da con menos codigo. latigazo_*: justo despues del hitstop el mundo reanuda MAS RAPIDO durante latigazo_ms; ese contraste entre la pausa y el latigazo es el golpe. anticipacion/accion/rebote: los tres tiempos de todo movimiento importante (chico hacia atras, rapido con curva, se pasa y vuelve). estela_*: fantasmas de la pelota cuando supera estela_desde_px_s. deformacion_*: cuanto se estira y se achata la pelota. segunda_accion_ms: cuanto TARDA lo blando en seguir al cuerpo (la tribuna se sacude despues de la camara, no en el mismo cuadro). push_camara_*: el empuje lento en los momentos de tension."
+  },
+  "onda": {
+    "_nota": "22/oct, pedido de Rodri del 20/oct (la gambeta y otras están flojas, que se sienta como un anime de fútbol de los 80): LA ONDA DE LAS JUGADAS, scenes/onda_ui.js. En las viñetas de gambeta, pared, pase, quite, corte y bloqueo: líneas de velocidad en el sentido de la jugada, el nombre de la jugada grande, la pelota con estela, corte seco a un plano más cerca en el silencio, el cuadro de impacto (figuras en tinta sobre papel, en negativo si fue contra vos), sacudón corto en los choques, corte seco al plano del resultado y la tribuna en primer plano con la hinchada grabada. intensidad es la perilla: 0 apaga todo y la viñeta queda como antes; 0,5 la mitad de sacudón, de acercamiento y de líneas; más de 1 exagera. impacto_ms es lo único que alarga la jugada (el cuadro de impacto; con la velocidad RÁPIDA, al 62%); el test onda.test.js no lo deja pasar de 300. corte_cerca y corte_revela: cuánto se acerca cada corte seco (0,55 = 55% más cerca; el del silencio va a la pelota o a los pies). sacudon_ms y sacudon: el golpe de cámara de los choques. lineas: cuántas líneas de velocidad. Con reducir movimiento del sistema no hay sacudón ni cuadro de impacto y lo demás queda quieto.",
+    "intensidad": 1,
+    "impacto_ms": 90,
+    "corte_cerca": 0.55,
+    "corte_revela": 0.07,
+    "sacudon_ms": 150,
+    "sacudon": 0.018,
+    "lineas": 26
+  },
+  "cuidado": {
+    "_nota": "Ola 3, L11 · DESTELLOS Y MOVIMIENTO (logic/cuidado.js, el mixin en scenes/piel_ui.js). Juegan menores y es un lanzamiento público: la pauta WCAG 2.3.1 pide que nada destelle más de 3 veces en un segundo. destellos_max en destellos_ventana_ms: el tope en CUALQUIER ventana de ese largo; cuentan juntos el flash de cámara, el cuadro crema del gol, el cuadro de impacto de LA ONDA y el negro de corte del cine (cuidado.test.js no deja pasar de 3 en 1000). Sin cupo, el flash y los cuadros no salen y el negro baja a negro_sin_cupo (0 = no se ve, 1 = negro entero). skip_min_ms: el antirrebote del salteo con un toque en las viñetas y el cine; tocando seguido, la megacorrida (dos viñetas) llegaba a 6 destellos en 1 s. El modo MOVIMIENTO (COMPLETO o SUAVE) se elige en OPCIONES y se guarda en pampa_movimiento; sin elección, sale de prefers-reduced-motion del sistema.",
+    "destellos_ventana_ms": 1000,
+    "destellos_max": 3,
+    "negro_sin_cupo": 0.6,
+    "skip_min_ms": 300
+  },
+  "tutorial": {
+    "_nota": "4/nov, pedido de Rodri (auditoría AA, BRECHAS 13: 'Texto de ayuda en párrafo al arrancar el partido'). La tarjeta del arranque dice solo cómo se mueve, en un renglón. ACCIÓN se explica la primera vez que tenés la pelota y la leyenda del MAPA en el primer PASE, como avisos que no frenan el juego (logic/tutorial.js, match.js avisoTutorial). aviso_hold_ms: cuánto se ven esos dos, más que un aviso común (avisos.hold_ms) porque son para leer una vez.",
+    "aviso_hold_ms": 6000
+  },
+  "avisos": {
+    "_nota": "TANDA 1.0 · LOS AVISOS DEL PARTIDO (avisar() en match.js). Se escribían en mundoLayer, y en pantalla partida esa capa está oculta: 10 avisos no se veían nunca ('⏰ ¡ÚLTIMOS MINUTOS!', 'No hay a quién dársela…' al tocar PASE, el perfil del rival, 'Marcás con…', '🌟 ¡EQUIPO ENCENDIDO!', el '✗ motivo' de una opción bloqueada). Ahora van en el HUD, en la columna izquierda del panel, entre la ilustración y el relator. x: el borde izquierdo (la columna va de 16 a ~270: la figura del portador está anclada en x=400 con los pies y la pelota entre 275 y 525, y los globos de la tribuna arrancan en 698; el centro tapaba la pelota, medido en captura). y_base: dónde apoya el borde de abajo del aviso más nuevo (la franja del panel arranca en 280 y el relator en 288). max: cuántos a la vez, el más nuevo abajo; los que no entran esperan en cola (cola_max, el más viejo se cae). gap: aire entre dos. ancho: corte de línea. font_px: no baja de 13, es texto de decisión. hold_ms/fade_ms: cuánto se ve y cuánto tarda en irse. vence_ms: un aviso que esperó más que esto a que vuelva el HUD (cine, Definición, Jugadón) ya no se muestra; detrás del menú de tempo y del tutorial no vence. Con pantalla_partida apagada se usa el aviso viejo, pegado al portador.",
+    "x": 16,
+    "y_base": 276,
+    "max": 2,
+    "cola_max": 4,
+    "gap": 4,
+    "ancho": 250,
+    "font_px": 14,
+    "hold_ms": 2200,
+    "fade_ms": 500,
+    "vence_ms": 8000
+  },
+  "contacto": {
+    "_nota": "TANDA 1.0 · A DÓNDE SE MANDA EL INFORME DE ERROR (botón COPIAR INFORME del aviso 'Algo se trabó'). Vacío = no se muestra destino y la ayuda dice 'mandalo a quien te pasó el juego'. mail: una casilla institucional. formulario: la dirección completa (https://…) de un formulario. Lo define la Subsecretaría antes de la difusión: acá no se inventa ninguno.",
+    "mail": "",
+    "formulario": ""
+  },
+  "red_de_errores": {
+    "_nota": "TANDA 1.0 · EL VIGÍA DE SEGUIR IGUAL (index.html, window.PampaRed). Si el callback que tiró era el que hacía avanzar la jugada (un alFinal que llama a paso(k+1) o a reanudarLibre), SEGUIR IGUAL dejaba el partido en ESCENA, CINE o RESOLUCIÓN para siempre y sin aviso. Después de SEGUIR, si el partido no cambia de estado ni corre su reloj durante vigia_seguir_ms de juego (sin contar la pausa), el aviso vuelve, ahora sin SEGUIR. No mira los estados que esperan a quien juega (MENU, PASE, TEMPO_MENU, TUTORIAL, FINAL, DEFINICION, JUGADON). Medido en un partido entero del Master con jugadas elegidas al azar (1-0, 26 menús, 9 decisiones de Definición): el tramo más largo sin cambio en un estado automático fue el CINE (2,8 s), después la ESCENA (2,3 s), el BEAT (0,75 s) y LIBRE (0,43 s, entre latidos). La cadena más larga posible es la megacorrida: 2 viñetas de 2,6 s seguidas. 12 s es más de cuatro veces lo medido y más del doble de esa cadena.",
+    "vigia_seguir_ms": 12000
+  },
+  "pausa": {
+    "_nota": "TANDA 1.0 (L04) · LA PAUSA Y LAS SALIDAS DEL PARTIDO (scenes/match.js: abrirPausa, salidasDelFinal). velo_alpha: lo oscuro del velo de la PAUSA (0 = no tapa nada, 1 = negro); 0,82 deja ver la cancha quieta detrás sin competir con la cruz. final_espera_ms: cuánto después del pitazo aparecen los botones del final (VOLVER AL MENÚ / OTRO PARTIDO / SEGUIR LA CARRERA). ESPACIO es la acción durante todo el partido y en el cursor confirma: con 0, quien venía apretando ESPACIO salía del final sin leer el resultado. 700 ms alcanza para ver GANASTE/PERDISTE y la cifra antes de que algo se pueda elegir; una tecla SOSTENIDA no cuenta: en el partido Phaser no emite la repetición de ESPACIO ni de ENTER (tienen objeto Key), así que la espera es para el que suelta y vuelve a apretar; la repetición la filtra foco_ui.js en las escenas sin objetos Key, como el Master. Atrás y ESC también esperan: son el botón donde arranca el cursor.",
+    "velo_alpha": 0.82,
+    "final_espera_ms": 700,
+    "_atras": "atras_ventana_ms: en el editor y en la intro, el primer ATRÁS del teléfono muestra 'Tocá ATRÁS otra vez para salir' durante este tiempo, y un segundo ATRÁS adentro de la ventana sale del juego (index.html + logic/atras.js). 2000 es lo que dura un aviso corto del sistema del teléfono (el mismo 'tocá otra vez para salir' de las apps); más corto y no se llega a leer, más largo y un atrás suelto un rato después todavía te saca.",
+    "atras_ventana_ms": 2000
+  },
+  "pantalla": {
+    "_nota": "TANDA 1.0 (L07) · PANTALLA COMPLETA Y HORIZONTAL (scenes/pantalla_ui.js, la decisión en logic/entorno.js: decidirPantallaCompleta). En un Android apaisado de 915x412 con la barra del navegador el lienzo se ve a 0,659; a pantalla completa, a 0,763: todo un 16% más grande. Al entrar se traba la orientación en horizontal (screen.orientation.lock), que es lo que deja el juego apaisado aunque la rotación automática del teléfono esté apagada. auto: cuándo la pide SOLA la compuerta ('TOCÁ PARA EMPEZAR', al soltar el dedo). 'tactil' (por defecto): solo si el puntero principal es un dedo (pointer: coarse), o sea teléfonos y tabletas; en la compu agrandarse sola al hacer clic sorprende y se sale con ESC. 'siempre': también en la compu. 'nunca': solo con el botón PANTALLA (barra del marcador en el partido, al lado de VER INTRO en el editor). Nunca la pide sola si el juego está instalado (ya abre sin barra y apaisado) o adentro de la página de otro sitio. En iPhone no hay pantalla completa para páginas: ni se pide ni aparece el botón.",
+    "auto": "tactil"
+  },
+  "red_floja": {
+    "_nota": "TANDA 1.0 (L05) · CON SEÑAL QUE SE CUELGA. loader_timeout_ms: el tope de cada archivo que pide Phaser (poses, caras, fondos, el manifest de identidades). El valor por defecto de Phaser es 0, o sea SIN tope (loaderTimeout en vendor/phaser.min.js): un archivo colgado frenaba el preload para siempre. Vencido el tope el archivo cuenta como fallado, se vuelve a pedir UNA vez (logic/carga.js, reintentarUnaVez) y si falla otra vez el juego sigue con su respaldo (el sprite de código en vez de la pose). LA CUENTA (revisión L05): el tope de Phaser es el timeout del XHR, TOTAL desde send(), y Phaser baja varios archivos a la vez (loaderMaxParallelDownloads: 6 o 32 según el sistema del teléfono) que se reparten la señal. Así que el tope tiene que alcanzar para el archivo más pesado con la señal repartida: peso × 8 × loader_paralelas ÷ señal mínima. Con la imagen más pesada que pide el juego (assets/poses/caras/cara_colorado.png, 336.798 bytes, la mayor .png/.webp de assets/ con git ls-files) y 180 kbps (una señal muy floja): 336.798 × 8 × 4 ÷ 180.000 = 59,9 s, y con un 25% de aire por encabezados y retransmisiones, 75.000 ms. Antes era 15 s con la cuenta de UN archivo solo: con 6 en paralelo a 180 kbps cada uno recibía unos 3,75 KB/s, todo lo de más de 56 KB vencía, se pedía otra vez, volvía a vencer y quedaba el respaldo (y hasta a 1 Mbps las caras de más de 315 KB cruzaban los 15 s). loader_paralelas fija cuántos baja a la vez en todos lados (más chico = cada uno llega antes, pero en una red rápida con mucha latencia la primera visita tarda un poco más; después sale de la caché del worker). Si subís loader_paralelas o aparece un arte más pesado, rehacé la cuenta: red_lenta.test.js la rehace con el disco y se pone en rojo. El precio: un archivo de verdad COLGADO (sin un byte) espera 75 s, más otros 75 del reintento, antes del respaldo. Los otros dos topes NO están acá porque corren antes de que exista el balance: los JSON del arranque (8 s, TOPE_JSON_MS en index.html) y la red del service worker (3 s, TOPE_RED_MS en sw.js).",
+    "loader_timeout_ms": 75000,
+    "loader_paralelas": 4,
+    "_version": "version_reintento_ms: con una versión nueva del juego en el service worker, el cartel 'Hay una versión nueva · TOCÁ PARA ACTUALIZAR' (index.html) no aparece en medio de un partido: cada tanto vuelve a mirar si ya terminó. Cada 2000 ms alcanza: el cartel aparece a lo sumo 2 s después de salir del partido, y mirar más seguido no cambia nada que se vea. Revisión L05: con el cartel A LA VISTA también se mira cada version_reintento_ms, por si arranca un partido (lo esconde antes el evento 'start' de la escena; esto es el respaldo): el cartel tapaba ⏸ PAUSA y un toque recargaba la página en pleno partido.",
+    "version_reintento_ms": 2000
+  },
+  "rendimiento": {
+    "_nota": "TANDA 1.0 (L06, trabas-cine) · SIN TRABAS LA PRIMERA VEZ. Medido en el navegador con una pinta que no es la Original, en la compu: lo pesado se hacía la primera vez que hacía falta, adentro del momento. Primera gambeta: abrir la cruz 107 ms (los retratos 'concentrado' de VOS y del rival, 48 y 19), elegir GAMBETA 64,5 ms (teñir gambeta_gana 30, la barrida del rival en naranja 12,6, los pies 8 y 5,6). Primer remate: el toque de TIRO 43,6 ms (teñir el remate 25,8; y en CADA remate, 31 ms de los pesos de la pierna de la toma, que ahora se calculan una vez, y la primera malla de la toma, que se ensaya antes: scenes/toma_remate.js); en el cine, la cancha en fuga 14,3 ms, el arco 14,2, el golpe de color 6. Primer gol: teñir el festejo 70,8 ms en pleno cine, un cuadro de 73 ms (con el archivo de entonces: ver REVISIÓN DE OJOS, al final). Esas piezas se hacen ANTES, en los ratos tranquilos, de a tajadas de tajada_ms (12, como la cola del halo). REVISIÓN DEL LOTE: la tajada se miraba ENTRE trabajos y los de una pieza corrían enteros: medido en la compu, tajadas de 24 a 61 ms, en LIBRE o en la cruz si se elegía rápido el tempo. Ahora los teñidos (tus poses, los bustos del duelo y la barrida naranja) van por bandas y los pesos de la toma por tramos, así que la tajada sí es de 12 ms más lo que tarde una banda (en la compu, la más larga medida queda en el ?perf=1, 'tajada máx'); lo que sigue siendo de una pieza corre SOLO en los menús quietos (scenes/cine_arte.js, CALMA: en LIBRE, la cruz y el pase, solo lo que se parte; en el tempo, la pausa y el tutorial, también lo de una pieza: lo grande de a uno por tajada, lo chico si su costo de costo_ms entra en lo que queda). precalentar_poses son las de VOS que usan esos tres momentos (gambeta_gana o gambeta_pierde según cómo salga, remate, festejo) y NO todas: cada pose teñida es una textura del tamaño de la pose (2-9 MB) y teñir las 24 con tonos eran 139 MB. precalentar_rival: la del rival en naranja de la gambeta. precalentar_pinturas: las que pintó el cine del remate y del gol (cada una 960x540, 2 MB). fps_libre_hasta_hz y fps_muestras: el tope de cuadros por segundo, que se decide MIRANDO la pantalla (logic/carga.js, topeDeCuadros; lo aplica scenes/cine_arte.js, PampaTopeDeCuadros). Sin tope, en una pantalla de 120 Hz el juego corría el doble de cuadros. El lote había puesto un tope fijo de 61 (config.fps.limit), y simulado con el algoritmo de Phaser 3.80.1 (TimeStep.stepLimitFPS suma el delta y al pasar el tope lo pone en cero, sin arrastrar el resto) eso bajaba a la mitad toda pantalla de 61 a 119 Hz: 75 Hz daba 37,5 cuadros, 90 Hz 45 y 100 Hz 50 (revisión del lote). Ahora el juego mide el intervalo crudo de la pantalla en tandas de fps_muestras cuadros (60) y con la mediana: hasta fps_libre_hasta_hz (100, con 5% de aire) corre libre, como antes del lote (60, 75, 90 y 100 Hz); arriba toma 1 de cada n cuadros, con el n más chico que deja el juego en fps_libre_hasta_hz o menos (120 Hz → 60, 144 → 72, 165 → 82,5, 240 → 80), y el tope va con medio cuadro de aire, (n - 0,5) × intervalo, para que el temblor normal de la pantalla no cambie la cuenta (con el tope justo, 60 en 60 Hz, un intervalo de 16,666 contra 16,667 se salteaba y daba 46). Cada tanda vuelve a decidir: un teléfono que baja de 120 a 60 Hz para ahorrar batería queda sin tope. Bajar fps_libre_hasta_hz a 60 topa también las de 75 y 90 (a 37,5 y 45: no conviene). trabas_cine.test.js [4] simula cada pantalla con el algoritmo del vendor. REVISIÓN DE OJOS (tanda 1.0): los 70,8 ms del festejo eran de pose_festejo.webp (729x900, 2,5 MB teñida). Desde OJOS 'festejo' es pose_celebracion.webp (1016x2074): 3,2 veces los píxeles. Medido en la misma compu el mismo día (13/oct), con piel oscura y camiseta bordó: teñirla entera, 54-75 ms (mediana 59) contra 18-24 del archivo viejo; por bandas, 132 pasos y 58-63 ms en total, la banda más larga 4-5 ms y el ÚLTIMO paso (crea y sube la textura) 14-17 ms de una pieza, contra 3; en memoria, 8 MB contra 2,5. Hoy esa textura teñida la usa solo la silueta oscura del cuadro de impacto del gol (golPico): el festejo que se ve en la escena del remate sale sin teñir (deudas de la revisión de OJOS en docs/TANDA_1_0.md). Si se baja de la lista o se achica, que sea junto con ese arreglo.",
+    "fps_libre_hasta_hz": 100,
+    "fps_muestras": 60,
+    "_contexto": "REVISIÓN DEL LOTE L06 · EL CONTEXTO DE DIBUJO QUE VUELVE. contexto_tope_ms: cuánto se espera a que el navegador devuelva el contexto WebGL antes de mostrar 'Se cortó el dibujo' con RECARGAR (index.html, R.vigilarMemoria). El lote mostraba el aviso en el acto y la única salida era recargar, pero Phaser 3.80.1 recupera el contexto solo (contextRestoredHandler recrea texturas, buffers y pipelines): pasa en el teléfono al volver de otra app, cuando el sistema reinició la parte que dibuja, y la recarga se llevaba el partido en curso. Mientras se espera, el juego queda en pausa (PampaPausa, motivo sin_dibujo: la música también, y el partido en LIBRE abre su PAUSA). 5000 ms: un navegador que devuelve el contexto lo hace en uno o dos segundos con la pestaña a la vista; más que eso es una pantalla negra que se lee como juego colgado. Si vuelve con el aviso a la vista, el aviso se va igual. 0 = el aviso en el acto (lo de antes).",
+    "contexto_tope_ms": 5000,
+    "tajada_ms": 12,
+    "_costo": "REVISIÓN DEL LOTE L06 · LO QUE NO SE PARTE, CON SU COSTO. costo_ms: lo que tarda cada trabajo de una pieza de la cola de precalentamiento, MEDIDO en el navegador de la compu (scenes/match.js, armarPrecalentamiento): medir los pies de una pose 5,4-10,5 ms, y 22,1 el primero de la sesión (pie: 10); el ensayo de la malla de la toma, cuyo primer dibujo tardaba 51-56 ms (toma_ensayo: 50, aunque el trabajo en sí son unos 5: lo caro es el cuadro que le sigue); cada pintura del cine 14,2-14,3 ms (pintura: 15); el retrato cuando no hay busto ilustrado (retrato: 48, el de VOS). Lo de una pieza corre solo en el tempo, la pausa o el tutorial (en pleno juego nunca: en un teléfono no se sabe cuánto tarda hasta correrlo); ahí, la cola (logic/carga.js) multiplica el costo por el factor del aparato, que aprende cronometrando cada uno de estos, para saber si comparte la tajada o va solo. Uno sin costo cuenta como grande.",
+    "costo_ms": { "pie": 10, "toma_ensayo": 50, "pintura": 15, "retrato": 48 },
+    "precalentar_poses": ["gambeta_gana", "gambeta_pierde", "remate", "festejo"],
+    "precalentar_rival": ["barrida"],
+    "precalentar_pinturas": [
+      { "tipo": "profunda" },
+      { "tipo": "arco" },
+      { "tipo": "golpe", "bando": "mio", "cx": 0.5, "cy": 0.52 }
+    ]
+  },
+  "vestidas": {
+    "_nota": "TANDA 1.0 (L08c, deudas de la ola 2) · LAS POSES VESTIDAS, ANTES Y EN UN HILO APARTE. Vestir pose_bloqueo y pose_barrida con tu camiseta (logic/vestir.js) es de una sola pieza: 120-240 ms por pose en node, y en el navegador de la compu eran los dos cuadros más largos de los primeros 3 s del partido (382 y 313 ms), porque se hacían en su create. Ahora las pide la tabla del Master espera_tabla_ms después de dibujarse (está quieta y se pasa por ahí antes de cada fecha) y las viste un Worker (logic/vestir_obrero.js); el partido solo las usa si ya están (scenes/vestidas_ui.js). obrero: false apaga el Worker (todo vuelve al hilo de la página: la tabla las viste de a una con hilo_espera_ms de aire entre una y otra; el partido, al usarlas). obrero_tope_ms: si el Worker no contesta en ese tiempo, se lo da por muerto y sigue el hilo de la página. Los valores son de la compu; en un teléfono el Worker tarda más pero no traba nada.",
+    "espera_tabla_ms": 700,
+    "hilo_espera_ms": 400,
+    "obrero_tope_ms": 15000,
+    "obrero": true
+  },
+  "arte": {
+    "_nota": "TANDA 1.0 (L06, texturas-presupuesto) · EL TOPE DE LADO EN MEMORIA. Los archivos de assets/ NO se tocan: cuando una textura entra al juego, si su lado mayor pasa el tope se redibuja achicada (suavizado alto) y esa es la que queda en la placa de video. Medido: los cuatro preload sumaban 69 texturas = 384,6 MB (RGBA) y nada se liberaba; con el tope y una sola clave por archivo, la base queda en 257 MB (presupuesto_texturas.test.js, tope 270). Las escenas escalan por el alto de la textura, así que nada se mueve. max_lado_px (1024) es para lo que llena la pantalla: los seis fondos de la intro (1920x1080, se ven a 960x540: el lienzo mide 960x540) y fondo_pueblo. max_lado_chicas_px (512) es para lo que se ve chico, medido en el código: el logo de la compuerta a 360x330 (el más grande de todos), el cartel del pueblo a 196 de alto, el logo horizontal a 230x34, el escudo a 15-30 de alto, Nito a 84 y los de la tribuna a 43. FUERA DEL TOPE: las poses, las caras y las identidades (logic/vestir.js y logic/halo.js miden en píxeles), y fondo_tribuna (tope_excepto): el cine la muestra a 960 de ancho y la cámara del cine la acerca hasta 1,25 (balance.cine.zoom_viaje): necesita sus 1280. Si subís un número la textura vuelve a ocupar más; si lo bajás de lo que se ve, se agranda en pantalla (con pixelArt, en escalones).",
+    "max_lado_px": 1024,
+    "max_lado_chicas_px": 512,
+    "tope_prefijos": ["bg", "i_", "fondo_"],
+    "chicas_prefijos": ["d_", "personaje_", "tribuna_", "retrato_"],
+    "tope_excepto": ["fondo_tribuna"]
+  },
+  "toque": {
+    "_nota": "Playtest de Rodri del 20/oct, punto 5 (logic/toque.js + scenes/toque_ui.js). LA CANCHA del jugadón con el posicionamiento como mecánica: la pelota viene con su curva y su gravedad, te acomodás para que caiga en el pie hábil (o saltás si viene alta) y le pegás en el momento justo. El contacto se traduce a una zona para duel.resolveShot (zonas: bonus y fuera como las de logic/tiro.js). Se prende con flags.toque: el súper tiro y el remate adentro del área (area) pasan por acá; apagado, todo sigue como antes. Medidas en metros y segundos. La volea usa la pose del remate: pose_volea trae pintada una pelota de otro dibujo y las ilustraciones no se tocan.",
+    "profe": {
+      "_nota": "4/nov (BRECHAS 7 de la auditoría): el primer EL TOQUE de cada carrera, si remata quien juega, lo guía el Profe (su retrato de portraits_manifest y dos renglones). tol multiplica la tolerancia de cada gesto solo en ese intento (logic/toque.js, amable) y agranda el anillo en la misma medida; pre_s son los segundos con la pelota quieta para leerlo. Se marca en el save (profeToque) y no vuelve en la carrera. Medido con los lectores de toque.test.js y resolveShot (tiro 70 contra arquero 40), gol en el primer remate: leyendo a medias 42 de 100 sin el Profe y 60 con el Profe; leyendo bien 85 y 89; al azar 0,7 y 2,1. En el partido rápido no aparece: ahí queda la consigna larga del tutorial.",
+      "tol": 1.5,
+      "pre_s": 2.6,
+      "quien": "EL PROFE",
+      "mirar": "Mirá la SOMBRA de la pelota y llevá el ANILLO adonde cae.",
+      "pegar_tactil": "Cuando la pelota baja sobre el anillo, tocá ¡PEGALE!",
+      "pegar_teclado": "Cuando la pelota baja sobre el anillo, clic o ESPACIO."
+    },
+    "cancha": {
+      "L": 12,
+      "D": 5
+    },
+    "area": {
+      "largo_px": 165,
+      "ancho_medio_px": 200
+    },
+    "gravedad": 9.8,
+    "pique": {
+      "rebote": 0.5,
+      "roce": 0.75,
+      "minimo": 0.6
+    },
+    "origenes": [
+      {
+        "id": "atras",
+        "n": "TE LA TIRAN DE ATRÁS",
+        "x": [
+          -0.6,
+          0.2
+        ],
+        "z": [
+          1.5,
+          3.5
+        ],
+        "h": 0.3
+      },
+      {
+        "id": "fondo",
+        "n": "CENTRO DESDE EL FONDO",
+        "x": [
+          10.5,
+          12
+        ],
+        "z": [
+          -0.8,
+          -0.3
+        ],
+        "h": 0.3
+      },
+      {
+        "id": "cerca",
+        "n": "CENTRO DE ESTE LADO",
+        "x": [
+          9.5,
+          11.5
+        ],
+        "z": [
+          5.3,
+          5.8
+        ],
+        "h": 0.3
+      }
+    ],
+    "propia": {
+      "_nota": "Pedido de Rodri del 22/oct: en el SÚPER TIRO la pelota la tenías en el pie y EL TOQUE la tiraba de atrás como un pase. Ahora sale de tus pies (x y z son cuánto adelante y al costado de donde arrancás, en metros), con poca comba (curva multiplica curva_max) y el rótulo lo dice. No entra en el sorteo de origenes: el remate del área sigue igual.",
+      "_h_llegada": "Revisión final del 23/oct: la del súper tiro caía con la altura sorteada de un centro y una terminó de cabeza y pifiada. Te la acomodás vos: llega entre h_llegada (metros), para el remate o la volea. Sin h_llegada, como antes.",
+      "h_llegada": [0.12, 0.9],
+      "id": "propia",
+      "n": "TU PELOTA: TE LA ACOMODÁS Y LE PEGÁS",
+      "x": [
+        0.2,
+        0.4
+      ],
+      "z": [
+        -0.15,
+        0.15
+      ],
+      "h": 0.2,
+      "curva": 0.3
+    },
+    "alturas": [
+      {
+        "p": 0.38,
+        "n": "baja",
+        "h": [
+          0.12,
+          0.45
+        ]
+      },
+      {
+        "p": 0.3,
+        "n": "media",
+        "h": [
+          0.7,
+          1.15
+        ]
+      },
+      {
+        "p": 0.32,
+        "n": "alta",
+        "h": [
+          1.85,
+          2.2
+        ]
+      }
+    ],
+    "llegada": {
+      "x": [
+        4.5,
+        8
+      ],
+      "z": [
+        1.2,
+        3.8
+      ]
+    },
+    "vuelo_s": [
+      1.1,
+      1.5
+    ],
+    "curva_max": 2,
+    "distancia_m": [
+      1.4,
+      3.4
+    ],
+    "reaccion_s": 0.3,
+    "vel_base": 4.6,
+    "vel_stat": 0.025,
+    "vel_cansancio": 0.25,
+    "salto_base": 0.42,
+    "salto_stat": 0.005,
+    "cabeza_m": 1.72,
+    "tecnicas": {
+      "remate": {
+        "pose": "remate",
+        "n": "REMATE",
+        "de": "de primera",
+        "dx": 0.45,
+        "dz": 0.28,
+        "h": [
+          0,
+          0.55
+        ],
+        "tol": 0.55,
+        "swing": 0.1,
+        "bonus": 0,
+        "stat": "tiro"
+      },
+      "volea": {
+        "pose": "remate",
+        "n": "VOLEA",
+        "de": "de volea",
+        "dx": 0.5,
+        "dz": 0.3,
+        "h": [
+          0.55,
+          1.3
+        ],
+        "tol": 0.47,
+        "swing": 0.1,
+        "bonus": 2,
+        "stat": "tiro"
+      },
+      "cabezazo": {
+        "pose": "cabezazo",
+        "n": "CABEZAZO",
+        "de": "de cabeza",
+        "dx": 0.15,
+        "dz": 0,
+        "h_cabeza": [
+          -0.32,
+          0.12
+        ],
+        "tol": 0.44,
+        "swing": 0.3,
+        "bonus": -2,
+        "stat": "aereo"
+      },
+      "chilena": {
+        "pose": "chilena",
+        "n": "CHILENA",
+        "de": "de chilena",
+        "dx": -0.3,
+        "dz": 0,
+        "h": [
+          1,
+          2
+        ],
+        "tol": 0.4,
+        "swing": 0.3,
+        "bonus": 4,
+        "stat": "aereo"
+      }
+    },
+    "chilena_detras": -0.1,
+    "tol_stat": [
+      0.85,
+      0.003
+    ],
+    "peso_altura": 0.8,
+    "pie_otro": {
+      "tol": 0.8,
+      "bonus": -3,
+      "fuera": 0.04
+    },
+    "contacto_max": 1.0,
+    "no_llego_max": 1.5,
+    "_contacto_25oct": "Pedido de Rodri del 25/oct: 'tiré el centro, medio que le erré y igual cabeceó'. contacto_max era 1.5: con el error hasta 1,5 veces la tolerancia de la técnica contaba como golpe ('¡SIN FUERZA!') y se veía el cabezazo entero. Ahora pasada la tolerancia (1.0) no la tocó; hasta no_llego_max es 'no la alcanzaste' y más lejos, la pifia. Sin contacto no hay cabezazo: la pelota pasa de largo y la sigue el más cerca (flujo.no_llego).",
+    "azar": 0.14,
+    "tope_pasada_s": 0.7,
+    "zonas": [
+      {
+        "q": 0.72,
+        "id": "angulo",
+        "n": "al ángulo",
+        "dice": "¡JUSTA!",
+        "bonus": 7,
+        "fuera": 0.06,
+        "gy": 42
+      },
+      {
+        "q": 0.45,
+        "id": "palo",
+        "n": "al palo",
+        "dice": "¡BIEN PEGADA!",
+        "bonus": 4,
+        "fuera": 0.06,
+        "gy": 34
+      },
+      {
+        "q": 0.18,
+        "id": "medio_alto",
+        "n": "alto al medio",
+        "dice": "MORDIDA",
+        "bonus": -2,
+        "fuera": 0.12,
+        "gy": 12
+      },
+      {
+        "q": 0,
+        "id": "medio",
+        "n": "al medio, sin fuerza",
+        "dice": "¡SIN FUERZA!",
+        "bonus": -8,
+        "fuera": 0.35,
+        "gy": 0
+      }
+    ],
+    "sin_contacto": {
+      "_nota": "Revisión del 20/oct: pifiar o dejarla pasar salía gol 47 de cada 100. Sin contacto no hay gol: fuera 1 manda afuera lo que le ganaba al arquero, y lo otro lo agarra o lo saca al córner.",
+      "id": "pifia",
+      "n": "pifiada",
+      "dice": "¡LA PIFIASTE!",
+      "dice_se_paso": "¡SE TE PASÓ!",
+      "_otro": "Revisión del 22/oct: cuando remata un compañero el cartel habla de él, no de quien juega.",
+      "dice_otro": "¡LA PIFIÓ!",
+      "dice_se_paso_otro": "¡SE LE PASÓ!",
+      "dice_no_llego": "¡NO LA ALCANZASTE!",
+      "dice_no_llego_otro": "¡NO LA ALCANZÓ!",
+      "bonus": -8,
+      "fuera": 1
+    }
+  },
+  "flujo": {
+    "_nota": "23/oct, pedido de Rodri: que el partido fluya en vez de correr con el cursor (logic/flujo.js). activo false = como antes: el portador quieto si no lo movés y el menú solo al cruce o con ESPACIO. EL AUTO-AVANCE: el que lleva la pelota va solo hacia el arco por el carril más libre (carriles parejos entre margen_px y el otro borde; un rival pesa si está adelante a menos de mira_px y a menos de ancho_carril_px del carril; peso_cambio castiga cambiar mucho de carril; histeresis sostiene el que traía; a menos de centrar_desde_px del arco tira al medio; a frena_px del fondo deja de avanzar). Tocar el mapa fija el carril carril_tocado_ms. LA DECISIÓN (ms de simulación: con el pulso, 1 s de juego son latido_ms / dt_ms = 1,47 s reales): recibe_ms después de recibir un pase, cuando un rival está a menos de radio_aviso o cada cada_ms sin decidir nada, nunca antes de min_ms de la anterior (salvo al recibir). reloj: qué parte del momento de balance.tempo gastan el pase y el centro. desmarque: volantes y delanteros se abren del rival a menos de radio_px y se corren linea_px si uno tapa la línea de pase. centro: el CENTRO / PASE AL AIRE va al mejor ubicado a menos de radio_px; la zona de remate son zona_px desde el fondo y zona_ancho_px desde el medio; la altura de la caída sale de h_base + distancia / h_por_px. firuletes: lo que hace el que la recibe en la zona según la altura y de dónde viene. super_tiro_aguante: lo mínimo que gasta el SÚPER TIRO.",
+    "activo": true,
+    "carriles": 5,
+    "margen_px": 70,
+    "mira_px": 260,
+    "ancho_carril_px": 95,
+    "peso_cambio": 0.004,
+    "histeresis": 0.25,
+    "centrar_desde_px": 300,
+    "frena_px": 120,
+    "giro_px": 60,
+    "carril_tocado_ms": 4000,
+    "recibe_ms": 1100,
+    "radio_aviso": 85,
+    "min_ms": 2500,
+    "cada_ms": 3200,
+    "reloj": {
+      "pase": 0.5,
+      "centro": 0.7
+    },
+    "desmarque": {
+      "radio_px": 90,
+      "px": 55,
+      "adelante_px": 30,
+      "linea_px": 45,
+      "_al_area": "Revisión final del 23/oct: con la pelota pasando al_area_desde (fracción de la cancha), el delantero que no la lleva pica a la zona de remate (queda a zona_px * al_area_hondo del fondo y se cierra al_area_cierra hacia el medio). Medido en node: centros que caen en la zona de 80 a 98 cada 60 partidos. al_area_desde null = como antes.",
+      "al_area_desde": 0.55,
+      "al_area_hondo": 0.6,
+      "al_area_cierra": 0.4
+    },
+    "_defensa": "Revisión final del 23/oct: con la pelota del rival el partido seguía trabado (medido en el teléfono: ratos de 7 s de mediana y 10,4 s de máximo, el 63% del tiempo en que no pasaba nada). Si en cada_ms (de simulación) nadie le salió al cruce, sale el tuyo más cerca de los que están entre el portador y tu arco, a menos de alcance_px, y se abre la cruz de defensa. tope: cruces por cada pelota del rival, contando los de ritmo.cruce_def. recupera_ms: la que recuperás se decide a ese rato, como un pase recibido (la jugada sale jugando en vez de esperar cada_ms). Medido en node con 60 partidos: con la pelota del rival, mediana de 7 a 4,4 s y máximo de 15 a 6 s; jugadas con pase o centro de 55 a 63%. activo false = como antes.",
+    "defensa": {
+      "activo": true,
+      "cada_ms": 1200,
+      "alcance_px": 320,
+      "tope": 1,
+      "_25oct": "Pedido de Rodri del 25/oct (ver ritmo.cruce_def._25oct): una sola defensa por pelota del rival (tope 1) y que llegue rápido (cada_ms 1200, era 2600 con tope 3).",
+      "recupera_ms": 2000
+    },
+    "no_llego": {
+      "_nota": "Pedido de Rodri del 25/oct: 'tiré el centro, medio que le erré y igual cabeceó'. Si en EL TOQUE no la tocás, la pelota pasa de largo pasa_px hacia el arco y la sigue el que esté más cerca de ahí, a menos de radio_px: un rival que la recupera o un compañero tuyo que sigue la jugada; si no hay nadie, saque de arco (logic/flujo.quienLaSigue).",
+      "pasa_px": 80,
+      "radio_px": 220
+    },
+    "_centro": "Revisión final del 23/oct: en cuatro partidos no hubo ningún firulete de un compañero con 6 a 8 centros por partido (los cortaban o caían afuera de la zona). base subió de 68 a 74, por_marca bajó de 0,3 a 0,2 y bonus_zona de 25 a 40 (el centro busca más al que está en la zona). Para volver: 68, 0,3 y 25.",
+    "centro": {
+      "radio_px": 560,
+      "d_min_px": 120,
+      "zona_px": 300,
+      "zona_ancho_px": 240,
+      "base": 74,
+      "por_pase": 0.4,
+      "por_aereo": 0.3,
+      "marca_px": 60,
+      "por_marca": 0.2,
+      "d_ok_px": 280,
+      "penal_lejos": 0.03,
+      "min": 15,
+      "max": 88,
+      "bonus_zona": 40,
+      "bonus_vos": 4,
+      "costo": 40,
+      "h_base": 0.4,
+      "h_por_px": 180,
+      "h_azar": 0.6
+    },
+    "firuletes": {
+      "cabezazo": {
+        "n": "CABEZAZO",
+        "stat": {
+          "aereo": 1
+        },
+        "mult": 0.95,
+        "costo": 70,
+        "bonus": 3,
+        "fuera": 0.06,
+        "pose": "cabezazo"
+      },
+      "palomita": {
+        "n": "DE PALOMITA",
+        "stat": {
+          "aereo": 0.7,
+          "velocidad": 0.3
+        },
+        "mult": 1.05,
+        "costo": 90,
+        "bonus": 3,
+        "fuera": 0.07,
+        "pose": "cabezazo",
+        "h_desde": 1.1
+      },
+      "volea": {
+        "n": "VOLEA",
+        "stat": {
+          "tiro": 0.6,
+          "aereo": 0.4
+        },
+        "mult": 1.15,
+        "costo": 90,
+        "bonus": 3,
+        "fuera": 0.06,
+        "pose": "remate"
+      },
+      "chilena": {
+        "n": "CHILENA",
+        "stat": {
+          "tiro": 0.5,
+          "aereo": 0.5
+        },
+        "mult": 1.35,
+        "costo": 180,
+        "bonus": 5,
+        "fuera": 0.1,
+        "pose": "chilena",
+        "h_desde": 1.8,
+        "aereo_min": 65
+      },
+      "taco": {
+        "n": "DE TACO",
+        "stat": {
+          "gambeta": 0.6,
+          "tiro": 0.4
+        },
+        "mult": 1,
+        "costo": 60,
+        "bonus": 4,
+        "fuera": 0.08,
+        "pose": "remate",
+        "gambeta_min": 60
+      }
+    },
+    "super_tiro_aguante": 400,
+    "_super_tiro_zona": "Revisión final del 23/oct: el SÚPER TIRO se ofrecía desde el primer ataque (bastaba pasar x 680, a 37 m). Con super_tiro_zona_px solo aparece a menos de esa distancia del centro del arco y con ángulo (super_tiro_ancho_px desde el medio): la jugada WOW queda para cuando estás de frente. null = como antes.",
+    "super_tiro_zona_px": 250,
+    "super_tiro_ancho_px": 170,
+    "_protagonista": "Sexta auditoría del 7/nov (BRECHA 3): eligiendo el % más alto, VOS de volante centraba y los goles los hacían otros (0 remates y 0 EL TOQUE en dos fechas). llegada_px: cuánto más atrás de la zona de remate te encuentra el centro de un compañero según tu puesto (te metés a llega_hondo de la zona y lo jugás con EL TOQUE). devolucion: tu centro a un compañero que iba a hacer su firulete te lo baja de cabeza con prob según tu puesto, si estás a menos de radio_px de él; quedás a llega_px del fondo, cerrado hacia el medio (cierra) y definís con EL TOQUE. El ATA va en 0: ya pica al área solo (desmarque.al_area_desde) y es quien más remata; el DEF casi no llega. Medido con 30 partidos por puesto en Primera B, la 10 con tiro 72 (remates tuyos + EL TOQUE tuyos por partido, % más alto / elige bien): VOL antes 1,10 + 0 / 0,83 + 0,03, después 1,87 + 0,80 / 2,50 + 1,23; DEF 1,03 + 0 / 0,83 + 0 a 1,07 + 0,03 / 0,87 + 0,07; ATA igual. Sin este bloque = como antes. Medido en phaser/test/protagonista.test.js.",
+    "protagonista": {
+      "llegada_px": { "DEF": 0, "VOL": 100, "ATA": 0 },
+      "llega_hondo": 0.85,
+      "devolucion": { "prob": { "DEF": 0.1, "VOL": 0.2, "ATA": 0 }, "radio_px": 360, "llega_px": 240, "cierra": 0.5 }
+    }
+  },
+  "frente": {
+    "_nota": "23/oct, pedido de Rodri: EL TIRO DE FRENTE AL ARCO (logic/frente.js + scenes/frente_ui.js, flags.tiro_frente) y EL TIRO LIBRE (flags.tiro_libre). Cuando pateás con la pelota al pie (no un centro ni un pase al aire, que siguen por EL TOQUE), la escena se pone detrás de quien remata con el arco al fondo, el arquero y los defensores reales donde están en el partido. La mira va en el plano del arco: u de -1 a 1 entre los palos y h de 0 (al ras) a 1 (el travesaño). La geometría dice quién se cruza (cuerpo_px: lo bloquea o la desvía, desvio.bloquea; roce_px: la puede desviar, desvio.roce; la pelota que pasa más alta que alcance_defensor no la toca nadie) y cuánto le queda al arquero: su alcance crece con su nivel y con el tiempo que tarda la pelota (distancia / tiempo_ref_px / vel del tipo). El margen se vuelve zona.bonus para duel.resolveShot (arquero.bonus_por_margen, con tope) y el gol lo decide ese duelo con los stats de siempre. error: el desvío de la pegada en anchos de medio arco; baja con el tiro, con el toque a tiempo (perfil) y con el aguante, y sube con la distancia. La barrera: n por distancia (cerca, media, lejos), a dist_px de la pelota, el de afuera tapando el palo de su lado; salta y arquero_adivina se esconden hasta que pegás (la rasante pasa por abajo de la barrera que salta; el arquero que se adelanta al palo de la barrera deja el suyo). falta.base es la chance de cada quite o bloqueo ganado, por agresividad del club que la comete (perfil de logic/master.js; vos es la tuya), más alta si ganó justo (holgura_justa) y si viene sin aire; adentro del área no se cobra (en_area false: todavía no hay penales). tiro_libre.directo_max_px: más cerca que eso y con ángulo, se patea al arco; más lejos se juega rápido.",
+    "cuerpo_px": 9,
+    "roce_px": 15,
+    "alcance_defensor": 0.72,
+    "alcance_barrera_salta": 1.05,
+    "rasante_bajo": 0.14,
+    "_pie": "15/nov, Rodri: \"al momento de patear saber si es zurdo o diestro, que lo del efecto para pegarle mejore o no, o se posicione distinto\". logic/frente.js conPie: el diestro, de cara interna, la abre a la derecha y la cierra (la comba natural); el zurdo al revés. Para el otro lado es de tres dedos: la curva por contra_curva y el error por contra_error; la natural, el error por natural_error. COLOCADO (interna) sale cruzado al lado contrario del pie (cruzado_error) y abierto cuesta más (abierto_error). En pantalla quien patea se espeja si es zurdo, la pelota va del lado de su pie y con efecto se perfila (perfil_grados).",
+    "pie": { "natural_error": 0.8, "contra_error": 1.5, "contra_curva": 0.6, "cruzado_error": 0.85, "abierto_error": 1.2, "perfil_grados": 6 },
+    "tipos": {
+      "fuerte": { "n": "FUERTE", "dice": "a romper el arco", "arco": 0.12, "curva": 0, "vel": 1.35, "error": 1.7, "sube": 0.08, "bonus": 6, "arquero": 1 },
+      "colocado": { "n": "COLOCADO", "dice": "de cara interna, al lugar", "arco": 0.2, "curva": 0, "vel": 0.95, "error": 0.5, "sube": 0, "bonus": 0, "arquero": 1, "interna": true, "dice_pie": { "cruzado": "de cara interna, cruzado: sale solo", "abierto": "abierto, contra tu pie: cuesta más" } },
+      "efecto": { "n": "CON EFECTO", "dice": "la abre y la cierra", "arco": 0.3, "curva": 26, "vel": 1.0, "error": 1.3, "sube": 0, "bonus": 2, "arquero": 0.95, "dice_pie": { "interna": "de cara interna: la abre y la cierra", "tres_dedos": "de tres dedos: curva menos y cuesta más" } },
+      "por_arriba": { "n": "POR ARRIBA", "dice": "por arriba de la barrera", "arco": 0.95, "curva": 6, "vel": 0.8, "error": 0.85, "sube": 0, "bonus": 0, "arquero": 1, "h_min": 0.55 },
+      "rasante": { "n": "RASANTE", "dice": "al ras del piso", "arco": 0, "curva": 0, "vel": 1.15, "error": 0.8, "sube": 0, "bonus": 2, "arquero": 1, "h_max": 0.12 },
+      "al_palo": { "n": "AL PALO DEL ARQUERO", "dice": "fuerte, al palo donde está él", "arco": 0.1, "curva": 0, "vel": 1.3, "error": 1.1, "sube": 0.04, "bonus": 4, "arquero": 1, "al_palo_arquero": true }
+    },
+    "menu_remate": ["fuerte", "colocado", "efecto"],
+    "menu_libre": ["por_arriba", "al_palo", "rasante", "efecto"],
+    "_gesto": "23/oct, idea de Rodri: EL TIRO CON EL DEDO (logic/frente.js, gesto). En el teléfono arrastrás desde la pelota: la dirección elige el hueco, el largo la fuerza (largo_px es fuerza 1; arriba de 1 se va por arriba) y si el dedo se aparta del camino recto más de curva_min (en fracción del largo), CON EFECTO para ese lado. La pegada sale del menú: con curva la de más curva, recta por fuerza de la más lenta a la más rápida (tipos.vel). alto: la altura con fuerza 0 y con fuerza 1, pareja para todas las pegadas (revisión del 23/oct: antes era el principio y el final de cada pegada, y al pasar a la siguiente volvía al ras). palabras y cortes: lo que dice de la fuerza. activo false: vuelven los botones y el dedo mueve la mira como antes. En la PC el puntero marca el hueco, la rueda o Q y E cambian la pegada y el clic le pega.",
+    "gesto": { "activo": true, "min_px": 28, "largo_px": 300, "fuerza_max": 1.3, "curva_min": 0.12, "alto": [0.1, 0.95], "cortes": [0.34, 0.67, 1.0], "palabras": ["BAJA", "MEDIA", "ALTA", "DE MÁS"] },
+    "error": { "base": 0.2, "stat_techo": 1.35, "por_perfil": 0.7, "por_cansancio": 0.6, "dist_px": 380, "alto": 0.8 },
+    "perfil": { "dulce": 0.68, "ancho": 0.3, "sin_tocar": 0.15, "barrido_ms": 1300 },
+    "arquero": { "alcance": 0.8, "nivel_ref": 55, "tiempo_ref_px": 220, "tiempo_min": 0.65, "tiempo_max": 1.5, "angulo": 0.45, "alto_desde": 0.6, "libre_mult": 1.5, "bonus_por_margen": 120, "bonus_neg_max": 60, "bonus_pos_max": 14 },
+    "desvio": { "bloquea": 0.7, "roce": 0.45, "u": [0.3, 0.9], "h": 0.25, "arquero_vendido": 0.25 },
+    "palo": { "ancho": 0.06 },
+    "zona": { "palo_desde": 0.6, "alto_desde": 0.6, "gy_max": 42, "desviada_bonus": -10, "nombres": { "angulo": "al ángulo", "palo": "al palo", "medio_alto": "alto al medio", "medio": "al medio" } },
+    "barrera": { "dist_px": 92, "n": [5, 4, 3], "cerca_px": 220, "media_px": 290, "hombro_px": 7, "afuera_px": 3, "centrado": 0.25, "arquero_u": 0.15, "arquero_adelante_px": 6, "arquero_adivina": 0.5, "arquero_se_tira": 0.55, "salta": 0.55 },
+    "tiro_libre": { "directo_max_px": 330, "directo_ancho_px": 260, "px_por_metro": 10, "aviso_ms": 2400 },
+    "_al_pasar": "Revisión final del 23/oct: en cuatro partidos no hubo ningún tiro libre tuyo, porque la falta a favor solo nacía donde el rival te ganaba la pelota, casi siempre lejos de su arco (43 y 66 m). Medido en node (60 partidos con piloto): 0,02 tiros libres directos tuyos por partido. Ahora hay dos faltas tácticas, que solo se cobran a tiro de tiro libre directo y afuera del área (solo_a_tiro): base.al_cierre, la del que te sale al cruce y te para antes de que elijas, y base.al_pasar, la del que dejaste pagando con la GAMBETA o la PARED. Son del rival: el tuyo no hace faltas tácticas. Con las dos, 0,6 por partido. 0 = como antes.",
+    "_falta_25oct": "Pedido de Rodri del 25/oct: 'hubo pocas faltas, hacé más faltas'. Su temporada: 2 a favor y 3 en contra en 9 partidos. Subieron las cuatro bases (quite 0.12 a 0.14, bloqueo 0.08 a 0.16, al_cierre 0.22 a 0.35, al_pasar 0.35 a 0.45), hay una nueva tuya, al_perder (te pasaron en la defensa decisiva y lo parás con falta; como las tácticas del rival, solo a tiro del arco o en el área, donde es penal; lejos te pasan y te rematan), la agresividad tuya (vos 0.9 a 1.2) y bajó en_area_mult (0.6 a 0.35) para que haya algún penal sin que sea uno por ataque. Medido en node en docs/TANDA_1_0.md.",
+    "falta": { "base": { "quite": 0.14, "bloqueo": 0.16, "al_cierre": 0.35, "al_pasar": 0.45, "al_perder": 0.3 }, "solo_a_tiro": ["al_cierre", "al_pasar", "al_perder"], "agresividad": { "garra": 1.5, "pelotazo": 1.15, "estrella": 1.0, "toque": 0.7, "vos": 1.2, "otro": 1.0 }, "por_justo": 0.6, "holgura_justa": 0.3, "por_cansancio": 0.8, "max": 0.4, "en_area": true, "_en_area": "23/oct, penales (decisión que Rodri delegó): adentro del área la falta se cobra con la probabilidad de afuera por en_area_mult y es PENAL (balance.penal, flags.penales). Las que pueden ser penal: penal.acciones.", "en_area_mult": 0.35 },
+    "cpu": { "grilla_u": [-0.85, -0.45, 0, 0.45, 0.85], "grilla_h": [0.1, 0.5, 0.85], "ruido": 0.35, "calidad": [0.25, 0.85] },
+    "_camara_23oct": "Revisión final del 23/oct. alto_cam_libre y horizonte_libre: en el tiro libre la cámara sube y el arquero se ve por arriba de la barrera (con 30, la barrera de cinco lo tapaba entero); el horizonte sube para que la barrera no se corte abajo. encuadre: el arco va al medio de lo que dejan libre los botones (entre margen y el borde de la columna) y, si un defensor no entra con pad de aire, la toma se abre hasta min_zoom; los rótulos no pasan esos bordes. barrera_altos: la altura de cada uno de la barrera, para que no sean la misma figura en fila (también se alterna el lado). null en cada una = como antes.",
+    "camara": { "horizonte": 150, "alto_cam": 30, "atras": 70, "al_costado": 22, "ancho_cerca": 500, "ancho_lejos": 300, "d_cerca": 60, "d_lejos": 360, "paso_u": 0.15, "paso_h": 0.35,
+      "alto_cam_libre": 68, "horizonte_libre": 96, "encuadre": { "margen": 12, "pad": 34, "min_zoom": 0.6 }, "barrera_altos": [1, 0.95, 1.04, 0.97, 1.02],
+      "_arquero_15nov": "Pedido de Rodri del 15/nov (el arquero siempre igual, de costado). arquero_guardia_alto: el alto del arquero en guardia (de frente, rodillas flexionadas) contra el de los de campo. arquero_estirada_alto: el alto de la estirada cuando se tira, contra el que tenía parado (la estirada es ancha y baja).",
+      "arquero_guardia_alto": 0.95, "arquero_estirada_alto": 0.62 }
+  },
+  "festejos": {
+    "_nota": "15/nov, pedido de Rodri del 14/nov (festejos de gol: uno estándar y algunos especiales). especial_cada: cada cuántos goles tuyos del partido va el especial (festejo_espalda: de espaldas, señalando tu número); 2 = el segundo, el cuarto... 0 = siempre el de siempre (match.js, festejoDeVos).",
+    "especial_cada": 2
+  },
+  "penal": {
+    "_nota": "23/oct, decisión que Rodri delegó: EL PENAL (logic/penal.js, scenes/frente_ui.js, flags.penales). Una falta adentro del área es penal desde punto_px del arco: el quite, el bloqueo y las dos tácticas del rival, la del que te sale al cruce y la del que dejaste pagando (acciones). Medido en node (flujo.test.js, 12 partidos CORTO con piloto): 0,25 penales a favor por partido. Medido en penal.test.js con la pierna de frente.resolver: tu penal a los palos entra 73% en la B y 64% en el Mundial; el de ellos lo atajás 37% siguiendo la pista y 19% a la suerte. El tuyo se patea en la escena de frente al arco con el mouse, el dedo o el teclado, contra el arquero solo: el de ellos se tira a un lado (cpu: con lee_base, más lee_por_nivel por cada punto de nivel arriba de nivel_ref y hasta lee_max, va adonde apuntaste; si no, a la suerte con pesos). El de ellos lo atajás vos: mientras el que patea se perfila (perfila_ms) elegís con tu arquero IZQUIERDA, MEDIO, DERECHA, ARRIBA o ABAJO; su postura es la pista y dice la verdad con pista.fiable (menos por_tiro por cada punto de TIRO arriba de nivel_ref, entre min y max). cubre: cuánto ataja cada lado en cada una de las seis zonas del arco (u de -1 a 1 en la pantalla, tercio corta las columnas, alto_desde las filas); al ángulo (esquina_desde) ataja por_esquina menos, la FUERTE por_vel menos por cada punto de vel arriba de 1, y el nivel del arquero suma por_nivel por punto. max: el tope de atajar.",
+    "acciones": ["quite", "bloqueo", "al_cierre", "al_pasar", "al_perder"],
+    "punto_px": 110,
+    "perfila_ms": 3200,
+    "tercio": 0.33,
+    "alto_desde": 0.55,
+    "abajo_hasta": 0.18,
+    "esquina_desde": 0.7,
+    "por_esquina": 0.4,
+    "por_vel": 0.5,
+    "nivel_ref": 55,
+    "por_nivel": 0.004,
+    "max": 0.92,
+    "cubre": {
+      "izquierda": { "izq_bajo": 0.66, "izq_alto": 0.52, "medio_bajo": 0.15 },
+      "derecha": { "der_bajo": 0.66, "der_alto": 0.52, "medio_bajo": 0.15 },
+      "medio": { "medio_bajo": 0.75, "medio_alto": 0.5, "izq_bajo": 0.08, "der_bajo": 0.08 },
+      "arriba": { "medio_alto": 0.78, "izq_alto": 0.25, "der_alto": 0.25, "medio_bajo": 0.08 },
+      "abajo": { "medio_bajo": 0.78, "izq_bajo": 0.3, "der_bajo": 0.3 }
+    },
+    "cpu": { "lee_base": 0.15, "lee_por_nivel": 0.003, "lee_max": 0.45, "pesos": { "izquierda": 0.36, "derecha": 0.36, "medio": 0.12, "arriba": 0.08, "abajo": 0.08 },
+      "zonas": { "izq_bajo": 0.24, "izq_alto": 0.13, "medio_bajo": 0.1, "medio_alto": 0.06, "der_bajo": 0.24, "der_alto": 0.13 },
+      "u_lado": [0.5, 0.85], "u_medio": 0.2, "h_bajo": [0.08, 0.35], "h_alto": [0.6, 0.85], "fuerte": 0.35, "calidad": [0.55, 0.95] },
+    "pista": { "fiable": 0.55, "por_tiro": 0.006, "min": 0.35, "max": 0.75,
+      "textos": {
+        "izquierda": ["Abre el cuerpo y mira el palo de la izquierda", "Pone el pie de apoyo apuntando a la izquierda"],
+        "derecha": ["Se perfila con la cadera hacia la derecha", "Mira dos veces el palo de la derecha"],
+        "medio": ["Mira fijo a tu arquero, sin perfilarse", "Carrera corta y derecho a la pelota"],
+        "arriba": ["Echa el cuerpo para atrás en la carrera", "Carrera larga, como para reventarla arriba"],
+        "abajo": ["Se agacha sobre la pelota, la cabeza abajo", "El pie de apoyo bien pegado a la pelota, para pegarle al ras"]
+      } }
+  },
+  "final": {
+    "_nota": "25/oct, EL FINAL DE LA CARRERA (flags.carrera_final). plano_ms: cuánto dura cada uno de los tres cortes de la ceremonia (pose quieta, corte seco; un toque o ENTER saltea al último). leyenda_division: dónde se juegan las temporadas de SEGUIR COMO LEYENDA, sin descenso; los títulos de ahí cuentan como defendidos.",
+    "plano_ms": 1500,
+    "leyenda_division": "mundial"
+  },
+  "tribuna": {
+    "_nota": "25/oct, pedido de Rodri: en una temporada de la carrera Nelda y el Tuli no repiten un intercambio (la memoria va en el save, save.tribuna, y se borra al empezar otra temporada; si no queda nada nuevo que valga para ese marcador, se callan). tope_por_partido: cuántas veces por partido habla cada evento; con 1, el primer error del partido se comenta y los demás los dice solo el relator. data/tribuna.json tiene que alcanzar para una CARRERA LARGA (18 fechas) con estos topes: lo mide phaser/test/tribuna_temporada.test.js. reparto_por_temporada (revisión del 25/oct, la tribuna hablaba un tercio de lo que hablaba): en una fecha de la carrera cada evento puede decir lo que le queda sin decir dividido las fechas que faltan, esta incluida (masterPartido.fechasQuedan), y tope_por_partido queda para los partidos fuera de la carrera; en false vuelve el tope fijo.",
+    "reparto_por_temporada": true,
+    "tope_por_partido": { "gol": 2, "gol_companero": 1, "gol_rival": 2, "atajada": 1, "atajada_rival": 1, "falta_a_favor": 1, "falta_en_contra": 1, "penal_a_favor": 1, "penal_en_contra": 1, "quite": 1, "error": 1, "cansancio": 1, "ganando_final": 1, "perdiendo_final": 1, "empate": 1, "resultado_gana": 1, "resultado_empate": 1, "resultado_pierde": 1 }
+  },
+  "carrera": {
+    "_nota": "25/oct, pedido de Rodri: al crear la carrera se elige CARRERA CORTA (temporadas de solo ida, 9 fechas) o CARRERA LARGA (ida y vuelta, 18). Las vueltas de cada una (1 y 2) están en logic/temporada.js, VUELTAS. por_defecto: la que viene marcada. Las carreras guardadas antes de esto no tienen el dato y se leen como LARGA, que es lo que venían jugando (logic/save_master.js).",
+    "titulo_creacion": "¿CARRERA CORTA O LARGA?",
+    "por_defecto": "corta",
+    "opciones": [
+      { "k": "corta", "n": "CORTA", "d": "9 fechas, solo ida" },
+      { "k": "larga", "n": "LARGA", "d": "18, ida y vuelta" }
+    ]
+  },
+  "flags": {
+    "_penales": "23/oct, decisión que Rodri delegó: la falta adentro del área es PENAL (balance.penal, logic/penal.js). false: adentro del área no hay falta, como antes.",
+    "penales": true,
+    "_tiro_frente": "23/oct, pedido de Rodri: el remate con la pelota al pie se juega DE FRENTE AL ARCO, con el arquero y los defensores reales (balance.frente). false vuelve a EL TOQUE adentro del área y al tiro por comandos afuera.",
+    "tiro_frente": true,
+    "_semana_cuatro": "23/oct, pedido de Rodri: la carrera tenía mucho y restaba. La semana es UNA decisión entre cuatro (ENTRENAR TIRO, PASE o GAMBETA; DESCANSAR; VER AL RIVAL; SALIR CON LA BARRA), con su efecto en la cancha dicho en la semana y en la previa (balance.semana.cuatro). Se apagan con esto las diez acciones de tres días, la ENERGÍA, las molestias, los eventos con dos opciones y las mejoras para siempre; la entrevista y la previa quedan. false vuelve a la semana de tres días con todo eso.",
+    "semana_cuatro": true,
+    "_tiro_libre": "23/oct, pedido de Rodri: el quite y el bloqueo pueden ser falta (los del rival y los tuyos) y se cobra tiro libre: cerca, de frente al arco con barrera; lejos, se juega rápido (balance.frente.falta y tiro_libre). false: ninguna jugada es falta.",
+    "tiro_libre": true,
+    "a3_bloqueo": true,
+    "_duracion_dos": "23/oct, pedido de Rodri: solo dos duraciones, CORTO y LARGO (balance.tempo.dos). false vuelve a CORTO, NORMAL y LARGO.",
+    "duracion_dos": true,
+    "_musica_mezcla": "23/oct, pedido de Rodri: MEZCLA de estilos de música, la de fábrica (balance.musica.mezcla). false vuelve a FOLKLORE de fábrica y saca MEZCLA de OPCIONES.",
+    "musica_mezcla": true,
+    "_musica_sigue": "25/oct, pedido de Rodri: la música sigue al partido (con la pelota, sin la pelota, el remate; balance.musica.sigue). false vuelve al tema del partido de punta a punta.",
+    "musica_sigue": true,
+    "_musica_tres_estilos": "25/oct, pedido de Rodri: elegís los tres estilos que te gustan y la MEZCLA rota entre esos (balance.musica.gustos_max). false vuelve a rotar entre los cuatro.",
+    "musica_tres_estilos": true,
+    "_entrevista_un_globo": "23/oct, pedido de Rodri: en la entrevista los diálogos están mal puestos y no se leen. Un solo globo que sale de quien habla, con su nombre arriba; el que escucha, apagado (master.js, globosDeLaEntrevista). false vuelve al globo de Nito con tu respuesta en una franja suelta.",
+    "entrevista_un_globo": true,
+    "_toma_remate": "17/oct, pedido de Rodri: las animaciones 3D rompieron el juego. La toma del remate (scenes/toma_remate.js) queda APAGADA: vuelven la viñeta EL REMATE y, en el súper tiro, la carga y el plano del pie. El código sigue, no se borra todavía.",
+    "toma_remate": false,
+    "toque": true,
+    "_profe_toque": "4/nov, auditoría jugando (BRECHAS 7): con la opción marcada los partidos salen 0-0 y nadie enseña a leer EL TOQUE. El primer EL TOQUE de cada carrera lo guía el Profe, con la ventana más ancha (balance.toque.profe). false lo saca y el remate es el de siempre.",
+    "profe_toque": true,
+    "_carrera_final": "25/oct, pedido de Rodri: el final de la carrera. Ascenso, título, descenso y título defendido con escena propia; después del Mundial, la segunda entrevista de Nito, TU CARRERA, los créditos y la elección entre SEGUIR COMO LEYENDA o NUEVA CARRERA (balance.final, data/final.json, scenes/ceremonia_ui.js). false vuelve al renglón del veredicto con NUEVA TEMPORADA, que repite el Mundial.",
+    "carrera_final": true,
+    "_capitulos": "4/nov, pedido de Rodri: la historia de la carrera. La primera vez que llegás a una división, antes de la tabla va su capítulo (data/final.json historia, scenes/capitulo_ui.js): la localidad, la ruta, la prueba en Buenos Aires, el fichaje y la convocatoria, cada uno con una decisión que deja una mejora chica para siempre. false: la tabla de siempre.",
+    "capitulos": true,
+    "_poda": "22/oct, pedido de Rodri (si creés que hay cosas para sacar, sacalas, pero dame algo para probar medio definitivo): LA PODA del partido. Lo sacado se APAGA acá, el código queda y cada sistema vuelve poniendo su perilla en true. cartas: las cartas por puesto y su fila en la barra de arriba. envion: la barra del ENVIÓN, POTENCIAR, la súper defensa de te rematan y lo que los eventos de la carrera sumaban al envión. v6_secuencias: MEGACORRIDA y COMBINADA. megadefensas: las tuyas y las del rival (QUITE PAMPERO, BLOQUEO MÉDANO); LA PRESIÓN es una carta y se va con cartas. jugadon: las fichas del jugadón, su fila arriba, el SÚPER QUITE y el GAMBETA-TIRO; el SÚPER TIRO conserva sus 2 por partido (fichasNuevas().tiros). v6_definicion: LA DEFINICIÓN; el pase alto cerca del arco pasa a ser un remate común, con EL TOQUE si es en el área. megatiros_con_nombre: los megatiros de data/megacosas.json (Caldén, Atuel, Tornado) se ven como un único SÚPER TIRO con los números del nivel. pase_al_vacio: vivía en la grilla de ★ ESPECIAL, que con todo esto queda con un solo botón, el SÚPER TIRO; con más de un especial prendido vuelve la grilla.",
+    "cartas": false,
+    "envion": false,
+    "v6_secuencias": false,
+    "_evento_semana_cuatro": "4/nov, pedido de Rodri: con la semana de cuatro cosas, el evento de la semana no se abría nunca y los hechos de La Pampa (y los de la pensión en Buenos Aires) no se veían. Ahora va antes de las cuatro cosas, una vez por fecha, y su efecto viaja al partido junto con lo que elegiste. false: la semana de cuatro sola, como el 23/oct.",
+    "evento_semana_cuatro": true,
+    "megadefensas": false,
+    "jugadon": false,
+    "v6_definicion": false,
+    "megatiros_con_nombre": false,
+    "pase_al_vacio": false,
+    "_puesto": "25/oct, pedido de Rodri: elegir el puesto y el número, saber en la cancha cuál sos y una barrita por puesto que destraba de a una lo que la poda apagó. puesto en false: VOS vuelve al 10 de delantero de siempre, sin pantalla de puesto ni barrita (logic/puesto.js, scenes/master.js vistaPuesto, match.js armarPlanteles).",
+    "puesto": true,
+    "_pared_especial": "25/oct, pedido de Rodri: LA PARED ESPECIAL (logic/pared.js, match.js paredEspecial). Apagada para todos: la prende en tus partidos la barrita del puesto (balance.puesto.destrabes, DELANTERO y VOLANTE).",
+    "pared_especial": false,
+    "_elegir_genero": "4/nov, pedido de Rodri: en LA PINTA (scenes/editor.js) se elige JUGADOR o JUGADORA, y los textos que hablan de vos se leen con eso (logic/genero.js). Con false la fila no aparece y las carreras nuevas son de jugador; una carrera ya guardada como jugadora sigue así.",
+    "elegir_genero": true
+  },
+  "puesto": {
+    "_nota": "logic/puesto.js. nombres: cómo se dice cada puesto en pantalla. numeros: los que se ofrecen en cada puesto (pocos y con sentido); el compañero que tenía el tuyo se queda con el que dejaste libre. barrita: puntos por partido jugado más lo propio del puesto (gol tuyo de delantero, triunfo de volante, valla invicta de defensor). destrabes: en orden, cada uno prende su perilla de flags solo en tus partidos del Master cuando la barrita de ese puesto llega al umbral.",
+    "nombres": { "DEF": "DEFENSOR{|A}", "VOL": "VOLANTE", "ATA": "DELANTER{O|A}" },
+    "numeros": { "DEF": [2, 3, 4, 6], "VOL": [5, 8, 10], "ATA": [7, 9, 11] },
+    "barrita": { "por_partido": 1, "por_gol_tuyo": 2, "por_triunfo": 2, "por_valla_invicta": 2 },
+    "destrabes": {
+      "DEF": [{ "flag": "megadefensas", "nombre": "LAS MEGADEFENSAS", "umbral": 6 }],
+      "VOL": [{ "flag": "pase_al_vacio", "nombre": "EL PASE AL VACÍO", "umbral": 6 }, { "flag": "pared_especial", "nombre": "LA PARED ESPECIAL", "umbral": 16 }],
+      "ATA": [{ "flag": "megatiros_con_nombre", "nombre": "EL SÚPER TIRO CON NOMBRE", "umbral": 6 }, { "flag": "pared_especial", "nombre": "LA PARED ESPECIAL", "umbral": 16 }]
+    }
+  },
+  "pared": {
+    "_nota": "LA PARED ESPECIAL (logic/pared.js). costo: aguante de VOS. desde_frac: desde qué parte de la cancha se ofrece (0,5 = del medio para adelante). El compañero es el de mejor pase a menos de radio_px y no más de atras_px detrás tuyo. La pared (tu pase y su devolución): base + pase tuyo y suyo por sus pesos, menos por_marca por cada rival a menos de marca_px de cualquiera de los dos, entre min y max. El centro: centro_base + su pase por centro_por_pase, entre centro_min y centro_max; lo resuelve flujo.resolverCentro y la altura elige el remate de EL TOQUE. pique_x_px y pique_y_px: adónde picás (desde el fondo y desde el medio). super_calidad: con EL TOQUE a esa calidad o más, y aguante para el súper tiro, sale el súper tiro.",
+    "costo": 180, "desde_frac": 0.5, "radio_px": 300, "atras_px": 120,
+    "base": 30, "por_pase_vos": 0.3, "por_pase_compa": 0.3, "por_marca": 8, "marca_px": 70, "min": 20, "max": 85,
+    "centro_base": 45, "centro_por_pase": 0.4, "centro_min": 30, "centro_max": 85,
+    "pique_x_px": 150, "pique_y_px": 60, "super_calidad": 0.8
+  }
+}

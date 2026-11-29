@@ -88,6 +88,8 @@ AGREGADAS_DESPUES.push("assets/poses/identidades/jugador_rulos_remate.webp", "as
   "assets/poses/identidades/rival_flequillo_remate.webp", "assets/poses/identidades/rival_mohicano_remate.webp");
 /* 15/nov, pedido de Rodri: el arquero en guardia del frente, de los dos bandos */
 AGREGADAS_DESPUES.push("assets/poses/pose_arquero_guardia.webp", "assets/poses/pose_arquero_guardia_celeste.webp");
+/* 29/nov, pedido de Rodri del 15/nov: el bloqueo de espaldas con su dibujo */
+AGREGADAS_DESPUES.push("assets/poses/pose_bloqueo_espaldas.webp");
 /* 15/nov: cuatro retratos achicados a la mitad (pesaban 1.200 a 1.600 px para
    verse a menos de 200): en la auditoría medían esto */
 var ACHICADAS_DESPUES = [["assets/retratos/retrato_profe.webp", 1214, 1298], ["assets/retratos/retrato_utilero.webp", 1461, 1483],

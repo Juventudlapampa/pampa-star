@@ -270,6 +270,7 @@
     "camiseta": 95
    }
   },
+  "bloqueo_espaldas": {"archivo": "pose_bloqueo_espaldas.webp", "quien": "defensor", "n": "Bloqueo de espaldas: se da vuelta y pone el cuerpo", "numero": {"caja": [0.3577, 0.1473, 0.6927, 0.3335], "sin_tocar": [0.3577, 0.1473], "dibujado": 10, "centro": [0.5252, 0.2404], "alto": 0.1462, "ancho": 0.295, "inclinacion": 0, "trazo": 0.13, "linea": "#132b39"}, "_29nov": "Pedido de Rodri del 15/nov ('bloqueo raro': el que se daba vuelta salía con la pose de correr de espaldas). Hecho con Gemini sobre de_espaldas_sin_pelota en verde (assets/_fuente/poses/bloqueo_espaldas_verde.jpg), con nuestra camiseta: la usa escenas_v9.js cuando lectura.poseBloqueo.pose es 'espaldas'. 520 px de alto por el tope de peso."},
   "bloqueo": {
    "archivo": "pose_bloqueo.webp",
    "quien": "defensor",
