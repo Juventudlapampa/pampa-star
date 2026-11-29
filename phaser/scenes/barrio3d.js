@@ -31,7 +31,7 @@
   var T = window.THREE, C3 = window.PampaCancha3D, MU = window.PampaMuneco;
   if (!T || !C3 || !MU) return;
   var FX = C3.fx, SW = 960, SH = 540;
-  var CLAVE_LISTA = "pampa_semana_lista";
+  var CLAVE_LISTA = "pampa_semana_lista", BONDI_X = 24;
 
   function col(h) { return new T.Color(h); }
   function fuente(px, peso) { return (peso || "700") + " " + px + "px " + ((window.PF && window.PF.display) || "sans-serif"); }
@@ -43,8 +43,8 @@
     { k: "entrenar:gambeta", x: 6.8, z: -12.5, r: 2.3, cartel: "GAMBETA" },
     { k: "descansar", x: -20.5, z: 1, r: 2.7, cartel: "DESCANSAR" },
     { k: "barra", x: 17, z: -1.5, r: 2.9, cartel: "LA BARRA" },
-    { k: "ver_rival", x: -24, z: 4.4, r: 2.6, cartel: "VER AL RIVAL" },
-    { k: "jugar", x: 22.5, z: 4.4, r: 2.6, cartel: "A LA CANCHA" }
+    { k: "ver_rival", x: -24.6, z: 5.6, r: 2.5, cartel: "VER AL RIVAL" },
+    { k: "jugar", x: 25.5, z: 8.2, r: 2.5, cartel: "A LA CANCHA" }
   ];
 
   function Barrio(o) {
@@ -95,7 +95,7 @@
       this.sol.castShadow = true; this.sol.shadow.mapSize.set(1024, 1024);
       var sc = this.sol.shadow.camera; sc.left = -26; sc.right = 26; sc.top = 22; sc.bottom = -22; sc.near = 1; sc.far = 120; this.sol.shadow.bias = -0.0008;
       E.add(this.sol); E.add(this.sol.target);
-      this.suelo(); this.casa(); this.club(); this.patio(); this.calle(); this.lejos(); this.marcas();
+      this.suelo(); this.casa(); this.club(); this.patio(); this.calle(); this.lejos(); this.vida(); this.marcas();
       /* tu jugador es el dibujo de siempre (lo pone la vista): acá va solo su
          lugar en el piso y la sombra */
       this.jugador = new T.Group(); this.jugador.add(this.sombra(0, 0, 0.6, true));
@@ -120,6 +120,21 @@
       g.strokeStyle = "rgba(0,0,0,.13)"; g.lineWidth = 0.5 * k;
       [5.6, 7.4].forEach(function (z) { g.beginPath(); g.moveTo(0, Z(z)); g.lineTo(1280, Z(z)); g.stroke(); });
       for (i = 0; i < 5000; i++) { g.fillStyle = r() < 0.5 ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.08)"; g.fillRect(r() * 1280, Z(4) + r() * 5 * k, 3, 2); }
+      /* la calle no termina en una regla: lenguas de pasto que se le meten,
+         pozos con agua y piedritas */
+      for (i = 0; i < 520; i++) {
+        var bx = r() * 1280, borde = r() < 0.5 ? 3.9 : 9.1, largo = 4 + r() * 16;
+        g.fillStyle = r() < 0.5 ? pal.pasto[2] : pal.pasto[3]; g.globalAlpha = 0.9;
+        g.beginPath(); g.ellipse(bx, Z(borde) + (r() - 0.5) * 5, largo, 2 + r() * 5, 0, 0, 6.3); g.fill();
+      }
+      g.globalAlpha = 1;
+      [[-9, 7.9, 1.5], [6.5, 5.2, 1.1], [14, 8.3, 1.7], [-17, 5.4, 0.9], [31, 7.6, 1.3], [-36, 6.2, 1.5]].forEach(function (q) {
+        g.fillStyle = "rgba(60,44,28,.45)"; g.beginPath(); g.ellipse(X(q[0]), Z(q[1]), q[2] * k * 1.15, q[2] * k * 0.5, 0, 0, 6.3); g.fill();
+        g.fillStyle = pal.cielo[2]; g.globalAlpha = 0.55; g.beginPath(); g.ellipse(X(q[0]), Z(q[1]), q[2] * k, q[2] * k * 0.38, 0, 0, 6.3); g.fill();
+        g.fillStyle = "#ffffff"; g.globalAlpha = 0.35; g.beginPath(); g.ellipse(X(q[0]) - q[2] * 3, Z(q[1]) - 1.5, q[2] * k * 0.35, 1.5, 0, 0, 6.3); g.fill();
+        g.globalAlpha = 1;
+      });
+      for (i = 0; i < 900; i++) { g.fillStyle = r() < 0.5 ? "rgba(255,255,255,.22)" : "rgba(0,0,0,.2)"; g.beginPath(); g.arc(r() * 1280, Z(3.9) + r() * 5.2 * k, 0.8 + r() * 1.4, 0, 6.3); g.fill(); }
       /* la canchita del club */
       g.fillStyle = pal.pasto[1]; g.fillRect(X(-10), Z(-22), 20 * k, 14 * k);
       for (i = 0; i < 5; i++) { g.fillStyle = "rgba(255,255,255,.07)"; g.fillRect(X(-10 + i * 4), Z(-22), 2 * k, 14 * k); }
@@ -277,10 +292,10 @@
       this.caja(1.3, 0.55, 1.82, vidrio, -0.5, 1.62, 0, chata); this.caja(1.9, 0.5, 1.7, this.mat("#2a5674"), 1.2, 1.3, 0, chata).material.side = T.DoubleSide;
       this.caja(0.12, 0.2, 1.9, this.mat("#d8d8d8"), -2.25, 0.7, 0, chata);
       ruedas(chata, [[-1.4, 0.95], [-1.4, -0.95], [1.4, 0.95], [1.4, -0.95]], 0.42);
-      chata.position.set(-27, 0, 7.2); this.escena.add(chata);
-      this.obstaculos.push([-28.2, 7.2, 1.5], [-26, 7.2, 1.5]);
-      var c1 = this.chapa("VER AL RIVAL", 3.6, 0.8, "#f6efdc", "#0a1f13"); c1.position.set(-24, 2.6, 2.9); this.escena.add(c1);
-      this.caja(0.12, 2.6, 0.12, this.mat("#6a4326"), -24, 1.3, 2.9);
+      /* nov 2026, auditoría: la chata y el colectivo estaban entre la cámara
+         y tu jugador y lo tapaban. Van del lado de allá de donde te parás */
+      chata.position.set(-28.4, 0, 3.6); chata.rotation.y = 0.12; this.escena.add(chata);
+      this.obstaculos.push([-29.6, 3.6, 1.5], [-27.4, 3.6, 1.5]);
       /* el colectivo: carrocería de dos colores, ventanillas y el cartel del destino */
       var bondi = new T.Group(), crema = this.mat("#f1e7cf"), rojo = this.mat("#b0124f");
       this.caja(8, 1.1, 2.4, rojo, 0, 1.05, 0, bondi); this.caja(8, 1.3, 2.4, crema, 0, 2.25, 0, bondi); this.caja(8.1, 0.14, 2.46, this.mat("#f6c11d"), 0, 1.62, 0, bondi);
@@ -288,13 +303,13 @@
       this.caja(0.1, 1, 2.1, vidrio, 4, 2.2, 0, bondi);
       var dest = this.chapa("A LA CANCHA", 2.2, 0.42, "#1d1a18", "#f6c11d"); dest.position.set(4.06, 2.75, 0); dest.rotation.y = Math.PI / 2; bondi.add(dest);
       var dest2 = this.chapa("A LA CANCHA", 3.4, 0.5, "#1d1a18", "#f6c11d"); dest2.position.set(0, 2.72, 1.23); bondi.add(dest2);
-      this.caja(0.9, 1.7, 0.06, this.mat("#3d2616"), 2.9, 1.35, -1.22, bondi);
+      this.caja(0.9, 1.7, 0.06, this.mat("#3d2616"), 2.9, 1.35, 1.22, bondi);
       ruedas(bondi, [[-2.6, 1.15], [-2.6, -1.15], [2.6, 1.15], [2.6, -1.15]], 0.52);
-      bondi.position.set(26.5, 0, 7.3); this.escena.add(bondi); this.bondi = bondi;
-      this.obstaculos.push([24, 7.3, 1.7], [26.5, 7.3, 1.7], [29, 7.3, 1.7]);
+      bondi.position.set(BONDI_X, 0, 5.1); this.escena.add(bondi); this.bondi = bondi;
+      this.obstaculos.push([BONDI_X - 2.5, 5.1, 1.7], [BONDI_X, 5.1, 1.7], [BONDI_X + 2.5, 5.1, 1.7]);
       /* la parada */
-      this.caja(0.12, 3, 0.12, this.mat("#8b8f94"), 22.5, 1.5, 2.9);
-      var c2 = this.chapa("PARADA", 1.8, 0.7, "#2e5e7a", "#f6efdc"); c2.position.set(22.5, 2.8, 2.95); this.escena.add(c2);
+      this.caja(0.12, 3, 0.12, this.mat("#8b8f94"), 29.8, 1.5, 3.3);
+      var c2 = this.chapa("PARADA", 1.8, 0.7, "#2e5e7a", "#f6efdc"); c2.position.set(29.8, 2.8, 3.35); this.escena.add(c2);
       /* los postes de la luz, con su cable, por detrás del club */
       var madera = this.mat("#5a3d24"), cable = [];
       for (var x = -42; x <= 42; x += 14) {
@@ -310,6 +325,85 @@
         var p = new T.Mesh(new T.PlaneGeometry(0.8, 0.9, 6, 3), FX.conViento(new T.MeshLambertMaterial({ color: col(cc), side: T.DoubleSide }), "tela", 0.16));
         p.position.set(-11.8 + n * 1, 1.6, -1.4); p.rotation.y = 0.2; p.castShadow = true; self.escena.add(p);
       });
+    },
+
+    /* ── lo que le da vida al barrio (nov 2026, auditoría: la calle era un
+       plano liso y no pasaba nada): el cerco con flores, la bici, las
+       gallinas, los pájaros y los banderines de la entrada del club ── */
+    vida: function () {
+      var self = this, r = this.r, E = this.escena, m4 = new T.Matrix4(), i, x;
+      /* el cerco de palitos de la casa, con el paso del sendero */
+      var palos = [];
+      for (x = -23.4; x <= -11.4; x += 0.42) if (Math.abs(x + 20.5) > 1.15) palos.push(x);
+      var cerco = new T.InstancedMesh(new T.BoxGeometry(0.13, 0.85, 0.05), this.mat("#f1ece0"), palos.length);
+      palos.forEach(function (px, n) { m4.makeTranslation(px, 0.42 + (n % 2) * 0.05, 3.05); cerco.setMatrixAt(n, m4); }); cerco.castShadow = true; E.add(cerco);
+      this.caja(1.75, 0.07, 0.04, this.mat("#e2dccb"), -22.55, 0.55, 3.0); this.caja(7.9, 0.07, 0.04, this.mat("#e2dccb"), -15.35, 0.55, 3.0);
+      /* las flores: al pie del cerco, contra la pared de la casa y en la medianera del patio */
+      var tonos = ["#f6c11d", "#b0124f", "#f6f4ee", "#ff9d5c", "#8fd3ff"], lug = [];
+      for (i = 0; i < 70; i++) { x = -23.2 + r() * 11.6; if (Math.abs(x + 20.5) > 1.3) lug.push([x, 2.55 + r() * 0.3, 0.22 + r() * 0.2]); }
+      for (i = 0; i < 40; i++) { x = -20.8 + r() * 7.6; if (Math.abs(x + 17) > 0.9) lug.push([x, -0.75 + r() * 0.35, 0.2 + r() * 0.22]); }
+      for (i = 0; i < 26; i++) lug.push([12.2 + r() * 9.6, -8.6 + r() * 0.3, 0.2 + r() * 0.2]);
+      var flor = new T.InstancedMesh(new T.SphereGeometry(0.1, 6, 5), new T.MeshLambertMaterial({ color: 0xffffff }), lug.length);
+      lug.forEach(function (l, n) { m4.makeTranslation(l[0], l[2], l[1]); flor.setMatrixAt(n, m4); flor.setColorAt(n, col(tonos[Math.floor(r() * tonos.length)])); });
+      E.add(flor);
+      E.add(FX.matas(lug.map(function (l) { return [l[0], l[1], l[2] * 1.1]; }), [self.pal.pasto[0], self.pal.monte_luz], r));
+      /* la bici, apoyada en el poste de la galería */
+      var bici = new T.Group(), fierro = this.mat("#b0124f"), goma = this.mat("#1d1a18");
+      [-0.55, 0.55].forEach(function (dx) { var rueda = new T.Mesh(new T.TorusGeometry(0.34, 0.035, 6, 18), goma); rueda.position.set(dx, 0.37, 0); rueda.castShadow = true; bici.add(rueda); });
+      [[0, 0.62, 1.05, 0.05, 0], [-0.25, 0.5, 0.62, 0.05, 0.9], [0.28, 0.5, 0.66, 0.05, -0.95], [0.5, 0.72, 0.05, 0.5, 0]].forEach(function (q) { var b = self.caja(q[2], q[3], 0.05, fierro, q[0], q[1], 0, bici); b.rotation.z = q[4]; });
+      this.caja(0.3, 0.06, 0.14, goma, -0.3, 0.85, 0, bici); this.caja(0.05, 0.05, 0.5, goma, 0.5, 0.98, 0, bici);
+      bici.position.set(-12.6, 0, -0.9); bici.rotation.set(0, 0.5, 0.16); E.add(bici);
+      /* las gallinas, que picotean al lado del cerco */
+      [[-13.2, 4.1, 0.6, "#f6f4ee"], [-12.3, 3.6, 2.4, "#b98a4e"], [-14.1, 3.5, 4.4, "#3d2616"]].forEach(function (q, n) {
+        var ga = new T.Group(), pluma = MU.toon(q[3]);
+        var cuerpo = MU.pieza(new T.SphereGeometry(0.2, 8, 6), pluma, ga, 0, 0.3, 0); cuerpo.scale.set(0.9, 0.85, 1.25);
+        MU.pieza(new T.ConeGeometry(0.1, 0.28, 5), pluma, ga, 0, 0.44, -0.26).rotation.x = -0.9;
+        var cuello = new T.Group(); cuello.position.set(0, 0.36, 0.2); ga.add(cuello);
+        MU.pieza(new T.SphereGeometry(0.1, 7, 6), pluma, cuello, 0, 0.2, 0.04);
+        MU.pieza(new T.ConeGeometry(0.035, 0.1, 4), MU.toon("#f6c11d"), cuello, 0, 0.19, 0.16, 0.006).rotation.x = 1.57;
+        MU.pieza(new T.BoxGeometry(0.03, 0.09, 0.08), MU.toon("#c62a2a"), cuello, 0, 0.32, 0.04, 0.006);
+        [-0.07, 0.07].forEach(function (dx) { MU.pieza(new T.BoxGeometry(0.025, 0.16, 0.025), MU.toon("#f6c11d"), ga, dx, 0.08, 0, 0.004); });
+        ga.position.set(q[0], 0, q[1]); ga.rotation.y = q[2]; E.add(ga);
+        var x0 = q[0], z0 = q[1];
+        self.vivos.push(function (t) {
+          var f = (t * 0.6 + n * 0.37) % 1, pica = f < 0.35 ? Math.abs(Math.sin(f / 0.35 * Math.PI * 3)) : 0;
+          cuello.rotation.x = pica * 1.25;
+          ga.position.x = x0 + Math.sin(t * 0.23 + n * 2) * 0.7; ga.position.z = z0 + Math.cos(t * 0.19 + n) * 0.35;
+          ga.rotation.y = q[2] + Math.sin(t * 0.23 + n * 2) * 0.9;
+        });
+      });
+      /* los pájaros: una bandada chica que da vueltas arriba */
+      var ala = new T.BufferGeometry();
+      ala.setAttribute("position", new T.Float32BufferAttribute([0, 0, 0, 0.55, 0.04, -0.16, 0.5, 0.02, 0.12], 3)); ala.computeVertexNormals();
+      var negro = new T.MeshBasicMaterial({ color: col("#20242c"), side: T.DoubleSide, fog: false });
+      for (i = 0; i < 7; i++) (function (n) {
+        var pj = new T.Group(), a1 = new T.Mesh(ala, negro), a2 = new T.Mesh(ala, negro); a2.scale.x = -1; pj.add(a1); pj.add(a2); E.add(pj);
+        var fase = n * 0.9, radio = 16 + n * 2.2, alto = 13 + (n % 3) * 1.6;
+        self.vivos.push(function (t) {
+          var a = t * 0.16 + fase * 0.22;
+          pj.position.set(Math.cos(a) * radio + 4, alto + Math.sin(t * 0.7 + fase) * 0.6, Math.sin(a) * radio * 0.55 - 16);
+          pj.rotation.y = -a; a1.rotation.z = Math.sin(t * 7 + fase) * 0.6; a2.rotation.z = -a1.rotation.z;
+        });
+      })(i);
+      /* los banderines de la entrada del club */
+      this.caja(0.1, 1.5, 0.1, this.mat("#8a6a48"), -3, 2.4, -7.2); this.caja(0.1, 1.5, 0.1, this.mat("#8a6a48"), 3, 2.4, -7.2);
+      var tri = new T.BufferGeometry(); tri.setAttribute("position", new T.Float32BufferAttribute([-0.17, 0, 0, 0.17, 0, 0, 0, -0.42, 0], 3));
+      tri.computeVertexNormals();
+      ["#6ec3ec", "#f6f4ee"].forEach(function (cc, par) {
+        var mat = new T.MeshLambertMaterial({ color: col(cc), side: T.DoubleSide });
+        for (var n = par; n < 15; n += 2) (function (n) {
+          var bd = new T.Mesh(tri, mat), u = n / 14; bd.position.set(-3 + u * 6, 3.1 - Math.sin(u * Math.PI) * 0.45, -7.2); E.add(bd);
+          self.vivos.push(function (t) { bd.rotation.x = Math.sin(t * 3 + n * 0.8) * 0.35; });
+        })(n);
+      });
+      var hilo = [];
+      for (i = 0; i < 14; i++) { var u0 = i / 14, u1 = (i + 1) / 14; hilo.push(-3 + u0 * 6, 3.1 - Math.sin(u0 * Math.PI) * 0.45, -7.2, -3 + u1 * 6, 3.1 - Math.sin(u1 * Math.PI) * 0.45, -7.2); }
+      var gh = new T.BufferGeometry(); gh.setAttribute("position", new T.Float32BufferAttribute(hilo, 3));
+      E.add(new T.LineSegments(gh, new T.LineBasicMaterial({ color: col("#1d1a18") })));
+      /* el banco de la parada */
+      var liston = this.mat("#6a4326");
+      this.caja(1.9, 0.08, 0.5, liston, 27.6, 0.5, 2.9); this.caja(1.9, 0.5, 0.07, liston, 27.6, 0.85, 2.65);
+      [-0.8, 0.8].forEach(function (dx) { self.caja(0.08, 0.5, 0.45, self.mat("#3a3a3e"), 27.6 + dx, 0.25, 2.9); });
     },
 
     lejos: function () {
@@ -415,11 +509,14 @@
         a.anillo.material.opacity = dentro ? 0.95 : 0.45 + Math.sin(t * 3) * 0.15;
         a.anillo.scale.setScalar(dentro ? 1.06 : 1);
         a.cartel.position.y = 3.5 + Math.sin(t * 2 + a.z.x) * 0.12;
+        /* de lejos el cartel se apaga: se encimaban unos con otros */
+        var lejos = Math.hypot(a.z.x - p.x, a.z.z - p.z);
+        a.cartel.material.opacity = dentro ? 1 : Math.max(0.28, Math.min(1, 1.5 - lejos / 16));
         a.rombo.rotation.y = t * 2; a.rombo.position.y = 4.9 + Math.sin(t * 3) * 0.15;
       }
       /* la cámara: detrás y arriba, llega suave; con el colectivo, lo sigue */
       var ox = p.x, oz = p.z;
-      if (this.partida != null) { var f = t - this.partida; this.bondi.position.x = 26.5 + f * f * 9; this.bondi.position.y = Math.abs(Math.sin(f * 14)) * 0.04; }
+      if (this.partida != null) { var f = t - this.partida; this.bondi.position.x = BONDI_X + f * f * 9; this.bondi.position.y = Math.abs(Math.sin(f * 14)) * 0.04; }
       var k2 = 1 - Math.pow(0.02, dt);
       this.camPos.x += (Math.max(-24, Math.min(24, ox)) - this.camPos.x) * k2;
       this.camPos.z += (oz + 9.5 - this.camPos.z) * k2;
@@ -667,7 +764,7 @@
       let g = b.gestoYo;
       if (m.andando) { const sx = Math.sin(m.mira), sz = Math.cos(m.mira); g = sz < -0.75 ? "lejos" : (sx < -0.15 ? "izq" : (sx > 0.15 ? "der" : g === "lejos" ? "der" : g)); }
       else if (m.zona && m.zona === this.claveDeLaEleccion()) g = "feliz";
-      else if (g === "feliz") g = "lejos";
+      else g = "lejos";   /* quieto no queda corriendo: se para a mirar */
       const clave = b.posesYo[g] || (g === "izq" ? b.posesYo.der : null) || b.posesYo.der;
       if (clave && b.yo.texture.key !== clave) b.yo.setTexture(clave);
       b.yo.setFlipX(g === "izq" && !b.posesYo.izq);
