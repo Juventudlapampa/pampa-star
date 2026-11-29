@@ -1,0 +1,2271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#06120b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<!-- L08 · EL LINK SE VE BIEN AL COMPARTIRLO (metadatos-y-link). Antes el
+     título era de desarrollo ("PAMPA STAR (Phaser) — tu pinta + el
+     partido") y no había meta description, ni og:, ni las etiquetas de
+     "tarjeta grande" (grep vacío, y en vivo con curl): pegado en un
+     mensaje, el link salía pelado, sin imagen ni bajada. Las direcciones van ABSOLUTAS y con https, que es lo
+     que piden las vistas previas de las redes; el origen es el del sitio
+     publicado (juventudlapampa.github.io/pampa-star/). La canónica de esta
+     página es ella misma: quien recibe el link del juego entra directo a
+     jugar. De las etiquetas con el prefijo de una red va UNA, la que pide
+     la tarjeta grande: el lote puso cinco, pero cuatro repetían las og:
+     (que esas vistas previas usan cuando faltan las suyas) y agrandaban la
+     excepción de la Sección 11 (seccion11.test.js 1d: una por página).
+     metadatos.test.js vigila todo esto. -->
+<title>PAMPA STAR · Del potrero al Mundial</title>
+<meta name="description" content="Fútbol pampeano jugada por jugada: armá tu pinta, elegí tu localidad y jugá tu carrera del potrero al Mundial. Gratis, en el navegador del celular o de la compu.">
+<meta name="author" content="Subsecretaría de Juventudes de La Pampa">
+<link rel="canonical" href="https://juventudlapampa.github.io/pampa-star/phaser/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PAMPA STAR">
+<meta property="og:locale" content="es_AR">
+<meta property="og:title" content="PAMPA STAR · Del potrero al Mundial">
+<meta property="og:description" content="Fútbol pampeano jugada por jugada: armá tu pinta, elegí tu localidad y jugá tu carrera del potrero al Mundial. Gratis, en el navegador del celular o de la compu.">
+<meta property="og:url" content="https://juventudlapampa.github.io/pampa-star/phaser/">
+<meta property="og:image" content="https://juventudlapampa.github.io/pampa-star/phaser/og-card.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PAMPA STAR · Del potrero al Mundial: el logo del juego sobre una ilustración del campo pampeano al atardecer, con un caldén y alguien que corre con la pelota al pie.">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  /* V7 §0.3 TIPOGRAFÍA: dos fuentes self-hosteadas (OFL, assets/fonts/ + README):
+     DISPLAY = Press Start 2P (títulos/botones) · TEXTO = VT323 (cuerpo).
+     Familias configurables en balance.json → tipografia. */
+  @font-face{font-family:'Press Start 2P';src:url('../assets/fonts/PressStart2P-Regular.ttf') format('truetype');font-display:swap;}
+  @font-face{font-family:'Pixelify Sans';src:url('../assets/fonts/PixelifySans-Regular.ttf') format('truetype');font-display:swap;}
+  /* TEXTO = VT323 desde el 20/oct. En Pixelify, medido a 13 y 18 px, la C y la O
+     difieren en 2 a 9% de sus pixeles, la c y la o en 6 a 12%, la a y la o en
+     6 a 10% y el 0 y la O en 0%: "Carrizo" se leía "Oarrizo". En VT323 ningún
+     par baja de 30%. Al 125% ocupa el mismo ancho que Pixelify al mismo tamaño
+     (839 contra 836 px en una frase de prueba), así que no se mueve el armado. */
+  @font-face{font-family:'VT323';src:url('../assets/fonts/VT323-Regular.ttf') format('truetype');size-adjust:125%;font-display:swap;}
+  /* TANDA DE PIEL P3: las dos candidatas de DISPLAY, pesadas y anchas. Cuál se
+     usa lo decide balance.tipografia.display — están las dos cableadas. */
+  @font-face{font-family:'Archivo Black';src:url('../assets/fonts/ArchivoBlack-Regular.ttf') format('truetype');font-display:swap;}
+  @font-face{font-family:'Bowlby One';src:url('../assets/fonts/BowlbyOne-Regular.ttf') format('truetype');font-display:swap;}
+  html,body{margin:0;height:100%;background:#06120b;overflow:hidden;
+    font-family:'VT323',ui-monospace,monospace;color:#f6efdc;-webkit-tap-highlight-color:transparent;}
+  /* EL ATRÁS Y LOS GESTOS (tanda 1.0, L04). Phaser cancela el toque solo
+     cuando el blanco es el lienzo ("e.capture&&t.cancelable&&t.target===s&&
+     t.preventDefault()" en vendor/phaser.min.js): las bandas negras de
+     Scale.FIT, a los costados del lienzo en un teléfono apaisado, quedaban
+     sin protección. Ahí, deslizar hacia abajo recargaba la página (con el
+     partido adentro) y mantener apretado abría el menú de copiar.
+       · overscroll-behavior: sin "deslizar para recargar" ni rebote;
+       · touch-action: el navegador no hace zoom ni scroll con el dedo;
+       · user-select y -webkit-touch-callout: mantener apretado no selecciona
+         ni abre el menú de copiar.
+     Las cajas de texto (el código de carrera, el informe de error) los
+     recuperan: ahí sí se mantiene apretado para PEGAR, y se scrollea. */
+  html,body{overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
+  textarea,input{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;touch-action:auto;}
+  #trabado,#trabado .caja,#cajacodigo,#cajacodigo .caja{touch-action:pan-y;}
+  /* "Tocá ATRÁS otra vez para salir": DOM, porque tiene que verse en el
+     editor, en la intro y también arriba del "Girá el celular" (50) */
+  #atras-aviso{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:70;max-width:90vw;box-sizing:border-box;
+    background:#0A1F13;color:#F6EFDC;border:3px solid #F5C400;border-radius:10px;padding:10px 18px;
+    font-family:'VT323',ui-monospace,monospace;font-size:18px;text-align:center;pointer-events:none;}
+  #atras-aviso[hidden]{display:none;}
+  /* ?perf=1 (L05): cuánto vino de la red en la sesión. Es para medir, no
+     para quien juega: chico, abajo a la izquierda y sin tomar toques. */
+  #perf{position:fixed;left:6px;bottom:6px;z-index:90;max-width:96vw;box-sizing:border-box;pointer-events:none;
+    background:rgba(6,18,11,.86);color:#F6EFDC;border:2px solid #9FB3A5;border-radius:6px;padding:3px 8px;
+    font:13px/1.3 ui-monospace,monospace;white-space:pre-wrap;}
+  #perf[hidden]{display:none;}
+  /* L06 · EL CARTEL DE CARGA (carga-liviana): "PAMPA STAR · cargando…
+     NN%" desde el primer byte. Antes la compuerta tardaba en llegar (4,28 MB
+     bajados) y hasta entonces el lienzo era NEGRO, sin barra ni número. Va
+     arriba del juego y debajo del "Girá el celular" (50), que en vertical
+     dice lo que hay que hacer (y repite el porcentaje), del cartel de
+     versión (55) y de "Algo se trabó" (100). El número va escrito: no se lee
+     solo por la barra. Lo saca la intro en su create. */
+  #cargando{position:fixed;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;
+    background:#06120b;text-align:center;padding:16px;box-sizing:border-box;}
+  #cargando[hidden]{display:none;}
+  #cargando .lin{font-size:20px;line-height:1.3;}
+  #cargando .lin b{color:#FFD84D;font-weight:normal;letter-spacing:.12em;}
+  #cargando .barra{width:320px;max-width:80vw;height:18px;margin:12px auto 0;padding:3px;box-sizing:border-box;
+    border:2px solid #F6EFDC;border-radius:4px;}
+  #cargando .barra i{display:block;height:100%;width:0;background:#F5C400;}
+  #cargando .nota{font-size:15px;color:#9FB3A5;margin:14px auto 0;max-width:80vw;}
+  #cargando .nota[hidden]{display:none;}
+  /* L07: 100vh ANTES de cada 100dvh. Un navegador que no entiende dvh
+     (los de antes de 2022, los de muchos teléfonos que no se actualizan)
+     descarta la regla entera y el juego quedaba sin alto; con el respaldo
+     adelante, el que entiende dvh se queda con la segunda */
+  #game{width:100vw;height:100vh;height:100dvh;display:flex;align-items:center;justify-content:center;}
+  #game canvas{max-width:100vw;max-height:100vh;max-height:100dvh;}
+  /* ══ LA PORTADA EN VERTICAL (L07, portada-vertical-y-embebido) ══
+     Quien abre el link de un mensaje lo abre casi siempre en vertical, y lo
+     único que veía era "📱↻ Girá el celular": sin el nombre, sin qué es y,
+     con la rotación automática apagada, sin salida. Ahora es una portada:
+     la ilustración de assets/ui/portada.webp de fondo (el archivo tal cual,
+     con un velo encima para que se lea), el logo, una línea de qué es, girar
+     con la ayuda de la rotación automática, JUGAR EN HORIZONTAL donde se
+     puede (Android: pantalla completa + trabar la orientación) y cuánto baja.
+     El fondo se pide recién cuando la portada se ve: un elemento con
+     display:none no baja su background. La ilustración mide 1024x576 y el
+     protagonista está en x≈700 (68%): con cover y 68% horizontal queda a la
+     vista en un teléfono de 390x844. */
+  #rotate{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:flex-start;
+    gap:12px;background:#06120b url('../assets/ui/portada.webp') 68% 50%/cover no-repeat;z-index:50;text-align:center;
+    padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));box-sizing:border-box;overflow-y:auto;}
+  /* se scrollea si no entra (letra del sistema grande): html y body tienen
+     touch-action:none (L04) */
+  #rotate{touch-action:pan-y;}
+  /* el velo es parejo y suave (la ilustración se ve); lo que asegura que el
+     texto se lea es la caja de abajo, oscura. Visto en captura a 390x844:
+     con un velo que oscurecía todo, la ilustración no se veía */
+  #rotate::before{content:"";position:fixed;inset:0;z-index:-1;background:rgba(6,18,11,.28);}
+  #rotate .pt-caja{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:30em;
+    background:rgba(6,18,11,.84);border:2px solid rgba(246,239,220,.25);border-radius:12px;padding:12px 14px;box-sizing:border-box;}
+  #rotate .pt-logo{display:block;width:auto;height:auto;max-width:min(72vw,320px);max-height:26vh;margin:0 auto;}
+  #rotate .pt-que{margin:0;max-width:30em;font-size:17px;line-height:1.3;}
+  #rotate .pt-girar{font-size:19px;}
+  #rotate .ico{display:inline-block;vertical-align:middle;animation:spin 1.8s ease-in-out infinite;}
+  #rotate b{color:#ffd84d;font-weight:normal;}
+  #rotate .pt-rot,#rotate .pt-peso,#rotate .pt-ios{margin:0;max-width:30em;font-size:15px;line-height:1.3;color:#dcd6c2;}
+  #rotate .pt-peso{color:#9FB3A5;}
+  #rotate .pt-botones{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;}
+  #rotate button{font:inherit;font-size:16px;min-height:48px;padding:8px 16px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;
+    border:3px solid #06120b;border-radius:10px;background:#7EE08A;color:#0A1F13;box-shadow:0 4px 0 #06120b;}
+  #rotate button.sec{background:#F6EFDC;}
+  #rotate button[hidden],#rotate [hidden]{display:none !important;}
+  #rotate button:focus-visible{outline:3px solid #FFD84D;outline-offset:3px;}
+  #rotate svg{width:18px;height:18px;flex:none;}
+  #rot-carga{font-size:14px;color:#9FB3A5;}
+  /* instalada, INSTALAR no existe (la clase la pone el <head>, antes de pintar) */
+  html.instalada #pt-instalar,html.instalada #pt-ios{display:none !important;}
+  @keyframes spin{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
+  @media (prefers-reduced-motion: reduce){ #rotate .ico{animation:none;} }
+  @media (orientation:portrait) and (max-width:820px){ #rotate{display:flex;} #game{display:none;} }
+  /* un teléfono chico (320x568) o con la letra del sistema grande: se aprieta
+     el aire, no los botones (siguen de 48 de alto) */
+  @media (orientation:portrait) and (max-height:640px){
+    #rotate{gap:8px;justify-content:flex-start;}
+    #rotate .pt-logo{max-height:20vh;}
+    #rotate .pt-que{font-size:16px;}
+  }
+  /* LA RED DE ERRORES (tanda 1.0): el aviso "Algo se trabó" es DOM, no Phaser,
+     porque tiene que aparecer aunque el motor no haya bajado. Va arriba de
+     todo (también del "Girá el celular") y se scrollea si no entra en 360 px. */
+  #trabado{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;
+    background:rgba(6,18,11,.94);padding:12px;box-sizing:border-box;overflow:auto;}
+  #trabado[hidden], #trabado [hidden]{display:none !important;}
+  #trabado .caja{max-width:640px;width:100%;max-height:100%;overflow:auto;box-sizing:border-box;
+    background:#0A1F13;border:3px solid #F5C400;border-radius:12px;padding:14px 18px;text-align:center;}
+  #trabado h1{margin:0 0 6px;font-size:22px;color:#FFD84D;font-weight:normal;}
+  #trabado h1 .ico{display:inline-block;margin-right:8px;vertical-align:-3px;}
+  #trabado p{margin:6px 0;font-size:16px;line-height:1.3;}
+  #trabado .botones{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0 4px;}
+  #trabado button{font:inherit;font-size:16px;min-height:48px;min-width:150px;padding:8px 14px;cursor:pointer;
+    border:3px solid #06120b;border-radius:10px;background:#F6EFDC;color:#0A1F13;box-shadow:0 4px 0 #06120b;}
+  #trabado button.prim{background:#7EE08A;}
+  #trabado button.sec{min-width:0;background:#9FB3A5;}
+  #trabado button:focus-visible{outline:3px solid #FFD84D;outline-offset:3px;}
+  #trabado textarea{width:100%;box-sizing:border-box;height:7.5em;margin-top:8px;font:13px/1.35 ui-monospace,monospace;
+    background:#06120b;color:#F6EFDC;border:2px solid #9FB3A5;border-radius:6px;padding:6px;resize:none;}
+  #trabado .ver{font-size:13px;color:#9FB3A5;margin-top:8px;}
+  #trabado a{color:#FFD84D;}
+  /* celular apaisado (800x360 y menos): con el informe abierto la caja no
+     entraba y el título quedaba fuera de la vista (revisión del lote). Se
+     aprietan los aires, no los botones: siguen de 48 px de alto. */
+  @media (max-height:420px){
+    #trabado{padding:6px;}
+    #trabado .caja{padding:8px 14px;}
+    #trabado h1{margin:0 0 2px;font-size:20px;}
+    #trabado p{margin:3px 0;}
+    #trabado .botones{gap:8px;margin:6px 0 2px;}
+    #trabado textarea{height:6.6em;margin-top:4px;}
+    #trabado .ver{margin-top:4px;}
+  }
+  /* EL CÓDIGO DE CARRERA (tanda 1.0, L03): la caja para copiar o pegar el
+     código. Es DOM porque un textarea es lo único que acepta "mantener
+     apretado → pegar" en cualquier teléfono. Misma piel que el aviso de
+     arriba; va debajo de él (100) y arriba del "Girá el celular" (50): en
+     vertical también se puede pegar. La arma scenes/master.js (cajaDeTexto). */
+  #cajacodigo{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
+    background:rgba(6,18,11,.9);padding:12px;box-sizing:border-box;overflow:auto;
+    font-family:'VT323',ui-monospace,monospace;color:#F6EFDC;}
+  #cajacodigo .caja{max-width:640px;width:100%;max-height:100%;overflow:auto;box-sizing:border-box;
+    background:#0A1F13;border:3px solid #F5C400;border-radius:12px;padding:14px 18px;text-align:center;}
+  #cajacodigo h1{margin:0 0 6px;font-size:20px;color:#FFD84D;font-weight:normal;}
+  #cajacodigo p{margin:6px 0;font-size:16px;line-height:1.3;}
+  #cajacodigo p.msg{min-height:1.3em;color:#7EE08A;}
+  #cajacodigo p.msg.mal{color:#FF8A75;}
+  #cajacodigo textarea{width:100%;box-sizing:border-box;height:6.5em;margin-top:6px;font:13px/1.35 ui-monospace,monospace;
+    background:#06120b;color:#F6EFDC;border:2px solid #9FB3A5;border-radius:6px;padding:6px;resize:none;word-break:break-all;}
+  #cajacodigo .botones{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:8px 0 2px;}
+  #cajacodigo button{font:inherit;font-size:16px;min-height:48px;min-width:150px;padding:8px 14px;cursor:pointer;
+    border:3px solid #06120b;border-radius:10px;background:#F6EFDC;color:#0A1F13;box-shadow:0 4px 0 #06120b;}
+  #cajacodigo button.prim{background:#7EE08A;}
+  #cajacodigo button:focus-visible{outline:3px solid #FFD84D;outline-offset:3px;}
+  @media (max-height:420px){
+    #cajacodigo{padding:6px;}
+    #cajacodigo .caja{padding:8px 14px;}
+    #cajacodigo h1{font-size:18px;margin:0 0 2px;}
+    #cajacodigo p{margin:3px 0;font-size:15px;}
+    #cajacodigo textarea{height:4.6em;margin-top:4px;}
+    #cajacodigo .botones{gap:8px;margin:4px 0 2px;}
+  }
+  /* EL NAVEGADOR DE UNA RED SOCIAL (L07): "Estás en el navegador de…".
+     Arriba de la portada (50), del póster y de la versión nueva
+     (55), debajo de la caja del código (60), del atrás (70) y de "Algo se
+     trabó" (100). Con la misma piel que los otros avisos; los botones con
+     ícono y texto, de 48 de alto. El link se puede seleccionar (para
+     copiarlo a mano si el portapapeles no deja). */
+  #integrado{position:fixed;inset:0;z-index:58;display:flex;align-items:center;justify-content:center;
+    background:rgba(6,18,11,.9);padding:12px;box-sizing:border-box;overflow:auto;touch-action:pan-y;}
+  #integrado[hidden],#integrado [hidden]{display:none !important;}
+  #integrado .caja{max-width:560px;width:100%;max-height:100%;overflow:auto;box-sizing:border-box;
+    background:#0A1F13;border:3px solid #F5C400;border-radius:12px;padding:14px 18px;text-align:center;}
+  #integrado h1{margin:0 0 6px;font-size:20px;color:#FFD84D;font-weight:normal;}
+  #integrado h1 .ico{display:inline-block;margin-right:8px;vertical-align:-3px;}
+  #integrado p{margin:6px 0;font-size:16px;line-height:1.3;}
+  #integrado .pasos{color:#FFD84D;}
+  #integrado .nota{font-size:14px;color:#9FB3A5;}
+  #integrado .link{font:13px/1.35 ui-monospace,monospace;word-break:break-all;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;
+    background:#06120b;border:2px solid #9FB3A5;border-radius:6px;padding:6px;}
+  #integrado .botones{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:10px 0 4px;}
+  #integrado button,#integrado a.btn{font:inherit;font-size:16px;min-height:48px;min-width:150px;padding:8px 14px;cursor:pointer;box-sizing:border-box;
+    display:inline-flex;align-items:center;justify-content:center;text-decoration:none;
+    border:3px solid #06120b;border-radius:10px;background:#F6EFDC;color:#0A1F13;box-shadow:0 4px 0 #06120b;}
+  #integrado .prim{background:#7EE08A !important;}
+  #integrado .sec{background:#9FB3A5 !important;}
+  #integrado button:focus-visible,#integrado a.btn:focus-visible{outline:3px solid #FFD84D;outline-offset:3px;}
+  @media (max-height:420px){
+    #integrado{padding:6px;}
+    #integrado .caja{padding:8px 14px;}
+    #integrado h1{font-size:18px;margin:0 0 2px;}
+    #integrado p{margin:3px 0;font-size:15px;}
+    #integrado .botones{gap:8px;margin:6px 0 2px;}
+  }
+  /* LA VERSIÓN NUEVA (L05): encima del juego y del "Girá el celular" (50),
+     debajo de la caja del código (60), del aviso del atrás (70) y de "Algo
+     se trabó" (100). Dos botones con texto e ícono (no se distinguen solo
+     por el color) y de 48 px de alto para el dedo. Va al final de los
+     estilos: red_de_errores.test.js lee el PRIMER @media (max-height) como
+     el de "Algo se trabó".
+     ARRIBA A LA IZQUIERDA y con width:max-content. Visto en captura: al
+     centro (left:50% + translate) quedaba en 480 px y el texto se partía en
+     dos renglones, y centrado en un renglón tapaba el botón CARRERA del
+     editor (arriba a la derecha), que a 800x360 empieza en x≈580: un toque
+     ahí recargaba la página y se perdía la pinta sin guardar. A la
+     izquierda tapa a lo sumo "VER INTRO" mientras está a la vista. */
+  #version-nueva{position:fixed;left:8px;top:8px;width:max-content;max-width:calc(100vw - 16px);
+    z-index:55;display:flex;gap:8px;align-items:stretch;box-sizing:border-box;}
+  #version-nueva[hidden]{display:none;}
+  #version-nueva button{font:inherit;font-size:16px;min-height:48px;padding:8px 14px;cursor:pointer;
+    border:3px solid #06120b;border-radius:10px;color:#0A1F13;box-shadow:0 4px 0 #06120b;}
+  #vn-actualizar{background:#F5C400;}
+  #vn-despues{background:#9FB3A5;white-space:nowrap;}
+  #version-nueva button:focus-visible{outline:3px solid #FFD84D;outline-offset:3px;}
+  /* a 800x360 y menos, más chico (va después de la regla del botón: si va antes, pierde) */
+  @media (max-height:420px){ #version-nueva button{font-size:14px;padding:6px 10px;} }
+  /* ══ EMBEBIDO EN LA PÁGINA DE UN MEDIO (L07) ══
+     Adentro de un iframe (o con ?embed=1) la portada no se muestra NUNCA:
+     el @media de arriba se evalúa contra el iframe, y un iframe de 100% de
+     ancho y 1100 de alto (el de un medio local) es siempre vertical: el
+     juego quedaba en "Girá el celular" a 358, 700 y 780 px. En su lugar, si
+     el recuadro no alcanza para jugar (logic/entorno.js, modoEmbebido), va
+     el PÓSTER: la ilustración, el logo, qué es y ▶ JUGAR EN PANTALLA
+     COMPLETA, que abre el juego en una pestaña nueva. Las clases las pone
+     el <head> (embebido) y la portada (poster). */
+  html.embebido #rotate{display:none !important;}
+  #poster{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+    background:#06120b url('../assets/ui/portada.webp') 68% 50%/cover no-repeat;z-index:50;text-align:center;
+    padding:16px;box-sizing:border-box;overflow:hidden;}
+  #poster::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(6,18,11,.28);}
+  #poster .ps-logo{display:block;width:auto;height:auto;max-width:min(60vw,300px);max-height:34vh;}
+  #poster .ps-caja{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:30em;
+    background:rgba(6,18,11,.84);border:2px solid rgba(246,239,220,.25);border-radius:12px;padding:12px 14px;box-sizing:border-box;}
+  #poster p{margin:0;font-size:16px;line-height:1.3;}
+  #poster .ps-nota{font-size:14px;color:#9FB3A5;}
+  #poster a.ps-jugar{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:8px 18px;box-sizing:border-box;
+    font-size:18px;text-decoration:none;color:#0A1F13;background:#7EE08A;border:3px solid #06120b;border-radius:10px;box-shadow:0 4px 0 #06120b;}
+  #poster a.ps-jugar:focus-visible{outline:3px solid #FFD84D;outline-offset:3px;}
+  html.embebido.poster #poster{display:flex;}
+  html.embebido.poster #game,html.embebido.poster #cargando{display:none !important;}
+  @media (max-height:420px){ #poster{gap:8px;} #poster .ps-logo{max-height:28vh;} #poster p{font-size:15px;} }
+  /* un 16:9 en la columna de un teléfono mide 334x188 (visto en captura en
+     embed.html: el logo y la nota quedaban cortados) */
+  @media (max-height:300px){
+    #poster{gap:6px;padding:8px;} #poster .ps-logo{max-height:24vh;} #poster .ps-caja{gap:6px;padding:8px 10px;}
+    #poster p{font-size:13px;} #poster .ps-nota{display:none;} #poster a.ps-jugar{min-height:44px;font-size:15px;padding:6px 14px;white-space:nowrap;}
+  }
+</style>
+<script>
+/* L07 · ¿EMBEBIDO? Se decide acá, en el <head>, antes de pintar el primer
+   cuadro: si se decidiera más abajo, adentro de un iframe vertical se vería
+   un instante la portada de "Girá el celular". Embebido = adentro de un
+   iframe, o con ?embed=1 en el link (logic/entorno.js, embebido, hace la
+   misma cuenta: portada.test.js controla que coincidan). Comparar window.self
+   con window.top no tira aunque el iframe sea de otro sitio; un navegador
+   que igual tire, cuenta como embebido. Y si la app está instalada
+   (standalone), la clase "instalada" esconde lo de instalar antes de pintar. */
+(function () {
+  var d = document.documentElement, mas = [], emb = false;
+  try { emb = window.self !== window.top; } catch (e) { emb = true; }
+  if (/[?&]embed=1(?:[&#]|$)/.test(location.search)) emb = true;
+  window.PAMPA_EMBEBIDO = emb;
+  if (emb) mas.push("embebido");
+  try {
+    if (navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)) mas.push("instalada");
+  } catch (e) { }
+  if (mas.length) d.className = (d.className ? d.className + " " : "") + mas.join(" ");
+})();
+</script>
+</head>
+<body>
+  <div id="cargando">
+    <div class="caja">
+      <div class="lin"><b>PAMPA STAR</b> · cargando… <span id="cg-pct">0%</span></div>
+      <div class="barra" id="cg-barra" role="progressbar" aria-label="Carga del juego" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="cg-relleno"></i></div>
+      <p class="nota" id="cg-nota" hidden>Con poca señal, la primera vez tarda más. Después abre enseguida.</p>
+    </div>
+  </div>
+  <script>
+  /* ═══════════════════════════════════════════════════════════════════════
+     EL CARTEL DE CARGA (tanda 1.0, L06 · carga-liviana) · va acá arriba,
+     antes que cualquier otro script, para estar desde el primer byte.
+
+     El porcentaje junta tres tramos, pesados por lo que bajan (medido con
+     node, en gzip: scripts 0,75 MB, JSON y tipografías 0,19, el logo de la
+     compuerta 0,09; carga_liviana.test.js lo rehace con el disco):
+       · scripts: cuántos de los scripts con archivo terminaron (SCRIPTS es
+         cuántos hay en esta página; el test lo cuenta);
+       · datos: los 14 JSON del arranque y las tipografías (DATOS);
+       · escena: el preload de la intro (lo manda la barra de carga de la
+         piel, scenes/piel_ui.js, mientras este cartel está a la vista).
+     Nunca va para atrás. A los 6 s aparece una nota: con poca señal la
+     primera vez tarda (después abre desde la caché del service worker).
+     ES5 a propósito, como LA RED DE ERRORES: tiene que andar aunque el
+     navegador no entienda lo que viene después.
+     ═══════════════════════════════════════════════════════════════════════ */
+  (function () {
+    "use strict";
+    var C = window.PampaCartel = {
+      SCRIPTS: 80, DATOS: 17,
+      PESOS: { scripts: 0.73, datos: 0.18, escena: 0.09 },
+      scripts: 0, datos: 0, escena: 0, pct: 0, fuera: false
+    };
+    function $(id) { return document.getElementById(id); }
+    C.calcular = function () {
+      var P = C.PESOS;
+      var v = P.scripts * Math.min(1, C.scripts / C.SCRIPTS) + P.datos * Math.min(1, C.datos / C.DATOS) +
+        P.escena * Math.min(1, Math.max(0, C.escena));
+      return Math.max(0, Math.min(100, Math.floor(v * 100 + 1e-6)));
+    };
+    C.pintar = function () {
+      if (C.fuera) return C.pct;
+      var p = Math.max(C.pct, C.calcular());
+      C.pct = p;
+      var t = $("cg-pct"), r = $("cg-relleno"), b = $("cg-barra"), rot = $("rot-carga");
+      if (t) t.textContent = p + "%";
+      if (r) r.style.width = p + "%";
+      if (b) b.setAttribute("aria-valuenow", String(p));
+      if (rot) rot.textContent = "cargando… " + p + "%";
+      return p;
+    };
+    C.fase = function (nombre, v) { if (nombre === "escena") C.escena = Math.max(C.escena, +v || 0); return C.pintar(); };
+    C.dato = function () { C.datos++; return C.pintar(); };
+    C.visible = function () { return !C.fuera; };
+    C.sacar = function () {
+      if (C.fuera) return false;
+      C.fuera = true;
+      var el = $("cargando"), rot = $("rot-carga");
+      if (el) el.hidden = true;
+      if (rot) rot.textContent = "";
+      return true;
+    };
+    /* el load de cada script con archivo no burbujea: se lo ve bajando
+       (captura). En el DOCUMENTO y no en la ventana: el camino de un evento
+       "load" termina en el documento (la especificación de DOM saca a la
+       ventana justo para ese tipo), así que en window no llegaba ninguno.
+       Medido en el navegador: con el juego ya creado, el cartel decía 27%. */
+    document.addEventListener("load", function (ev) {
+      var t = ev && ev.target;
+      if (t && t.tagName && String(t.tagName).toUpperCase() === "SCRIPT" && t.src) { C.scripts++; C.pintar(); }
+    }, true);
+    setTimeout(function () { var n = $("cg-nota"); if (n && !C.fuera) n.hidden = false; }, 6000);
+    C.pintar();
+  })();
+  </script>
+  <div id="game"></div>
+  <!-- L07 · LA PORTADA EN VERTICAL (el CSS de #rotate cuenta por qué). Los
+       textos van sin masculino genérico y con "localidad" -->
+  <div id="rotate" role="region" aria-label="PAMPA STAR">
+    <!-- loading="lazy": en horizontal la portada está escondida y el logo no se pide por acá -->
+    <img class="pt-logo" src="../assets/ui/pampa-star-logo.webp" alt="PAMPA STAR" width="2400" height="2200" loading="lazy">
+    <div class="pt-caja">
+      <p class="pt-que">Fútbol pampeano, jugada por jugada: armás tu pinta, elegís tu localidad y jugás tu carrera del potrero al Mundial.</p>
+      <div class="pt-girar"><svg class="ico" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="2"/></svg> <b>Girá el celular para jugar</b></div>
+      <p class="pt-rot">Si no gira, activá la <b>Rotación automática</b>: deslizá desde arriba de la pantalla y tocá su ícono. En iPhone, sacá el <b>Bloqueo de rotación</b> desde el Centro de control.</p>
+      <div class="pt-botones">
+        <button type="button" id="pt-horizontal" hidden><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 6V1h5M12 1h5v5M17 12v5h-5M6 17H1v-5" fill="none" stroke="#0A1F13" stroke-width="2.4"/></svg>JUGAR EN HORIZONTAL</button>
+        <button type="button" id="pt-instalar" class="sec" hidden>INSTALAR</button>
+      </div>
+      <p id="pt-ios" class="pt-ios" hidden>Para instalarlo en iPhone: tocá <b>Compartir</b> (el cuadrado con la flecha para arriba) y elegí <b>Agregar a inicio</b>.</p>
+      <p class="pt-peso">La primera vez baja unos <span id="pt-mb" data-mb="18">18</span> MB: mejor con Wi-Fi.</p>
+      <div id="rot-carga"></div>
+    </div>
+  </div>
+  <!-- L07 · EL PÓSTER, adentro de la página de un medio (el CSS de #poster
+       cuenta por qué). El link lo completa la portada con la dirección de
+       esta misma página, sin ?embed (y sin ?ref: no se mide nada) -->
+  <div id="poster" role="region" aria-label="PAMPA STAR">
+    <img class="ps-logo" src="../assets/ui/pampa-star-logo.webp" alt="PAMPA STAR" width="2400" height="2200" loading="lazy">
+    <div class="ps-caja">
+      <p>Fútbol pampeano, jugada por jugada: armás tu pinta, elegís tu localidad y jugás tu carrera del potrero al Mundial.</p>
+      <a id="ps-jugar" class="ps-jugar" href="./index.html" target="_blank" rel="noopener">▶ JUGAR EN PANTALLA COMPLETA</a>
+      <p class="ps-nota">Se abre en una pestaña nueva: ahí tu carrera queda guardada.</p>
+    </div>
+  </div>
+  <!-- L07 · EL NAVEGADOR DE UNA RED SOCIAL: los textos los arma
+       logic/entorno.js (textoIntegrado) según la app y el sistema. Revisión
+       L07: también el del botón del link de Android, que acá va neutro; los
+       nombres de las apps y de los navegadores viven solo en esa tabla
+       (Sección 11, la excepción acotada) -->
+  <div id="integrado" role="dialog" aria-modal="true" aria-labelledby="ig-tit" hidden>
+    <div class="caja">
+      <h1><svg class="ico" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2.5L22.5 21H1.5Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 9v6.5M12 17.5v2" stroke="currentColor" stroke-width="2.4"/></svg><span id="ig-tit"></span></h1>
+      <p id="ig-txt"></p>
+      <p id="ig-pasos" class="pasos" hidden></p>
+      <div class="botones">
+        <a id="ig-abrir" class="btn prim" href="#" hidden>ABRIR EN EL NAVEGADOR</a>
+        <button type="button" id="ig-copiar">COPIAR EL LINK</button>
+        <button type="button" id="ig-seguir" class="sec">▶ SEGUIR ACÁ IGUAL</button>
+      </div>
+      <p id="ig-link" class="link" hidden></p>
+      <p id="ig-nota" class="nota"></p>
+    </div>
+  </div>
+  <div id="atras-aviso" role="status" aria-live="polite" hidden></div>
+  <div id="perf" hidden></div>
+  <div id="version-nueva" role="status" aria-live="polite" hidden>
+    <button type="button" id="vn-actualizar">↻ Hay una versión nueva · TOCÁ PARA ACTUALIZAR</button>
+    <button type="button" id="vn-despues">✕ DESPUÉS</button>
+  </div>
+  <!-- LA RED DE ERRORES: el aviso vive acá, antes que cualquier script, así
+       existe aunque no baje nada. Los botones se prenden según el caso. -->
+  <div id="trabado" role="alertdialog" aria-modal="true" aria-labelledby="tb-tit" hidden>
+    <div class="caja">
+      <h1><svg class="ico" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2.5L22.5 21H1.5Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 9v6.5M12 17.5v2" stroke="currentColor" stroke-width="2.4"/></svg><span id="tb-tit">Algo se trabó</span></h1>
+      <p id="tb-txt"></p>
+      <div class="botones">
+        <button type="button" id="tb-menu" class="prim">◀ VOLVER AL MENÚ</button>
+        <button type="button" id="tb-reintentar" class="prim">↻ REINTENTAR</button>
+        <button type="button" id="tb-recargar">↻ RECARGAR</button>
+        <button type="button" id="tb-seguir" class="sec">▶ SEGUIR IGUAL</button>
+        <button type="button" id="tb-copiar" class="sec">COPIAR INFORME</button>
+      </div>
+      <!-- la ayuda ANTES del texto: a 800x360 el informe llena la caja y lo
+           que va abajo queda fuera de la vista (visto en captura) -->
+      <p id="tb-ayuda"></p>
+      <textarea id="tb-informe" readonly hidden aria-label="Informe del error"></textarea>
+      <p id="tb-contacto" hidden></p>
+      <p class="ver" id="tb-version"></p>
+    </div>
+  </div>
+
+  <script>
+  /* ═══════════════════════════════════════════════════════════════════════
+     LA RED DE ERRORES (tanda 1.0) · va PRIMERO, antes que el motor.
+
+     Lo que estaba mal, medido: no había ni un onerror ni un
+     unhandledrejection en todo phaser/. Y el loop de Phaser 3.80 es
+     `step(t){ callback(t); if (running) requestAnimationFrame(step) }`: si
+     el callback tira, el cuadro siguiente no se pide NUNCA. Un delayedCall
+     que tiraba dejó loop.frame clavado en 4119 con running=true: el juego
+     congelado y nada que se entere. Con scenes/match.js sin bajar, ir a la
+     cancha dejaba 0 escenas y el lienzo negro. Y la PWA instalada (display
+     standalone) ni siquiera tiene botón de recargar.
+
+     Ahora:
+       · el paso del juego va envuelto en try/catch (envolver, abajo): el
+         error se guarda y se avisa, y el loop sigue pidiendo cuadros;
+       · el aviso "Algo se trabó" ofrece VOLVER AL MENÚ (frena las escenas y
+         arranca el editor, sin tocar el save) y RECARGAR. Mientras está a la
+         vista el juego se PAUSA (game.pause): el partido no sigue corriendo
+         detrás de una caja que lo tapa;
+       · con `tope` errores sin juego limpio en el medio, loop.sleep(): un
+         error de todos los cuadros no puede llenar la memoria de registros;
+       · los errores de afuera del loop (los toques los procesa Phaser en el
+         evento del DOM, no en el cuadro) y las promesas rechazadas muestran
+         el mismo aviso;
+       · si un script no bajó, o falta una de las clases obligatorias, no se
+         crea el juego: "No terminó de bajar el juego" con REINTENTAR.
+
+     Todo en ES5 a propósito: si el navegador no entiende las clases de las
+     escenas, esto tiene que poder decirlo igual.
+     ═══════════════════════════════════════════════════════════════════════ */
+  /* LA VERSIÓN que se ve (editor, informe). Tiene que ser IGUAL a la VERSION
+     de sw.js: informe.test.js lo controla. Se sube junto con la de sw.js en
+     CADA publicación que toque phaser/, para que el informe diga de qué build
+     viene. Subirla ya no barre el caché de assets (eso es CACHE, en sw.js). */
+  window.PAMPA_VERSION = "v26-cancha-3d";
+  (function () {
+    "use strict";
+    var R = window.PampaRed = {
+      /* las cuatro clases de escena y lo que usan sin preguntar: si falta una,
+         el juego arranca y se muere en el primer cambio de pantalla */
+      OBLIGATORIOS: ["Phaser", "PampaIntro", "PampaTitulo", "PampaEditor", "PampaMasterScene", "PampaMatch",
+        "PampaPartido", "PampaTemporada", "PampaMaster", "PampaAvatar", "PampaSFX"],
+      menu: "titulo",          // a dónde lleva VOLVER AL MENÚ
+      tope: 3,                 // errores sin juego limpio en el medio → loop.sleep()
+      limpiosParaOlvidar: 120, // ~2 s de juego sin error y la cuenta vuelve a cero
+      seguidos: 0, limpios: 0,
+      errores: 0,              // en esta sesión (va al informe)
+      ultimo: null,            // el último registro guardado
+      faltan: [],              // scripts que no bajaron
+      noArranco: [],           // clases obligatorias que no aparecieron aunque su script bajó
+      primerArranque: null,    // el PRIMER error del arranque: suele ser la causa de los demás
+      arrancado: false,        // hasta que existe el juego, decide arrancarCon
+      dormido: false,
+      menuRoto: false,         // VOLVER AL MENÚ ya probó y el menú no arrancó: queda RECARGAR
+      tipo: null               // el aviso a la vista: "trabado" | "no_bajo" | null
+    };
+    function $(id) { return document.getElementById(id); }
+    function juego() { return window.PAMPA_GAME || null; }
+    /* los estados de escena de Phaser 3.80 (Scene CONST, en vendor/phaser.min.js) */
+    var ESC = { INIT: 1, START: 2, LOADING: 3, CREATING: 4, RUNNING: 5, SHUTDOWN: 8 };
+    /* una escena que quedó A MEDIO ARMAR: su init, su preload o su create tiró.
+       SceneManager.start → bootScene es sincrónico (init, preload y, si no hay
+       nada que bajar, create), así que en reposo una escena activa en START,
+       INIT o CREATING no está arrancando: se rompió ahí. INIT sin `active` es
+       otra cosa, la escena agregada que nunca se arrancó. LOADING sí es
+       legítimo: está esperando sus archivos. */
+    R.escenaRota = function (g) {
+      var rota = null;
+      try {
+        g.scene.getScenes(false).forEach(function (s) {
+          var c = s.sys.settings, st = c.status;
+          if (!rota && c.active && (st === ESC.INIT || st === ESC.START || st === ESC.CREATING)) rota = c.key;
+        });
+      } catch (e) { }
+      return rota;
+    };
+
+    /* qué escena corre y, si es el partido, en qué momento (sólo números) */
+    R.contexto = function () {
+      var out = { escena: "", estado: null };
+      try {
+        var g = juego(); if (!g || !g.scene) return out;
+        var act = g.scene.getScenes(true);
+        out.escena = act.map(function (s) { return s.sys.settings.key; }).join("+");
+        var m = g.scene.getScene("match");
+        if (m && act.indexOf(m) >= 0 && m.st) {
+          out.estado = { estado: m.estado, tiempo: m.st.tiempo, minuto: m.st.minuto, golesMio: m.st.golesMio, golesRival: m.st.golesRival };
+        }
+      } catch (e) { /* sin contexto: el informe dice "ninguna" */ }
+      return out;
+    };
+    /* lo que hay que TAPAR (nombre, apodo, club…): sale de los saves y sólo
+       se usa para borrarlo del texto, nunca para escribirlo */
+    R.secretos = function () {
+      var saves = [];
+      ["pampa_star_v1", "pampa_master_v1", "pampa_star_avatares"].forEach(function (k) {
+        try { var r = localStorage.getItem(k); if (r) saves.push(JSON.parse(r)); } catch (e) { }
+      });
+      /* revisión L07: con el guardado bloqueado, la carrera del Master vive
+         en la copia de la sesión (master.js, guardar): también se tapa */
+      try { var g = juego(), mem = g && g.registry && g.registry.get("masterSaveMemoria"); if (mem) saves.push(JSON.parse(mem)); } catch (e) { }
+      return window.PampaInforme ? window.PampaInforme.secretosDelSave(saves) : [];
+    };
+    /* donde: "archivo.js:línea:col" del evento, para cuando el stack no lo
+       dice (un SyntaxError no trae renglones "at …": el lugar viene en
+       ev.filename/lineno/colno) */
+    R.registrar = function (err, origen, donde) {
+      R.errores++;
+      var I = window.PampaInforme, sec = R.secretos(), ctx = R.contexto();
+      var msg = I ? I.primeraLinea(err) : String((err && err.message) || err);
+      var stack = String((err && err.stack) || "");
+      var rec = {
+        v: window.PAMPA_VERSION, cuando: new Date().toISOString(), origen: origen,
+        mensaje: I ? I.tapar(msg, sec) : msg,
+        lugar: I ? (I.lugar(stack) || (donde ? I.lugar(donde) : "")) : "",
+        stack: (I ? I.tapar(stack, sec) : stack).slice(0, 1500),
+        escena: ctx.escena, estado: ctx.estado
+      };
+      R.ultimo = rec;
+      try { localStorage.setItem("pampa_ultimo_error", JSON.stringify(rec)); } catch (e) { }
+      try { console.error("[PAMPA STAR] error (" + origen + "):", err); } catch (e) { }
+      return rec;
+    };
+    /* un error más sin juego limpio en el medio; al tope, el loop se duerme */
+    R.contar = function () {
+      R.seguidos++; R.limpios = 0;
+      if (R.seguidos >= R.tope) {
+        var g = juego();
+        try { if (g && g.loop && g.loop.running) g.loop.sleep(); } catch (e) { }
+        R.dormido = true;
+      }
+    };
+    R.faltantes = function () {
+      return R.OBLIGATORIOS.filter(function (n) { return !window[n]; })
+        .concat(R.faltan.map(function (s) { return String(s).split("/").slice(-2).join("/"); }));
+    };
+    R.instalada = function () {
+      try {
+        return navigator.standalone === true ||
+          !!(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+      } catch (e) { return false; }
+    };
+    /* el destino del informe, si la Subsecretaría lo cargó (balance.contacto) */
+    R.contacto = function () {
+      try {
+        var b = juego() && juego().registry.get("balance"), c = b && b.contacto;
+        if (c && (c.mail || c.formulario)) return c;
+      } catch (e) { }
+      return null;
+    };
+    R.informe = function () {
+      var I = window.PampaInforme, u = R.ultimo || {}, ctx = R.contexto();
+      var d = {
+        version: window.PAMPA_VERSION,
+        escena: u.escena || ctx.escena, estado: u.estado || ctx.estado,
+        error: u.mensaje != null ? u.mensaje : null, stack: u.stack, lugar: u.lugar,
+        faltan: R.faltan, noArranco: R.noArranco, errores: R.errores,
+        pantalla: { w: window.innerWidth, h: window.innerHeight, dpr: window.devicePixelRatio || 1,
+          horizontal: window.innerWidth >= window.innerHeight },
+        instalada: R.instalada(), ua: navigator.userAgent, hora: Date.now()
+      };
+      if (I) return I.armar(d, { secretos: R.secretos() });
+      /* sin informe.js (no bajó): lo mínimo, y SIN el texto del error, que es
+         lo único que podría traer un nombre y acá no hay con qué taparlo */
+      return ["PAMPA STAR · informe de error", "versión: " + d.version, "escena: " + (d.escena || "ninguna"),
+        R.faltan.length ? "no bajó: " + R.faltantes().join(", ") : "",
+        R.noArranco.length ? "no arrancó: " + R.noArranco.join(", ") : "",
+        "navegador: " + d.ua, "hora: " + new Date().toISOString()].filter(Boolean).join("\n");
+    };
+
+    function boton(id, ver) { var b = $(id); if (b) b.hidden = !ver; }
+    /* los tres avisos, del que más manda al que menos: un script que no bajó
+       explica todo lo que viene después (las clases que lo necesitaban tiran
+       al leerse), y un juego que no arrancó explica cualquier "se trabó" */
+    /* L06: "sin_memoria" (se perdió el contexto WebGL y no volvió) manda
+       sobre "se trabó": los errores que vengan después son consecuencia de eso */
+    var RANGO = { no_bajo: 3, no_abre: 2, sin_memoria: 2, trabado: 1 };
+    R.mostrar = function (tipo) {
+      var caja = $("trabado"); if (!caja) return;
+      if (R.tipo && RANGO[R.tipo] > RANGO[tipo]) return;
+      /* "no_abre": todos los <script> bajaron pero alguno no se pudo LEER (un
+         SyntaxError en un navegador viejo, o un archivo cortado). Se ofrece lo
+         mismo que en "no_bajo", con otro título y otro texto */
+      var noAbre = tipo === "no_abre", noBajo = tipo === "no_bajo" || noAbre, g = juego();
+      var sinMem = tipo === "sin_memoria";
+      R.tipo = tipo;
+      /* qué salidas son de verdad (revisión del lote: VOLVER AL MENÚ y SEGUIR
+         IGUAL dejaban la pantalla muerta en tres casos):
+         · el juego existe pero nunca arrancó (g.isRunning false): Game.start()
+           corre en texturesReady DESPUÉS del init/preload de la primera
+           escena; si eso tiró, el loop nunca recibió el paso del juego y
+           loop.wake() sólo arranca un requestAnimationFrame vacío. Sólo RECARGAR.
+         · el menú ya no arrancó una vez (menuRoto): sólo RECARGAR.
+         · hay una escena a medio armar: SEGUIR IGUAL deja esa pantalla
+           congelada para siempre (su create no vuelve a correr), así que no
+           se ofrece. VOLVER AL MENÚ sí, porque la frena. */
+      var anda = !!g && g.isRunning !== false;
+      /* L06: sin memoria de video no hay menú que valga: se dibuja todo negro.
+         Queda RECARGAR, que vuelve a armar las texturas de cero */
+      var puedeMenu = !noBajo && !sinMem && anda && !R.menuRoto;
+      var puedeSeguir = puedeMenu && !R.dormido && !R.sinSeguir && !R.escenaRota(g);
+      $("tb-tit").textContent = sinMem ? "Se cortó el dibujo" : noAbre ? "El juego no pudo arrancar"
+        : noBajo ? "No terminó de bajar el juego" : "Algo se trabó";
+      /* revisión L06: el texto no afirma la causa ni el aparato. Perder el
+         contexto pasa por memoria, pero también porque el sistema reinicia la
+         parte que dibuja (la app en segundo plano) o por un controlador, y en
+         la compu también: "El teléfono se quedó sin memoria" no siempre era
+         cierto */
+      $("tb-txt").textContent = sinMem
+        ? "El navegador dejó de dibujar el juego y no volvió a arrancar. Tocá para recargar: lo que tenías guardado sigue ahí."
+        : noAbre
+        ? "Este navegador no pudo abrir una parte del juego. Probá de nuevo con buena señal y, si vuelve a pasar, actualizá el navegador o abrí el juego en otro."
+        : noBajo ? "La conexión está floja. Probá de nuevo cuando tengas señal."
+        : puedeMenu ? "Lo que tenías guardado sigue ahí: volver al menú no lo toca."
+          : "Lo que tenías guardado sigue ahí: recargar no lo toca.";
+      boton("tb-menu", puedeMenu);
+      boton("tb-reintentar", noBajo);
+      boton("tb-recargar", !noBajo);
+      boton("tb-seguir", puedeSeguir);
+      $("tb-copiar").textContent = "COPIAR INFORME";
+      $("tb-informe").hidden = true;
+      $("tb-ayuda").textContent = "";
+      var c = R.contacto(), pc = $("tb-contacto");
+      pc.textContent = "";
+      if (c) {
+        if (c.mail) pc.appendChild(document.createTextNode("Mandalo a " + c.mail + (c.formulario ? " o " : "")));
+        if (c.formulario) {
+          var a = document.createElement("a");
+          a.href = c.formulario; a.target = "_blank"; a.rel = "noopener";
+          a.textContent = c.mail ? "cargalo en el formulario" : "Cargalo en el formulario";
+          pc.appendChild(a);
+        }
+      }
+      pc.hidden = !c;
+      $("tb-version").textContent = "versión " + window.PAMPA_VERSION;
+      caja.hidden = false;
+      /* el partido no sigue corriendo detrás del aviso */
+      if (g && g.pause && !noBajo) { try { g.pause(); } catch (e) { } }
+      var prim = $(noBajo ? "tb-reintentar" : (puedeMenu ? "tb-menu" : "tb-recargar"));
+      try { if (prim) prim.focus(); } catch (e) { }
+    };
+    /* ══ L06 (texturas-presupuesto) · SIN EL CONTEXTO DE DIBUJO ══
+       Lo que estaba mal, medido: "webglcontextlost" no aparecía en ningún
+       lado (grep). Con la placa de video llena, el navegador del teléfono
+       le saca el contexto al lienzo y el juego queda en NEGRO, sin aviso y
+       sin salida (instalado, ni siquiera hay botón de recargar).
+       REVISIÓN DEL LOTE: el lote mostraba el aviso con RECARGAR en el acto,
+       pero Phaser 3.80.1 RECUPERA el contexto solo cuando el navegador lo
+       devuelve (vendor/phaser.min.js: contextLostHandler hace preventDefault
+       y contextRestoredHandler recrea texturas, buffers y pipelines). Pasa
+       en el teléfono al volver de otra app, cuando el sistema reinició la
+       parte que dibuja: una pérdida pasajera terminaba en una recarga y se
+       perdía el partido. Ahora, al perderlo, el juego se PAUSA
+       (PampaPausa, motivo "sin_dibujo": la música también, y el partido en
+       LIBRE abre su PAUSA, como al irse a otra app) y se espera
+       balance.rendimiento.contexto_tope_ms. Si vuelve antes, sigue sin
+       aviso; si no, "Se cortó el dibujo" con RECARGAR; si vuelve con el
+       aviso a la vista, el aviso se va y el juego sigue. Las dos cosas
+       quedan en el informe. Lo engancha el postBoot del juego, una vez. */
+    R.vigilarMemoria = function (g) {
+      var cv = g && g.canvas;
+      if (!cv || typeof cv.addEventListener !== "function" || cv.__pampaMemoria) return false;
+      cv.__pampaMemoria = true;
+      var perdido = null, reloj = null;
+      function topeMs() {
+        try {
+          var b = g.registry && g.registry.get("balance"), v = b && b.rendimiento && b.rendimiento.contexto_tope_ms;
+          if (v >= 0) return v;
+        } catch (e) { }
+        return 5000;
+      }
+      cv.addEventListener("webglcontextlost", function () {
+        if (perdido != null) return;
+        perdido = Date.now();
+        R.registrar(new Error("se perdió el contexto WebGL (el navegador dejó de dibujar el juego)"), "memoria");
+        var P = window.PampaPausa;
+        if (P && P.poner) P.poner("sin_dibujo");
+        else if (g.pause) { try { g.pause(); } catch (e) { } }
+        clearTimeout(reloj);
+        reloj = setTimeout(function () { if (perdido != null) R.mostrar("sin_memoria"); }, topeMs());
+      }, false);
+      cv.addEventListener("webglcontextrestored", function () {
+        if (perdido == null) return;
+        var ms = Date.now() - perdido;
+        perdido = null;
+        clearTimeout(reloj);
+        R.registrar(new Error("volvió el contexto WebGL a los " + ms + " ms: el juego siguió"), "memoria");
+        if (R.tipo === "sin_memoria") R.ocultar();
+        var P = window.PampaPausa;
+        if (P && P.sacar) P.sacar("sin_dibujo");
+        else if (g.resume && !R.tipo) { try { g.resume(); } catch (e) { } }
+      }, false);
+      return true;
+    };
+    R.ocultar = function () { var c = $("trabado"); if (c) c.hidden = true; R.tipo = null; };
+    R.volverAlMenu = function () {
+      var g = juego();
+      if (!g || g.isRunning === false || R.menuRoto) { location.reload(); return; }
+      R.ocultar();
+      var sm = g.scene;
+      try {
+        if (g.loop && !g.loop.running) g.loop.wake();
+        R.dormido = false;
+        R.soltarTeclas(g);
+        /* L04: con el teléfono en vertical el juego sigue parado (lo
+           reanuda la vuelta a horizontal, PampaPausa.sacar) */
+        if (g.resume && !(window.PampaPausa && window.PampaPausa.retiene())) g.resume();
+        /* la fecha del Master que se estaba jugando no queda colgada en el
+           registry: si quedaba, ¡A LA CANCHA! del editor la volvía a jugar y
+           el resultado se cargaba a la carrera */
+        if (g.registry) g.registry.remove("masterPartido");
+        /* LA COLA VIEJA. El processQueue de Phaser 3.80 es
+           `for (i...) this[op](keyA, keyB); this._queue.length = 0`: si un
+           create() tira adentro de un cambio de pantalla, la cola NO se vacía.
+           Y pasa en el camino normal: desde la segunda visita el Loader saltea
+           lo que ya bajó y el create corre ahí mismo, dentro de la cola. El
+           cuadro siguiente la volvía a correr: frenaba el editor recién
+           arrancado y volvía a la escena rota (medido en el navegador con el
+           create del Master roto: editor 5→8, master 8→4 y el mismo error otra
+           vez, sumando hacia loop.sleep). */
+        if (sm._queue && sm._queue.length) sm._queue.length = 0;
+        /* se frenan TODAS, el menú también: si el que se rompió es el editor,
+           queda en CREATING, y SceneManager.start hace
+           `if (status >= START && status <= CREATING) return this`. Sin este
+           stop, VOLVER AL MENÚ escondía el aviso y no pasaba nada: el editor a
+           medio armar y congelado, sin aviso y sin RECARGAR (medido). Un stop
+           que tira no frena a los demás. */
+        sm.getScenes(false).forEach(function (s) {
+          var st = s.sys.settings.status;
+          if (st > 0 && st < ESC.SHUTDOWN) {   // 0 = PENDING
+            try { sm.stop(s.sys.settings.key); } catch (e) { R.registrar(e, "menu"); }
+          }
+        });
+        sm.start(R.menu);
+        /* y que haya arrancado de verdad: RUNNING, o LOADING si todavía está
+           bajando lo suyo. Si su create tiró, la excepción ya cae abajo. */
+        var m = sm.getScene(R.menu), stM = m && m.sys.settings.status;
+        if (stM !== ESC.RUNNING && stM !== ESC.LOADING) throw new Error("el menú no arrancó (estado " + stM + ")");
+        /* pantalla nueva: el vigía y la marca de "no ofrecer SEGUIR" eran del partido de antes */
+        R.vigia = null; R.sinSeguir = false;
+      } catch (e) {
+        /* ni siquiera el menú arranca: el aviso vuelve, ahora sólo con
+           RECARGAR (antes recargaba solo, sin decir nada) */
+        R.registrar(e, "menu");
+        R.menuRoto = true;
+        R.mostrar("trabado");
+      }
+    };
+    /* LAS TECLAS QUE PHASER CREE APRETADAS. Con el aviso a la vista se corta
+       también el keyup (abajo), y el KeyboardPlugin de Phaser 3.80 sólo hace
+       resetKeys con el BLUR del juego y con el PAUSE/SLEEP de la ESCENA:
+       game.pause() emite el PAUSE del juego, no el de la escena. Una flecha
+       apretada cuando saltó el error y soltada con el aviso encima quedaba
+       isDown, y el update del partido mira cursors/wasd.isDown en cada cuadro:
+       después de SEGUIR IGUAL el jugador corría solo (revisión del lote).
+       Dejar pasar el keyup no alcanzaba: Phaser emite keyup-X aunque nunca
+       haya visto ese keydown. Al salir del aviso se sueltan todas. */
+    R.soltarTeclas = function (g) {
+      try {
+        g.scene.getScenes(false).forEach(function (s) {
+          var kb = s.input && s.input.keyboard;
+          if (kb && kb.resetKeys) kb.resetKeys();
+        });
+      } catch (e) { }
+    };
+    /* EL VIGÍA DE SEGUIR IGUAL (revisión del lote). SEGUIR se pensó para el
+       error de un solo cuadro: un delayedCall que tira no vuelve a dispararse.
+       Pero ese mismo hecho es el problema cuando el callback que tiró era el
+       que hacía avanzar la jugada (match.js: `alFinal: () => {
+       this.relatar(...); paso(k + 1); }`, o los alFinal que terminan en
+       reanudarLibre()): la continuación se pierde, el partido queda en
+       ESCENA/CINE/RESOLUCIÓN con el reloj congelado, ningún error nuevo trae
+       el aviso de vuelta y el partido no tiene otra salida. Después de SEGUIR,
+       si el partido no cambia de estado ni corre su reloj durante
+       balance.red_de_errores.vigia_seguir_ms de juego, el aviso vuelve sin
+       SEGUIR. Los estados que esperan a quien juega no cuentan: ahí lo quieto
+       es pensar. */
+    /* L04: la PAUSA también espera a quien juega, el tiempo que haga falta */
+    /* L04b: y la pregunta de la SÚPER DEFENSA (escenas_v9.js), que no tiene reloj */
+    var ESPERAN = { MENU: 1, PASE: 1, TUTORIAL: 1, FINAL: 1, DEFINICION: 1, JUGADON: 1, PAUSA: 1, SUPERDEF: 1 };
+    R.vigia = null;
+    R.sinSeguir = false;
+    R.firmaPartido = function (g) {
+      try {
+        var m = g.scene.getScene("match");
+        if (!m || m.sys.settings.status !== ESC.RUNNING || !m.st) return null;
+        return { estado: m.estado, firma: [m.estado, m.st.modo, m.st.tiempo, m.st.minuto].join("|") };
+      } catch (e) { return null; }
+    };
+    R.topeVigia = function (g) {
+      try {
+        var b = g.registry.get("balance"), v = b && b.red_de_errores && b.red_de_errores.vigia_seguir_ms;
+        if (v > 0) return v;
+      } catch (e) { }
+      return 12000;
+    };
+    R.armarVigia = function (g) {
+      var f = R.firmaPartido(g);
+      R.vigia = (f && !ESPERAN[f.estado]) ? { firma: f.firma, estado: f.estado, ms: 0, tope: R.topeVigia(g) } : null;
+    };
+    /* lo llama el paso del juego en cada cuadro sin pausa */
+    R.mirarVigia = function (g, delta) {
+      var v = R.vigia, f = R.firmaPartido(g);
+      if (!v) return;
+      if (!f || f.firma !== v.firma || ESPERAN[f.estado]) { R.vigia = null; return; }   // se movió: anduvo
+      v.ms += delta > 0 ? delta : 0;
+      if (v.ms < v.tope) return;
+      R.vigia = null;
+      R.sinSeguir = true;
+      R.registrar(new Error("el partido quedó quieto " + Math.round(v.ms / 1000) + " s en " + v.estado + " después de SEGUIR IGUAL"), "vigia");
+      R.mostrar("trabado");
+    };
+    R.seguir = function () {
+      R.ocultar();
+      var g = juego(); if (!g) return;
+      R.soltarTeclas(g);
+      if (g.resume && !(window.PampaPausa && window.PampaPausa.retiene())) g.resume();   // L04: ídem
+      R.armarVigia(g);
+    };
+    R.copiar = function () {
+      var txt = R.informe(), c = R.contacto();
+      var destino = c && c.mail ? " a " + c.mail : " a quien te pasó el juego";
+      var ta = $("tb-informe");
+      /* el texto queda a la vista siempre: que se vea qué se manda (y que no
+         lleva ningún nombre) */
+      ta.value = txt; ta.hidden = false;
+      /* primero, a mano: seleccionado y con la ayuda. El portapapeles puede no
+         contestar NUNCA (visto en un navegador sin ventana: la promesa queda colgada,
+         ni resuelve ni rechaza) y el botón parecía no hacer nada. Si contesta
+         que sí, la ayuda pasa a "ya está copiado". */
+      try { ta.focus({ preventScroll: true }); } catch (e) { try { ta.focus(); } catch (e2) { } }
+      try { ta.select(); } catch (e) { }
+      $("tb-ayuda").textContent = "Copiá este texto y mandalo" + destino + ".";
+      /* REVISIÓN DEL LOTE: select() lleva el texto al FINAL de la selección.
+         A 800x360 se veían sólo "pantalla", "instalada", "navegador" y
+         "hora": las líneas que importan (versión, escena y la de "error:", la
+         única que podría traer un dato privado) quedaban fuera de la vista, y
+         la caja, que no entraba, escondía el título (visto en captura). El
+         informe se muestra desde su primer renglón; la caja entra entera a
+         800x360 con los aires apretados (el @media de arriba), y en pantallas
+         más bajas el navegador la corre hasta dejar el informe a la vista.
+         Otra vez en el cuadro siguiente: hay navegadores que aplican el
+         scroll del select() recién al acomodar la página. */
+      var alPrincipio = function () { try { ta.scrollTop = 0; } catch (e) { } };
+      alPrincipio();
+      setTimeout(alPrincipio, 0);
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(function () {
+            $("tb-copiar").textContent = "✓ INFORME COPIADO";
+            $("tb-ayuda").textContent = "Ya está copiado: pegalo en un mensaje" + destino + ".";
+          }, function () { /* sin permiso: queda el texto a mano */ });
+        }
+      } catch (e) { /* idem */ }
+    };
+    /* el envoltorio del paso del juego. Se llama en arrancarCon, antes de
+       new Phaser.Game: Game.start() hace loop.start(this.step.bind(this)),
+       así que lo que se ata es ESTE step, no el original. */
+    R.envolver = function (Ph) {
+      var P = Ph && Ph.Game && Ph.Game.prototype;
+      if (!P || P.__red) return false;
+      var paso = P.step;
+      P.step = function (time, delta) {
+        try {
+          paso.call(this, time, delta);
+          if (!this.isPaused && ++R.limpios >= R.limpiosParaOlvidar) R.seguidos = 0;
+          if (R.vigia && !this.isPaused) R.mirarVigia(this, delta);
+        } catch (e) {
+          R.registrar(e, "cuadro");
+          R.contar();
+          R.mostrar("trabado");
+        }
+      };
+      P.__red = true;
+      return true;
+    };
+
+    /* los de afuera del loop. EN CAPTURA, porque un <script> que no baja
+       dispara su error en el elemento y no burbujea: sólo se lo ve bajando. */
+    function ignorable(ev) {
+      var msg = String((ev && ev.message) || "");
+      if (/ResizeObserver loop/i.test(msg)) return true;        // aviso del navegador, no un error
+      if (msg === "Script error." && !ev.error) return true;     // de otro origen (una extensión): no es nuestro
+      var f = String((ev && ev.filename) || "");
+      if (f && location.origin && location.origin !== "null" && f.indexOf(location.origin) !== 0) return true;
+      return false;
+    }
+    window.addEventListener("error", function (ev) {
+      var t = ev && ev.target;
+      if (t && t !== window && t.tagName) {
+        if (String(t.tagName).toUpperCase() === "SCRIPT") {
+          var src = t.src || "?";
+          if (R.faltan.indexOf(src) < 0) R.faltan.push(src);
+          R.registrar(new Error("no bajó " + src), "arranque");
+          R.mostrar("no_bajo");
+        }
+        return;
+      }
+      if (ignorable(ev)) return;
+      var donde = ev.filename ? ev.filename + ":" + (ev.lineno | 0) + ":" + (ev.colno | 0) : "";
+      var rec = R.registrar(ev.error || ev.message, "evento", donde);
+      /* durante el arranque decide arrancarCon: un error de un script que no
+         es obligatorio no tiene por qué frenar el juego. El primero se guarda
+         aparte: si después falta una clase, ESE es el que lo explica */
+      if (!R.arrancado) { if (!R.primerArranque) R.primerArranque = rec; return; }
+      R.contar();
+      R.mostrar("trabado");
+    }, true);
+    window.addEventListener("unhandledrejection", function (ev) {
+      var r = ev && ev.reason;
+      /* audio: un play() cortado por un pause() o sin gesto todavía. Ruido del
+         navegador, no algo que se haya trabado */
+      if (r && (r.name === "AbortError" || r.name === "NotAllowedError")) return;
+      R.registrar(r, "promesa");
+      if (!R.arrancado) return;
+      R.contar();
+      R.mostrar("trabado");
+    });
+    /* con el aviso a la vista, el teclado es del aviso: Phaser escucha en
+       window y un ESPACIO le abría el menú de jugadas al partido de atrás.
+       Se corta la propagación, no el default: Enter sobre un botón lo sigue
+       apretando. El keyup también se corta, y por eso al salir del aviso se
+       sueltan las teclas (R.soltarTeclas, arriba). */
+    ["keydown", "keyup"].forEach(function (tipo) {
+      window.addEventListener(tipo, function (ev) { if (R.tipo) ev.stopImmediatePropagation(); }, true);
+    });
+    /* el aviso está arriba de este script en el HTML: los botones ya existen */
+    var on = function (id, f) { var b = $(id); if (b) b.addEventListener("click", f); };
+    on("tb-menu", R.volverAlMenu);
+    on("tb-recargar", function () { location.reload(); });
+    on("tb-reintentar", function () { location.reload(); });
+    on("tb-seguir", R.seguir);
+    on("tb-copiar", R.copiar);
+  })();
+  </script>
+  <script>
+  /* ═══════════════════════════════════════════════════════════════════════
+     LA PAUSA DE AFUERA (tanda 1.0, L04) · girar a vertical o irse a otra app.
+
+     Lo que estaba mal, medido: matchMedia y visibilitychange no aparecían en
+     ninguna parte (grep). El "Girá el celular" es solo CSS (el @media de
+     arriba esconde #game), y Phaser no se pausa porque se esconda el lienzo:
+     la página sigue visible, el requestAnimationFrame sigue corriendo y el
+     rival avanzaba sin que se viera. Con la pestaña oculta Phaser sí frena su
+     loop (no hay cuadros), pero la música es un new Audio de sfx.js y seguía
+     sonando arriba de la otra app (medido: paused=false).
+
+     Dos motivos, que se suman:
+       · "vertical": la MISMA consulta del @media de #rotate. Mientras vale, el
+         juego se pausa entero (PAMPA_GAME.pause(): no corre ni el update ni
+         los tweens) y la música también. Se evalúa al cargar y otra vez al
+         crear el juego (aplicar), porque el juego nace después de esto.
+       · "oculto": lo frena Phaser; la música y los efectos los calla el propio
+         sfx.js (su listener de visibilitychange).
+     En los dos casos se avisa al juego con el evento "ocultar": el partido,
+     si estaba en LIBRE, abre su PAUSA. Al volver no arranca solo: arranca
+     cuando quien juega toca SEGUIR.
+
+     El juego se reanuda solo si nadie más lo tiene parado: ni otro motivo ni
+     el aviso "Algo se trabó" (que también usa game.pause). Y al revés, SEGUIR
+     IGUAL y VOLVER AL MENÚ del aviso no reanudan con el teléfono en vertical.
+     ═══════════════════════════════════════════════════════════════════════ */
+  (function () {
+    "use strict";
+    var CONSULTA = "(orientation: portrait) and (max-width: 820px)";
+    var P = window.PampaPausa = { CONSULTA: CONSULTA, motivos: {} };
+    function juego() { return window.PAMPA_GAME || null; }
+    P.retiene = function () { for (var k in P.motivos) if (P.motivos[k]) return true; return false; };
+    P.puedeCorrer = function () { return !P.retiene() && !(window.PampaRed && window.PampaRed.tipo); };
+    function avisarAlJuego(motivo) {
+      var g = juego();
+      if (!g || !g.events) return;
+      try { g.events.emit("ocultar", { motivo: motivo }); } catch (e) { }
+    }
+    P.poner = function (motivo) {
+      if (P.motivos[motivo]) return false;
+      P.motivos[motivo] = true;
+      avisarAlJuego(motivo);
+      var g = juego(), S = window.PampaSFX;
+      if (g && g.pause) { try { g.pause(); } catch (e) { } }
+      if (S && S.pausarMusica) S.pausarMusica(motivo);
+      return true;
+    };
+    P.sacar = function (motivo) {
+      if (!P.motivos[motivo]) return false;
+      delete P.motivos[motivo];
+      var g = juego(), S = window.PampaSFX;
+      if (g && g.resume && P.puedeCorrer()) { try { g.resume(); } catch (e) { } }
+      if (S && S.reanudarMusica) S.reanudarMusica(motivo);
+      return true;
+    };
+    /* el juego recién creado: si ya estaba en vertical, nace en pausa */
+    P.aplicar = function () {
+      var g = juego(), S = window.PampaSFX;
+      if (!P.motivos.vertical) return false;
+      if (g && g.pause) { try { g.pause(); } catch (e) { } }
+      if (S && S.pausarMusica) S.pausarMusica("vertical");
+      return true;
+    };
+    var mq = null;
+    try { mq = window.matchMedia ? window.matchMedia(CONSULTA) : null; } catch (e) { mq = null; }
+    /* L07: embebido en la página de un medio, lo que tapa el juego no es
+       "vertical" sino el PÓSTER (la portada no se muestra adentro de un
+       iframe): manda el modo que decidió la portada (PampaPortada, abajo) */
+    P.evaluar = function () {
+      if (!mq) return false;
+      var PT = window.PampaPortada;
+      var tapado = (PT && PT.embebido) ? PT.modo === "poster" : !!mq.matches;
+      if (tapado) P.poner("vertical"); else P.sacar("vertical");
+      return tapado;
+    };
+    if (mq) {
+      if (mq.addEventListener) mq.addEventListener("change", P.evaluar);
+      else if (mq.addListener) mq.addListener(P.evaluar);   // navegadores viejos
+      /* y por las dudas, también al cambiar el tamaño o la orientación:
+         evaluar() es idempotente, y hay navegadores de teléfono viejos que
+         no siempre avisan el "change" de una consulta */
+      window.addEventListener("resize", P.evaluar);
+      window.addEventListener("orientationchange", P.evaluar);
+      P.evaluar();
+    }
+    /* la pestaña oculta: el partido abre su PAUSA (la música la calla sfx.js) */
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) avisarAlJuego("oculto");
+    });
+  })();
+  </script>
+  <!-- L07: dónde corre el juego (pantalla completa, la portada). Va acá y
+       no con el resto de logic/: lo usa la portada, que tiene que andar
+       antes de que baje el motor. Pesa 4 KB -->
+  <script src="logic/entorno.js"></script>
+  <script>
+  /* ═══════════════════════════════════════════════════════════════════════
+     LA PORTADA EN VERTICAL (tanda 1.0, L07 · portada-vertical-y-embebido).
+     ES5, como la red de errores: corre antes que el motor.
+
+     · JUGAR EN HORIZONTAL: con la rotación automática apagada, girar el
+       teléfono no hace nada y la portada era una pared. En Android se pide
+       pantalla completa para la página entera y, adentro, se traba la
+       orientación en horizontal (screen.orientation.lock): el sistema gira
+       la pantalla aunque la rotación esté apagada. Solo se muestra donde
+       anda (logic/entorno.js, horizontalPosible): en iPhone no hay pantalla
+       completa para páginas, y ahí queda el texto de la rotación.
+     ═══════════════════════════════════════════════════════════════════════ */
+  (function () {
+    "use strict";
+    var E = window.PampaEntorno || null;
+    var PT = window.PampaPortada = {};
+    var html = document.documentElement;
+    function $(id) { return document.getElementById(id); }
+    function instalada() { return window.PampaRed && window.PampaRed.instalada ? window.PampaRed.instalada() : false; }
+    PT.capacidad = function () {
+      var api = false, lock = false;
+      try { api = typeof html.requestFullscreen === "function" && document.fullscreenEnabled !== false; } catch (e) { }
+      try { lock = !!(window.screen && screen.orientation && typeof screen.orientation.lock === "function"); } catch (e) { }
+      return { disponible: api, lock: lock, instalada: instalada(), embebido: !!window.PAMPA_EMBEBIDO };
+    };
+    /* pantalla completa de la página y, adentro, horizontal. Los dos
+       rechazos se atrapan: un "no" del navegador no es un error del juego */
+    PT.jugarEnHorizontal = function () {
+      var trabar = function () {
+        try {
+          var q = screen.orientation.lock("landscape");
+          if (q && typeof q.then === "function") q.then(null, function () { });
+        } catch (e) { }
+      };
+      try {
+        var p = html.requestFullscreen({ navigationUI: "hide" });
+        if (p && typeof p.then === "function") p.then(trabar, function () { });
+        else trabar();
+        return true;
+      } catch (e) { return false; }
+    };
+    var bh = $("pt-horizontal");
+    if (bh) {
+      bh.hidden = !(E && E.horizontalPosible && E.horizontalPosible(PT.capacidad()));
+      bh.addEventListener("click", function () { PT.jugarEnHorizontal(); });
+    }
+
+    /* ══ EMBEBIDO (la clase "embebido" ya la puso el <head>) ══
+       · poster o adentro: lo decide logic/entorno.js (modoEmbebido) con el
+         tamaño del recuadro, y se vuelve a mirar si cambia (una tableta que
+         gira, la ventana de la compu que se achica);
+       · con el PÓSTER a la vista el juego NO SE CREA: quien lee la nota no
+         baja la intro, la música ni el resto de lo del juego por pasar
+         con el dedo por encima. PampaPortada.cuandoAdentro guarda el arranque
+         y lo larga recién cuando el recuadro alcanza para jugar (abajo, en
+         el arranque de Phaser). Si ya arrancó y el recuadro se achica, el
+         juego se pausa como con el teléfono en vertical (PampaPausa);
+       · el link del póster: esta misma página, sin ?embed (revisión L07:
+         y sin ?ref=embed, que no leía nada: no se mide nada). */
+    PT.embebido = !!window.PAMPA_EMBEBIDO;
+    PT.modo = null;
+    var esperanAdentro = [];
+    function tactil() { try { return !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches); } catch (e) { return false; } }
+    function clase(c, si) {
+      var l = (" " + html.className + " ").replace(" " + c + " ", " ");
+      html.className = (si ? l + c : l).replace(/^\s+|\s+$/g, "").replace(/\s+/g, " ");
+    }
+    PT.evaluarEmbebido = function () {
+      if (!PT.embebido || !E || !E.modoEmbebido) return null;
+      var m = E.modoEmbebido({ ancho: window.innerWidth, alto: window.innerHeight, tactil: tactil() });
+      if (m === PT.modo) return m;
+      PT.modo = m;
+      clase("poster", m === "poster");
+      if (window.PampaPausa && window.PampaPausa.evaluar) window.PampaPausa.evaluar();
+      if (m === "adentro") {
+        var l = esperanAdentro; esperanAdentro = [];
+        /* el arranque que esperaba corre acá, fuera de la promesa que lo
+           atajaba: lo que tire va a la red de errores igual que allá */
+        l.forEach(function (f) {
+          try { f(); } catch (e) {
+            var R = window.PampaRed;
+            if (R) { R.registrar(e, "arranque"); R.mostrar(window.PAMPA_GAME ? "trabado" : "no_bajo"); }
+          }
+        });
+      }
+      return m;
+    };
+    PT.cuandoAdentro = function (fn) {
+      if (!PT.embebido || PT.modo === "adentro") { fn(); return true; }
+      esperanAdentro.push(fn);
+      return false;
+    };
+    var aJugar = $("ps-jugar");
+    if (aJugar && E && E.urlParaJugar) { try { aJugar.href = E.urlParaJugar(location.href); } catch (e) { } }
+    if (PT.embebido) {
+      PT.evaluarEmbebido();
+      window.addEventListener("resize", PT.evaluarEmbebido);
+      window.addEventListener("orientationchange", PT.evaluarEmbebido);
+    }
+
+    /* ══ 📲 INSTALAR ══
+       beforeinstallprompt daba 0 (grep): el manifest y el worker estaban,
+       pero nada ofrecía instalar. Instalada, la carrera no se borra por no
+       abrir el juego una semana, abre apaisada y sin barra.
+       · Android (y la compu): el navegador avisa con beforeinstallprompt; se
+         guarda el evento y el botón abre su diálogo (prompt). SIN
+         preventDefault a propósito: eso le saca al navegador su propio
+         aviso de instalar, y esta portada solo se ve en vertical;
+       · iPhone: no hay evento; el botón muestra los pasos (Compartir →
+         Agregar a inicio);
+       · instalada, embebida o en el navegador de una red social: nada
+         (logic/entorno.js, ofrecerInstalar). Si el diálogo no abre, quedan
+         los pasos del menú del navegador.
+       L08c · Y APAISADO, EN LA TABLA DEL MASTER. Esta portada solo se ve en
+       vertical: quien abría el juego apaisado no veía nuestro botón. Ahora
+       el diálogo se abre con PT.instalar() (lo usan el botón de acá y el
+       acceso "📲 instalar el juego" de la tabla, scenes/master.js), y quien
+       quiera enterarse de si se ofrece se anota con PT.alCambiarInstalar(fn)
+       (se avisa con PT.ofrece cada vez que cambia). En la tabla aparece solo
+       con "prompt": que el navegador lo ofrece. */
+    var bi = $("pt-instalar"), pasosIos = $("pt-ios");
+    var ua = "";
+    try { ua = String(navigator.userAgent || ""); } catch (e) { }
+    PT.sistema = E && E.sistema ? E.sistema(ua) : "otro";
+    PT.prompt = null;
+    PT.ofrece = null;
+    var oyentesInstalar = [];
+    PT.alCambiarInstalar = function (fn) {
+      oyentesInstalar.push(fn);
+      return function () { var i = oyentesInstalar.indexOf(fn); if (i >= 0) oyentesInstalar.splice(i, 1); };
+    };
+    function avisarInstalar() {
+      oyentesInstalar.slice().forEach(function (fn) { try { fn(PT.ofrece); } catch (e) { } });
+    }
+    PT.pintarInstalar = function () {
+      var integrado = !!(E && E.navegadorIntegrado && E.navegadorIntegrado(ua));
+      var q = E && E.ofrecerInstalar ? E.ofrecerInstalar({ instalada: instalada() || !!PT.instalada, embebido: PT.embebido, integrado: integrado,
+        hayPrompt: !!PT.prompt, sistema: PT.sistema }) : null;
+      PT.ofrece = q;
+      if (bi) bi.hidden = !q;
+      if (pasosIos && !q) pasosIos.hidden = true;
+      avisarInstalar();
+      return q;
+    };
+    window.addEventListener("beforeinstallprompt", function (ev) { PT.prompt = ev; PT.pintarInstalar(); });
+    window.addEventListener("appinstalled", function () {
+      PT.prompt = null; PT.instalada = true; PT.ofrece = null;
+      if (bi) bi.hidden = true; if (pasosIos) pasosIos.hidden = true;
+      avisarInstalar();
+    });
+    /* abre el diálogo del navegador. Tiene que llamarse ADENTRO del manejador
+       de un toque al soltar o de un clic (el navegador lo pide con gesto).
+       Devuelve "dialogo" (se abrió), "pasos" (iPhone: no hay diálogo),
+       "menu" (el diálogo no abrió: PT.textoMenu dice qué hacer) o "nada" */
+    /* el botón del menú, dicho con palabras como el de iPhone ("el cuadrado
+       con la flecha para arriba"). Decía "(⋮)": U+22EE no está en Pixelify
+       Sans ni en VT323 (medido en su cmap, test/_cmap.js), así que salía
+       "(:)" y mandaba a buscar un ícono que no existe. Los navegadores que
+       ofrecen el diálogo dibujan ese menú con tres puntitos y alguno con
+       tres rayitas: se nombran los dos */
+    PT.textoMenu = "Para instalarlo: abrí el menú del navegador (el botón de los tres puntitos o de las tres rayitas) y elegí «Instalar app» o «Agregar a la pantalla principal».";
+    PT.instalar = function () {
+      if (PT.ofrece === "prompt" && PT.prompt) {
+        var ev = PT.prompt;
+        PT.prompt = null;   // un evento sirve para un solo diálogo
+        try {
+          var p = ev.prompt();
+          if (p && typeof p.then === "function") p.then(null, function () { });
+          if (ev.userChoice && typeof ev.userChoice.then === "function") ev.userChoice.then(function () { PT.pintarInstalar(); }, function () { PT.pintarInstalar(); });
+          else PT.pintarInstalar();
+          return "dialogo";
+        } catch (e) {
+          PT.pintarInstalar();
+          return "menu";
+        }
+      }
+      if (PT.ofrece === "ios") return "pasos";
+      return "nada";
+    };
+    if (bi) bi.addEventListener("click", function () {
+      var r = PT.instalar();
+      if (r === "menu") {
+        if (bi) bi.hidden = true;
+        if (pasosIos) { pasosIos.textContent = PT.textoMenu; pasosIos.hidden = false; }
+      } else if (r === "pasos" && pasosIos) pasosIos.hidden = !pasosIos.hidden;
+    });
+    PT.pintarInstalar();
+  })();
+  </script>
+  <script>
+  /* ═══════════════════════════════════════════════════════════════════════
+     EL NAVEGADOR DE UNA RED SOCIAL Y EL GUARDADO (tanda 1.0, L07 ·
+     navegadores-de-redes-y-guardado). ES5, antes que el motor.
+
+     Lo que estaba mal, medido: userAgent y las firmas de las redes
+     sociales daban 0 en phaser/ (grep). La difusión es por redes, y ahí el
+     link se abre en el navegador de la app: la carrera queda en ESE
+     almacenamiento y después no aparece en el navegador del teléfono ni en
+     la app instalada. Ahora, si logic/entorno.js (navegadorIntegrado)
+     reconoce la app, aparece el cartel arriba de la portada y de la
+     compuerta: qué pasa, el botón para abrirlo en el navegador del teléfono
+     en Android (un link intent:// a esta misma dirección), los pasos del
+     menú ··· en iPhone, COPIAR EL LINK y SEGUIR ACÁ IGUAL (se puede jugar
+     igual; en la sesión no vuelve a aparecer).
+
+     LOS TOQUES Y LAS TECLAS DEL CARTEL NO LLEGAN AL JUEGO. En horizontal el
+     cartel tapa la compuerta, que arranca con cualquier toque o tecla, y
+     Phaser escucha las teclas, el mousedown y el touchstart en window (con la
+     caja del código de carrera, L03, un clic sobre la caja apretó el botón
+     de atrás). Medido acá con un clic de mouse sobre un recuadro DOM encima
+     de la compuerta: el clic no la arrancó; con el dedo no se pudo probar en
+     un teléfono, y una tecla sí le llega (Phaser la escucha en window). Se
+     cortan en el cartel, como en esa caja: es barato y cubre los tres.
+
+     EL GUARDADO: se prueba al abrir (entorno.guardadoAndando: escribir,
+     leer y borrar una clave) y queda en window.PAMPA_GUARDADO. El Master lo
+     mira al entrar y en cada guardar(); con false avisa que la carrera NO se
+     guarda (scenes/master.js).
+     ═══════════════════════════════════════════════════════════════════════ */
+  (function () {
+    "use strict";
+    var E = window.PampaEntorno || null;
+    var IG = window.PampaIntegrado = { app: null, visible: false };
+    function $(id) { return document.getElementById(id); }
+    var almacen = null;
+    try { almacen = window.localStorage; } catch (e) { almacen = null; }
+    window.PAMPA_GUARDADO = E && E.guardadoAndando ? E.guardadoAndando(almacen) : true;
+    var ua = "";
+    try { ua = String(navigator.userAgent || ""); } catch (e) { }
+    IG.app = E && E.navegadorIntegrado ? E.navegadorIntegrado(ua) : null;
+    IG.sistema = E && E.sistema ? E.sistema(ua) : "otro";
+    var CLAVE = "pampa_integrado_seguir";
+    function yaSiguio() {
+      if (IG.siguio) return true;
+      try { return window.sessionStorage.getItem(CLAVE) === "1"; } catch (e) { return false; }
+    }
+    function link() { return E && E.linkLimpio ? E.linkLimpio(location.href) : String(location.href); }
+    /* a dónde se pega el link copiado: lo dice la tabla de entorno.js */
+    function navegador() {
+      var t = E && E.textoIntegrado ? E.textoIntegrado(IG.app || "otro", IG.sistema) : null;
+      return (t && t.navegador) || "el navegador";
+    }
+    IG.ocultar = function () {
+      var el = $("integrado"); if (el) el.hidden = true;
+      IG.visible = false;
+    };
+    IG.seguir = function () {
+      IG.siguio = true;
+      try { window.sessionStorage.setItem(CLAVE, "1"); } catch (e) { }
+      IG.ocultar();
+    };
+    IG.copiar = function () {
+      var u = link(), caja = $("ig-link"), txt = $("ig-nota");
+      var aMano = function () {
+        if (!caja) return;
+        caja.textContent = u; caja.hidden = false;
+        try {
+          var r = document.createRange(); r.selectNodeContents(caja);
+          var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        } catch (e) { }
+        if (txt) txt.textContent = "Copiá este link (mantené apretado) y pegalo en " + navegador() + ".";
+      };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(u).then(function () {
+            var b = $("ig-copiar"); if (b) b.textContent = "✓ LINK COPIADO";
+            if (txt) txt.textContent = "Ya está copiado: abrí " + navegador() + " y pegalo arriba, donde va la dirección.";
+          }, aMano);
+          return true;
+        }
+      } catch (e) { }
+      aMano();
+      return false;
+    };
+    IG.mostrar = function () {
+      var el = $("integrado");
+      var t = E && E.textoIntegrado ? E.textoIntegrado(IG.app, IG.sistema) : null;
+      if (!el || !t) return false;
+      $("ig-tit").textContent = t.titulo;
+      $("ig-txt").textContent = t.texto;
+      var pasos = $("ig-pasos"); pasos.textContent = t.pasos || ""; pasos.hidden = !t.pasos;
+      $("ig-nota").textContent = t.nota;
+      var ch = $("ig-abrir"), href = t.abrir && E.linkIntentAndroid ? E.linkIntentAndroid(location.href) : null;
+      if (ch) { if (href) ch.href = href; if (t.boton) ch.textContent = t.boton; ch.hidden = !href; }
+      el.hidden = false;
+      IG.visible = true;
+      var primero = href ? ch : $("ig-copiar");
+      try { if (primero) primero.focus(); } catch (e) { }
+      return true;
+    };
+    var el = $("integrado");
+    if (el) {
+      ["mousedown", "mouseup", "touchstart", "touchend", "pointerdown", "pointerup", "click", "keydown", "keyup", "keypress"].forEach(function (t) {
+        el.addEventListener(t, function (ev) { ev.stopPropagation(); });
+      });
+      var b1 = $("ig-copiar"), b2 = $("ig-seguir");
+      if (b1) b1.addEventListener("click", IG.copiar);
+      if (b2) b2.addEventListener("click", IG.seguir);
+    }
+    /* adentro de la nota de un medio no: el póster ya manda a una pestaña propia */
+    if (IG.app && !window.PAMPA_EMBEBIDO && !yaSiguio()) IG.mostrar();
+  })();
+  </script>
+  <script>
+  /* ═══════════════════════════════════════════════════════════════════════
+     EL ATRÁS DEL TELÉFONO (tanda 1.0, L04).
+
+     Lo que estaba mal, medido: popstate, pushState, beforeunload y pagehide
+     daban 0 resultados en phaser/ (grep). En el teléfono el gesto atrás
+     (deslizar desde el borde, que en horizontal queda bajo los pulgares) o
+     la tecla atrás salía de la página: abierto desde un link en un
+     mensaje, en una pestaña sin historial, la cerraba; instalado, cerraba
+     la app. Y el partido en curso se perdía entero.
+
+     Ahora el juego deja UN escalón propio en el historial ({pampa:1}). El
+     gesto lo consume (popstate), se vuelve a poner, y logic/atras.js decide
+     según la pantalla a la vista: en el partido, pausa o cierra el menú; en
+     el Master, la vista anterior; en el editor y en la intro, "Tocá ATRÁS
+     otra vez para salir" y el segundo atrás dentro de la ventana sale de
+     verdad (no se repone el escalón y se hace history.back()).
+
+     EL ESCALÓN SE PONE CON EL PRIMER TOQUE, no al cargar: el navegador marca
+     como salteable la entrada que una página agrega sin que nadie la haya tocado
+     (la intervención contra el secuestro del botón atrás), y el gesto se la
+     saltearía saliendo igual. El primer toque llega siempre: es la compuerta
+     "TOCÁ PARA EMPEZAR". Después de recargar, el escalón ya está (el estado
+     sobrevive en el historial) y no se apila otro.
+
+     Con "Algo se trabó" a la vista, atrás no hace nada: el aviso tiene sus
+     botones y es lo que hay que leer.
+
+     CON EL TELÉFONO EN VERTICAL (PampaPausa.retiene()), lo del juego
+     tampoco: el lienzo está escondido, el juego en game.pause() y el
+     partido con su PAUSA abierta por "ocultar". Medido en la revisión del
+     lote: un atrás ahí decidía "cerrar_menu", el partido cerraba la PAUSA
+     sin que se viera (y sonaba el "cerrar"), y al volver a horizontal el
+     reloj corría solo, sin que nadie tocara SEGUIR; con un número impar de
+     atrás pasaba siempre. Pasa solo lo que no toca el juego: el "Tocá ATRÁS
+     otra vez para salir" y la salida del editor y la intro, porque ese
+     aviso es DOM y se ve arriba del "Girá el celular".
+     ═══════════════════════════════════════════════════════════════════════ */
+  (function () {
+    "use strict";
+    var AT = window.PampaAtrasDOM = { armado: false, ultimoConfirmar: -Infinity, timer: null };
+    function juego() { return window.PAMPA_GAME || null; }
+    function ahora() { var p = window.performance; return (p && p.now) ? p.now() : Date.now(); }
+    function escalon() { try { history.pushState({ pampa: 1 }, ""); } catch (e) { } }
+    /* REVISIÓN L07 · EMBEBIDO, EL ATRÁS ES DE LA PÁGINA QUE LO CONTIENE.
+       Adentro del iframe de una nota (o con ?embed=1, que es como
+       embed.html abre el juego adentro), el escalón entraba en el historial
+       de la PESTAÑA del medio: el pushState de un iframe que ya recibió un
+       toque no se saltea. De vuelta en la nota, el primer atrás no hacía
+       nada visible (el aviso "Tocá ATRÁS otra vez" salía abajo, adentro del
+       iframe) y, con el partido a la vista, cada atrás pausaba o cerraba
+       la pausa y volvía a poner el escalón: no se salía nunca del artículo.
+       Embebido no se pone escalón ni se atiende el atrás: el juego es un
+       invitado en esa página. */
+    AT.armar = function () {
+      if (window.PAMPA_EMBEBIDO) return false;
+      if (AT.armado) return false;
+      AT.armado = true;
+      var st = null;
+      try { st = history.state; } catch (e) { }
+      if (!(st && st.pampa)) escalon();
+      return true;
+    };
+    /* los eventos que dan "activación de usuario" (con el dedo es al soltar,
+       no al apoyar: touchend/pointerup; con el teclado, keydown) */
+    ["pointerup", "touchend", "click", "keydown"].forEach(function (t) {
+      window.addEventListener(t, AT.armar, { capture: true, passive: true });
+    });
+    function ventana() {
+      try {
+        var b = juego() && juego().registry.get("balance"), v = b && b.pausa && b.pausa.atras_ventana_ms;
+        if (v > 0) return v;
+      } catch (e) { }
+      return (window.PampaAtras && window.PampaAtras.VENTANA_MS) || 2000;
+    }
+    /* la pantalla a la vista se presenta sola (estadoAtras) y si no, por su clave */
+    AT.describir = function () {
+      var g = juego(), info = { escena: null };
+      try {
+        var act = g ? g.scene.getScenes(true) : [];
+        var s = act.length ? act[act.length - 1] : null;
+        if (s) {
+          info = (s.estadoAtras && s.estadoAtras()) || {};
+          info.escena = info.escena || s.sys.settings.key;
+        }
+      } catch (e) { }
+      return info;
+    };
+    AT.mostrar = function (txt, ms) {
+      var el = document.getElementById("atras-aviso");
+      if (!el) return;
+      el.textContent = "◀ " + txt;
+      el.hidden = false;
+      clearTimeout(AT.timer);
+      AT.timer = setTimeout(function () { el.hidden = true; }, ms);
+    };
+    AT.ocultar = function () { var el = document.getElementById("atras-aviso"); if (el) el.hidden = true; clearTimeout(AT.timer); };
+    AT.alAtras = function () {
+      /* embebido no hay escalón propio: el atrás es de la página del medio
+         (ver AT.armar), y acá no se repone nada */
+      if (window.PAMPA_EMBEBIDO) return "nada";
+      var R = window.PampaRed, A = window.PampaAtras;
+      /* el aviso de error manda: se repone el escalón y nada más */
+      if (R && R.tipo) { escalon(); return "nada"; }
+      var info = AT.describir(), v = ventana();
+      var d = A ? A.decidir(info, ahora() - AT.ultimoConfirmar, { ventana: v }) : "confirmar_salida";
+      /* en vertical, lo que es del juego no se manda (ver arriba) */
+      var P = window.PampaPausa;
+      if (d !== "salir" && d !== "confirmar_salida" && P && P.retiene && P.retiene()) { escalon(); return "nada"; }
+      if (d === "salir") {
+        /* no se repone: el escalón ya se consumió y estamos en la entrada
+           de la página. back() va a lo que había antes; si no había nada
+           (una pestaña abierta desde un link en un mensaje), el próximo
+           atrás es el del sistema. Un toque nuevo vuelve a poner el escalón. */
+        AT.armado = false;
+        AT.ultimoConfirmar = -Infinity;
+        AT.ocultar();
+        try { history.back(); } catch (e) { }
+        return d;
+      }
+      escalon();
+      if (d === "confirmar_salida") {
+        AT.ultimoConfirmar = ahora();
+        AT.mostrar((A && A.MENSAJE) || "Tocá ATRÁS otra vez para salir", v);
+        return d;
+      }
+      AT.ultimoConfirmar = -Infinity;
+      var g = juego();
+      if (g && g.events) { try { g.events.emit("atras", { decision: d, escena: info.escena }); } catch (e) { } }
+      return d;
+    };
+    window.addEventListener("popstate", AT.alAtras);
+  })();
+  </script>
+
+
+  <script>
+  /* V7 §0.3: las DOS familias del juego, ANTES de las escenas (los estilos las
+     leen en runtime). El balance puede pisarlas (tipografia.display/texto). */
+  window.PF = {
+    display: "'Pixelify Sans','Press Start 2P',monospace",
+    texto: "'VT323',monospace",
+    strokeDisplay: 0, strokeTexto: 0, strokeColor: "#0a1f13",
+    sombra: { x: 2, y: 2, blur: 0, color: "#0a1f13", alpha: 0.55 }, letras: 1
+  };
+  </script>
+  <script src="vendor/phaser.min.js"></script>
+  <script src="vendor/three.min.js"></script>
+  <script>
+  /* V8 F · EL SISTEMA TIPOGRÁFICO EN UN SOLO LUGAR: se re-registra la
+     fábrica de Text de Phaser para que TODO texto del juego nazca con el
+     contorno, la sombra y el interletrado de balance.tipografia. Un estilo
+     que declara stroke/shadow explícito manda (nada se pisa a la fuerza). */
+  (function(){
+    /* EL TELÉFONO LEGIBLE (pedido de Rodri del 25/oct). Phaser arma la letra
+       de cada texto en TextStyle._font (al crearlo, en setStyle y en
+       setFontSize): ahí, y solo ahí, el tamaño lógico pasa por
+       balance.legibilidad.telefono según cuánto se ve el lienzo (logic/piel.js,
+       factorTexto y tamTexto). style.fontSize queda lógico; el ancho y el alto
+       medidos (width, height, getBounds) ya son los de la letra que se ve. */
+    window.PF.tamReal = function (px, game) {
+      var f = window.PampaPiel.factorDe(game);
+      return f > 1 ? window.PampaPiel.tamTexto(px, f, game.registry.get("balance").legibilidad.telefono) : px;
+    };
+    Object.defineProperty(Phaser.GameObjects.TextStyle.prototype, "_font", {
+      configurable: true,
+      get: function () { return this.__font; },
+      set: function (v) {
+        var px = parseFloat(this.fontSize);
+        var real = px > 0 ? window.PF.tamReal(px, this.parent.scene.sys.game) : px;
+        this.__font = real === px ? v : [this.fontStyle, real + "px", this.fontFamily].join(" ").trim();
+      }
+    });
+    var orig = Phaser.GameObjects.GameObjectFactory.prototype.text;
+    Phaser.GameObjects.GameObjectFactory.register("text", function (x, y, text, style) {
+      style = style || {};
+      var esDisplay = String(style.fontFamily || "").indexOf("Press Start") >= 0 ||
+        (window.PF && style.fontFamily === window.PF.display);
+      if (style.stroke === undefined && style.strokeThickness === undefined) {
+        var gr = esDisplay ? window.PF.strokeDisplay : window.PF.strokeTexto;
+        if (gr > 0) { style.stroke = window.PF.strokeColor; style.strokeThickness = gr; }
+      }
+      if (style.shadow === undefined && window.PF.sombra) {
+        style.shadow = { offsetX: window.PF.sombra.x, offsetY: window.PF.sombra.y, color: window.PF.sombra.color,
+          blur: window.PF.sombra.blur || 0, stroke: false, fill: true };
+      }
+      /* TANDA DE PIEL P4 · MAYÚSCULAS CON AIRE.
+         Un texto todo en mayúsculas lleva tracking de título (.14-.22em); el
+         resto sigue con el interletrado normal. Se decide por el CONTENIDO, no
+         por la escena, así que vale para los 132 textos del juego sin tocar
+         ninguno. Phaser pide px y el diseño habla em: se convierte con el
+         fontSize real del estilo. */
+      if (style.letterSpacing === undefined) {
+        var em = window.PF.trackingMayus;
+        if (em && window.PampaPiel && window.PampaPiel.esMayusculas(text)) {
+          var px = window.PF.tamReal(parseFloat(String(style.fontSize || "12px")) || 12, this.scene.sys.game);
+          style.letterSpacing = window.PampaPiel.trackingPx(px, em);
+        } else if (window.PF.letras) {
+          style.letterSpacing = window.PF.letras;
+        }
+      }
+      var t = new Phaser.GameObjects.Text(this.scene, x, y, text, style);
+      /* si después le cambian el texto (setText es constante en el HUD), el
+         tracking tiene que seguir la regla: un marcador que pasa de "VOS 0 - 0"
+         a "GOL DE VOS" cambia de categoría. */
+      if (window.PF.trackingMayus && window.PampaPiel) {
+        var setTextOrig = t.setText.bind(t);
+        t.setText = function (v) {
+          var esMay = window.PampaPiel.esMayusculas(v);
+          var pxLog = parseFloat(String(t.style.fontSize || "12px")) || 12;
+          var pxAhora = t.scene ? window.PF.tamReal(pxLog, t.scene.sys.game) : pxLog;
+          var quiere = esMay ? window.PampaPiel.trackingPx(pxAhora, window.PF.trackingMayus) : (window.PF.letras || 0);
+          if (t.style.letterSpacing !== quiere) t.setLetterSpacing(quiere);
+          return setTextOrig(v);
+        };
+      }
+      this.displayList.add(t); this.updateList.add(t);
+      return t;
+    });
+  })();
+  </script>
+  <script src="logic/duel.js"></script>
+  <script src="logic/perspectiva.js"></script>
+  <script src="logic/tiro.js"></script>
+  <script src="logic/avatar.js"></script>
+  <!-- N2: lectura.js ANTES que partido.js — partido lo toma por root.PampaLectura
+       en su factory, así que si carga después queda undefined y el estado de
+       lectura nace en null sin que nada falle a la vista. -->
+  <script src="logic/drama.js"></script>
+  <script src="logic/escalera.js"></script>
+  <script src="logic/lectura.js"></script>
+  <script src="logic/partido.js"></script>
+  <script src="logic/flujo.js"></script>
+  <script src="logic/pared.js"></script>
+  <script src="logic/relator.js"></script>
+  <script src="logic/dialogo.js"></script>
+  <script src="logic/definicion.js"></script>
+  <script src="logic/master.js"></script>
+  <script src="logic/temporada.js"></script>
+  <script src="logic/save_master.js"></script>
+  <script src="logic/genero.js"></script>
+  <script src="logic/final.js"></script>
+  <script src="logic/capitulos.js"></script>
+  <script src="logic/puesto.js"></script>
+  <script src="logic/carrera.js"></script>
+  <script src="logic/escudos.js"></script>
+  <script src="logic/jugadon.js"></script>
+  <script src="logic/toque.js"></script>
+  <script src="logic/frente.js"></script>
+  <script src="logic/penal.js"></script>
+  <script src="logic/tutorial.js"></script>
+  <script src="logic/vida.js"></script>
+  <script src="logic/semana.js"></script>
+  <script src="logic/piel.js"></script>
+  <script src="logic/musica.js"></script>
+    <script src="logic/mapa.js"></script>
+    <script src="logic/cartas.js"></script>
+    <script src="logic/foco.js"></script>
+  <script src="logic/ambiente.js"></script>
+  <script src="logic/vestir.js"></script>
+  <script src="logic/halo.js"></script>
+  <script src="logic/pierna.js"></script>
+  <!-- el informe de error que arma COPIAR INFORME (la red está arriba de todo) -->
+  <script src="logic/informe.js"></script>
+  <!-- L04: qué hace el atrás del teléfono en cada pantalla (lo usa el script del atrás, arriba) -->
+  <script src="logic/atras.js"></script>
+  <script src="logic/opciones.js"></script>
+  <!-- L11: el tope de destellos y el modo MOVIMIENTO (COMPLETO o SUAVE) -->
+  <script src="logic/cuidado.js"></script>
+  <!-- L05: la carga con señal floja (cuánto vino de la red, ?perf=1) -->
+  <script src="logic/carga.js"></script>
+  <!-- L06: el tope de lado en memoria de las texturas y cuánto ocupan (?perf=1) -->
+  <script src="logic/memoria.js"></script>
+  <script src="audio/sfx.js"></script>
+  <script src="scenes/piel_ui.js"></script>
+  <!-- L07: pantalla completa y horizontal (el mixin entra en las cuatro escenas, abajo) -->
+  <script src="scenes/pantalla_ui.js"></script>
+  <!-- L08c: las poses vestidas, preparadas en la tabla del Master y en un hilo aparte -->
+  <script src="scenes/vestidas_ui.js"></script>
+  <script src="scenes/sprites.js"></script>
+  <script src="scenes/avatar_arte.js"></script>
+  <script src="scenes/intro.js"></script>
+  <script src="scenes/titulo.js"></script>
+  <script src="scenes/editor.js"></script>
+  <script src="scenes/escudos_ui.js"></script>
+  <script src="scenes/semana_ui.js"></script>
+  <script src="scenes/tribuna_ui.js"></script>
+  <script src="scenes/feel_ui.js"></script>
+  <script src="scenes/onda_ui.js"></script>
+  <script src="scenes/reloj.js"></script>
+  <script src="scenes/master.js"></script>
+  <script src="scenes/ceremonia_ui.js"></script>
+  <script src="scenes/capitulo_ui.js"></script>
+  <script src="scenes/match.js"></script>
+  <script src="scenes/definicion_ui.js"></script>
+  <script src="scenes/jugadon_ui.js"></script>
+  <script src="scenes/toque_ui.js"></script>
+  <script src="scenes/frente_ui.js"></script>
+    <script src="scenes/cartas_ui.js"></script>
+    <script src="scenes/foco_ui.js"></script>
+  <script src="scenes/escenas_v9.js"></script>
+  <script src="scenes/cine_arte.js"></script>
+  <script src="scenes/toma_remate.js"></script>
+  <script src="scenes/mundo3d.js"></script>
+  <script src="scenes/cancha3d.js"></script>
+  <script src="scenes/muneco3d.js"></script>
+  <script src="scenes/barrio3d.js"></script>
+  <script src="scenes/sets3d.js"></script>
+  <script>
+  /* TANDA DE PIEL: el mixin de piel entra en todas las escenas. Va acá, al
+     final, porque necesita que todas las clases estén definidas. */
+  [window.PampaIntro, window.PampaTitulo, window.PampaEditor, window.PampaMasterScene, window.PampaMatch]
+    .forEach(function (S) {
+      if (!S || !S.prototype) return;
+      Object.assign(S.prototype, window.PampaPielUI);
+      /* EL CURSOR entra en las mismas cuatro. Va junto con la piel y no antes:
+         el foco levanta los botones y para eso necesita que la piel ya les haya
+         puesto su escala base. */
+      if (window.PampaFocoUI) Object.assign(S.prototype, window.PampaFocoUI);
+      /* L07: pantalla completa (la compuerta de la intro, PANTALLA en el
+         partido y en el editor) */
+      if (window.PampaPantallaUI) Object.assign(S.prototype, window.PampaPantallaUI);
+    });
+  </script>
+  <script>
+  /* ═══════════════════════════════════════════════════════════════════════
+     LA RED (tanda 1.0, L05) · el service worker y cuánto vino de la red.
+
+     · El worker se registra en "load" (solo https y localhost; con file://
+       no aplica): así no le compite al primer arranque por la conexión.
+       L06: en la primera visita, recién cuando abre la intro (ver abajo,
+       PampaRegistrarSW).
+     · CALENTAR: en la primera visita la intro pide sus poses ANTES de que el
+       worker controle la página, y esas no pasaban por él; sin red, la
+       segunda visita abría sin ilustraciones. Cuando el worker toma la
+       página por primera vez (controllerchange sin controlador previo), se
+       le pasa la lista de assets que bajaron por fuera y él los guarda desde
+       la caché HTTP del navegador, sin volver a pedirlos a la red. Se repite
+       a los 15 s por lo que estaba en viaje en ese momento.
+     · window.__PAMPA_RED: lo que el worker cuenta (red o caché, por pedido)
+       más lo que bajó sin pasar por él (PerformanceObserver). Con ?perf=1
+       se ve en un renglón abajo a la izquierda. No se manda a ningún lado.
+     · LA VERSIÓN NUEVA (sw-robusto): no había oyente de controllerchange, y
+       cuando entraba un worker nuevo la página seguía con el código viejo
+       sin que nadie se enterara. Ahora, al cambiar de worker (o cuando el
+       nuevo avisa al activarse), se le pregunta su versión; si no es la de
+       esta página, aparece "Hay una versión nueva · TOCÁ PARA ACTUALIZAR",
+       pero nunca en medio de un partido: espera a que termine
+       (logic/carga.js, decidirAvisoVersion). DESPUÉS lo esconde hasta la
+       versión siguiente.
+       Revisión L05: si ya estaba a la vista y arranca un partido, se
+       ESCONDE (antes quedaba encima de ⏸ PAUSA todo el partido, y un toque
+       recargaba). Lo esconde el aviso "start" de la escena del partido, que
+       Phaser da antes del preload, y por las dudas lo vigila cada
+       version_reintento_ms mientras está a la vista. Vuelve al terminar.
+       ACTUALIZAR desde el editor guarda la pinta antes de recargar.
+     ═══════════════════════════════════════════════════════════════════════ */
+  (function () {
+    "use strict";
+    var C = window.PampaCarga || null;
+    var RED = window.__PAMPA_RED = C ? C.nuevaCuenta() : { bytes: 0, pedidos: 0, deCache: 0, directos: 0, instalacion: 0, topes: [], arranqueMs: null };
+    var perf = /[?&]perf=1(&|$)/.test(location.search);
+    var el = document.getElementById("perf");
+    if (perf && el) el.hidden = false;
+    /* L06: y debajo, lo que ocupan las texturas (window.__PAMPA_TEX) y el
+       cuadro más largo de los últimos 10 s, con la cola de precalentamiento
+       y lo que lleva el halo (window.__PAMPA_PERF) */
+    function pintar() {
+      if (!(perf && el && C)) return;
+      var t = C.textoTex ? C.textoTex(window.__PAMPA_TEX) : "";
+      var Q = window.PampaPrecalentar;
+      var cola = Q ? { pendientes: Q.pendientes(), tajadaMax: Q.stats().tajadaMax } : null;
+      var c = C.textoCuadros ? C.textoCuadros(window.__PAMPA_PERF, cola, window.__PAMPA_HALO, window.__PAMPA_FPS) : "";
+      /* L08c: las poses vestidas (scenes/vestidas_ui.js): cuántas hizo el
+         hilo aparte y cuántas este hilo, con la más larga de este */
+      var VE = window.__PAMPA_VESTIDAS;
+      if (VE && (VE.obrero || VE.hilo || VE.fallas.length)) c += (c ? "\n" : "") + "vestidas: " + VE.obrero + " en el hilo aparte · " + VE.hilo +
+        " en este (máx " + Math.round(VE.msHiloMax) + " ms)" + (VE.fallas.length ? " · " + VE.fallas.length + " fallas" : "");
+      el.textContent = C.textoRed(RED) + (t ? "\n" + t : "") + (c ? "\n" + c : "");
+    }
+    /* L06 (trabas-cine) · EL CUADRO MÁS LARGO, para medir en un teléfono de
+       verdad: con ?perf=1, cada paso del juego anota cuánto trabajó (de
+       "prestep" a "postrender") y cuánto pasó desde el anterior, y el
+       renglón se repinta dos veces por segundo. Sin ?perf=1 no se engancha
+       nada (no cuesta). Lo engancha el postBoot del juego. */
+    var PERF = window.__PAMPA_PERF = { cuadros: [] };
+    window.PampaPerf = {
+      enganchar: function (g) {
+        if (!perf || !C || !C.anotarCuadro || !g || !g.events || PERF.enganchado) return false;
+        PERF.enganchado = true;
+        var t0 = 0, previo = 0;
+        g.events.on("prestep", function () { var t = performance.now(); PERF.ultimoIntervalo = previo ? t - previo : 0; previo = t; t0 = t; });
+        g.events.on("postrender", function () { var t = performance.now(); C.anotarCuadro(PERF, t, t - t0, PERF.ultimoIntervalo); });
+        setInterval(pintar, 500);
+        return true;
+      }
+    };
+    window.__PAMPA_RED_PINTAR = pintar;
+    /* el juego carga más de 150 recursos y el búfer de tiempos trae 250 por
+       defecto: sin agrandarlo, calentar no vería los últimos */
+    try { if (performance.setResourceTimingBufferSize) performance.setResourceTimingBufferSize(1500); } catch (e) { }
+    if (window.PerformanceObserver && C) {
+      try {
+        var po = function (lista) { lista.getEntries().forEach(function (en) { C.sumarDirecto(RED, en); }); pintar(); };
+        new PerformanceObserver(po).observe({ type: "resource", buffered: true });
+        new PerformanceObserver(po).observe({ type: "navigation", buffered: true });
+      } catch (e) { }
+    }
+    pintar();
+    if (!("serviceWorker" in navigator) || !(location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) return;
+    var sw = navigator.serviceWorker;
+    /* LA VERSIÓN NUEVA */
+    var NV = window.PampaVersionNueva = { versionSW: null, descartada: null, mostrado: false, timer: null };
+    function esperaMs() {
+      try {
+        var b = window.PAMPA_GAME && window.PAMPA_GAME.registry.get("balance");
+        var v = b && b.red_floja && b.red_floja.version_reintento_ms;
+        if (v > 0) return v;
+      } catch (e) { }
+      return 2000;
+    }
+    /* "en el partido" = la escena del partido arrancó y no se apagó: desde
+       START (2) hasta SLEEPING (7) en Phaser.Scenes; 8 es SHUTDOWN. Antes
+       era scene.isActive("match"), que solo mira RUNNING (5): mientras el
+       partido baja sus poses (LOADING, 3) contaba como "afuera". OJO con el
+       1 (INIT): medido en el juego, una escena creada que nunca arrancó queda
+       en 1 ("match:1" antes del primer partido), así que el 1 es AFUERA. El
+       init() del partido también lo pone en 1, pero en el mismo paso
+       sincrónico que lo lleva a LOADING: ningún reloj lo ve. La PAUSA del
+       partido es suya (abrirPausa), no scene.pause: sigue en RUNNING. */
+    function enPartidoAhora(g) {
+      try {
+        var m = g && g.scene && g.scene.getScene && g.scene.getScene("match");
+        var st = m && m.sys && m.sys.settings ? m.sys.settings.status : 0;
+        return st >= 2 && st <= 7;
+      } catch (e) { return false; }
+    }
+    /* el aviso "start" de la escena del partido: Systems.start lo emite en
+       cada scene.start, antes del init y del preload, y sys.events sobrevive
+       a los reinicios (Systems.shutdown solo apaga los de transición). Se
+       engancha UNA vez, cuando el juego ya existe */
+    var enganchado = false;
+    function engancharPartido(g) {
+      if (enganchado) return;
+      try {
+        var m = g && g.scene && g.scene.getScene && g.scene.getScene("match");
+        if (m && m.sys && m.sys.events && m.sys.events.on) {
+          m.sys.events.on("start", function () { NV.evaluar(); });
+          enganchado = true;
+        }
+      } catch (e) { }
+    }
+    NV.evaluar = function () {
+      clearTimeout(NV.timer); NV.timer = null;
+      var g = window.PAMPA_GAME;
+      engancharPartido(g);
+      var d = (C && C.decidirAvisoVersion) ? C.decidirAvisoVersion({
+        versionPagina: window.PAMPA_VERSION, versionSW: NV.versionSW, enPartido: enPartidoAhora(g),
+        trabado: !!(window.PampaRed && window.PampaRed.tipo),
+        descartado: !!NV.versionSW && NV.descartada === NV.versionSW, mostrado: NV.mostrado
+      }) : "nada";
+      if (d === "mostrar") NV.mostrado = true;
+      else if (d === "esconder" || d === "esperar") NV.mostrado = false;
+      /* el cartel se ve si y solo si NV.mostrado: si el worker avisa otra
+         versión con el cartel a la vista (mostrado vuelve a false) y es en
+         pleno partido, 'esperar' también lo saca de encima */
+      var el = document.getElementById("version-nueva");
+      if (el) el.hidden = !NV.mostrado;
+      /* se vuelve a mirar mientras espera, recién escondido, y TAMBIÉN
+         mientras está a la vista: si el aviso "start" no llegó (la escena
+         no existía al engancharse), el cartel no queda sobre la PAUSA más
+         de version_reintento_ms */
+      if (d === "esperar" || d === "esconder" || NV.mostrado) NV.timer = setTimeout(NV.evaluar, esperaMs());
+      return d;
+    };
+    /* ACTUALIZAR recarga. Desde el editor, primero guarda la pinta: la
+       escena solo la escribe con GUARDAR PINTA, ¡A LA CANCHA! o CARRERA, y
+       el toque en el cartel la perdía sin aviso. El Master guarda en cada
+       acción; en el partido el cartel no está. */
+    NV.actualizar = function () {
+      try {
+        var g = window.PAMPA_GAME, ed = g && g.scene && g.scene.getScene && g.scene.getScene("editor");
+        if (ed && g.scene.isActive("editor") && typeof ed.guardar === "function") ed.guardar();
+      } catch (e) { }
+      try { location.reload(); } catch (e) { }
+    };
+    NV.despues = function () {
+      var el = document.getElementById("version-nueva");
+      if (el) el.hidden = true;
+      NV.descartada = NV.versionSW; NV.mostrado = false;
+    };
+    (function () {
+      var a = document.getElementById("vn-actualizar"), b = document.getElementById("vn-despues");
+      if (a) a.addEventListener("click", function () { NV.actualizar(); });
+      if (b) b.addEventListener("click", function () { NV.despues(); });
+    })();
+    sw.addEventListener("message", function (ev) {
+      var d = ev.data || {};
+      if (d.tipo === "pampa-version" && d.version) {
+        if (d.version !== NV.versionSW) NV.mostrado = false;
+        NV.versionSW = d.version;
+        NV.evaluar();
+        return;
+      }
+      if (d.tipo === "pampa-red" && C) {
+        C.sumarRed(RED, d);
+        /* los últimos pedidos que salieron a la red, para mirar qué fue */
+        if (d.detalle) { RED.ultimos = (RED.ultimos || []).concat(d.detalle).slice(-40); }
+        pintar();
+      }
+    });
+    try { if (sw.startMessages) sw.startMessages(); } catch (e) { }
+    var habia = !!sw.controller;
+    function calentar() {
+      var c = sw.controller, urls = [];
+      if (!c) return 0;
+      try {
+        performance.getEntriesByType("resource").forEach(function (en) {
+          if (!(en.workerStart > 0) && /\/(assets|vendor)\//.test(en.name)) urls.push(en.name);
+        });
+      } catch (e) { }
+      if (urls.length) { try { c.postMessage({ tipo: "calentar", urls: urls }); } catch (e) { } }
+      return urls.length;
+    }
+    window.__PAMPA_CALENTAR = calentar;
+    sw.addEventListener("controllerchange", function () {
+      /* el worker nuevo: ¿qué versión trae? (él también avisa al activarse) */
+      try { if (sw.controller) sw.controller.postMessage({ tipo: "version?" }); } catch (e) { }
+      if (habia) return;
+      habia = true;
+      calentar();
+      setTimeout(calentar, 15000);
+    });
+    /* L06 (carga-liviana) · CUÁNDO SE REGISTRA EL WORKER. Antes, en "load":
+       con los scripts bajados y la intro todavía bajando lo suyo. En la
+       primera visita la instalación revalida todo el código (unos 70
+       pedidos) y baja tres temas enteros (~1 MB, TEMAS_PRECACHE): le
+       peleaba la señal a la compuerta, que es lo primero que hay que ver.
+       REVISIÓN DEL LOTE: el lote lo registraba al ABRIR la intro, o sea con
+       la compuerta a la vista, que es justo cuando baja lo del opening
+       (1,36 MB de imágenes y su tema): la instalación se repartía la señal
+       con eso, y el tema del opening podía bajar dos veces (el worker y el
+       <audio>). La medición con "Slow 4G" se había hecho sin worker. Ahora
+       la intro avisa al abrir que tiene para bajar
+       (PampaRegistrarSW("espera"): el tope corto ya no vale) y avisa otra
+       vez cuando termina, al saltear o al ir directo al editor
+       (PampaRegistrarSW()): ahí se registra. Si la intro no abre,
+       ESPERA_SW_MS después de "load"; si abrió y nunca terminó (nadie tocó
+       la compuerta), ESPERA_SW_INTRO_MS. Con un worker que ya controla la
+       página no hay nada que cuidar: se registra en "load", como antes (es
+       solo mirar si hay una versión nueva). */
+    var ESPERA_SW_MS = 20000, ESPERA_SW_INTRO_MS = 120000;
+    var cargo = false, pedido = !!sw.controller, registrado = false, introEspera = false;
+    function registrar() {
+      if (registrado || !cargo || !pedido) return false;
+      /* L07: embebido en la página de otro sitio, el worker no se instala:
+         su instalación baja el código otra vez y tres temas (~1 MB) a cada
+         persona que lee la nota, y en un iframe de otro sitio queda en un
+         almacenamiento aparte. Se instala cuando se juega en su pestaña */
+      if (window.PAMPA_EMBEBIDO) return false;
+      registrado = true;
+      sw.register("sw.js").catch(function () { });
+      return true;
+    }
+    window.PampaRegistrarSW = function (cuando) {
+      if (cuando === "espera") {
+        if (!introEspera) { introEspera = true; setTimeout(function () { pedido = true; registrar(); }, ESPERA_SW_INTRO_MS); }
+        return false;
+      }
+      pedido = true;
+      return registrar();
+    };
+    window.addEventListener("load", function () {
+      cargo = true;
+      registrar();
+      setTimeout(function () { if (!introEspera) { pedido = true; registrar(); } }, ESPERA_SW_MS);
+    });
+  })();
+  </script>
+  <script>
+  "use strict";
+  // fallback mínimo (mismos números que data/balance.json) para abrir con doble clic sin server
+  const BALANCE_FALLBACK = {
+    mundo:{ancho:1050,alto:680,arco_medio:55},
+    duelo:{spread:58,min:0.07,max:0.95,keeper_skill:{normal:46,figura:92}},
+    tiro:{zonas:[
+      {id:"alto_izq",n:"Ángulo alto",bonus:6,fuera:0.14,gy:-44},
+      {id:"alto_centro",n:"Alto al medio",bonus:-2,fuera:0.03,gy:0},
+      {id:"alto_der",n:"Ángulo alto",bonus:6,fuera:0.14,gy:44},
+      {id:"bajo_izq",n:"Palo bajo",bonus:4,fuera:0.08,gy:-38},
+      {id:"bajo_centro",n:"Al medio",bonus:-4,fuera:0.01,gy:0},
+      {id:"bajo_der",n:"Palo bajo",bonus:4,fuera:0.08,gy:38}]},
+    tiro_ejecucion:{peso_destreza:0.65,ruido_max:0.38,potencia_dulce:[0.6,0.88],penal_potencia_floja:26,fuera_potencia_pasada:0.5,bonus_esquina:14,fuera_esquina:0.16,fuera_borde:0.8,curva_bonus:5,gy_max:44},
+    cine:{persp:{k:3.2},plano_pie_ms:460,plano_viaje_ms:1050,plano_esfuerzo_ms:360,plano_arquero_ms:1300,corte_ms:90,corte_flash_ms:120,slowmo_desde:0.72,slowmo_factor:0.32,lineas_velocidad:14,desenlace_hold_ms:1200,zoom_viaje:1.25,camara_pan_ms:420,drift_mult:1.4,pelota_escala_base:0.5,pelota_escala_span:3.7},
+    epica:{flash_ms:120,shake_intensidad:0.012,shake_ms:260,red_sacudida_ms:700,rebote_atajada_ms:520,atajada_shake_ms:140,atajada_shake_int:0.006,fanfarria_delay_ms:90},
+    ritmo:{portador_con_pelota:55,defensor_cerrando:68,perseguidor_sin_pelota:61,rival_con_pelota:64,posicionales_por_segundo:36,radio_encuentro:26,cooldown_encuentro_ms:3200,cruce_def:{activo:true,alcance_y:120,por_posesion:2,ultimo:true},persecutores:1,marcadores:2,marca_vel_mult:1.3,modo_saltos:true,saltos_vel_mult:1.0,arranque_rival_ms:1500,seg_por_minuto:16,salto_accion_min:0.4,salto_accion_max:0.9,descuento_min:1,descuento_max:3},
+    feel:{beat_encuentro_ms:750,beat_mega_ms:1400,beat_zoom_extra:0.12,resolucion_min_ms:1600,silencio_ms:500,mega_x_caliente:700,mega_prob_caliente:0.45},
+    vista:{cobertura:0.85,lerp:0.08,deadzone_w:60,deadzone_h:40,cambio_auto:true,escala_portador:0.6,escala_ficha:1.3,zoom_beat_mult:3,imprecision_ms:750,imprecision_radio:60,radio_silueta:260,parallax_pasto:1.4,parallax_pasto_y:0.7,parallax_tribuna:0.35,panel_techo_y:34,panel_suelo_y:278,panel_figura_frac:0.86,panel_figura_x:400,panel_velo_alpha:0.45,panel_franja_y:292},
+    escena:{entrada_ms:500,pose_ms:800,hold_ms:1300,escala_prota:3.4,escala_rival:2.9},
+    envion:{max:100,gana_duelo:18,potencia_bonus:10,potencia_ms:20000},
+    intro:{planos_ms:[3000,2000,4000,2000,1000,1500,2000,4000],compuerta:true,t_compuerta:"TOCÁ PARA EMPEZAR",t_compuerta_teclado:"(o apretá cualquier tecla)",t_pueblo:"En alguna localidad de La Pampa…",t_grito:"¡CALDENAZO!",t_bajada:"DEL POTRERO AL MUNDIAL"},
+    musica:{vol:0.5,viento:0.014,motivo:[0,7,9,12],temas:{propia_propio:{tonica:220,modo:"menor",bpm:92,prog:[0,8,3,10],percusion:0.35,motivo:"insinuado"},propia_rival:{tonica:261.63,modo:"mayor",bpm:112,prog:[0,9,5,7],percusion:1,motivo:"completo"},rival:{tonica:220,modo:"menor",bpm:100,prog:[0,-1,-2,-3],percusion:0.8,motivo:"invertido",segunda_menor:true},urgente:{tonica:220,modo:"menor",bpm:138,prog:[0,8,3,10],percusion:1,motivo:"completo",tictac:true},opening:{tonica:220,modo:"menor_a_mayor",bpm:140,prog:[0,8,3,10],percusion:1,motivo:"principal"}},gol_bpm:150,lamento_bpm:70},
+    secuencias:{megacorrida_nivel:2,megacorrida_aguante:300,megacorrida_rivales:2,combinada_nivel:2,combinada_aguante:160,bonus_duelo:8},
+    definicion:{def_acercan_px_s:34,contacto_px:34,jugador_px_s:160,angulo_peso:16,zona_timing:0.2,dulce_bonus:8,floja_penal:22,pasada_fuera_mult:1.6,pasada_fuera_max:0.55,coincide:55,a_una:10,a_dos:-25,bloqueo_base:0.18,bloqueo_radio:120,bloqueo_cercania:0.25,bloqueo_max:0.6,achicar_bonus:14,achicar_vendido:18,carga_ms:4200},
+    tempo:{minutos_por_momento:2.2,tramo_seg:15,goteo_seg_por_minuto:8,presets:{relampago:5,intermedio:2.2,largo:1.2},duracion_real_min:10},
+    piel:{"_nota":"TANDA DE PIEL (7/ago): LA PALETA, en un solo lugar. Antes los ~250 tonos de marco estaban a mano en 9 archivos. OJO: el VERDE DE LA CANCHA no vive acá — el pasto es campo de juego, no marco, y no se toca desde este bloque.","fondo_centro":"#14301F","fondo_borde":"#060F0A","caja":"#0A1F13","marco":"#0E2A1A","acento":"#F5C400","calido":"#FF6B4A","texto":"#F6EFDC","texto_apagado":"#9FB3A5","_boton":"P2 · el CUERPO del botón: canto = capa sólida del propio color oscurecido canto_oscurece, a canto_px abajo; sombra difusa negra a sombra_alpha. Al presionar el botón baja hunde_px y el canto se achica eso mismo.","canto_px":7,"canto_oscurece":0.3,"sombra_alpha":0.45,"sombra_dy":6,"sombra_blur":10,"radio_caja":10,"hunde_px":4,"_tracking":"P4 · las MAYÚSCULAS llevan aire. tracking_mayus va en em y se aplica solo a los textos que están todos en mayúscula (el resto usa tipografia.letras).","tracking_mayus":0.16,"_escala":"P5 · los tamaños del HUD escalan con el ancho real de pantalla entre esc_min y esc_max. Con Scale.FIT el ancho lógico es fijo (960), así que esto sirve para la vista elevada y para pantallas futuras: el corte de ENVIÓN/AGUANTE se arregló acomodando la maqueta, no escalando.","esc_min":0.85,"esc_max":1.15},
+    tipografia:{display:"'Archivo Black','Pixelify Sans',sans-serif",texto:"'VT323',monospace",stroke_display:0,stroke_texto:0,stroke_color:"#0a1f13",sombra:{x:2,y:2,blur:0,color:"#0a1f13",alpha:0.55},letras:1},
+    pulso:{latido_ms:440,dt_ms:300},
+    jugadon:{vel_jugador:320,vel_rival:118,contacto:78,meta_y:110},
+    ia:{def_colchon:60,def_apoyo:90,vol_sigue:0.7,ata_descuelga:120,ata_baja:140,ata_abre:70},
+    persecucion:{aguante_por_segundo:12,aguante_minimo_para_correr:100,factor_trote:0.6},
+    conduccion:{aguante_por_segundo:0.3},
+    aguante:{max:1000,umbral_rendido:110,costo_gambeta:90,costo_pase:20,costo_pared:120,costo_tiro:90,costo_quite:50,costo_corte:60,costo_bloqueo:70,costo_calden:450,costo_cabezazo:200,costo_volea:90,costo_chilena:180,recupera_no_moverse:30,recuperacion_por_segundo:0.2,recuperacion_por_minuto_salto:6,recuperacion_entretiempo_frac:0.375,cpu_factor_costo:0.75,cpu_umbral_frac:0.3,cpu_picada:0.62},
+    partido:{formacion:[{pos:"ARQ",n:1,ax:30},{pos:"DEF",n:4,ax:190},{pos:"VOL",n:3,ax:460},{pos:"ATA",n:3,ax:730}],elasticidad:{ARQ:0.02,DEF:0.25,VOL:0.45,ATA:0.6},dist_tiro:525,bonus_arquero_vendido:10,vacio_penal:12,vacio_avance:130,vacio_ventana_ms:8000,dist_remate_rival:200,pase_radio:380,pase_penal_lejano:0.05,separacion_duelo:90,matriz_bonus:12,cpu_pesos:{quite:0.4,corte:0.3,bloqueo:0.3},calden:{x_min:680,mult:1.3},alto_desde:240,alto_ventana_ms:6000,cabezazo_mult:0.95,volea_mult:1.15,chilena:{aereo_min:65,mult:1.35}},
+     /* la poda del 22/oct (data/balance.json, flags._poda) */
+     flags:{cartas:false,envion:false,v6_secuencias:false,megadefensas:false,jugadon:false,v6_definicion:false,megatiros_con_nombre:false,pase_al_vacio:false}
+  };
+
+  /* Cargamos balance + roster ANTES de crear el juego (fetch simple, tolerante
+     a fallo). Así no hace falta escena boot con transición async: match es la
+     primera escena y ya tiene la data en el registry. */
+  /* 23/oct: en el teléfono el pointerdown no cuenta como gesto para el
+     audio (sí el pointerup y el touchend), y con teclado no había ninguno */
+  ["pointerdown", "pointerup", "touchend", "keydown"].forEach((ev) => window.addEventListener(ev, ()=>{ try{ window.PampaSFX && window.PampaSFX.unlock(); }catch(e){} }));
+  /* V7 §5 PWA: el juego se instala y abre OFFLINE. El service worker y lo
+     que vino de la red viven en el script de arriba (LA RED, L05). */
+  /* L05 · TOPE A CADA JSON DEL ARRANQUE (arranque-con-senal-floja). Antes
+     cada fetch tenía su .catch, que atrapa el RECHAZO pero no la ESPERA, y
+     el Promise.all de abajo esperaba a los catorce: con un JSON colgado
+     (señal que no se corta, se cuelga) la pantalla quedaba negra y sin
+     aviso. Solo las fuentes tenían tope. Ahora cada JSON tiene
+     TOPE_JSON_MS: si vence se corta el pedido (AbortController) y se sigue
+     con el respaldo que ya existía (BALANCE_FALLBACK para el balance, null
+     para el resto: cada módulo tiene su guarda). Va acá y no en el balance
+     porque corre antes de que el balance exista. Los topes que vencieron
+     quedan en window.__PAMPA_RED.topes (se ven con ?perf=1). */
+  const TOPE_JSON_MS = 8000;
+  function jsonConTope(url, respaldo){
+    let ctl = null, reloj = null;
+    try { ctl = new AbortController(); } catch (e) { ctl = null; }
+    const tope = new Promise((r)=>{ reloj = setTimeout(()=>{
+      try { if (ctl) ctl.abort(); } catch (e) { }
+      try { window.__PAMPA_RED.topes.push(url); if (window.__PAMPA_RED_PINTAR) window.__PAMPA_RED_PINTAR(); } catch (e) { }
+      r(respaldo);
+    }, TOPE_JSON_MS); });
+    const pedido = fetch(url, ctl ? { signal: ctl.signal } : undefined)
+      .then(r=>r.ok?r.json():respaldo).catch(()=>respaldo);
+    return Promise.race([pedido, tope]).then((v)=>{ clearTimeout(reloj); unDatoMas(); return v; });
+  }
+  /* L06: cada JSON (y las tipografías) suma al cartel de carga */
+  function unDatoMas(){ try { if (window.PampaCartel) window.PampaCartel.dato(); } catch (e) { } }
+  /* balance + roster (los dos tolerantes a fallo: el juego abre igual sin server) */
+  const pBal = jsonConTope("data/balance.json", BALANCE_FALLBACK);
+  const pRoster = jsonConTope("../data/roster_pampeano.json", null);
+  const pRetratos = jsonConTope("../data/portraits_manifest.json", null);
+  const pMega = jsonConTope("../data/megacosas.json", null);
+  const pRelatos = jsonConTope("../data/relatos.json", null);
+  const pPoses = jsonConTope("../data/poses_manifest.json", null);
+  const pCaras = jsonConTope("../data/caras_manifest.json", null);
+  const pDivisiones = jsonConTope("../data/divisiones.json", null);
+  const pVida = jsonConTope("../data/eventos_temporada.json", null);
+  const pSemana = jsonConTope("../data/semana.json", null);
+  /* O2 (entrevista) y N1 (los dos de la tribuna): puro texto editable. Si
+     alguno falta, el juego sigue — la entrevista cae al texto plano y la
+     tribuna simplemente no habla. */
+  const pEntrevista = jsonConTope("../data/entrevista.json", null);
+  const pTribuna = jsonConTope("../data/tribuna.json", null);
+  /* 25/oct: el final de la carrera (ceremonias, la segunda entrevista y los
+     créditos). Si falta, la temporada termina con el renglón de siempre */
+  const pFinal = jsonConTope("../data/final.json", null);
+  /* M2 · EL MAPA DE MÚSICA. Si no está, el juego sigue con el sintetizador:
+     no hay pantalla que dependa de esto. */
+  const pAudio = jsonConTope("../data/audio.json", null);
+  /* LA LUZ DE LA ESCALERA: las paletas de los fondos pintados del cine. Si
+     falta, cada plano dibuja su fondo de siempre (cine_arte.js devuelve false). */
+  const pAmbientes = jsonConTope("../data/ambientes.json", null);
+  /* 25/oct · LAS ZONAS DE PELO, PIEL Y CAMISETA de las ilustraciones de VOS
+     (herramientas/mascaras_zonas.py): el manifiesto y sus máscaras, chicas
+     (unos 100 KB las 39). El teñido (scenes/avatar_arte.js, zonasDe) las
+     lee sin esperar; una que no llega queda afuera de window.__PAMPA_ZONAS
+     y anotada en los topes de la red, y esa ilustración se tiñe como antes */
+  const pZonas = jsonConTope("../data/zonas_manifest.json", null).then((z)=>{
+    if (!z || !z.imagenes) return null;
+    const def = {}, img = {};
+    return Promise.all(Object.keys(z.imagenes).map((k)=>new Promise((r)=>{
+      const im = new Image(), reloj = setTimeout(()=>{ im.src = ""; falla(); }, TOPE_JSON_MS);
+      function falla(){ try { window.__PAMPA_RED.topes.push(z.imagenes[k].mascara); } catch (e) { } r(); }
+      im.onload = ()=>{ clearTimeout(reloj); def[k] = z.imagenes[k]; img[k] = im; r(); };
+      im.onerror = ()=>{ clearTimeout(reloj); falla(); };
+      im.src = "../" + z.imagenes[k].mascara;
+    }))).then(()=>{ window.__PAMPA_ZONAS = { def: def, img: img }; });
+  });
+  /* V8 §5: esperar las fuentes antes de crear textos — tope 8s (en celu con
+     red lenta 2.5s no alcanzaba y los ACENTOS quedaban rasterizados con el
+     fallback para siempre). Y si igual llegan tarde, el fonts.ready de abajo
+     RE-RASTERIZA todos los textos vivos. */
+  /* ola 3: se espera a las familias que nombra balance.tipografia (display y
+     texto), no a una lista escrita acá: esperaba a Press Start 2P, ya
+     descartada, y no a Archivo Black, la del marcador */
+  const familiasDe = T => [T.display, T.texto].join(",").split(",").map(f => f.trim().replace(/^'|'$/g, ""))
+    .filter(f => f && !/^(sans-serif|serif|monospace|cursive)$/.test(f));
+  const pFuentes = Promise.race([
+    pBal.then(b => Promise.all(familiasDe((b && b.tipografia) || BALANCE_FALLBACK.tipografia).map(f => document.fonts.load("12px '" + f + "'", "aB5")))),
+    new Promise(r=>setTimeout(r, 8000))
+  ]).catch(()=>null).then((v)=>{ unDatoMas(); return v; });
+  /* la red del fix: cuando las fuentes terminan de llegar (aunque sea tarde),
+     cada Text vivo de Phaser se re-rasteriza — los acentos nunca quedan rotos */
+  document.fonts.ready.then(()=>{
+    try{
+      if (!window.PAMPA_GAME) return;
+      window.PAMPA_GAME.scene.scenes.forEach(s=>{
+        if (!s.sys || !s.sys.displayList) return;
+        s.sys.displayList.list.forEach(function refrescarTexto(o){
+          if (o && o.type === "Text" && o.updateText) o.updateText();
+          if (o && o.list) o.list.forEach(refrescarTexto);
+        });
+      });
+    }catch(e){}
+  });
+  Promise.all([pBal, pRoster, pRetratos, pMega, pRelatos, pPoses, pCaras, pDivisiones, pVida, pSemana, pEntrevista, pTribuna, pAudio, pAmbientes, pFinal, pFuentes, pZonas]).then(([bal, roster, retratos, mega, relatos, poses, caras, divisiones, vida, semanaData, entrevista, tribuna, audio, ambientes, final])=>{
+    window.__PAMPA_VIDA = vida;
+    if(window.PAMPA_GAME){ try{ window.PAMPA_GAME.destroy(true); }catch(e){} }
+    window.__PAMPA_ROSTER = roster;
+    /* las familias del balance mandan (Rodri las afina en tipografia) */
+    if (bal && bal.tipografia) {
+      const TP = bal.tipografia;
+      if (TP.display) window.PF.display = TP.display;
+      if (TP.texto) window.PF.texto = TP.texto;
+      if (TP.stroke_display !== undefined) window.PF.strokeDisplay = TP.stroke_display;
+      if (TP.stroke_texto !== undefined) window.PF.strokeTexto = TP.stroke_texto;
+      if (TP.stroke_color) window.PF.strokeColor = TP.stroke_color;
+      if (TP.sombra !== undefined) window.PF.sombra = TP.sombra;
+      if (TP.letras !== undefined) window.PF.letras = TP.letras;
+    }
+    /* TANDA DE PIEL P4/P5: el tracking de las mayúsculas y la escala salen del
+       bloque 'piel'. La fábrica de Text los lee de acá. */
+    if (bal && bal.piel) {
+      window.PF.trackingMayus = bal.piel.tracking_mayus;
+      window.PF.escMin = bal.piel.esc_min;
+      window.PF.escMax = bal.piel.esc_max;
+    }
+    /* L07: embebido con el PÓSTER a la vista, el juego no se crea hasta que
+       el recuadro alcance para jugar (PampaPortada.cuandoAdentro). Sin
+       embeber, o embebido y apaisado de sobra, arranca ya, como siempre */
+    const arrancar = () => arrancarCon(bal, roster, retratos, mega, relatos, poses, caras, divisiones, vida, semanaData, entrevista, tribuna, audio, ambientes, final);
+    if (window.PampaPortada && window.PampaPortada.cuandoAdentro) window.PampaPortada.cuandoAdentro(arrancar);
+    else arrancar();
+  }).catch((e)=>{
+    /* RED DE ERRORES (4): cada fetch ya traía su catch, pero lo que pase
+       ADENTRO del then (arrancarCon, new Phaser.Game) se perdía en una promesa
+       rechazada que nadie miraba: pantalla negra. Si el juego no llegó a
+       existir, lo honesto es "no terminó de bajar"; si existe, "se trabó". */
+    const R = window.PampaRed;
+    if (!R) return;
+    R.registrar(e, "arranque");
+    R.mostrar(window.PAMPA_GAME ? "trabado" : "no_bajo");
+  });
+  function arrancarCon(balance, roster, retratos, mega, relatos, poses, caras, divisiones, vida, semanaData, entrevista, tribuna, audio, ambientes, final){
+    /* RED DE ERRORES (3): ANTES de crear el juego, que esté todo lo que el
+       juego usa sin preguntar. Con scenes/match.js sin bajar el juego
+       arrancaba igual, en la intro, y al ir a la cancha quedaban 0 escenas y
+       el lienzo negro. Ahora no se crea: se avisa y se ofrece REINTENTAR. */
+    const R = window.PampaRed;
+    if (R) {
+      const falta = R.faltantes();
+      if (falta.length && !R.faltan.length) {
+        /* REVISIÓN DEL LOTE: todos los <script> bajaron (ninguno disparó su
+           error de carga) y aun así falta una clase: el script llegó pero el
+           navegador no lo pudo LEER (un SyntaxError en un navegador viejo, o
+           un archivo cortado a la mitad). Antes se registraba "no bajó:
+           PampaMatch", que PISABA el SyntaxError en pampa_ultimo_error, y se
+           decía "la conexión está floja": REINTENTAR fallaba para siempre con
+           un diagnóstico falso. Ahora el informe lleva el primer error del
+           arranque y la lista de lo que no arrancó. */
+        R.noArranco = falta.slice();
+        if (R.primerArranque) {
+          R.ultimo = R.primerArranque;
+          try { localStorage.setItem("pampa_ultimo_error", JSON.stringify(R.ultimo)); } catch (e) { }
+        } else {
+          R.registrar(new Error("no arrancó: " + falta.join(", ")), "arranque");
+        }
+        R.mostrar("no_abre");
+        return;
+      }
+      if (falta.length) {
+        R.registrar(new Error("no bajó: " + falta.join(", ")), "arranque");
+        R.mostrar("no_bajo");
+        return;
+      }
+      /* RED DE ERRORES (1): el paso del juego, envuelto antes de que el
+         juego lo ate a su loop */
+      R.envolver(window.Phaser);
+    }
+    /* El manifest de caras dice cuántas caras y cuántos tonos de camiseta hay.
+       validarLook (logic/avatar.js) es lógica pura y no lee JSON, así que se lo
+       avisamos acá, una sola vez, antes de crear el juego: si no, los índices
+       que pasan del tope viejo se pliegan con módulo y elegís una camiseta y
+       aparece otra. Agregar arte al manifest ahora alcanza, sin tocar código. */
+    /* OJOS (tanda 1.0): también qué caras están fuera de rotación y quién
+       toma su lugar (configDeCaras lee en_rotacion/reemplazo del manifest) */
+    if (window.PampaAvatar && caras) {
+      window.PampaAvatar.setCatalogoManifest(window.PampaAvatar.configDeCaras
+        ? window.PampaAvatar.configDeCaras(caras)
+        : { caras: caras.caras && caras.caras.length, camisetas: caras.camisetas && caras.camisetas.length });
+    }
+    const config = {
+      type: Phaser.AUTO,
+      parent: "game",
+      backgroundColor: "#06120b",
+      /* L07: a pantalla completa va TODA LA PÁGINA, no el lienzo. Sin
+         fullscreenTarget Phaser mete el lienzo en un div propio y pone ESE a
+         pantalla completa, y ahí solo se ve lo que está adentro: "Algo se
+         trabó", la caja del código de carrera, el aviso del atrás y el de la
+         versión nueva quedaban fuera de la vista (scenes/pantalla_ui.js) */
+      scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, width: 960, height: 540, fullscreenTarget: document.documentElement },
+      render: { roundPixels: true, pixelArt: true },   // config base del doc v2 §2: pixel nítido, scroll sin temblor
+      /* L04: mantener apretado sobre el lienzo (o el clic derecho) no abre el
+         menú del navegador encima del partido */
+      disableContextMenu: true,
+      /* L05: el tope de cada archivo que pide Phaser. Su valor por defecto es
+         0, SIN tope: una pose colgada frenaba el preload para siempre. Con
+         tope, el archivo cuenta como fallado y logic/carga.js lo vuelve a
+         pedir una vez. Revisión L05: el tope es TOTAL por archivo y los que
+         bajan a la vez se reparten la señal, así que también se fija cuántos
+         van a la vez (Phaser: 6 o 32 según el sistema del teléfono); la cuenta, en
+         la _nota de balance.red_floja */
+      /* L06 (trabas-cine): sin tope, en una pantalla de 120 Hz el juego corría
+         el doble de cuadros. Revisión del lote: el tope fijo de 61 bajaba a la
+         mitad las pantallas de 75, 90 y 100 Hz (37,5, 45 y 50 cuadros). Ahora
+         arranca SIN tope y lo pone PampaTopeDeCuadros (scenes/cine_arte.js)
+         después de medir la pantalla, solo si pasa de
+         balance.rendimiento.fps_libre_hasta_hz: la cuenta, en su _nota. */
+      fps: { target: 60 },
+      loader: {
+        timeout: (balance && balance.red_floja && balance.red_floja.loader_timeout_ms) || 75000,
+        maxParallelDownloads: (balance && balance.red_floja && balance.red_floja.loader_paralelas) || 4
+      },
+      callbacks: { preBoot: (game)=>{ game.registry.set("balance", balance); game.registry.set("roster", roster); game.registry.set("portraits", retratos); game.registry.set("megacosas", mega); game.registry.set("relatos", relatos); game.registry.set("poses", poses); game.registry.set("caras", caras); game.registry.set("divisiones", divisiones); game.registry.set("vida", vida); game.registry.set("semana", semanaData); game.registry.set("entrevista", entrevista); game.registry.set("tribuna", tribuna); game.registry.set("audio", audio); game.registry.set("ambientes", ambientes); game.registry.set("final", final); }, postBoot: (game)=>{ /* L06: la cola de precalentamiento y, con ?perf=1, el cuadro más largo */ if (window.PampaPrecalentarEnganchar) window.PampaPrecalentarEnganchar(game); /* revisión L06: el tope de cuadros, después de medir la pantalla */ if (window.PampaTopeDeCuadros) window.PampaTopeDeCuadros(game); if (window.PampaPerf) window.PampaPerf.enganchar(game); /* L06: si se pierde el contexto WebGL, pausa y espera; si no vuelve, "Se cortó el dibujo" */ if (window.PampaRed && window.PampaRed.vigilarMemoria) window.PampaRed.vigilarMemoria(game); /* V10: el anillo violeta del recorte se limpia al cargar cada ilustración (cine_arte.js + logic/halo.js) */ if (window.PampaHaloEnganchar) window.PampaHaloEnganchar(game); /* oct 2026: la mezcla de los efectos (balance.audio_mezcla) vale desde el primer menú, no desde el primer partido */ if (window.PampaSFX && window.PampaSFX.configurarMezcla) window.PampaSFX.configurarMezcla(balance.audio_mezcla); /* L11: el modo MOVIMIENTO, el guardado o el del sistema */ game.registry.set("movimiento", window.PampaCuidado.leer(localStorage, window.matchMedia && window.matchMedia.bind(window))); /* 20/oct: los volúmenes de OPCIONES, desde el arranque */ if (window.PampaOpciones && window.PampaSFX) window.PampaOpciones.aplicar(window.PampaSFX, window.PampaOpciones.leer(localStorage, balance, audio)); /* oct 2026: UN SOLO RELOJ — ver scenes/reloj.js */ if (window.PampaUnSoloReloj) window.PampaUnSoloReloj(game); } },
+      scene: [ window.PampaIntro, window.PampaTitulo, window.PampaEditor, window.PampaMasterScene, window.PampaMatch ]   // OPENING → título → carrera o partido rápido
+    };
+    window.PAMPA_GAME = new Phaser.Game(config);
+    /* L04: si el teléfono ya estaba en vertical, el juego nace en pausa */
+    if (window.PampaPausa) window.PampaPausa.aplicar();
+    /* L05: cuándo arrancó el juego, desde que se empezó a abrir la página
+       (se ve con ?perf=1: "arrancó en N s") */
+    try {
+      if (performance.mark) performance.mark("pampa-arranque");
+      if (window.__PAMPA_RED) { window.__PAMPA_RED.arranqueMs = Math.round(performance.now()); if (window.__PAMPA_RED_PINTAR) window.__PAMPA_RED_PINTAR(); }
+    } catch (e) { }
+    /* desde acá, un error se avisa con "Algo se trabó" (antes del juego lo
+       decide el chequeo de arriba) */
+    if (R) R.arrancado = true;
+  }
+  </script>
+</body>
+</html>
