@@ -4,7 +4,7 @@
   "base": "assets/poses/identidades/",
   "identidades": [
     {
-      "id": "jugador_rulos",
+      "id": "jugador_rulos", "cara": "rulos",
       "n": "El de los rulos",
       "archivo": "jugador_rulos.webp",
       "equipo": "mio",
@@ -27,7 +27,7 @@
       }
     },
     {
-      "id": "jugador_largo",
+      "id": "jugador_largo", "cara": "melena",
       "n": "El melenudo",
       "archivo": "jugador_largo.webp",
       "equipo": "mio",
@@ -50,7 +50,7 @@
       }
     },
     {
-      "id": "jugador_rapado",
+      "id": "jugador_rapado", "cara": "rapado",
       "n": "El rapado",
       "archivo": "jugador_rapado.webp",
       "equipo": "mio",
@@ -73,7 +73,7 @@
       }
     },
     {
-      "id": "jugador_colorado",
+      "id": "jugador_colorado", "cara": "colorado",
       "n": "El colorado",
       "archivo": "jugador_colorado.webp",
       "equipo": "mio",
@@ -94,7 +94,7 @@
       }
     },
     {
-      "id": "rival_flequillo",
+      "id": "rival_flequillo", "cara": "flequillo",
       "n": "El del flequillo",
       "archivo": "rival_flequillo.webp",
       "equipo": "rival",
@@ -117,7 +117,7 @@
       }
     },
     {
-      "id": "rival_mohicano",
+      "id": "rival_mohicano", "cara": "mohicano",
       "n": "El del mohicano",
       "archivo": "rival_mohicano.webp",
       "equipo": "rival",
