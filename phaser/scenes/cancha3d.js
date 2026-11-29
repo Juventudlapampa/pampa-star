@@ -230,16 +230,33 @@
         /* el paso: un saltito al correr; en el gol, los tuyos saltan */
         var salto = o.anda > 0 ? Math.abs(Math.sin((M.t + o.fase) * 11)) * 0.12 : 0;
         if (M.festejo > 0 && !o.rival) salto = Math.abs(Math.sin((M.t + o.fase) * 9)) * 0.7;
-        var prof = camZ - o.z, ve = prof > 2.5 && (esElCentro(o) || o.z < M.cz + 5);
-        o.im.setVisible(ve); o.sombra.visible = ve; o.sombra.position.set(o.x, 0.04, o.z);
+        o.salto = salto; o.vx = o.x; o.vz = o.z;
+      });
+      /* nov 2026, Rodri: "cuando corren se amontonan". En el cruce la
+         simulación pone a los dos casi en el mismo punto y los dibujos se
+         pisaban. Se separa solo lo que se VE (como las fichas del mapa): a
+         cada par lo empuja hasta que entre uno y otro quede un cuerpo */
+      for (var vuelta = 0; vuelta < 4; vuelta++) {
+        for (var a = 0; a < M.lista.length; a++) for (var b = a + 1; b < M.lista.length; b++) {
+          var A = M.lista[a], B = M.lista[b];
+          var ex = B.vx - A.vx, ez = (B.vz - A.vz) * 2.2, d = Math.hypot(ex, ez);
+          if (d >= 1.9) continue;
+          if (d < 0.01) { ex = A.rival ? -1 : 1; ez = 0; d = 1; }
+          var em = (1.9 - d) / 2;
+          A.vx -= ex / d * em; B.vx += ex / d * em; A.vz -= ez / d * em * 0.3; B.vz += ez / d * em * 0.3;
+        }
+      }
+      M.lista.forEach(function (o) {
+        var prof = camZ - o.vz, ve = prof > 2.5 && (esElCentro(o) || o.vz < M.cz + 5);
+        o.im.setVisible(ve); o.sombra.visible = ve; o.sombra.position.set(o.vx, 0.04, o.vz);
         if (!ve) return;
         var alto = o.j.esVos ? 1.95 : 1.8;
-        o.im.setPosition(SW / 2 + F * (o.x - camX) / prof, 30 + HY + F * (CY - salto) / prof).setScale(F * alto / prof / o.im.frame.height);
+        o.im.setPosition(SW / 2 + F * (o.vx - camX) / prof, 30 + HY + F * (CY - o.salto) / prof).setScale(F * alto / prof / o.im.frame.height);
       });
       M.capa.sort("y");
       if (quien) {
-        M.aro.position.set(quien.x, 0.06, quien.z); M.aro.visible = !fin;
-        M.pelota.position.set(quien.x + (quien.izq ? -0.75 : 0.75), 0.22, quien.z + 0.25);
+        M.aro.position.set(quien.vx, 0.06, quien.vz); M.aro.visible = !fin;
+        M.pelota.position.set(quien.vx + (quien.izq ? -0.75 : 0.75), 0.22, quien.vz + 0.25);
         M.pelota.rotation.z += dt * (quien.anda > 0 ? 9 : 0);
         var k2 = 1 - Math.pow(0.03, dt);
         M.cx += (quien.x - M.cx) * k2; M.cz += (quien.z - M.cz) * k2;

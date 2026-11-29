@@ -724,6 +724,17 @@
       let falta = false;
       MIAS.forEach((id) => { const d = pm && pm.poses && pm.poses[id]; if (d && d.archivo && !this.textures.exists("pose_" + id)) { this.load.image("pose_" + id, base + d.archivo); falta = true; } });
       b.mundo.figuras.forEach((f) => { if (!this.textures.exists(f.k)) { this.load.image(f.k, base + f.k + ".webp"); falta = true; } });
+      /* nov 2026, Rodri: "se mueve pero no camina". Los cuadros del ciclo de
+         corrida (los mismos del partido), con los de jugadora si toca */
+      const ciclo = pm && pm.poses && pm.poses.corriendo && pm.poses.corriendo.ciclo, G = window.PampaGenero;
+      const esJugadora = G && G.generoDe(this.game.registry.get("genero")) === "jugadora";
+      b.pasos = [];
+      if (ciclo && ciclo.cuadros) ciclo.cuadros.forEach((f, i) => {
+        const fj = esJugadora && ciclo.jugadora && ciclo.jugadora[i], k = "pose_corriendo_c" + i + (fj ? G.SUFIJO : "");
+        b.pasos.push(k);
+        if (!this.textures.exists(k)) { this.load.image(k, base + (fj || f)); falta = true; }
+      });
+      b.pasoMs = (ciclo && ciclo.ms) || 120;
       if (falta) { this.load.once("complete", armar); this.load.start(); }
       /* arriba: la fecha, el rival y cómo llegás, con número */
 
@@ -838,12 +849,25 @@
       if (m.andando) { const sx = Math.sin(m.mira), sz = Math.cos(m.mira); g = sz < -0.75 ? "lejos" : (sx < -0.15 ? "izq" : (sx > 0.15 ? "der" : g === "lejos" ? "der" : g)); }
       else if (m.zona && m.zona === this.claveDeLaEleccion()) g = "feliz";
       else g = "lejos";   /* quieto no queda corriendo: se para a mirar */
-      const clave = b.posesYo[g] || (g === "izq" ? b.posesYo.der : null) || b.posesYo.der;
+      let clave = b.posesYo[g] || (g === "izq" ? b.posesYo.der : null) || b.posesYo.der, espejo = g === "izq" && !b.posesYo.izq;
+      /* caminando de costado, los cuadros del ciclo (solo con la pinta original:
+         el ciclo no se tiñe, como en el partido) */
+      let enPaso = false;
+      const sinTinte = /^pose_corriendo(__jugadora)?(_n\d+)?$/.test(b.posesYo.der || "");
+      if (m.andando && (g === "der" || g === "izq") && sinTinte && b.pasos && b.pasos.length) {
+        const kp = b.pasos[Math.floor(m.t * 1000 / b.pasoMs) % b.pasos.length];
+        if (this.textures.exists(kp)) { clave = kp; espejo = g === "izq"; enPaso = true; }
+      }
+      /* los cuadros del ciclo vienen en un lienzo más grande, con los pies a
+         1340 de 1400 y la figura de 1200 de alto: se apoyan y se miden por eso */
+      b.yo.setOrigin(0.5, enPaso ? 0.957 : 1);
       if (clave && b.yo.texture.key !== clave) b.yo.setTexture(clave);
-      b.yo.setFlipX(g === "izq" && !b.posesYo.izq);
+      b.yo.setFlipX(espejo);
+      /* y el cuerpo acompaña el paso: se inclina un poco a cada zancada */
+      b.yo.setAngle(m.andando ? Math.sin(m.t * 11) * (g === "lejos" ? 4 : 2) : 0);
       b.gestoYo = g;
       const altos = { der: 1.62, izq: 1.62, lejos: 1.85, feliz: 2.15 };
-      poner(b.yo, m.pos.x, m.pos.z, altos[g], m.andando ? Math.abs(Math.sin(m.t * 11)) * 5 : 0);
+      poner(b.yo, m.pos.x, m.pos.z, altos[g] * (enPaso ? 1.167 : 1), m.andando ? Math.abs(Math.sin(m.t * 11)) * (g === "lejos" ? 9 : 5) : 0);
       /* detrás de una pared o del colectivo, tu dibujo se ve apenas */
       b.yo.setAlpha(m.tapado(m.pos.x, m.pos.z) ? 0.3 : 1);
       b.otros.forEach((q) => q.im.setAlpha(m.tapado(q.f.x, q.f.z) ? 0 : 1));
