@@ -130,7 +130,7 @@
       g.globalAlpha = 1;
       [[-9, 7.9, 1.5], [6.5, 5.2, 1.1], [14, 8.3, 1.7], [-17, 5.4, 0.9], [31, 7.6, 1.3], [-36, 6.2, 1.5]].forEach(function (q) {
         g.fillStyle = "rgba(60,44,28,.45)"; g.beginPath(); g.ellipse(X(q[0]), Z(q[1]), q[2] * k * 1.15, q[2] * k * 0.5, 0, 0, 6.3); g.fill();
-        g.fillStyle = pal.cielo[2]; g.globalAlpha = 0.55; g.beginPath(); g.ellipse(X(q[0]), Z(q[1]), q[2] * k, q[2] * k * 0.38, 0, 0, 6.3); g.fill();
+        g.fillStyle = pal.cielo[2]; g.globalAlpha = 0.36; g.beginPath(); g.ellipse(X(q[0]), Z(q[1]), q[2] * k, q[2] * k * 0.38, 0, 0, 6.3); g.fill();
         g.fillStyle = "#ffffff"; g.globalAlpha = 0.35; g.beginPath(); g.ellipse(X(q[0]) - q[2] * 3, Z(q[1]) - 1.5, q[2] * k * 0.35, 1.5, 0, 0, 6.3); g.fill();
         g.globalAlpha = 1;
       });
@@ -154,7 +154,8 @@
         if (x > -10.5 && x < 10.5 && z > -22.5 && z < -7.5) continue;
         L.push([x, z, 0.22 + r() * 0.38]);
       }
-      this.escena.add(FX.matas(L, [pal.pasto[0], pal.pasto[1], pal.monte_luz], r));
+      /* las matas, con los verdes del pasto: con el tono del monte salían rojas al atardecer y negras de noche */
+      this.escena.add(FX.matas(L, [pal.pasto[0], pal.pasto[1], "#" + col(pal.pasto[0]).lerp(col("#ffffff"), 0.22).getHexString()], r));
     },
 
     /* ── tu casa: paredes a la cal, techo de chapa, galería, antena y caldén ── */
@@ -168,6 +169,11 @@
       var frente = new T.MeshLambertMaterial({ map: FX.texDe(c) }), pared = this.mat("#e6dcc6");
       var cuerpo = new T.Mesh(new T.BoxGeometry(8, 3, 5), [pared, pared, pared, pared, frente, pared]);
       cuerpo.position.set(x, 1.5, z); cuerpo.castShadow = cuerpo.receiveShadow = true; this.escena.add(cuerpo);
+      /* de noche las ventanas están prendidas y la galería tiene su luz */
+      if (pal.luces || !pal.sol) {
+        [-2.31, 2.37].forEach(function (dx) { var v = new T.Mesh(new T.PlaneGeometry(1.0, 0.78), new T.MeshBasicMaterial({ color: col("#ffd36a") })); v.position.set(x + dx, 1.58, z + 2.52); self.escena.add(v); });
+        var lg = new T.PointLight(col("#ffcf8a"), 12, 11); lg.position.set(x, 2.3, z + 4); this.escena.add(lg);
+      }
       var chapa = this.mat(pal.chapa);
       [-1, 1].forEach(function (s) { var t = self.caja(8.6, 0.12, 3.2, chapa, x, 3.55, z + s * 1.35); t.rotation.x = s * 0.38; });
       /* la galería */
@@ -315,8 +321,15 @@
       for (var x = -42; x <= 42; x += 14) {
         this.caja(0.2, 6.4, 0.2, madera, x + 11, 3.2, -26); this.caja(1.6, 0.12, 0.12, madera, x + 11, 6, -26);
         if (x < 42) for (var k = 0; k < 8; k++) { var a = k / 8, b2 = (k + 1) / 8; cable.push(x + 11 + a * 14, 6 - Math.sin(a * Math.PI) * 0.7, -26, x + 11 + b2 * 14, 6 - Math.sin(b2 * Math.PI) * 0.7, -26); }
-        if (pal.luces || !pal.sol) { var f = new T.PointLight(col("#ffe1a8"), 10, 13); f.position.set(x + 11, 5.6, 2); if (x % 28 === 0) this.escena.add(f); }
       }
+      /* los faroles de la calle: de día apagados, de noche alumbran */
+      var prendido = !!(pal.luces || !pal.sol), fierroF = this.mat("#3a3d42");
+      [-9.5, 9.5, 31].forEach(function (fx) {
+        self.caja(0.14, 4.4, 0.14, fierroF, fx, 2.2, 3.3); self.caja(0.9, 0.1, 0.1, fierroF, fx, 4.35, 3.7);
+        var foco = new T.Mesh(new T.SphereGeometry(0.2, 8, 6), new T.MeshBasicMaterial({ color: col(prendido ? "#ffe9a8" : "#b9b6a8") })); foco.position.set(fx, 4.2, 4.1); self.escena.add(foco);
+        self.obstaculos.push([fx, 3.3, 0.5]);
+        if (prendido) { var f = new T.PointLight(col("#ffe1a8"), 22, 15); f.position.set(fx, 4, 4.4); self.escena.add(f); }
+      });
       var gc = new T.BufferGeometry(); gc.setAttribute("position", new T.Float32BufferAttribute(cable, 3));
       this.escena.add(new T.LineSegments(gc, new T.LineBasicMaterial({ color: col("#1d1a18") })));
       /* la ropa colgada al lado de casa: flamea con el viento */
@@ -346,7 +359,7 @@
       var flor = new T.InstancedMesh(new T.SphereGeometry(0.1, 6, 5), new T.MeshLambertMaterial({ color: 0xffffff }), lug.length);
       lug.forEach(function (l, n) { m4.makeTranslation(l[0], l[2], l[1]); flor.setMatrixAt(n, m4); flor.setColorAt(n, col(tonos[Math.floor(r() * tonos.length)])); });
       E.add(flor);
-      E.add(FX.matas(lug.map(function (l) { return [l[0], l[1], l[2] * 1.1]; }), [self.pal.pasto[0], self.pal.monte_luz], r));
+      E.add(FX.matas(lug.map(function (l) { return [l[0], l[1], l[2] * 1.1]; }), [self.pal.pasto[0], self.pal.pasto[1]], r));
       /* la bici, apoyada en el poste de la galería */
       var bici = new T.Group(), fierro = this.mat("#b0124f"), goma = this.mat("#1d1a18");
       [-0.55, 0.55].forEach(function (dx) { var rueda = new T.Mesh(new T.TorusGeometry(0.34, 0.035, 6, 18), goma); rueda.position.set(dx, 0.37, 0); rueda.castShadow = true; bici.add(rueda); });
