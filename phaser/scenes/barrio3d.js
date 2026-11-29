@@ -247,7 +247,9 @@
       /* la entrada, y el cartel del club atrás del arco (arriba de la entrada
          tapaba a tu jugador cuando la cámara entra a la cancha) */
       this.caja(0.22, 1.7, 0.22, madera, -3, 0.85, -7.2); this.caja(0.22, 1.7, 0.22, madera, 3, 0.85, -7.2);
-      var ch = this.chapa("CLUB", 5.6, 1.1, "#0a3a22", "#f6c11d"); ch.position.set(0, 3.5, -23.6);
+      /* el cartel lleva el nombre de tu club (sin "El", "La" ni "Club" adelante, que no entran) */
+      var nombreClub = String(this.o.club || "CLUB").toUpperCase().replace(/^(EL|LA|LOS|LAS|CLUB)\s+/, "");
+      var ch = this.chapa(nombreClub, 5.6, 1.1, "#0a3a22", "#f6c11d"); ch.position.set(0, 3.5, -23.6);
       this.caja(0.16, 4, 0.16, madera, -2.6, 2, -23.7); this.caja(0.16, 4, 0.16, madera, 2.6, 2, -23.7); this.escena.add(ch);
       this.obstaculos.push([-10.4, -12.5, 1.3], [-10.4, -14, 1.3], [-10.4, -11, 1.3]);
       /* en la cancha hay gente: el Profe mirando, con la gorra, y uno de la
@@ -445,6 +447,11 @@
       for (i = 0; i < 14; i++) { var u0 = i / 14, u1 = (i + 1) / 14; hilo.push(-3 + u0 * 6, 3.1 - Math.sin(u0 * Math.PI) * 0.45, -7.2, -3 + u1 * 6, 3.1 - Math.sin(u1 * Math.PI) * 0.45, -7.2); }
       var gh = new T.BufferGeometry(); gh.setAttribute("position", new T.Float32BufferAttribute(hilo, 3));
       E.add(new T.LineSegments(gh, new T.LineBasicMaterial({ color: col("#1d1a18") })));
+      /* el cartel de ruta con tu localidad, a la entrada de la calle */
+      if (this.o.pueblo) {
+        var ruta = this.chapa(String(this.o.pueblo).toUpperCase(), 3.6, 0.9, "#1f6b3a", "#f6f4ee"); ruta.position.set(-33.5, 2.5, 2.6); ruta.rotation.y = 0.35; E.add(ruta);
+        [-1.5, 1.5].forEach(function (dx) { self.caja(0.1, 2.9, 0.1, self.mat("#8b8f94"), -33.5 + dx * Math.cos(0.35), 1.45, 2.6 - dx * Math.sin(0.35)); });
+      }
       /* el banco de la parada */
       var liston = this.mat("#6a4326");
       this.caja(1.9, 0.08, 0.5, liston, 27.6, 0.5, 2.9); this.caja(1.9, 0.5, 0.07, liston, 27.6, 0.85, 2.65);
@@ -647,6 +654,7 @@
         mundo = new window.PampaBarrio3D.Barrio({
           pal: amb.pal, piezas: look && window.PampaAvatar ? window.PampaAvatar.resolver(look) : null,
           camiseta: this.colorDeTuCamiseta ? this.colorDeTuCamiseta() : null, numero: this.save.numero || 10,
+          club: this.save.club, pueblo: this.save.pueblo,
           elegida: this.claveDeLaEleccion()
         });
       } catch (e) { console.error("[barrio3d] no se pudo armar: " + (e && e.message)); this._barrioRoto = true; return null; }
