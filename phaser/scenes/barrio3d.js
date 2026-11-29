@@ -250,6 +250,21 @@
       var ch = this.chapa("CLUB", 5.6, 1.1, "#0a3a22", "#f6c11d"); ch.position.set(0, 3.5, -23.6);
       this.caja(0.16, 4, 0.16, madera, -2.6, 2, -23.7); this.caja(0.16, 4, 0.16, madera, 2.6, 2, -23.7); this.escena.add(ch);
       this.obstaculos.push([-10.4, -12.5, 1.3], [-10.4, -14, 1.3], [-10.4, -11, 1.3]);
+      /* en la cancha hay gente: el Profe mirando, con la gorra, y uno de la
+         categoría de abajo que le pega al arco una y otra vez */
+      var profe = MU.crear({ piel: "#d9a57c", pelo: "#b9b6ad", corte: "rapado", camiseta: "#2e5e7a", pantalon: "#1d2a3a", largo: true, medias: "#1d2a3a", gorra: "#2e5e7a" });
+      profe.scale.setScalar(0.9); profe.position.set(4.4, 0, -18.6); profe.rotation.y = -0.9; this.escena.add(profe); this.sombra(4.4, -18.6, 0.5);
+      var chico = MU.crear({ piel: "#c98f63", pelo: "#2a1c12", corte: "flequillo", camiseta: "#f6f4ee", pantalon: "#1d1a18", medias: "#f6f4ee" });
+      chico.scale.setScalar(0.72); chico.position.set(-3.4, 0, -17.4); chico.rotation.y = Math.PI * 0.92; this.escena.add(chico); this.sombra(-3.4, -17.4, 0.4);
+      [profe, chico].forEach(function (m) { m.traverse(function (q) { if (q.isMesh) q.castShadow = true; }); });
+      var pelotaC = new T.Mesh(new T.SphereGeometry(0.17, 10, 8), cuero); pelotaC.castShadow = true; this.escena.add(pelotaC);
+      this.obstaculos.push([4.4, -18.6, 0.6], [-3.4, -17.4, 0.6]);
+      this.vivos.push(function (t) {
+        MU.posar(profe, "quieto", t); MU.posar(chico, "patea", t);
+        /* la pelota sale cuando la pierna pega (a 0,55 del ciclo de 1,2 s) y vuelve sola */
+        var f = (t % 1.2) / 1.2, v = f < 0.55 ? 0 : (f - 0.55) / 0.45;
+        pelotaC.position.set(-3.3 + v * 2.2, 0.17 + Math.sin(v * Math.PI) * 1.1, -17.9 - v * 3.6);
+      });
     },
 
     /* ── el patio del asado: parrilla, mesa, la barra y la guirnalda ── */
@@ -277,10 +292,27 @@
       this.caja(2.6, 0.1, 1.2, madera, x + 0.8, 0.8, z + 0.2); [[-1.1, -0.45], [1.1, -0.45], [-1.1, 0.45], [1.1, 0.45]].forEach(function (q) { self.caja(0.1, 0.8, 0.1, madera, x + 0.8 + q[0], 0.4, z + 0.2 + q[1]); });
       this.caja(2.6, 0.08, 0.35, madera, x + 0.8, 0.46, z - 0.8); this.caja(0.5, 0.08, 0.35, madera, x - 1.3, 0.46, z + 0.9);
       this.obstaculos.push([x + 0.8, z + 0.2, 1.7], [x - 3.4, z - 2.5, 1.3]);
-      /* la barra: las siluetas ilustradas de la hinchada, sentadas y paradas
-         alrededor de la mesa (las dibuja la vista encima del barrio) */
-      this.figuras.push({ k: "hincha_mate", x: x + 0.1, z: z - 0.9, alto: 1.3 }, { k: "hincha_parado", x: x + 2.6, z: z - 0.6, alto: 1.75 }, { k: "hincha_bombo", x: x - 1.5, z: z + 0.9, alto: 1.8 });
-      this.figuras.forEach(function (f) { self.sombra(f.x, f.z, 0.55); });
+      /* la barra (nov 2026, auditoría: eran tres pictogramas negros, como de
+         cartel de baño): tres de la barra modelados con muneco3d.js, que se
+         mueven. Uno sentado, uno con la guitarra y uno parado con la gorra */
+      [
+        { o: { piel: "#c98f63", pelo: "#2a1c12", corte: "rulos", camiseta: "#b0124f", pantalon: "#2a3a5a", largo: true, medias: "#2a3a5a" }, x: x + 0.05, z: z - 0.8, ry: 0.15, est: "sentado" },
+        { o: { piel: "#e9b58c", pelo: "#8a4a1e", corte: "melena", camiseta: "#f6c11d", pantalon: "#3d2616", largo: true, medias: "#3d2616" }, x: x + 1.55, z: z - 0.8, ry: -0.25, est: "toca", guitarra: true },
+        { o: { piel: "#8a5a3c", pelo: "#1c1613", corte: "rapado", camiseta: "#f6f4ee", pantalon: "#2e5e7a", largo: true, medias: "#2e5e7a", gorra: "#2e5e7a" }, x: x - 1.6, z: z + 0.5, ry: 0.9, est: "quieto" }
+      ].forEach(function (a, n) {
+        var m = MU.crear(a.o); m.scale.setScalar(0.88); m.position.set(a.x, 0, a.z); m.rotation.y = a.ry;
+        m.traverse(function (q) { if (q.isMesh) q.castShadow = true; });
+        if (a.guitarra) {
+          var gt = new T.Group(), caja = MU.toon("#b5651d");
+          MU.pieza(new T.CylinderGeometry(0.2, 0.2, 0.09, 14), caja, gt, 0, 0, 0).rotation.x = Math.PI / 2;
+          MU.pieza(new T.CylinderGeometry(0.15, 0.15, 0.09, 12), caja, gt, 0.22, 0.03, 0).rotation.x = Math.PI / 2;
+          MU.pieza(new T.CylinderGeometry(0.06, 0.06, 0.1, 10), MU.toon("#2a1c12"), gt, 0.05, 0.01, 0.01).rotation.x = Math.PI / 2;
+          MU.pieza(new T.BoxGeometry(0.62, 0.05, 0.04), MU.toon("#3d2616"), gt, 0.62, 0.06, 0);
+          gt.position.set(-0.04, 0.2, 0.27); gt.rotation.z = 0.32; m.userData.j.torso.add(gt);
+        }
+        self.escena.add(m); self.sombra(a.x, a.z, 0.5);
+        self.vivos.push(function (t) { MU.posar(m, a.est, t + n * 1.7); });
+      });
       /* la guirnalda de lamparitas */
       this.caja(0.1, 3.2, 0.1, madera, x - 5, 1.6, z + 2.6); this.caja(0.1, 3.2, 0.1, madera, x + 5, 1.6, z + 2.6);
       var foco = new T.MeshBasicMaterial({ color: col("#ffe9a8") }), tonos = ["#ffe9a8", "#ff9d5c", "#8fd3ff", "#ffe9a8"];
