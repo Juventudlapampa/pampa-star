@@ -1858,9 +1858,18 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
         mapa.plantel = plantel;
         const usos = del.map(() => 0), juegan = plantel.filter(p => !p.esVos);
         juegan.forEach(p => { const q = del.findIndex(x => x.dorsal === p.numero); if (q >= 0) { mapa.set(p, del[q]); usos[q]++; } });
-        juegan.filter(p => !mapa.has(p)).sort((x, y) => x.numero - y.numero).forEach(p => {
-          const q = usos.indexOf(Math.min.apply(null, usos));
-          mapa.set(p, del[q]); usos[q]++;
+        /* nov 2026, auditoría: el retrato del cruce mostraba una cara y el que
+           corría tenía otro pelo. Entre los dibujos menos usados, a cada uno
+           le toca primero el del pelo de su retrato (identidad.cara); el
+           reparto sigue igual de parejo */
+        const caraDe = p => { const b = this._pedidoDeBusto ? this._pedidoDeBusto(p, esRival) : null; return b ? b.base.replace(/^cara_/, "").split("__")[0] : null; };
+        const resto = juegan.filter(p => !mapa.has(p)).sort((x, y) => x.numero - y.numero).map(p => ({ p: p, cara: caraDe(p) }));
+        resto.sort((x, y) => (del.some(d => d.cara && d.cara === y.cara) ? 1 : 0) - (del.some(d => d.cara && d.cara === x.cara) ? 1 : 0));
+        resto.forEach(r => {
+          const min = Math.min.apply(null, usos);
+          let q = del.findIndex((d, n) => d.cara && d.cara === r.cara && usos[n] === min);
+          if (q < 0) q = usos.indexOf(min);
+          mapa.set(r.p, del[q]); usos[q]++;
         });
       }
       d = mapa.get(j) || null;
