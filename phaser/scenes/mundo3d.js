@@ -85,9 +85,34 @@
     if (PEDIDAS[nombre]) { PEDIDAS[nombre].push(alListo); return; }
     PEDIDAS[nombre] = [alListo];
     var im = new Image();
-    im.onload = function () { IMGS[nombre] = im; var l = PEDIDAS[nombre]; PEDIDAS[nombre] = null; l.forEach(function (f) { f(im); }); };
+    im.onload = function () { var lista = nombre === "calden" ? copaEntera(im) : im; IMGS[nombre] = lista; var l = PEDIDAS[nombre]; PEDIDAS[nombre] = null; l.forEach(function (f) { f(lista); }); };
     im.onerror = function () { PEDIDAS[nombre] = null; };
     im.src = BASE_ARTE + nombre + ".webp";
+  }
+
+  /* nov 2026, auditoría: el dibujo del caldén llega cortado a los costados
+     (la copa toca los dos bordes del archivo) y de cerca se veía una línea
+     recta en el aire. Acá los bordes se recortan en gajos redondos, como
+     termina una copa, con su línea de tinta. El archivo no se toca. */
+  function copaEntera(img) {
+    var w = img.width, h = img.height, c = lienzo(w, h), g = c.getContext("2d");
+    var R = Math.round(w * 0.05), paso = Math.round(R * 1.8), y;
+    g.drawImage(img, 0, 0);
+    var m = lienzo(w, h), gm = m.getContext("2d");
+    gm.fillStyle = "#000"; gm.fillRect(R, 0, w - 2 * R, h);
+    for (y = 0; y < h + R; y += paso) {
+      gm.beginPath(); gm.arc(R + ((y / paso) % 2 ? R * 0.25 : 0), y, R, 0, 6.3); gm.fill();
+      gm.beginPath(); gm.arc(w - R - ((y / paso) % 2 ? 0 : R * 0.25), y + paso / 2, R, 0, 6.3); gm.fill();
+    }
+    g.globalCompositeOperation = "destination-in"; g.drawImage(m, 0, 0);
+    /* la tinta del borde nuevo, solo donde quedó dibujo */
+    g.globalCompositeOperation = "source-atop"; g.strokeStyle = "#16240f"; g.lineWidth = Math.max(3, w * 0.004);
+    for (y = 0; y < h + R; y += paso) {
+      g.beginPath(); g.arc(R + ((y / paso) % 2 ? R * 0.25 : 0), y, R - g.lineWidth / 2, Math.PI * 0.5, Math.PI * 1.5); g.stroke();
+      g.beginPath(); g.arc(w - R - ((y / paso) % 2 ? 0 : R * 0.25), y + paso / 2, R - g.lineWidth / 2, -Math.PI * 0.5, Math.PI * 0.5); g.stroke();
+    }
+    g.globalCompositeOperation = "source-over";
+    return c;
   }
 
   /* una silueta de la hinchada pasada a blanco: el color lo pone cada hincha */
