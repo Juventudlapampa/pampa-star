@@ -213,6 +213,10 @@
       M.grupo.visible = true; M.capa.setVisible(true); M.t += dt; M.festejo = Math.max(0, M.festejo - dt);
       /* la cámara de transmisión: baja y cerca, sigue a quien lleva la pelota */
       var CY = 2.9, CD = 10.5, F = 640, HY = 92, camX = M.cx, camZ = M.cz + CD;
+      /* el final (match.js, finDelPartido): la cámara se queda con vos, con la
+         pose del resultado */
+      var fin = this.estado === "FINAL" && this._poseForzada ? this._poseForzada : null;
+      var esElCentro = function (o) { return fin ? !!o.j.esVos : o.j === p.j; };
       M.lista.forEach(function (o) {
         var x = (o.j.x / st.W - 0.5) * 100 * esp, z = (o.j.y / st.H - 0.5) * 62;
         if (o.x == null) { o.x = x; o.z = z; }
@@ -221,11 +225,12 @@
         o.anda = Math.max(0, o.anda - dt);
         var k = 1 - Math.pow(0.001, dt);
         o.x += dx * k; o.z += dz * k;
-        if (o.j === p.j) quien = o;
+        if (esElCentro(o)) quien = o;
+        if (fin && o.j.esVos && o.im.texture.key !== fin.key && self.textures.exists(fin.key)) o.im.setTexture(fin.key).setFlipX(false);
         /* el paso: un saltito al correr; en el gol, los tuyos saltan */
         var salto = o.anda > 0 ? Math.abs(Math.sin((M.t + o.fase) * 11)) * 0.12 : 0;
         if (M.festejo > 0 && !o.rival) salto = Math.abs(Math.sin((M.t + o.fase) * 9)) * 0.7;
-        var prof = camZ - o.z, ve = prof > 2.5 && (o.j === p.j || o.z < M.cz + 5);
+        var prof = camZ - o.z, ve = prof > 2.5 && (esElCentro(o) || o.z < M.cz + 5);
         o.im.setVisible(ve); o.sombra.visible = ve; o.sombra.position.set(o.x, 0.04, o.z);
         if (!ve) return;
         var alto = o.j.esVos ? 1.95 : 1.8;
@@ -233,7 +238,7 @@
       });
       M.capa.sort("y");
       if (quien) {
-        M.aro.position.set(quien.x, 0.06, quien.z);
+        M.aro.position.set(quien.x, 0.06, quien.z); M.aro.visible = !fin;
         M.pelota.position.set(quien.x + (quien.izq ? -0.75 : 0.75), 0.22, quien.z + 0.25);
         M.pelota.rotation.z += dt * (quien.anda > 0 ? 9 : 0);
         var k2 = 1 - Math.pow(0.03, dt);
