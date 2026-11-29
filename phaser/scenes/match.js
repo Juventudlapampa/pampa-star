@@ -4745,13 +4745,16 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     /* FREEZE + SILENCIO (Feel B8, el vacío en el estómago): todo se clava a un
        paso del contacto, con un corte seco a los guantes y la pelota */
     luego(tFreeze, () => {
+      /* nov 2026: si el viaje ya terminó (un toque lo apuró), el tween está
+         destruido y pausarlo tiraba "Algo se trabó" en pleno remate */
+      if (twBola.isDestroyed && twBola.isDestroyed()) return;
       twBola.pause(); prog.quieto = true;
       encuadrar((destino.x + ball.x) / 2, (destino.y + ball.y) / 2 + 30, 1.9);
       this.destello(this.uiCam, 70, 255, 255, 255);
       this.musicaDuck(silencio + 300);   // ANIME D: también calla la música del loop
     });
     /* y el contacto vuelve a velocidad real */
-    luego(tFreeze + silencio, () => { twBola.timeScale = 3; twBola.resume(); });
+    luego(tFreeze + silencio, () => { if (twBola.isDestroyed && twBola.isDestroyed()) return; twBola.timeScale = 3; twBola.resume(); });
   }
   /* OJOS (tanda 1.0) · EL ARQUERO RIVAL QUE LA AGARRA, en la revelación del
      remate común (planoDesenlace). Pasa de la estirada a arquero_ataja (de
