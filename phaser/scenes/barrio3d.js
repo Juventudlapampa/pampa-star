@@ -771,12 +771,26 @@
       [h.caja, h.tit, h.sub, h.acc].forEach(o => o.setVisible(ver));
       h.ayuda.setVisible(!ver);
       if (!ver) return;
+      /* en el teléfono la letra crece (index.html, tamReal) y los tres
+         renglones se pisaban en una caja de alto fijo: se apilan desde abajo
+         y la caja toma el alto de lo que dice */
+      const H = this.scale.height, W = this.scale.width;
+      const acomodar = () => {
+        const piso = H - 8;
+        h.acc.setY(piso - 6 - h.acc.height / 2);
+        h.sub.setY(h.acc.y - h.acc.height / 2 - 5 - h.sub.height / 2);
+        h.tit.setY(h.sub.y - h.sub.height / 2 - 4 - h.tit.height / 2);
+        const techo = h.tit.y - h.tit.height / 2 - 8;
+        window.PampaPiel.estirar(h.caja, 700, piso - techo);
+        h.caja.setPosition(W / 2, (piso + techo) / 2);
+      };
       const touch = this.sys.game.device.input.touch, como = touch ? "TOCÁ ACÁ" : "ENTER";
       if (clave === "jugar") {
         const el = window.PampaSemana.eleccionDeLaFecha(this.save);
         h.tit.setText("EL COLECTIVO A LA CANCHA");
         h.sub.setText(el ? "Ya elegiste qué hacer esta semana. Subís y se juega la fecha contra " + h.rival.toUpperCase() + "." : "Todavía no elegiste nada para esta semana. Si subís, jugás la fecha como llegás.");
         h.acc.setText(como + ": " + (el ? "JUGAR LA FECHA" : "JUGAR SIN ELEGIR NADA"));
+        acomodar();
         return;
       }
       const partes = clave.split(":"), c = h.D.cuatro.find(o => o.id === partes[0]);
@@ -784,6 +798,7 @@
       h.tit.setText((elegida ? "✓ " : "") + c.n + (partes[1] ? " " + partes[1].toUpperCase() : ""));
       h.sub.setText(c.efecto + " · " + this.textoDeLaFecha(c.id, partes[1] || null));
       h.acc.setText(elegida ? "YA LO ELEGISTE" : como + ": ELEGIR ESTO");
+      acomodar();
     },
 
     elegirEnBarrio() {
@@ -857,9 +872,10 @@
         l.forEach((o) => { o.v = Math.max(desde, Math.min(hasta, o[eje]), ant + paso); ant = o.v; });
       };
       repartir(lados.izq, "y", 110, H - 130, 28); lados.izq.forEach((o) => poner(o, 0, o.v, "◀ " + o.q.z.cartel));
-      repartir(lados.der, "y", 110, H - 130, 28); lados.der.forEach((o) => poner(o, 0, o.v, o.q.z.cartel + " ▶"));
+      repartir(lados.der, "y", 146, H - 130, 28); lados.der.forEach((o) => poner(o, 0, o.v, o.q.z.cartel + " ▶"));
       repartir(lados.arr, "x", 110, W - 250, 150); lados.arr.forEach((o) => poner(o, o.v, 108, "▲ " + o.q.z.cartel));
-      repartir(lados.aba, "x", 110, W - 110, 150); lados.aba.forEach((o) => poner(o, o.v, H - 112, "▼ " + o.q.z.cartel));
+      repartir(lados.aba, "x", 110, W - 110, 150); const yAba = b.hud && b.hud.caja.visible ? b.hud.caja.y - b.hud.caja.height / 2 - 18 : H - 58;
+      lados.aba.forEach((o) => poner(o, o.v, yAba, "▼ " + o.q.z.cartel));
       lados.izq.forEach((o) => o.q.t.setX(12 + o.q.t.width / 2)); lados.der.forEach((o) => o.q.t.setX(W - 12 - o.q.t.width / 2));
     },
 
