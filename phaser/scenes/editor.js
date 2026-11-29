@@ -276,7 +276,7 @@ window.PampaEditor = class PampaEditor extends Phaser.Scene {
        se metía en el botón (20/oct). Sale de window.PAMPA_VERSION, la misma
        que lleva el informe. */
     if (window.PAMPA_VERSION) {
-      this.add.text(W - 10, 8, "versión " + window.PAMPA_VERSION, { fontFamily: window.PF.texto, fontSize: "13px", color: "#9fb3a5" })
+      this.add.text(W - 10, 8, "versión " + window.PAMPA_VERSION, { fontFamily: window.PF.texto, fontSize: "13px", color: "#dcd6c2" })
         .setOrigin(1, 0).setAlpha(0.85);
     }
     /* revisión del 25/oct: en el teléfono la letra crece y PANTALLA COMPLETA
