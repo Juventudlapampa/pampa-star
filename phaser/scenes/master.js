@@ -3343,6 +3343,8 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     /* revisión L06: en la última fecha, la tabla ya baja el tema del título
        ("hype"), que antes nadie precargaba: sonaba recién cuando bajaba */
     this.pedirMusica("espera", { cierre: this.T.ultimaFecha(this.save && this.save.temporada) });
+    /* versión 3D: detrás de la tabla, la cancha de tu división (scenes/sets3d.js) */
+    if (this.montarDecorado) this.montarDecorado("estadio", true);
     const div = Ma.DIVISIONES.find(d => d.id === this.save.division) || Ma.DIVISIONES[0];
     /* C2 · el PRINCIPAL de la temporada es en qué escalón estás: es el dato que
        ordena todo lo demás de la pantalla, y la tabla es la consulta. */
