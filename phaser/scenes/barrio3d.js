@@ -674,7 +674,7 @@
       this.events.off("update", b.latido); b.latido = null;
       var kb = this.input && this.input.keyboard;
       if (kb) { kb.off("keydown", b.alBajar); kb.off("keyup", b.alSubir); }
-      b.hud = null;
+      b.hud = null; b.guias = null;
     },
 
     soltarBarrio() {
@@ -743,6 +743,10 @@
       const acc = this.add.text(W / 2, H - 24, "", { fontFamily: PF.texto, fontSize: "13px", fontStyle: "bold", color: "#0a1f13", backgroundColor: "#ffd84d", padding: { x: 8, y: 3 } }).setOrigin(0.5);
       const ayuda = this.add.text(W / 2, H - 22, this.sys.game.device.input.touch ? "Tocá el piso para caminar hasta un lugar" : "Caminá con las flechas o con un clic en el piso · teclas 1 a 6 eligen directo",
         { fontFamily: PF.texto, fontSize: "13px", color: "#f6efdc", backgroundColor: "#0a1f13cc", padding: { x: 10, y: 6 } }).setOrigin(0.5);
+      /* las guías del borde (nov 2026, auditoría: de lejos no se sabía para
+         dónde quedaba cada lugar): cuando un lugar no entra en la pantalla,
+         su nombre va en el borde del lado donde está, con su flecha */
+      b.guias = ZONAS.map((z) => ({ z: z, t: this.add.text(0, 0, "", { fontFamily: PF.texto, fontSize: "13px", fontStyle: "bold", color: "#f6efdc", backgroundColor: "#0a1f13d9", padding: { x: 7, y: 4 } }).setOrigin(0.5).setVisible(false) }));
       b.hud = { caja: caja, tit: tit, sub: sub, acc: acc, ayuda: ayuda, rival: rival, D: D };
       caja.on("pointerdown", (p, x, y, e) => { e && e.stopPropagation && e.stopPropagation(); this.elegirEnBarrio(); });
       this.atajo("ENTER", () => this.elegirEnBarrio());
@@ -832,6 +836,33 @@
       b.capa.sort("y");
     },
 
+    guiasDelBarrio(b) {
+      if (!b.guias) return;
+      const m = b.mundo, W = this.scale.width, H = this.scale.height, lados = { izq: [], der: [], arr: [], aba: [] };
+      b.guias.forEach((q) => {
+        if (!q.t.scene) return;
+        const p = m.pantalla(q.z.x, q.z.z, 0), x = p.x * W, y = p.y * H;
+        const adentro = p.ve && x > 40 && x < W - 40 && y > 96 && y < H - 100;
+        if (adentro || b.congelado || m.partida != null) { q.t.setVisible(false); return; }
+        /* de qué lado queda: el que más se sale, medido desde el centro */
+        const fx = (x - W / 2) / (W / 2), fy = (y - H / 2) / (H / 2);
+        const lado = !p.ve ? "aba" : (Math.abs(fx) >= Math.abs(fy) ? (fx < 0 ? "izq" : "der") : (fy < 0 ? "arr" : "aba"));
+        lados[lado].push({ q: q, x: x, y: y });
+      });
+      const elegida = this.claveDeLaEleccion();
+      const poner = (o, x, y, txt) => { o.q.t.setText((o.q.z.k === elegida ? "✓ " : "") + txt).setPosition(x, y).setVisible(true); };
+      const repartir = (l, eje, desde, hasta, paso) => {
+        l.sort((a, c) => a[eje] - c[eje]);
+        let ant = -1e9;
+        l.forEach((o) => { o.v = Math.max(desde, Math.min(hasta, o[eje]), ant + paso); ant = o.v; });
+      };
+      repartir(lados.izq, "y", 110, H - 130, 28); lados.izq.forEach((o) => poner(o, 0, o.v, "◀ " + o.q.z.cartel));
+      repartir(lados.der, "y", 110, H - 130, 28); lados.der.forEach((o) => poner(o, 0, o.v, o.q.z.cartel + " ▶"));
+      repartir(lados.arr, "x", 110, W - 250, 150); lados.arr.forEach((o) => poner(o, o.v, 108, "▲ " + o.q.z.cartel));
+      repartir(lados.aba, "x", 110, W - 110, 150); lados.aba.forEach((o) => poner(o, o.v, H - 112, "▼ " + o.q.z.cartel));
+      lados.izq.forEach((o) => o.q.t.setX(12 + o.q.t.width / 2)); lados.der.forEach((o) => o.q.t.setX(W - 12 - o.q.t.width / 2));
+    },
+
     latidoDelBarrio(delta) {
       const b = this._barrio;
       if (!b || !b.latido) return;
@@ -848,6 +879,7 @@
       m.dibujar();
       b.tex.source[0].update();
       this.figurasDelBarrio(b);
+      this.guiasDelBarrio(b);
       if (b.saliendo && m.partio()) { const alJugar = b.saliendo; b.saliendo = null; this.cerrarSemana(alJugar); }
     }
   });
