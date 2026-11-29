@@ -17,7 +17,7 @@ const RAIZ = path.join(__dirname, "..", "..");
 const EXT = [".js", ".html", ".json", ".webmanifest", ".css"];
 /* los TESTS quedan fuera del barrido: listan las palabras prohibidas para
    poder cazarlas (si no, el guardián se acusa a sí mismo) */
-const EXCLUIR_DIR = ["node_modules", ".git", "docs", "assets_drive", "vendor", ".assets_tmp", ".claude", "test"];
+const EXCLUIR_DIR = ["node_modules", ".git", "docs", "assets_drive", "vendor", ".assets_tmp", ".claude", "test", "pampa-star-3d"];   /* la copia 3D vive adentro, fuera de git, y corre su propia suite */
 function archivos(dir, acc) {
   acc = acc || [];
   fs.readdirSync(dir, { withFileTypes: true }).forEach(e => {

@@ -4003,7 +4003,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
        al borde, con el acercamiento se iban de la pantalla */
     this.cineInfo = this.add.container(0, 0); this.cineLayer.add(this.cineInfo);
     this.cineBig = this.add.text(W / 2, H / 2 - 20, "", { fontFamily: window.PF.display, fontSize: "48px", color: "#ffd84d", stroke: "#9c2b1d", strokeThickness: 4 }).setOrigin(0.5).setAlpha(0); this.cineLayer.add(this.cineBig);
-    this.cineSub = this.add.text(W / 2, H / 2 + 34, "", { fontFamily: window.PF.texto, fontSize: "18px", color: "#f6efdc" }).setOrigin(0.5).setAlpha(0); this.cineLayer.add(this.cineSub);
+    this.cineSub = this.add.text(W / 2, H / 2 + 34, "", { fontFamily: window.PF.texto, fontSize: "18px", color: "#f6efdc", stroke: "#0a1f13", strokeThickness: 5, padding: { x: 10, y: 4 } }).setOrigin(0.5).setAlpha(0); this.cineLayer.add(this.cineSub);
     this.cineLabel = this.add.text(16, H - 24, "", { fontFamily: window.PF.texto, fontSize: "13px", color: "#f6efdcaa" }); this.cineLayer.add(this.cineLabel);
     this.cineBlack = this.add.rectangle(W / 2, H / 2, W, H, 0x000000).setAlpha(0); this.cineLayer.add(this.cineBlack);
   }
@@ -4965,6 +4965,8 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       duration: OF ? Math.round((OF.antic_ms + OF.accion_ms) * OF.k) : 360,
       ease: "Back.easeOut", easeParams: OF ? [OF.rebote] : undefined
     });
+    /* nov 2026, auditoría: el renglón de abajo del cartel iba pelado sobre la escena y no se leía */
+    this.cineSub.setBackgroundColor(sub ? "#0a1f13b8" : null);
     this.cineSub.setText(sub).setAlpha(0);
     this.tweens.add({ targets: this.cineSub, alpha: 1, duration: 300, delay: 240 });
   }
@@ -7065,14 +7067,14 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     /* L11: la barra arranca en 846 y mide 60 para que entre "AGUANTE RIVAL"
        (86 px desde 754); la forma del bando va en 744 */
     const MD = this.MEDIDORES = { xEtq: 754, xBarra: 846, xNum: 948, yEnvion: 507, yGuts: 527, wBarra: 60 };
-    this.lblGuts = this.add.text(MD.xEtq, MD.yGuts, "AGUANTE", { fontFamily: window.PF.texto, fontSize: "13px", color: "#9fb3a5" }).setOrigin(0, 0.5);
+    this.lblGuts = this.add.text(MD.xEtq, MD.yGuts, "AGUANTE", { fontFamily: window.PF.texto, fontSize: "13px", color: "#dcd6c2" }).setOrigin(0, 0.5);
     this.txtGuts = this.add.text(MD.xNum, MD.yGuts, "", { fontFamily: window.PF.display, fontSize: "13px", color: "#f6efdc" }).setOrigin(1, 0.5);
     this.gutsG = this.add.graphics();
     this.hudLayer.add([barra, this.txtMarcador, this.txtDivision, this.txtReloj, this.gutsG, this.lblGuts, this.txtGuts]);
     /* V6 §2 R3: el MEDIDOR DE ENVIÓN — barra + NÚMERO siempre (accesibilidad).
        La poda del 22/oct lo apaga con balance.flags.envion */
     if (this.FLAGS.envion !== false) {
-      this.lblEnvion = this.add.text(MD.xEtq, MD.yEnvion, "ENVIÓN", { fontFamily: window.PF.texto, fontSize: "13px", color: "#9fb3a5" }).setOrigin(0, 0.5);
+      this.lblEnvion = this.add.text(MD.xEtq, MD.yEnvion, "ENVIÓN", { fontFamily: window.PF.texto, fontSize: "13px", color: "#dcd6c2" }).setOrigin(0, 0.5);
       this.envionG = this.add.graphics();
       this.txtEnvion = this.add.text(MD.xNum, MD.yEnvion, "", { fontFamily: window.PF.display, fontSize: "13px", color: "#f6efdc" }).setOrigin(1, 0.5);
       /* el estado del envión (LLENO / EN USO) va en su propia línea arriba: es
@@ -7272,7 +7274,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     velo.on("pointerdown", (p, x, y, ev) => { ev && ev.stopPropagation && ev.stopPropagation(); this._uiTocado = this.time.now; });
     const tit = this.add.text(480, 108, "PAUSA", { fontFamily: window.PF.display, fontSize: "22px", color: "#ffd84d" }).setOrigin(0.5);
     const sub = this.add.text(480, 146, "el partido está quieto: el reloj no corre", { fontFamily: window.PF.texto, fontSize: "15px", color: "#f6efdc" }).setOrigin(0.5);
-    const marc = this.add.text(480, 174, (this._hudMarc || "") + (this._hudReloj ? "  ·  " + this._hudReloj : ""), { fontFamily: window.PF.texto, fontSize: "15px", color: "#9fb3a5" }).setOrigin(0.5);
+    const marc = this.add.text(480, 174, (this._hudMarc || "") + (this._hudReloj ? "  ·  " + this._hudReloj : ""), { fontFamily: window.PF.texto, fontSize: "15px", color: "#dcd6c2" }).setOrigin(0.5);
     this.menuLayer.add([velo, tit, sub, marc]);
     const enFecha = !!this._masterPartido;
     const sonidoTxt = () => (this.SFX && this.SFX.isMuted()) ? "SONIDO: NO" : "SONIDO: SÍ";
@@ -7318,7 +7320,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
        intro): Phaser crea el plugin de teclado también en el teléfono, y con
        mirar solo `keyboard` la línea salía en el celular, sobre el mapa */
     if (this.input && this.input.keyboard && !this.sys.game.device.input.touch) {
-      const pie = this.add.text(480, 498, "teclado: flechas y ENTER · P o ESC para seguir", { fontFamily: window.PF.texto, fontSize: "13px", color: "#9fb3a5" }).setOrigin(0.5);
+      const pie = this.add.text(480, 498, "teclado: flechas y ENTER · P o ESC para seguir", { fontFamily: window.PF.texto, fontSize: "13px", color: "#dcd6c2" }).setOrigin(0.5);
       this.menuLayer.add(pie);
     }
     /* sin `volver`: el ESC lo atiende el keydown-ESC del partido (ver create) */

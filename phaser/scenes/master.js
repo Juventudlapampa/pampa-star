@@ -650,7 +650,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
      el orden al revés quedaba en 178x22 aunque _tapArea dijera 61. */
   accesoDeAbajo(x, H, texto, origenX, cb) {
     const t = this.add.text(x, H - 26, texto, {
-      fontFamily: window.PF.texto, fontSize: "13px", color: "#9fb3a5",
+      fontFamily: window.PF.texto, fontSize: "13px", color: "#dcd6c2",
       backgroundColor: "#0a1f13aa", padding: { x: 8, y: 4 }
     }).setOrigin(origenX, 0.5);
     if (this.pisoTactil) this.pisoTactil(t);
@@ -746,7 +746,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
        le quedaba encima (se ve en SALIDA_02). Y aca ademas se lee ANTES de
        elegir, que es cuando sirve. */
     this.add.text(W / 2, 297, "el respaldo queda guardado en el navegador, pero no se puede volver desde acá", {
-      fontFamily: window.PF.texto, fontSize: "13px", color: "#7a8a80" }).setOrigin(0.5);
+      fontFamily: window.PF.texto, fontSize: "13px", color: "#dcd6c2" }).setOrigin(0.5);
 
     /* el cursor arranca en SEGUIR, nunca en borrar: si te equivocaste de tecla
        al llegar acá, el Enter de reflejo no te tiene que costar la carrera */
@@ -898,7 +898,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     if (!PT || typeof PT.instalar !== "function" || typeof PT.alCambiarInstalar !== "function") return null;
     if (this._soltarInstalar) { this._soltarInstalar(); this._soltarInstalar = null; }
     const t = this.add.text(W / 2, H - 26, "instalar el juego", {
-      fontFamily: window.PF.texto, fontSize: "13px", color: "#9fb3a5",
+      fontFamily: window.PF.texto, fontSize: "13px", color: "#dcd6c2",
       backgroundColor: "#0a1f13aa", padding: { x: 8, y: 4 }
     }).setOrigin(0.5, 0.5);
     if (this.pisoTactil) this.pisoTactil(t);
@@ -951,7 +951,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     this.add.text(W / 2, 192, this.lineaDeLaTemporada(this.save.temporadaN | 0, t) +
       " · " + (nTit === 1 ? "1 título" : nTit + " títulos"), { fontFamily: window.PF.texto, fontSize: "13px", color: "#dcd6c2" }).setOrigin(0.5);
     this.add.text(W / 2, 220, codigo.length.toLocaleString("es-AR") + " letras · empieza con " + codigo.slice(0, 20) + "…", {
-      fontFamily: window.PF.texto, fontSize: "13px", color: "#9fb3a5" }).setOrigin(0.5);
+      fontFamily: window.PF.texto, fontSize: "13px", color: "#dcd6c2" }).setOrigin(0.5);
     /* el resultado de copiar o compartir, con su signo (no solo color) */
     const estado = this.add.text(W / 2, 258, "", { fontFamily: window.PF.texto, fontSize: "14px", color: "#7ee08a", align: "center", wordWrap: { width: 780 } }).setOrigin(0.5);
     const decir = (txt) => { if (estado.scene) estado.setText(txt).setColor(/^✗/.test(txt) ? "#e3503e" : "#7ee08a"); };
@@ -1531,7 +1531,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
          CENTRO no entraba en ninguna esquina (le caen localidades en las
          cuatro): después de las esquinas se busca un hueco en toda la caja,
          de a 6 px */
-      const t = this.add.text(0, 0, Z.n, { fontFamily: window.PF.texto, fontSize: "13px", color: "#8fb89c" });
+      const t = this.add.text(0, 0, Z.n, { fontFamily: window.PF.texto, fontSize: "13px", color: "#dcd6c2" });
       const lugares = [[aX(Z.x0) + 4, aY(Z.y0) + 2, 0, 0], [aX(Z.x1) - 4, aY(Z.y0) + 2, 1, 0],
         [aX(Z.x0) + 4, aY(Z.y1) - 2, 0, 1], [aX(Z.x1) - 4, aY(Z.y1) - 2, 1, 1]];
       for (let y = aY(Z.y0) + 8; y <= aY(Z.y1) - 8; y += 6) for (let x = aX(Z.x0) + 24; x <= aX(Z.x1) - 24; x += 6) lugares.push([x, y, 0.5, 0.5]);
@@ -1562,7 +1562,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     if (this.Ma.nombreDeTuClub(sel, this.game.registry.get("roster")).indexOf(sel) < 0) renglones.push(this.add.text(fx + medioF, fichaY + 82, "de " + sel, { fontFamily: window.PF.texto, fontSize: "13px", color: "#7ee08a", align: "center", wordWrap: { width: 200 } }).setOrigin(0.5));
     renglones.push(this.add.text(fx + medioF, fichaY + 112, "arranca en " + divN, { fontFamily: window.PF.texto, fontSize: "13px", color: "#dcd6c2" }).setOrigin(0.5));
     const zN = (M.ZONAS[info.zona] || {}).n || "—";
-    renglones.push(this.add.text(fx + medioF, fichaY + 132, "zona " + zN.toLowerCase(), { fontFamily: window.PF.texto, fontSize: "13px", color: "#9fb3a5" }).setOrigin(0.5));
+    renglones.push(this.add.text(fx + medioF, fichaY + 132, "zona " + zN.toLowerCase(), { fontFamily: window.PF.texto, fontSize: "13px", color: "#dcd6c2" }).setOrigin(0.5));
     capa.add(renglones);
     /* en el teléfono la letra crece: los renglones bajan y la ficha se estira */
     const antes = renglones.map(t => t.y);
@@ -1581,7 +1581,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
        ubicaciones exactas van cuando estén los datos" sonaba a pendiente de
        desarrollo; la zona ya la dice la ficha, y acá va cómo se cambia */
     capa.add(this.add.text(fx + medioF, Math.max(fichaY + 152, finFicha + 12), "tocá otra localidad para cambiar",
-      { fontFamily: window.PF.texto, fontSize: "13px", color: "#9fb3a5", align: "center", wordWrap: { width: anchoF } }).setOrigin(0.5, 0));
+      { fontFamily: window.PF.texto, fontSize: "13px", color: "#dcd6c2", align: "center", wordWrap: { width: anchoF } }).setOrigin(0.5, 0));
   }
 
   /* ============ V8 A1 · PARTE 1: DE DÓNDE SALÍS (3 pantallas, una vez) ============
@@ -1698,7 +1698,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
        opción, y quedaba tapado. Y decía dos cosas: cómo se toca (que el jugador
        descubre solo) y que no hay opción mala (que sí importa, porque saca el
        miedo a equivocarse). Queda la segunda, arriba de las opciones. */
-    const ayuda = () => this.add.text(W / 2, 246, "no hay opción mala: cada respuesta te da algo distinto", { fontFamily: window.PF.texto, fontSize: "13px", color: "#7ee08a" }).setOrigin(0.5).setAlpha(0.9);
+    const ayuda = () => this.add.text(W / 2, 246, "no hay opción mala: cada respuesta te da algo distinto", { fontFamily: window.PF.texto, fontSize: "13px", color: "#7ee08a", backgroundColor: "#0a1f13cc", padding: { x: 8, y: 4 } }).setOrigin(0.5);
     if (!unGlobo && !fin) ayuda();
   }
 

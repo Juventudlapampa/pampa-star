@@ -126,10 +126,10 @@ window.PampaTitulo = class PampaTitulo extends Phaser.Scene {
     if (pant) items.push({ obj: pant.zona, cb: () => this.alternarPantallaCompleta() });
     if (this.grupoFoco) this.grupoFoco(items, { inicial: foco === "opciones" ? OPS.findIndex(o => o.t === "OPCIONES") : 0 });
     if (this.input.keyboard && !this.sys.game.device.input.touch) {
-      this.add.text(14, H - 10, "flechas y ENTER para elegir", { fontFamily: window.PF.texto, fontSize: "13px", color: "#9fb3a5" }).setOrigin(0, 1);
+      this.add.text(14, H - 10, "flechas y ENTER para elegir", { fontFamily: window.PF.texto, fontSize: "13px", color: "#dcd6c2" }).setOrigin(0, 1);
     }
     if (window.PAMPA_VERSION) {
-      this.add.text(W - 10, H - 8, "versión " + window.PAMPA_VERSION, { fontFamily: window.PF.texto, fontSize: "13px", color: "#9fb3a5" }).setOrigin(1, 1).setAlpha(0.85);
+      this.add.text(W - 10, H - 8, "versión " + window.PAMPA_VERSION, { fontFamily: window.PF.texto, fontSize: "13px", color: "#dcd6c2" }).setOrigin(1, 1).setAlpha(0.85);
     }
   }
 
