@@ -514,6 +514,8 @@
         zona: zona,
         arquero: { reflejos: lvl, manos: lvl }
       });
+      /* nov 2026: el súper tiro del jugadón también es un remate tuyo (el final los cuenta) */
+      window.PampaPartido.contarRemate(st, res.outcome === "gol" || res.outcome === "atajada" || res.outcome === "corner" ? res.outcome : "afuera");
       /* el TEATRO cuenta la física: la pelota viaja a la zona REAL, el arquero
          vuela a DONDE ELIGIÓ (no a donde va la pelota) */
       var d = res.detalle || {};

@@ -4600,6 +4600,9 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
            decidir y ver son el mismo instante: anota y festeja junto. La red
            y la fanfarria son SUYAS. La escena se queda abierta hasta ver la
            explosión y un respiro. */
+        /* nov 2026: el gol del cine no pasa por desenlaceRemate y el final decía
+           "Remates: tu equipo ninguno" con un gol tuyo en el marcador */
+        window.PampaPartido.contarRemate(this.st, "gol");
         const hastaLaExplosion = this.golPropio() || 0;
         /* 23/oct, Rodri: el gol del cine no lo comentaba nadie, y la tribuna
            tiene que nombrar al compañero que la metió. Durante el cine la
@@ -6337,6 +6340,16 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
   finDelPartido() {
     const st = this.st;
     this.estado = "FINAL";     // estado propio: ningún delayedCall de resolución lo puede barrer
+    /* nov 2026, auditoría: en el final, arriba quedaba corriendo quien
+       tuviera la pelota, a veces un rival. Ahora sos vos: festejando si
+       ganaste, con las manos en las rodillas si no */
+    const vosFin = st.mios.find(m => m.esVos);
+    if (vosFin && this._split && this.panelJug) {
+      const gano = st.golesMio > st.golesRival;
+      const kFin = gano ? ((this.festejoDe && this.festejoDe(vosFin)) || this.poseKey("festejo"))
+        : ((this.poseHeroeTenida && this.poseHeroeTenida(vosFin, "cansado")) || this.poseKey("cansado"));
+      if (kFin) this._poseForzada = { key: kFin, hasta: Infinity };
+    }
     /* PASADA DE COHERENCIA · el botón de ACCIÓN seguía vivo despues del pitazo,
        con su "ESPACIO = ACCIÓN", en la misma pantalla que dice GANASTE. El
        partido termino: no hay accion que hacer. */
