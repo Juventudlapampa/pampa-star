@@ -48,7 +48,7 @@
    cada publicación que toque phaser/: ahora eso solo barre el código.
    ========================================================================== */
 "use strict";
-const VERSION = "v25-historieta";
+const VERSION = "v25b-bloqueo";
 const CODIGO = "pampa-codigo-" + VERSION;
 const ASSETS = "pampa-assets";
 /* los temas que se bajan al instalar, por su clave de data/audio.json: el
@@ -314,6 +314,7 @@ const ASSETS_HUELLA = {
   "assets/poses/pose_arquero_vuela_v2.webp": "65298-be4bfde78e00",
   "assets/poses/pose_barrida.webp": "96218-6c868c830341",
   "assets/poses/pose_bloqueo.webp": "79596-2bf5e12f021c",
+  "assets/poses/pose_bloqueo_espaldas.webp": "18028-67d05b65badf",
   "assets/poses/pose_cabezazo.webp": "80818-7c560a6cf4c0",
   "assets/poses/pose_cabezazo_jugadora.webp": "99408-6bf6b4c38d5d",
   "assets/poses/pose_cabezazo_v2.webp": "103906-eb9a5a08cd9a",
