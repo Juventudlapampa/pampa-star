@@ -692,6 +692,7 @@
       const W = this.scale.width, H = this.scale.height, PF = window.PF;
       const el = S.eleccionDeLaFecha(this.save), lc = S.enLaCancha(this.save, el, cfg);
       b.mundo.marcar(this.claveDeLaEleccion());
+      b.mundo.jugador.visible = b.mundo.partida == null;
       b.congelado = false; b.teclas = {}; b.zona = undefined;
       const img = this.add.image(0, 0, "barrio3d").setOrigin(0, 0).setDisplaySize(W, H).setInteractive();
       img.on("pointerdown", (p) => {
@@ -863,6 +864,27 @@
   P.vaciarVista = function () {
     this.pausarBarrio();
     return vaciarVieja.apply(this, arguments);
+  };
+
+  /* nov 2026, auditoría: el hecho de la semana salía sobre la pintura
+     borrosa de la 2D, antes y después de caminar el barrio. Ahora pasa en el
+     barrio: el mismo mundo, vivo y oscurecido detrás del texto. fondoDeEstilo
+     vive en la piel (scenes/piel_ui.js), como en sets3d.js */
+  var PIEL = window.PampaPielUI, fondoViejo = PIEL && PIEL.fondoDeEstilo;
+  if (fondoViejo) PIEL.fondoDeEstilo = function (vista) {
+    var r = fondoViejo.apply(this, arguments);
+    if (vista !== "master.vistaEvento" || !this.usaBarrio3D || !this.usaBarrio3D() || !this.save || !this.save.temporada) return r;
+    var b = this.abrirBarrio();
+    if (!b) return r;
+    var W = this.scale.width, H = this.scale.height, m = b.mundo, self = this;
+    m.jugador.visible = false;
+    this.add.image(0, 0, "barrio3d").setOrigin(0, 0).setDisplaySize(W, H);
+    this.add.rectangle(0, 0, W, H, 0x0a1f13, 0.6).setOrigin(0, 0);
+    if (b.latido) this.events.off("update", b.latido);
+    b.latido = function (time, delta) { m.mover(0, 0, 0.016); m.tick(Math.min(0.05, (delta || 16) / 1000)); m.dibujar(); b.tex.source[0].update(); };
+    this.events.on("update", b.latido);
+    b.latido(0, 16);
+    return r;
   };
 
   if (M.envolverVistas) M.envolverVistas(["vistaBarrio"]);
