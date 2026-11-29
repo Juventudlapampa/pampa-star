@@ -1698,7 +1698,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
        opción, y quedaba tapado. Y decía dos cosas: cómo se toca (que el jugador
        descubre solo) y que no hay opción mala (que sí importa, porque saca el
        miedo a equivocarse). Queda la segunda, arriba de las opciones. */
-    const ayuda = () => this.add.text(W / 2, 246, "no hay opción mala: cada respuesta te da algo distinto", { fontFamily: window.PF.texto, fontSize: "13px", color: "#7ee08a" }).setOrigin(0.5).setAlpha(0.9);
+    const ayuda = () => this.add.text(W / 2, 246, "no hay opción mala: cada respuesta te da algo distinto", { fontFamily: window.PF.texto, fontSize: "13px", color: "#7ee08a", backgroundColor: "#0a1f13cc", padding: { x: 8, y: 4 } }).setOrigin(0.5);
     if (!unGlobo && !fin) ayuda();
   }
 

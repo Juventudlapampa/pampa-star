@@ -66,7 +66,7 @@
       /* el cartel de AL AIRE, que late */
       var ca = FX.lienzo(256, 96), ga = ca.getContext("2d");
       ga.fillStyle = "#7a0f1c"; ga.fillRect(0, 0, 256, 96); ga.strokeStyle = "#f6efdc"; ga.lineWidth = 6; ga.strokeRect(5, 5, 246, 86);
-      ga.fillStyle = "#f6efdc"; ga.font = "900 54px sans-serif"; ga.textAlign = "center"; ga.textBaseline = "middle"; ga.fillText("AL AIRE", 128, 50);
+      ga.fillStyle = "#f6efdc"; ga.font = "900 46px " + ((window.PF && window.PF.display) || "sans-serif"); ga.textAlign = "center"; ga.textBaseline = "middle"; ga.fillText("AL AIRE", 128, 50);
       var aire = new T.Mesh(new T.PlaneGeometry(1.5, 0.56), new T.MeshBasicMaterial({ map: FX.texDe(ca) })); aire.position.set(-0.2, 3.5, -2.94); E.add(aire);
       this.vivos.push(function (t) { aire.material.color.setScalar(0.75 + Math.sin(t * 3) * 0.25); });
       /* los discos colgados y el banderín */
@@ -93,7 +93,14 @@
       var mate = new T.Mesh(new T.CylinderGeometry(0.07, 0.05, 0.12, 10), this.mat("#6a4326")); mate.position.set(-1.0, 1.07, 0.38); E.add(mate);
       /* Nito va con su retrato ilustrado, parado detrás de la mesa (lo pone
          montarDecorado encima del estudio); la entrevista se mira desde tu silla */
-      this.figuras.push({ k: "set_nito", archivo: "../assets/retratos/retrato_nito.webp", x: -1.15, y: 0.98, z: -0.75, alto: 1.6 });
+      /* nov 2026, auditoría: el retrato de Nito parado atrás de la mesa
+         quedaba debajo de las opciones y con un renglón cruzándole la cara, y
+         Nito ya está en su cuadro al lado del globo. En su silla quedan los
+         auriculares colgados y la luz roja del micrófono */
+      var arco = new T.Mesh(new T.TorusGeometry(0.16, 0.025, 6, 14, Math.PI), negro); arco.position.set(-1.25, 1.42, -0.62); E.add(arco);
+      [-0.16, 0.16].forEach(function (dx) { var c = new T.Mesh(new T.CylinderGeometry(0.075, 0.075, 0.07, 10), negro); c.rotation.z = Math.PI / 2; c.position.set(-1.25 + dx, 1.4, -0.62); E.add(c); });
+      var piloto = new T.Mesh(new T.SphereGeometry(0.035, 8, 6), new T.MeshBasicMaterial({ color: col("#ff3b30") })); piloto.position.set(-0.86, 1.62, 0.1); E.add(piloto);
+      this.vivos.push(function (t) { piloto.visible = Math.sin(t * 3) > -0.4; });
       [-1.25, 1.25].forEach(function (x) { self.caja(0.55, 0.08, 0.55, oscura, x, 0.56, -0.3); self.caja(0.55, 0.7, 0.08, oscura, x + (x < 0 ? -0.3 : 0.3), 0.95, -0.3).rotation.y = Math.PI / 2; });
       this.camara = function (t) { var a = Math.sin(t * 0.22) * 0.32; self.cam.position.set(Math.sin(a) * 6.2, 2.25, Math.cos(a) * 6.2); self.cam.lookAt(0, 1.45, -0.4); };
     },
@@ -147,7 +154,7 @@
         cosas.forEach(function (o) { var x = o.userData.x0 - av; o.position.x = ((x + 120) % 240 + 240) % 240 - 120; });
         mt.position.x = -(av % 240); mt2.position.x = mt.position.x + 240;
       });
-      this.camara = function (t) { var a = 0.5 + Math.sin(t * 0.17) * 0.45; self.cam.position.set(Math.sin(a) * 13 + 1, 3.1 + Math.sin(t * 0.23) * 0.5, Math.cos(a) * 13); self.cam.lookAt(0.5, 1.9, 0); };
+      this.camara = function (t) { var a = 0.5 + Math.sin(t * 0.17) * 0.45; self.cam.position.set(Math.sin(a) * 15 + 1, 3.4 + Math.sin(t * 0.23) * 0.5, Math.cos(a) * 15); self.cam.lookAt(0.5, 5.2, 0); };
     },
 
     tick: function (dt) {
@@ -207,7 +214,7 @@
         q.im.setVisible(p.ve).setPosition(p.x * W, p.y * H).setScale(p.alto * H / q.im.frame.height);
       });
       /* el velo: lo escrito se lee encima como se leía sobre la pintura */
-      this.add.rectangle(0, 0, W, H, 0x0a1f13, tipo === "radio" ? 0.5 : 0.42).setOrigin(0, 0);
+      this.add.rectangle(0, 0, W, H, 0x0a1f13, tipo === "radio" ? 0.34 : 0.3).setOrigin(0, 0);
       if (s.latido) this.events.off("update", s.latido);
       s.latido = (time, delta) => { s.mundo.tick(Math.min(0.05, (delta || 16) / 1000)); s.tex.source[0].update(); ubicar(); }; this.events.on("update", s.latido);
       s.usado = true;
