@@ -3217,7 +3217,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
 
   estrellaDeLaFecha(rival) {
     const D = window.PampaDialogo;
-    const e = D.estrellaDe(rival, this.save.division, this.game.registry.get("roster"), D.hash);
+    const e = D.estrellaDe(rival, this.save.division, window.PampaGenero.rosterDe(this.game.registry.get("roster"), this.save), D.hash);
     return e ? e.id : null;
   }
 
