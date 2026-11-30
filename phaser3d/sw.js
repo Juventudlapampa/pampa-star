@@ -48,7 +48,7 @@
    cada publicación que toque phaser/: ahora eso solo barre el código.
    ========================================================================== */
 "use strict";
-const VERSION = "v27-cancha-3d";
+const VERSION = "v28-cancha-3d";
 const CODIGO = "pampa-codigo-" + VERSION;
 const ASSETS = "pampa-assets";
 /* los temas que se bajan al instalar, por su clave de data/audio.json: el
@@ -298,24 +298,39 @@ const ASSETS_HUELLA = {
   "assets/poses/identidades/rival_mohicano_remate.webp": "14524-3a0f0183c44a",
   "assets/poses/pelota_vieja.webp": "156944-45bcf2226657",
   "assets/poses/poseR_arquero_caido.webp": "44828-35ab71e9e7fa",
+  "assets/poses/poseR_arquero_caido_jugadora.webp": "32322-72376c3f6126",
   "assets/poses/poseR_arquero_estirada.webp": "45442-11f8e710ffed",
+  "assets/poses/poseR_arquero_estirada_jugadora.webp": "29738-f1b4d43d07a3",
   "assets/poses/poseR_arquero_vuela.webp": "83774-9c2ee3c4604c",
   "assets/poses/poseR_corriendo.webp": "97094-fee5a3a5a94d",
+  "assets/poses/poseR_corriendo_jugadora.webp": "95478-251073c5b4fd",
   "assets/poses/poseR_quite.webp": "94810-ec69fd4f3b00",
   "assets/poses/poseR_quite_sin_pelota.webp": "45524-b00fb927ad53",
+  "assets/poses/poseR_quite_sin_pelota_jugadora.webp": "33368-a7aacd6dbae2",
   "assets/poses/poseR_superado.webp": "42088-5f69ada8ac40",
+  "assets/poses/poseR_superado_jugadora.webp": "29606-91518e055e92",
   "assets/poses/pose_arquero_ataja_celeste.webp": "124132-439450d1fb3c",
   "assets/poses/pose_arquero_ataja_v2.webp": "65794-fafeac4719e5",
+  "assets/poses/pose_arquero_ataja_v2_jugadora.webp": "43716-d851575bebcf",
   "assets/poses/pose_arquero_caido_celeste.webp": "56546-0929b8eca6ac",
+  "assets/poses/pose_arquero_caido_celeste_jugadora.webp": "34020-66532e64b1d7",
   "assets/poses/pose_arquero_despeje_celeste.webp": "117042-f54edce24b5f",
+  "assets/poses/pose_arquero_despeje_celeste_jugadora.webp": "102262-90b9863bbcfb",
   "assets/poses/pose_arquero_estirada_celeste.webp": "58348-516ac3914711",
+  "assets/poses/pose_arquero_estirada_celeste_jugadora.webp": "35146-79648fbaef3d",
   "assets/poses/pose_arquero_guardia.webp": "34108-f9485a7135d2",
   "assets/poses/pose_arquero_guardia_celeste.webp": "35032-d609ef567265",
+  "assets/poses/pose_arquero_guardia_celeste_jugadora.webp": "30844-029c3c92be73",
+  "assets/poses/pose_arquero_guardia_jugadora.webp": "30318-d18dbb59bb42",
   "assets/poses/pose_arquero_vuela_celeste.webp": "85582-80669dc24acf",
+  "assets/poses/pose_arquero_vuela_celeste_jugadora.webp": "65370-90df81aeaf7d",
   "assets/poses/pose_arquero_vuela_v2.webp": "65298-be4bfde78e00",
+  "assets/poses/pose_arquero_vuela_v2_jugadora.webp": "38732-aa0107009e8d",
   "assets/poses/pose_barrida.webp": "96218-6c868c830341",
+  "assets/poses/pose_barrida_jugadora.webp": "58702-f9860ffd7432",
   "assets/poses/pose_bloqueo.webp": "79596-2bf5e12f021c",
   "assets/poses/pose_bloqueo_espaldas.webp": "18028-67d05b65badf",
+  "assets/poses/pose_bloqueo_jugadora.webp": "48470-a84cb77da07c",
   "assets/poses/pose_cabezazo.webp": "80818-7c560a6cf4c0",
   "assets/poses/pose_cabezazo_jugadora.webp": "99408-6bf6b4c38d5d",
   "assets/poses/pose_cabezazo_v2.webp": "103906-eb9a5a08cd9a",
