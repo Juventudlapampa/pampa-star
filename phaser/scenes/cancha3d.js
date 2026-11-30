@@ -180,6 +180,8 @@
     /* el dibujo de corrida de cada quien: VOS con tu pinta, el resto con su
        identidad ilustrada, los rivales de naranja */
     dibujoDeCorrida(j, rival, izq) {
+      /* fútbol femenino: compañeras y rivales, con la corrida de mujer de su pelo */
+      if (!j.esVos && this.esFemenino && this.esFemenino()) { var ella = this.corridaDeElla(j, rival, izq); if (ella) return ella; }
       var k = null, espejo = izq;
       if (j.esVos && this.corridaDe) { var id = this.corridaDe(j, izq); k = this.poseDePlano(id, j, false); if (/_izq$/.test(id)) espejo = false; }
       else k = (this.identidadDe && this.identidadDe(j, rival)) || this.poseDePlano("corriendo", j, rival);

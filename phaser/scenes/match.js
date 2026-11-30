@@ -377,6 +377,18 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this.SY = this.V2.MUNDO_H / M.alto;
 
     /* --- estado del partido: los 22 como entidades lógicas (mismo save de siempre) --- */
+    /* fútbol femenino: todo lo que el partido ESCRIBE pasa por
+       PampaGenero.feminizar (los puestos y el "el 3" de compañeras y rivales).
+       Se engancha una sola vez en Text.setText y solo actúa en esta escena,
+       con jugadora */
+    if (typeof Phaser !== "undefined" && Phaser.GameObjects && Phaser.GameObjects.Text && !Phaser.GameObjects.Text.prototype._setTextDeSiempre) {
+      const TP = Phaser.GameObjects.Text.prototype;
+      TP._setTextDeSiempre = TP.setText;
+      TP.setText = function (v) {
+        const sc = this.scene;
+        return TP._setTextDeSiempre.call(this, sc && sc.esFemenino && sc.scene && sc.scene.key === "match" && typeof v === "string" && sc.esFemenino() ? window.PampaGenero.feminizar(v) : v);
+      };
+    }
     const plantel = this.armarPlanteles();
     /* 20/oct: el PARTIDO RÁPIDO de la pantalla de título (scenes/titulo.js)
        trae rival, división, nivel y duración, y no pasa por la carrera */
@@ -1189,7 +1201,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
   armarPlanteles() {
     let career = null;
     try { const r = localStorage.getItem("pampa_star_v1"); if (r) career = JSON.parse(r); } catch (e) { }
-    const roster = this.game.registry.get("roster");
+    const roster = window.PampaGenero.rosterDe(this.game.registry.get("roster"), this.game.registry.get("genero"));
     const slots = [];
     this.BAL.partido.formacion.forEach(l => { for (let i = 0; i < l.n; i++) slots.push(l.pos); });
     const mios = slots.map(pos => ({ nombre: null, pos }));
@@ -1839,7 +1851,22 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
      ilustración trae el número cosido, así que primero va la que tiene el
      dorsal del jugador; si ninguna lo tiene, una determinista por nombre
      (mismo nombre, misma cara siempre). Fallback: pose_corriendo. */
+  /* FÚTBOL FEMENINO: los dibujos de identidad (jugador_rulos, rival_flequillo…)
+     son de varones. Con jugadora, cada compañera y cada rival corre con la
+     corrida de mujer del pelo de SU retrato (corriendo_<pelo>, que ya existe
+     para VOS), con su número; la rival, teñida al naranja */
+  esFemenino() { return !!(window.PampaGenero && window.PampaGenero.esFemenino(this.game.registry.get("genero"))); }
+  corridaDeElla(j, esRival, izq) {
+    const b = this._pedidoDeBusto ? this._pedidoDeBusto(j, esRival) : null;
+    const pelo = b ? b.base.replace(/^cara_/, "").split("__")[0] : null;
+    let id = pelo && this.poseKey("corriendo_" + pelo) ? "corriendo_" + pelo : "corriendo";
+    const conIzq = izq && !!this.poseKey(id + "_izq");
+    if (conIzq) id += "_izq";
+    const k = esRival ? this.poseRivalNaranja(id) : this.poseKey(id);
+    return k ? { k: this.conSuNumero(k, j, id, izq && !conIzq), espejo: izq && !conIzq } : null;
+  }
   identidadDe(j, esRival) {
+    if (this.esFemenino() && j && !j.esVos) { const e = this.corridaDeElla(j, esRival, false); return e ? e.k : null; }
     const man = this._identMan;
     if (!man || !Array.isArray(man.identidades)) return null;
     const del = man.identidades.filter(d => d.equipo === (esRival ? "rival" : "mio"));
@@ -2058,6 +2085,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
       const c = this.cuadroDelCiclo(true);
       if (c) return c;
     }
+    if (!p.j.esVos && this.esFemenino()) { const e = this.corridaDeElla(p.j, p.esRival, izq); if (e) return e.k; }
     if (!p.j.esVos) {
       const k = this.identidadDe(p.j, p.esRival);
       if (k) {
@@ -2653,7 +2681,9 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     const tPelo = esMioElegido && peloOk ? look.tPelo : tPeloPlantel;
     const tCam = esMioElegido ? look.tCam : 0;
     /* P11 0b: solo VOS lleva la cara de jugadora (logic/genero.js) */
-    const base = !esRival && j.esVos && window.PampaGenero ? window.PampaGenero.claveDeVos("cara_" + cara.id, this.game.registry.get("genero"), k => this.textures.exists(k)) : "cara_" + cara.id;
+    /* fútbol femenino: con jugadora, la cara de mujer es la de todas */
+    const todas = window.PampaGenero && window.PampaGenero.esFemenino(this.game.registry.get("genero"));
+    const base = ((!esRival && j.esVos) || todas) && window.PampaGenero ? window.PampaGenero.claveDeVos("cara_" + cara.id, this.game.registry.get("genero"), k => this.textures.exists(k)) : "cara_" + cara.id;
     if (!tPiel && !tPelo && !tCam && !esRival) return { base: base, clave: base, mapa: null };   // Original puro
     const key = "caraT_" + idx + "_" + tPiel + "_" + tPelo + "_" + tCam + (esRival ? "_r" : "") + (base === "cara_" + cara.id ? "" : window.PampaGenero.SUFIJO);
     const mapa = window.PampaAvatarArte.mapaDeBusto(cara, { tPiel: tPiel, tPelo: tPelo, tCam: tCam }, CM, esRival);

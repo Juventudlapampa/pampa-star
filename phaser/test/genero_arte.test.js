@@ -94,7 +94,10 @@ const deVos = (sc, k) => G.claveDeVos(k, sc.game.registry.get("genero"), x => sc
   const MATCH = fuente("scenes/match.js");
   const llamadas = MATCH.split("\n").filter(l => /claveDeVos\(/.test(l));
   assert(llamadas.length === 2, "match.js pide la variante en dos lugares: el busto y el ciclo (" + llamadas.length + ")");
-  assert(/const base = !esRival && j\.esVos && window\.PampaGenero \? window\.PampaGenero\.claveDeVos\(/.test(MATCH), "el busto del partido: la variante solo para VOS, nunca para el rival ni el plantel");
+  /* 29/nov, pedido de Rodri ("las mujeres juegan pero contra hombres"): la regla
+     cambió. Con jugador, la variante sigue sin tocar a nadie; con jugadora, el
+     torneo es de mujeres y la cara de mujer es la de todas (futbol_femenino.test.js) */
+  assert(/const todas = window\.PampaGenero && window\.PampaGenero\.esFemenino\(this\.game\.registry\.get\("genero"\)\);\s*const base = \(\(!esRival && j\.esVos\) \|\| todas\) && window\.PampaGenero \? window\.PampaGenero\.claveDeVos\(/.test(MATCH), "el busto del partido: la variante para VOS, y para todas solo si se juega como jugadora");
   const usosCiclo = MATCH.split("\n").filter(l => /cuadroDelCiclo\(/.test(l) && !/^\s*cuadroDelCiclo\(/.test(l));
   assert(usosCiclo.length === 1 && /p\.j\.esVos/.test(MATCH.slice(MATCH.indexOf(usosCiclo[0]) - 400, MATCH.indexOf(usosCiclo[0]))),
     "el ciclo de la corrida solo se pide para VOS");
