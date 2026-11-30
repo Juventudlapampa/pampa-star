@@ -138,7 +138,7 @@
  "jugadores": [
   {
    "id": 1,
-   "nombre": "Thiago",
+   "nombre": "Thiago", "nombre_jugadora": "Abril",
    "apodo": "El Bagual de Winifreda",
    "pueblo": "Winifreda",
    "posicion": "ARQ",
@@ -158,7 +158,7 @@
   },
   {
    "id": 2,
-   "nombre": "Lautaro",
+   "nombre": "Lautaro", "nombre_jugadora": "Lara",
    "apodo": "El Caldén de Toay",
    "pueblo": "Toay",
    "posicion": "DEF",
@@ -178,7 +178,7 @@
   },
   {
    "id": 3,
-   "nombre": "Benja",
+   "nombre": "Benja", "nombre_jugadora": "Brisa",
    "apodo": "El Viento de General Pico",
    "pueblo": "General Pico",
    "posicion": "DEF",
@@ -198,7 +198,7 @@
   },
   {
    "id": 4,
-   "nombre": "Facu",
+   "nombre": "Facu", "nombre_jugadora": "Flor",
    "apodo": "Polvo de Santa Rosa",
    "pueblo": "Santa Rosa",
    "posicion": "MED",
@@ -218,7 +218,7 @@
   },
   {
    "id": 5,
-   "nombre": "Nico",
+   "nombre": "Nico", "nombre_jugadora": "Nati",
    "apodo": "Ruta de Victorica",
    "pueblo": "Victorica",
    "posicion": "MED",
@@ -238,7 +238,7 @@
   },
   {
    "id": 6,
-   "nombre": "Santi",
+   "nombre": "Santi", "nombre_jugadora": "Sofi",
    "apodo": "Pampa de Eduardo Castex",
    "pueblo": "Eduardo Castex",
    "posicion": "MED",
@@ -258,7 +258,7 @@
   },
   {
    "id": 7,
-   "nombre": "Mateo",
+   "nombre": "Mateo", "nombre_jugadora": "Martu",
    "apodo": "Churrasco de Realicó",
    "pueblo": "Realicó",
    "posicion": "DEL",
@@ -278,7 +278,7 @@
   },
   {
    "id": 8,
-   "nombre": "Juan",
+   "nombre": "Juan", "nombre_jugadora": "Juli",
    "apodo": "Mate de Intendente Alvear",
    "pueblo": "Intendente Alvear",
    "posicion": "DEL",
@@ -298,7 +298,7 @@
   },
   {
    "id": 9,
-   "nombre": "Tomi",
+   "nombre": "Tomi", "nombre_jugadora": "Tami",
    "apodo": "Laucha de Guatraché",
    "pueblo": "Guatraché",
    "posicion": "ARQ",
@@ -318,7 +318,7 @@
   },
   {
    "id": 10,
-   "nombre": "Mati",
+   "nombre": "Mati", "nombre_jugadora": "Mica",
    "apodo": "Cacique de Macachín",
    "pueblo": "Macachín",
    "posicion": "DEF",
@@ -338,7 +338,7 @@
   },
   {
    "id": 11,
-   "nombre": "Bruno",
+   "nombre": "Bruno", "nombre_jugadora": "Brenda",
    "apodo": "El Bagual de Winifreda",
    "pueblo": "Winifreda",
    "posicion": "DEF",
@@ -358,7 +358,7 @@
   },
   {
    "id": 12,
-   "nombre": "Axel",
+   "nombre": "Axel", "nombre_jugadora": "Aixa",
    "apodo": "El Caldén de Toay",
    "pueblo": "Toay",
    "posicion": "MED",
@@ -378,7 +378,7 @@
   },
   {
    "id": 13,
-   "nombre": "Dylan",
+   "nombre": "Dylan", "nombre_jugadora": "Delfi",
    "apodo": "El Viento de General Pico",
    "pueblo": "General Pico",
    "posicion": "MED",
@@ -398,7 +398,7 @@
   },
   {
    "id": 14,
-   "nombre": "Ian",
+   "nombre": "Ian", "nombre_jugadora": "Iara",
    "apodo": "Polvo de Santa Rosa",
    "pueblo": "Santa Rosa",
    "posicion": "MED",
@@ -418,7 +418,7 @@
   },
   {
    "id": 15,
-   "nombre": "Valen",
+   "nombre": "Valen", "nombre_jugadora": "Vale",
    "apodo": "Ruta de Victorica",
    "pueblo": "Victorica",
    "posicion": "DEL",
@@ -438,7 +438,7 @@
   },
   {
    "id": 16,
-   "nombre": "Ramiro",
+   "nombre": "Ramiro", "nombre_jugadora": "Rocío",
    "apodo": "Pampa de Eduardo Castex",
    "pueblo": "Eduardo Castex",
    "posicion": "DEL",
@@ -458,7 +458,7 @@
   },
   {
    "id": 17,
-   "nombre": "Franco",
+   "nombre": "Franco", "nombre_jugadora": "Fran",
    "apodo": "Churrasco de Realicó",
    "pueblo": "Realicó",
    "posicion": "ARQ",
@@ -478,7 +478,7 @@
   },
   {
    "id": 18,
-   "nombre": "Eze",
+   "nombre": "Eze", "nombre_jugadora": "Euge",
    "apodo": "Mate de Intendente Alvear",
    "pueblo": "Intendente Alvear",
    "posicion": "DEF",
@@ -498,7 +498,7 @@
   },
   {
    "id": 19,
-   "nombre": "Lucho",
+   "nombre": "Lucho", "nombre_jugadora": "Luli",
    "apodo": "Laucha de Guatraché",
    "pueblo": "Guatraché",
    "posicion": "DEF",
@@ -518,7 +518,7 @@
   },
   {
    "id": 20,
-   "nombre": "Pablo",
+   "nombre": "Pablo", "nombre_jugadora": "Pau",
    "apodo": "Cacique de Macachín",
    "pueblo": "Macachín",
    "posicion": "MED",
@@ -538,7 +538,7 @@
   },
   {
    "id": 21,
-   "nombre": "Agus",
+   "nombre": "Agus", "nombre_jugadora": "Agus",
    "apodo": "El Bagual de Winifreda",
    "pueblo": "Winifreda",
    "posicion": "MED",
@@ -558,7 +558,7 @@
   },
   {
    "id": 22,
-   "nombre": "Gonza",
+   "nombre": "Gonza", "nombre_jugadora": "Guada",
    "apodo": "El Caldén de Toay",
    "pueblo": "Toay",
    "posicion": "MED",
@@ -578,7 +578,7 @@
   },
   {
    "id": 23,
-   "nombre": "Maxi",
+   "nombre": "Maxi", "nombre_jugadora": "Mili",
    "apodo": "El Viento de General Pico",
    "pueblo": "General Pico",
    "posicion": "DEL",
@@ -598,7 +598,7 @@
   },
   {
    "id": 24,
-   "nombre": "Lucas",
+   "nombre": "Lucas", "nombre_jugadora": "Luchi",
    "apodo": "Polvo de Santa Rosa",
    "pueblo": "Santa Rosa",
    "posicion": "DEL",
@@ -618,7 +618,7 @@
   },
   {
    "id": 25,
-   "nombre": "Alan",
+   "nombre": "Alan", "nombre_jugadora": "Alma",
    "apodo": "Ruta de Victorica",
    "pueblo": "Victorica",
    "posicion": "ARQ",
@@ -638,7 +638,7 @@
   },
   {
    "id": 26,
-   "nombre": "Brian",
+   "nombre": "Brian", "nombre_jugadora": "Bianca",
    "apodo": "Pampa de Eduardo Castex",
    "pueblo": "Eduardo Castex",
    "posicion": "DEF",
@@ -658,7 +658,7 @@
   },
   {
    "id": 27,
-   "nombre": "Kevin",
+   "nombre": "Kevin", "nombre_jugadora": "Kiara",
    "apodo": "Churrasco de Realicó",
    "pueblo": "Realicó",
    "posicion": "DEF",
@@ -678,7 +678,7 @@
   },
   {
    "id": 28,
-   "nombre": "Joel",
+   "nombre": "Joel", "nombre_jugadora": "Jaz",
    "apodo": "Mate de Intendente Alvear",
    "pueblo": "Intendente Alvear",
    "posicion": "MED",
@@ -698,7 +698,7 @@
   },
   {
    "id": 29,
-   "nombre": "Damián",
+   "nombre": "Damián", "nombre_jugadora": "Dani",
    "apodo": "Laucha de Guatraché",
    "pueblo": "Guatraché",
    "posicion": "MED",
@@ -718,7 +718,7 @@
   },
   {
    "id": 30,
-   "nombre": "Emi",
+   "nombre": "Emi", "nombre_jugadora": "Eli",
    "apodo": "Cacique de Macachín",
    "pueblo": "Macachín",
    "posicion": "MED",
@@ -738,7 +738,7 @@
   },
   {
    "id": 31,
-   "nombre": "Rodrigo",
+   "nombre": "Rodrigo", "nombre_jugadora": "Rochi",
    "apodo": "El Bagual de Winifreda",
    "pueblo": "Winifreda",
    "posicion": "DEL",
@@ -758,7 +758,7 @@
   },
   {
    "id": 32,
-   "nombre": "Julián",
+   "nombre": "Julián", "nombre_jugadora": "Juana",
    "apodo": "El Caldén de Toay",
    "pueblo": "Toay",
    "posicion": "DEL",
@@ -778,7 +778,7 @@
   },
   {
    "id": 33,
-   "nombre": "Nahuel",
+   "nombre": "Nahuel", "nombre_jugadora": "Nahir",
    "apodo": "El Viento de General Pico",
    "pueblo": "General Pico",
    "posicion": "ARQ",
@@ -798,7 +798,7 @@
   },
   {
    "id": 34,
-   "nombre": "Tobías",
+   "nombre": "Tobías", "nombre_jugadora": "Tati",
    "apodo": "Polvo de Santa Rosa",
    "pueblo": "Santa Rosa",
    "posicion": "DEF",
@@ -818,7 +818,7 @@
   },
   {
    "id": 35,
-   "nombre": "Uriel",
+   "nombre": "Uriel", "nombre_jugadora": "Uma",
    "apodo": "Ruta de Victorica",
    "pueblo": "Victorica",
    "posicion": "DEF",
@@ -838,7 +838,7 @@
   },
   {
    "id": 36,
-   "nombre": "Santino",
+   "nombre": "Santino", "nombre_jugadora": "Sabri",
    "apodo": "Pampa de Eduardo Castex",
    "pueblo": "Eduardo Castex",
    "posicion": "MED",
@@ -858,7 +858,7 @@
   },
   {
    "id": 37,
-   "nombre": "Bauti",
+   "nombre": "Bauti", "nombre_jugadora": "Bel",
    "apodo": "Churrasco de Realicó",
    "pueblo": "Realicó",
    "posicion": "MED",
@@ -878,7 +878,7 @@
   },
   {
    "id": 38,
-   "nombre": "Ciro",
+   "nombre": "Ciro", "nombre_jugadora": "Cami",
    "apodo": "Mate de Intendente Alvear",
    "pueblo": "Intendente Alvear",
    "posicion": "MED",
@@ -898,7 +898,7 @@
   },
   {
    "id": 39,
-   "nombre": "Tiziano",
+   "nombre": "Tiziano", "nombre_jugadora": "Tiziana",
    "apodo": "Laucha de Guatraché",
    "pueblo": "Guatraché",
    "posicion": "DEL",
@@ -918,7 +918,7 @@
   },
   {
    "id": 40,
-   "nombre": "Benicio",
+   "nombre": "Benicio", "nombre_jugadora": "Bárbara",
    "apodo": "Cacique de Macachín",
    "pueblo": "Macachín",
    "posicion": "DEL",
@@ -938,7 +938,7 @@
   },
   {
    "id": 41,
-   "nombre": "Mirko",
+   "nombre": "Mirko", "nombre_jugadora": "Mora",
    "apodo": "El Bagual de Winifreda",
    "pueblo": "Winifreda",
    "posicion": "ARQ",
@@ -958,7 +958,7 @@
   },
   {
    "id": 42,
-   "nombre": "Thiago A.",
+   "nombre": "Thiago A.", "nombre_jugadora": "Abril A.",
    "apodo": "El Caldén de Toay",
    "pueblo": "Toay",
    "posicion": "DEF",
@@ -978,7 +978,7 @@
   },
   {
    "id": 43,
-   "nombre": "Lautaro G.",
+   "nombre": "Lautaro G.", "nombre_jugadora": "Lara G.",
    "apodo": "El Viento de General Pico",
    "pueblo": "General Pico",
    "posicion": "DEF",
@@ -998,7 +998,7 @@
   },
   {
    "id": 44,
-   "nombre": "Facundo R.",
+   "nombre": "Facundo R.", "nombre_jugadora": "Florencia R.",
    "apodo": "Polvo de Santa Rosa",
    "pueblo": "Santa Rosa",
    "posicion": "MED",
@@ -1018,7 +1018,7 @@
   },
   {
    "id": 45,
-   "nombre": "Nicolás P.",
+   "nombre": "Nicolás P.", "nombre_jugadora": "Natalia P.",
    "apodo": "Ruta de Victorica",
    "pueblo": "Victorica",
    "posicion": "MED",
@@ -1038,7 +1038,7 @@
   },
   {
    "id": 46,
-   "nombre": "Santiago V.",
+   "nombre": "Santiago V.", "nombre_jugadora": "Sofía V.",
    "apodo": "Pampa de Eduardo Castex",
    "pueblo": "Eduardo Castex",
    "posicion": "MED",
@@ -1058,7 +1058,7 @@
   },
   {
    "id": 47,
-   "nombre": "Mateo S.",
+   "nombre": "Mateo S.", "nombre_jugadora": "Martina S.",
    "apodo": "Churrasco de Realicó",
    "pueblo": "Realicó",
    "posicion": "DEL",
@@ -1078,7 +1078,7 @@
   },
   {
    "id": 48,
-   "nombre": "Juan Cruz",
+   "nombre": "Juan Cruz", "nombre_jugadora": "Julieta C.",
    "apodo": "Mate de Intendente Alvear",
    "pueblo": "Intendente Alvear",
    "posicion": "DEL",
@@ -1098,7 +1098,7 @@
   },
   {
    "id": 49,
-   "nombre": "Tomás F.",
+   "nombre": "Tomás F.", "nombre_jugadora": "Tamara F.",
    "apodo": "Laucha de Guatraché",
    "pueblo": "Guatraché",
    "posicion": "ARQ",
@@ -1118,7 +1118,7 @@
   },
   {
    "id": 50,
-   "nombre": "Matías L.",
+   "nombre": "Matías L.", "nombre_jugadora": "Micaela L.",
    "apodo": "Cacique de Macachín",
    "pueblo": "Macachín",
    "posicion": "DEF",
