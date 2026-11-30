@@ -16,7 +16,10 @@
 
     /* pose ilustrada del manifest, o null si no está (el caller cae al heroico) */
     poseKey(id) {
-      var k = "pose_" + id;
+      var k = "pose_" + id, G = window.PampaGenero;
+      /* fútbol femenino: con jugadora, la variante de mujer es la de todas
+         (compañeras y rivales), no solo la de VOS */
+      if (G && G.esFemenino(this.game.registry.get("genero")) && this.textures.exists(k + G.SUFIJO)) return k + G.SUFIJO;
       return this.textures.exists(k) ? k : null;
     },
 
@@ -145,6 +148,8 @@
          espalda. El 4 de la barrida es de la camiseta del rival: a él no se
          le borra (a los tuyos sí, al vestirla: vestidas_ui.js) */
       var man = this.game.registry.get("poses"), def = man && man.poses && man.poses[id];
+      var ella = window.PampaGenero && src.indexOf(window.PampaGenero.SUFIJO) > 0;
+      if (ella) return { base: src, clave: "poseR_" + id + window.PampaGenero.SUFIJO, mapa: [{ zona: "camiseta", rampa: window.PampaAvatar.RAMPAS.camiseta["Naranja rival"], de: 0x54bcec, a: 0xFF8A50, tol: 95 }], numero: def && def.quien === "heroe" ? (def.numero_jugadora || def.numero) : null };
       return { base: src, clave: "poseR_" + id, mapa: [{ zona: "camiseta", rampa: window.PampaAvatar.RAMPAS.camiseta["Naranja rival"], de: 0x54bcec, a: 0xFF8A50, tol: 95 }], numero: def && def.quien === "heroe" ? def.numero : null };
     },
 

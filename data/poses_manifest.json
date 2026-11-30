@@ -88,7 +88,7 @@
    }
   },
   "barrida": {
-   "archivo": "pose_barrida.webp",
+   "archivo": "pose_barrida.webp", "jugadora": "pose_barrida_jugadora.webp",
    "quien": "defensor",
    "n": "Defensor barriéndose",
    "kit": "rival",
@@ -100,7 +100,7 @@
    }
   },
   "arquero_vuela": {
-   "archivo": "pose_arquero_vuela_v2.webp",
+   "archivo": "pose_arquero_vuela_v2.webp", "jugadora": "pose_arquero_vuela_v2_jugadora.webp",
    "quien": "arquero",
    "n": "Estirada en vuelo (v2 mangas lisas)",
    "manos": {
@@ -169,13 +169,13 @@
   "_15nov": "Pedido de Rodri del 14/nov (festejos de gol, uno estándar y algunos especiales; 'elegí vos'). Este es el especial: se da vuelta, mira por encima del hombro y se señala el número de la espalda con los dos pulgares. Hecho con Gemini sobre festejo (la cara y la vincha) y de_espaldas_sin_pelota (el 10 de la espalda); la jugadora, la misma pose con su cara y su pelo. 520 px de alto: entra en el tope de peso (w1_peso) y en pantalla se ve a 360. numero: el 10 blanco medido con Pillow sobre el archivo (264x520: x 87-147, y 119-179, la caja con 6 px de aire para la línea); conSuNumero lo borra y escribe el tuyo. Originales en assets/_fuente/poses."
  },
   "arquero_guardia": {
-   "archivo": "pose_arquero_guardia.webp",
+   "archivo": "pose_arquero_guardia.webp", "jugadora": "pose_arquero_guardia_jugadora.webp",
    "quien": "arquero",
    "n": "El arquero RIVAL en guardia, de frente",
    "_15nov": "Pedido de Rodri del 15/nov: 'en los tiros el arquero está siempre en la misma postura y delante, de costado'. En el frente del remate era arquero_ataja (de rodillas, de perfil, con el hueco de la pelota), la misma con la que termina la atajada. Esta es la espera: parado de frente, rodillas flexionadas, guantes abiertos. Hecha con Gemini sobre arquero_ataja (mismo estilo y ropa), recortada del verde."
   },
   "arquero_guardia_celeste": {
-   "archivo": "pose_arquero_guardia_celeste.webp",
+   "archivo": "pose_arquero_guardia_celeste.webp", "jugadora": "pose_arquero_guardia_celeste_jugadora.webp",
    "quien": "arquero",
    "n": "TU arquero en guardia, de frente",
    "_15nov": "La misma de arquero_guardia con el buzo azul #1D4FD6 y el 1, short blanco y guantes grises, como arquero_despeje_celeste.",
@@ -183,7 +183,7 @@
    "tolerancias": { "piel": 80, "camiseta": 95 }
   },
   "arquero_ataja": {
-   "archivo": "pose_arquero_ataja_v2.webp",
+   "archivo": "pose_arquero_ataja_v2.webp", "jugadora": "pose_arquero_ataja_v2_jugadora.webp",
    "quien": "arquero",
    "n": "Atajó, de rodillas (v2 mangas lisas)",
    "pelota": {
@@ -272,7 +272,7 @@
   },
   "bloqueo_espaldas": {"archivo": "pose_bloqueo_espaldas.webp", "quien": "defensor", "n": "Bloqueo de espaldas: se da vuelta y pone el cuerpo", "numero": {"caja": [0.3577, 0.1473, 0.6927, 0.3335], "sin_tocar": [0.3577, 0.1473], "dibujado": 10, "centro": [0.5252, 0.2404], "alto": 0.1462, "ancho": 0.295, "inclinacion": 0, "trazo": 0.13, "linea": "#132b39"}, "_29nov": "Pedido de Rodri del 15/nov ('bloqueo raro': el que se daba vuelta salía con la pose de correr de espaldas). Hecho con Gemini sobre de_espaldas_sin_pelota en verde (assets/_fuente/poses/bloqueo_espaldas_verde.jpg), con nuestra camiseta: la usa escenas_v9.js cuando lectura.poseBloqueo.pose es 'espaldas'. 520 px de alto por el tope de peso."},
   "bloqueo": {
-   "archivo": "pose_bloqueo.webp",
+   "archivo": "pose_bloqueo.webp", "jugadora": "pose_bloqueo_jugadora.webp",
    "quien": "defensor",
    "n": "Bloqueo plantado",
    "kit": "rival",
@@ -483,7 +483,7 @@
    "_W2": "OJOS (tanda 1.0): NO SE CARGA. De rodillas, la cabeza gacha, abrazando la pelota con los ojos cerrados del todo y una sonrisa tranquila: se lee rezando o dormido, no un atajadón, y salía a 420 px en el ¡ATAJADÓN! de la Definición, en la atajada de 'te rematan' y (por un error de bando) como el arquero RIVAL en cada remate común retenido. Sus cuatro usos pasaron a arquero_despeje_celeste (ojos abiertos) y a arquero_vuela_celeste (LA TRANQUERA). El archivo queda intacto. Lugar donde SÍ tiene sentido, la calma y el alivio después de atajar: el fin de partido cuando la figura es tu arquero, o el recuerdo de una atajada en la Definición; para prenderla, sacar cargar:false y engancharla ahí."
   },
   "arquero_despeje_celeste": {
-   "archivo": "pose_arquero_despeje_celeste.webp",
+   "archivo": "pose_arquero_despeje_celeste.webp", "jugadora": "pose_arquero_despeje_celeste_jugadora.webp",
    "quien": "arquero",
    "n": "TU arquero: la despeja",
    "_14nov": "Auditoría del 14/nov: tu arquero ataja con buzo azul #1D4FD6 (el de KITS.arqMio, avatar_arte.js) y no con la celeste de los de campo; la pelota pintada (blanca y negra) pasó a cuero, como la del juego. Hecho sobre el archivo; el original sigue en assets/_fuente/poses.",
@@ -498,7 +498,7 @@
    "_pedido_arte": "Revisión de OJOS (tanda 1.0) · PEDIDO DE ARTE para Rodri. Desde OJOS esta pose es tu atajada en 'te rematan' (scenes/escenas_v9.js) y en el ¡ATAJADÓN! de la Definición defensiva (scenes/definicion_ui.js), porque la que había (arquero_ataja_celeste) tiene los ojos cerrados. Pero cuenta un despeje de puño (la pelota sale) y la lógica dice que tu arquero la RETUVO (resolverAtajada en logic/partido.js: retiene, salís jugando desde tu área). Además trae la pelota pintada en el puño (blanca y negra), así que la del juego (de cuero marrón) se esconde y la pelota cambia de dibujo al revelar. Lo que falta: tu arquero que la AGARRA con los ojos abiertos (la energía del atajadón, no la calma de rodillas), con la pelota recortada para declarar 'pelota' {x,y,r} y que la dibuje el juego. Mientras tanto, el relato de esa atajada no dice cómo fue (data/relatos.json, _arquero_mio)."
   },
   "arquero_vuela_celeste": {
-   "archivo": "pose_arquero_vuela_celeste.webp",
+   "archivo": "pose_arquero_vuela_celeste.webp", "jugadora": "pose_arquero_vuela_celeste_jugadora.webp",
    "quien": "arquero",
    "n": "TU arquero: la estirada",
    "_14nov": "Auditoría del 14/nov: tu arquero ataja con buzo azul #1D4FD6 (el de KITS.arqMio, avatar_arte.js) y no con la celeste de los de campo; la pelota pintada (blanca y negra) pasó a cuero, como la del juego. Hecho sobre el archivo; el original sigue en assets/_fuente/poses.",
@@ -514,7 +514,7 @@
    "_alto_rel": "A3: la figura es 1905x746, más ancha que alta. El juego escala por ALTURA, así que a alto completo su ancho se saldría de la pantalla. Con alto_rel=0.58 ocupa esa fracción del alto pedido y el ancho queda dentro del lienzo."
   },
   "r_corriendo": {
-   "archivo": "poseR_corriendo.webp",
+   "archivo": "poseR_corriendo.webp", "jugadora": "poseR_corriendo_jugadora.webp",
    "quien": "defensor",
    "n": "RIVAL corriendo de espaldas (naranja a rayas, el 7)",
    "tonos": {
@@ -544,7 +544,7 @@
    "_alto_rel": "A3: la figura es 1897x650, más ancha que alta. El juego escala por ALTURA, así que a alto completo su ancho se saldría de la pantalla. Con alto_rel=0.51 ocupa esa fracción del alto pedido y el ancho queda dentro del lienzo."
   },
   "r_quite": {
-   "archivo": "poseR_quite_sin_pelota.webp",
+   "archivo": "poseR_quite_sin_pelota.webp", "jugadora": "poseR_quite_sin_pelota_jugadora.webp",
    "quien": "defensor",
    "n": "El quite del RIVAL",
    "pelota": { "x": 0.894, "y": 0.569, "r": 0.077 },
@@ -559,7 +559,7 @@
    }
   },
   "r_arquero_estirada": {
-   "archivo": "poseR_arquero_estirada.webp",
+   "archivo": "poseR_arquero_estirada.webp", "jugadora": "poseR_arquero_estirada_jugadora.webp",
    "quien": "arquero",
    "n": "El arquero RIVAL en el salto lento del remate",
    "manos": { "x": 0.95, "y": 0.437 },
@@ -567,7 +567,7 @@
    "_17oct": "Pedido de Rodri del 17/oct. La estirada larga, de perfil, del único momento del arquero en el cine del remate (planoDesenlace). 960x369, más ancha que alta: alto_rel 1,48 / 2,60 = 0,57, la regla de A3. 'manos' medidas en el arte nuevo (.claude/nuevos/arte/LEEME.txt): la pelota viaja a los guantes."
   },
   "arquero_estirada_celeste": {
-   "archivo": "pose_arquero_estirada_celeste.webp",
+   "archivo": "pose_arquero_estirada_celeste.webp", "jugadora": "pose_arquero_estirada_celeste_jugadora.webp",
    "quien": "arquero",
    "n": "TU arquero: el salto lento",
    "_14nov": "Auditoría del 14/nov: tu arquero ataja con buzo azul #1D4FD6 (el de KITS.arqMio, avatar_arte.js) y no con la celeste de los de campo; la pelota pintada (blanca y negra) pasó a cuero, como la del juego. Hecho sobre el archivo; el original sigue en assets/_fuente/poses.",
@@ -578,7 +578,7 @@
    "_17oct": "Pedido de Rodri del 17/oct. La misma estirada con tu arquero: la usa la Definición cuando te rematan. 960x490: alto_rel 1,48 / 1,96 = 0,76. El celeste salió más gris que el de arquero_vuela_celeste y se igualó por canal (la sombra y la luz de la camiseta y las medias a las de esa pose: luz #8dbfda contra #8dbfdb, sombra #4790b9 contra #478fba)."
   },
   "r_arquero_caido": {
-   "archivo": "poseR_arquero_caido.webp",
+   "archivo": "poseR_arquero_caido.webp", "jugadora": "poseR_arquero_caido_jugadora.webp",
    "quien": "arquero",
    "n": "El arquero RIVAL vencido, en el piso",
    "alto_rel": 0.57,
@@ -586,7 +586,7 @@
    "_17oct": "Pedido de Rodri del 17/oct: en el gol el arquero quedaba suspendido en el aire durante el festejo. Esta es la pose que va después: tirado, apoyado en un antebrazo, mirando hacia la derecha (hacia la pelota adentro del arco). Apoya en el borde de abajo: con origen (0.5, 1) queda en el piso. Si la pelota entró a su izquierda, va en flip."
   },
   "arquero_caido_celeste": {
-   "archivo": "pose_arquero_caido_celeste.webp",
+   "archivo": "pose_arquero_caido_celeste.webp", "jugadora": "pose_arquero_caido_celeste_jugadora.webp",
    "quien": "arquero",
    "n": "TU arquero vencido, en el piso",
    "_14nov": "Auditoría del 14/nov: tu arquero ataja con buzo azul #1D4FD6 (el de KITS.arqMio, avatar_arte.js) y no con la celeste de los de campo; la pelota pintada (blanca y negra) pasó a cuero, como la del juego. Hecho sobre el archivo; el original sigue en assets/_fuente/poses.",
@@ -597,7 +597,7 @@
    "_17oct": "Pedido de Rodri del 17/oct. El gol en contra de la Definición: antes tu arquero quedaba estirado en el aire. Mismo encuadre que r_arquero_caido. El celeste salió más saturado que el de arquero_vuela_celeste y se igualó como en arquero_estirada_celeste."
   },
   "r_superado": {
-   "archivo": "poseR_superado.webp",
+   "archivo": "poseR_superado.webp", "jugadora": "poseR_superado_jugadora.webp",
    "quien": "defensor",
    "n": "El rival desparramado: lo pasaste",
    "tonos": { "piel": "#fdb483", "camiseta": "#f67329" },
