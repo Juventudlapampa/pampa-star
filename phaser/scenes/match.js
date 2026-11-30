@@ -339,6 +339,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this._hin = null;
     /* nov 2026 · la cancha 3D de este partido (scenes/cancha3d.js) */
     this._c3d = null; this.panel3d = null;
+    this._mini3d = null; this._zona3d = null; this._franjaPanel = undefined; this._mascaraPanel = null; this._uiTocado3d = 0;
     this._hintEspacio = null;
     this._tutAccion = true;   /* el aviso de ACCIÓN espera la primera pelota (update) */
     this._uiTocado = 0;
