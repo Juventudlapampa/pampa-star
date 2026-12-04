@@ -2846,9 +2846,13 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
        solo el MAPA mueve), así que se señala el mapa */
     const tactil = this.sys.game.device.input.touch;
     const flujo = !!(window.PampaFlujo && window.PampaFlujo.activo(this.st));
-    const c = window.PampaTutorial.cartel("libre", this.tutorialVistos(), { tactil, split: this._split, flujo });
+    /* 3D: con la cancha a pantalla entera se toca el pasto (cancha3d.js,
+       tocarCancha3D) y el mapa es el chiquito de la esquina de arriba. El
+       cartel decía "el MAPA de abajo" y el anillo señalaba un lugar vacío */
+    const enPasto = !!(this._c3d && this.cancha3DEntera && this.cancha3DEntera());
+    const c = window.PampaTutorial.cartel("libre", this.tutorialVistos(), { tactil, split: this._split && !enPasto, flujo });
     if (!c) return;
-    const mapa = this._vista4 && !this._split ? null : { x: this.radar.x + this.radar.w / 2, y: this.radar.y + this.radar.h / 2, w: this.radar.w + 24, h: this.radar.h + 24 };
+    const mapa = (this._vista4 && !this._split) || enPasto ? null : { x: this.radar.x + this.radar.w / 2, y: this.radar.y + this.radar.h / 2, w: this.radar.w + 24, h: this.radar.h + 24 };
     /* el botón de ACCIÓN ya no se señala acá: lo explica su aviso */
     const ANILLOS = [mapa];
     this.estado = "TUTORIAL";
