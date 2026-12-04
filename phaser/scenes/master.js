@@ -3053,7 +3053,10 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     const W = this.scale.width, H = this.scale.height;
     const V = window.PampaVida;
     this.prepararEvento(rival);
-    const ev = this._semEvento;
+    /* 4/dic, Rodri: "es chica y se pelean chicos". Con jugadora, la viñeta
+       dibujada con jugadoras (vineta_jugadora en data/eventos_temporada.json) */
+    const ev0 = this._semEvento;
+    const ev = ev0 && ev0.vineta_jugadora && window.PampaGenero.esFemenino(this.save) ? Object.assign({}, ev0, { vineta: ev0.vineta_jugadora }) : ev0;
     if (!V || !ev || !ev.opciones || !ev.opciones.length) { this._semEventoResuelto = true; alSeguir(); return; }
     this.vaciarVista();
     /* L04: atrás = a la tabla; el evento quedó anotado con su fecha
