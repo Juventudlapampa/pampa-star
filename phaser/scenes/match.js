@@ -2336,8 +2336,11 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
        drama. Sea tuyo o rival: su identidad, su cara y su nombre. Las
        siluetas quedan SOLO para los rivales SIN pelota (el pool de abajo). */
     this.panelJug.clearTint();
-    /* la versión _izq ya mira a la izquierda: va sin espejar */
-    this.panelJug.setFlipX(!!this._panelFlip && !(key && key.indexOf("_izq") >= 0));
+    /* la versión _izq ya mira a la izquierda: va sin espejar. Los cuadros del
+       ciclo están dibujados corriendo hacia la izquierda: van al revés (4/dic,
+       medido en barrio_ciclo.test.js de la 3D; antes corrían de espaldas) */
+    const delCiclo = !!key && /^pose_corriendo_c\d/.test(key);
+    this.panelJug.setFlipX(delCiclo ? !this._panelFlip : !!this._panelFlip && !(key && key.indexOf("_izq") >= 0));
     /* V8 §3: la ZANCADA al latido — la pose se inclina alternando con el
        tuc-tuc. Pedido de Rodri del 17/oct: se leía como que iba y venía;
        con balance.vista.zancada en false la pose queda quieta. */
