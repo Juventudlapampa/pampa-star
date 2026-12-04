@@ -314,7 +314,10 @@
      "pose_corriendo_2_jugadora.webp",
      "pose_corriendo_3_jugadora.webp"
     ],
-    "ms": 120
+    "ms": 120,
+    "tonos": { "pelo": "#403838", "piel": "#f3bb80" },
+    "tonos_jugadora": { "pelo": "#403838" },
+    "_tonos_nota": "4/dic: los cuadros son otro dibujo que la pose: el pelo gris oscuro casi sin color y, en los del jugador, la piel más tostada (con la de la pose, el tercer cuadro quedaba con brazos y piernas afuera). herramientas/mascaras_zonas.py mide cerca de estos tonos en cada cuadro (lo que no está acá, cerca de los de la pose) y arma su máscara, así el barrio los tiñe con tu pinta"
    }
   },
   "quite": {

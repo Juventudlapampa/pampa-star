@@ -444,7 +444,7 @@
     "regional",
     "nacional"
    ],
-   "texto": "El nueve anda dulce: metió tres el domingo pasado.",
+   "texto": "{El nueve|La nueve} anda dulce: metió tres el domingo pasado.",
    "opciones": [
     {
      "texto": "Lo busco a él",
@@ -497,7 +497,7 @@
    "id": "capitan",
    "vineta": "capitan",
    "categoria": "equipo",
-   "texto": "Se lesionó el capitán. Alguien tiene que hablar en el vestuario.",
+   "texto": "Se lesionó {el capitán|la capitana}. Alguien tiene que hablar en el vestuario.",
    "opciones": [
     {
      "texto": "Hablo yo",
@@ -813,7 +813,7 @@
     "regional",
     "nacional"
    ],
-   "texto": "El arquero se quedó hasta tarde atajando penales contra el paredón del club.",
+   "texto": "{El arquero|La arquera} se quedó hasta tarde atajando penales contra el paredón del club.",
    "opciones": [
     {
      "texto": "Me quedo a patearle",
@@ -882,7 +882,7 @@
      }
     },
     {
-     "texto": "Que vaya el capitán",
+     "texto": "Que vaya {el capitán|la capitana}",
      "efecto": {
       "aguante": 55
      },
