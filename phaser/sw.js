@@ -48,7 +48,7 @@
    cada publicación que toque phaser/: ahora eso solo barre el código.
    ========================================================================== */
 "use strict";
-const VERSION = "v31-jugadoras";
+const VERSION = "v32-jugadoras";
 const CODIGO = "pampa-codigo-" + VERSION;
 const ASSETS = "pampa-assets";
 /* los temas que se bajan al instalar, por su clave de data/audio.json: el
@@ -457,8 +457,8 @@ const ASSETS_HUELLA = {
   "assets/ui/relatores.webp": "64798-7365607f1d93",
   "assets/vinetas/arquero.webp": "22292-de341d2f98bf",
   "assets/vinetas/arquero__jugadora.webp": "28920-15bd753272df",
-  "assets/vinetas/asado.webp": "55864-9369fda70da3",
-  "assets/vinetas/asado__jugadora.webp": "64528-cb666b504323",
+  "assets/vinetas/asado.webp": "55504-0427f4d3dc31",
+  "assets/vinetas/asado__jugadora.webp": "59162-b825cfdb42af",
   "assets/vinetas/barro.webp": "42670-b2e2c968555b",
   "assets/vinetas/barro__jugadora.webp": "55314-0e3f93f7bd5c",
   "assets/vinetas/botines.webp": "43438-560cd4eb59b2",
@@ -467,7 +467,7 @@ const ASSETS_HUELLA = {
   "assets/vinetas/calor__jugadora.webp": "52722-76a99ffc11c5",
   "assets/vinetas/cancha_rival.webp": "55254-a4af8172228b",
   "assets/vinetas/capitan.webp": "39194-4af68ea3f194",
-  "assets/vinetas/capitan__jugadora.webp": "54210-3a108e93f66c",
+  "assets/vinetas/capitan__jugadora.webp": "61298-c76ed83c906a",
   "assets/vinetas/chicos.webp": "51988-4701df362597",
   "assets/vinetas/clasico.webp": "67602-2a9113022d5d",
   "assets/vinetas/colectivo.webp": "43762-a006f08e0736",
@@ -480,11 +480,11 @@ const ASSETS_HUELLA = {
   "assets/vinetas/encomienda.webp": "35122-6e14604de3be",
   "assets/vinetas/estadio_lleno.webp": "51174-a367b9a8dfb0",
   "assets/vinetas/examen.webp": "22170-f44cca02d2a4",
-  "assets/vinetas/examen__jugadora.webp": "30784-9e7de15d3457",
+  "assets/vinetas/examen__jugadora.webp": "34872-ab1a828d63fe",
   "assets/vinetas/fiesta.webp": "44128-fca4e14032f0",
   "assets/vinetas/fiesta__jugadora.webp": "56666-e665b1693f7b",
   "assets/vinetas/helada.webp": "34334-d3c8e935f45e",
-  "assets/vinetas/helada__jugadora.webp": "44180-ccd188a534f1",
+  "assets/vinetas/helada__jugadora.webp": "48158-1e0eb2511995",
   "assets/vinetas/hermanito.webp": "41876-9b9f0adacdfb",
   "assets/vinetas/himno.webp": "47596-a2c2a2a53631",
   "assets/vinetas/mala_racha.webp": "28610-6da880674522",
@@ -502,7 +502,7 @@ const ASSETS_HUELLA = {
   "assets/vinetas/pension_fria.webp": "25408-c6fdbd0f8238",
   "assets/vinetas/primera_fecha.webp": "26030-de8114905a5b",
   "assets/vinetas/puntero.webp": "34040-01fe5d2127e0",
-  "assets/vinetas/puntero__jugadora.webp": "44866-de769072b680",
+  "assets/vinetas/puntero__jugadora.webp": "48734-50fe0eac15fc",
   "assets/vinetas/racha.webp": "57356-8087dd89750f",
   "assets/vinetas/radio.webp": "39996-af55e5857424",
   "assets/vinetas/subte.webp": "45784-6fe3f98da095",
