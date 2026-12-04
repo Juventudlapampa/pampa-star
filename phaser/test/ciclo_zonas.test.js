@@ -13,9 +13,13 @@
          del jugador quedaba con brazos y piernas afuera: 16.699 píxeles
          contra 168.373)
      [4] la máscara está en el precache del service worker
+     [5] los cuadros miran a la izquierda y la pose de correr a la derecha,
+         medido en las máscaras (la cara, en el cuarto de arriba de la figura)
+     [6] por eso el panel del partido los da vuelta: a la derecha, espejados
+         (antes corrían de espaldas con la pinta sin tocar)
    node phaser/test/ciclo_zonas.test.js */
 "use strict";
-var fs = require("fs"), path = require("path");
+var fs = require("fs"), path = require("path"), zlib = require("zlib");
 var RAIZ = path.join(__dirname, "..", "..");
 var ok = 0, mal = 0;
 function assert(c, m) { if (c) ok++; else { mal++; console.error("  ✗ " + m); } }
@@ -49,6 +53,47 @@ var ciclo = P.poses.corriendo.ciclo;
   var max = Math.max.apply(null, pieles.map(function (p) { return p[1]; }));
   pieles.forEach(function (p) { assert(p[1] >= 0.6 * max, "[3] " + p[0] + ": la piel (" + p[1] + ") no queda muy por debajo de la de los otros cuadros (" + max + ")"); });
 });
+
+/* una máscara de zonas: PNG gris de 8 bits (herramientas/mascaras_zonas.py) */
+function gris(f) {
+  var b = fs.readFileSync(f), p = 8, W = 0, H = 0, idat = [];
+  while (p < b.length) {
+    var len = b.readUInt32BE(p), tag = b.toString("ascii", p + 4, p + 8);
+    if (tag === "IHDR") { W = b.readUInt32BE(p + 8); H = b.readUInt32BE(p + 12); if (b[p + 16] !== 8 || b[p + 17] !== 0) throw new Error(f + ": no es gris de 8 bits"); }
+    if (tag === "IDAT") idat.push(b.slice(p + 8, p + 8 + len));
+    p += 12 + len;
+  }
+  var raw = zlib.inflateSync(Buffer.concat(idat)), px = Buffer.alloc(W * H);
+  for (var y = 0; y < H; y++) {
+    var f0 = raw[y * (W + 1)];
+    for (var x = 0; x < W; x++) {
+      var v = raw[y * (W + 1) + 1 + x], a = x > 0 ? px[y * W + x - 1] : 0, u = y > 0 ? px[(y - 1) * W + x] : 0, c = x > 0 && y > 0 ? px[(y - 1) * W + x - 1] : 0;
+      if (f0 === 1) v += a; else if (f0 === 2) v += u; else if (f0 === 3) v += (a + u) >> 1;
+      else if (f0 === 4) { var q = a + u - c, pa = Math.abs(q - a), pb = Math.abs(q - u), pc = Math.abs(q - c); v += pa <= pb && pa <= pc ? a : pb <= pc ? u : c; }
+      px[y * W + x] = v & 255;
+    }
+  }
+  return { W: W, H: H, px: px };
+}
+/* hacia dónde mira: la piel del cuarto de arriba de la figura, de qué lado del
+   centro de la figura cae */
+function mira(f) {
+  var m = gris(f), y0 = m.H, y1 = 0, x0 = m.W, x1 = 0, x, y;
+  for (y = 0; y < m.H; y++) for (x = 0; x < m.W; x++) if (m.px[y * m.W + x]) { y0 = Math.min(y0, y); y1 = Math.max(y1, y); x0 = Math.min(x0, x); x1 = Math.max(x1, x); }
+  var tope = y0 + (y1 - y0) * 0.25, sx = 0, n = 0;
+  for (y = y0; y < tope; y++) for (x = x0; x <= x1; x++) if (m.px[y * m.W + x] === 160) { sx += x; n++; }
+  return sx / n < (x0 + x1) / 2 ? "izquierda" : "derecha";
+}
+["pose_corriendo_c0", "pose_corriendo_c1", "pose_corriendo_c2", "pose_corriendo_c0__jugadora", "pose_corriendo_c1__jugadora", "pose_corriendo_c2__jugadora"].forEach(function (k) {
+  var lado = mira(path.join(RAIZ, Z[k].mascara));
+  assert(lado === "izquierda", "[5] " + k + " mira a la izquierda (" + lado + ")");
+});
+["pose_corriendo", "pose_corriendo__jugadora"].forEach(function (k) {
+  var lado = mira(path.join(RAIZ, Z[k].mascara));
+  assert(lado === "derecha", "[5] " + k + " mira a la derecha (" + lado + ")");
+});
+var MJ = fs.readFileSync(path.join(RAIZ, "phaser/scenes/match.js"), "utf8");
+assert(MJ.indexOf("const delCiclo = !!key && /^pose_corriendo_c\\d/.test(key);") >= 0 && MJ.indexOf("this.panelJug.setFlipX(delCiclo ? !this._panelFlip : ") >= 0, "[6] el panel del partido espeja los cuadros del ciclo al revés que las poses");
 
 if (mal) { console.error("\n✗ " + mal + " fallaron, " + ok + " ok"); process.exit(1); }
 console.log("✓ TODOS OK — " + ok + " asserts, 0 fallaron.");
