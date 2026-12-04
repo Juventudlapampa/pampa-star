@@ -3250,19 +3250,23 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     const items = [];
     if (!puesto) {
       this.add.text(W / 2, 60, "TU PUESTO", { fontFamily: window.PF.display, fontSize: "15px", color: "#ffd84d" }).setOrigin(0.5);
-      this.add.text(W / 2, 96, primeraVez && this.save.temporada && this.save.temporada.resultados.length
+      const intro = this.add.text(W / 2, 96, primeraVez && this.save.temporada && this.save.temporada.resultados.length
         ? "Tu carrera sigue como estaba. Elegí dónde jugás y con qué número: en la cancha te vas a ver con ese número y la palabra VOS."
         : "Elegí dónde jugás y con qué número: en la cancha te vas a ver con ese número y la palabra VOS.", {
         fontFamily: window.PF.texto, fontSize: "14px", color: "#f6efdc", align: "center", wordWrap: { width: 760 } }).setOrigin(0.5, 0);
       /* 15/nov · auditoría del 14: "barrita" no se explicaba en ningún lado */
       const pb = cfg.barrita, nm = (k) => cfg.nombres[k].toLowerCase();
-      this.add.text(W / 2, 140, "La barrita de tu puesto se llena jugando: " + pb.por_partido + " por partido, " + pb.por_gol_tuyo + " más por cada gol tuyo de " + nm("ATA") + ", " + pb.por_triunfo + " por ganar de " + nm("VOL") + " y " + pb.por_valla_invicta + " por no recibir goles de " + nm("DEF") + ".", {
+      const expl = this.add.text(W / 2, Math.max(140, Math.ceil(intro.y + intro.height) + 12), "La barrita de tu puesto se llena jugando: " + pb.por_partido + " por partido, " + pb.por_gol_tuyo + " más por cada gol tuyo de " + nm("ATA") + ", " + pb.por_triunfo + " por ganar de " + nm("VOL") + " y " + pb.por_valla_invicta + " por no recibir goles de " + nm("DEF") + ".", {
         fontFamily: window.PF.texto, fontSize: "13px", color: "#dcd6c2", align: "center", wordWrap: { width: 760 } }).setOrigin(0.5, 0);
+      /* 4/dic: la explicación ocupa tres renglones y el botón de DEFENSOR, fijo
+         en y=200, le tapaba el último. Los botones (52 de alto, más el marco
+         del foco) arrancan debajo de lo que mide el texto */
+      const y0 = Math.max(200, Math.ceil(expl.y + expl.height) + 40);
       PU.PUESTOS.forEach((p, i) => {
         const d = cfg.destrabes[p][0];
         const prog = ((this.save.barrita || {})[p]) | 0;
         const sub = "tu barrita destraba " + d.nombre + (prog ? " · vas " + Math.min(prog, d.umbral) + " de " + d.umbral : "");
-        const y = 200 + i * 80;
+        const y = y0 + i * 80;
         const elegido = this.save.puesto === p;
         /* segunda auditoría del 4/nov noche: las teclas 1 a 3 eligen, como en
            la entrevista y en el capítulo; en el teléfono no se nombran */
@@ -3440,9 +3444,15 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
       { k: "pts", n: "PTS", x: 534 }
     ];
     var estiloCab = { fontFamily: window.PF.texto, fontSize: "13px", color: "#f6c11d" };
+    /* 4/dic, revisión jugando la 3D: detrás de la tabla está el estadio en 3D
+       y las rayas de cal y la tribuna cruzaban los números. Va un panel oscuro
+       del mismo verde de las cajitas de ayuda, del escudo hasta PTS; el alto
+       se fija cuando se sabe el paso de las filas */
+    const panelTabla = this.add.rectangle(x0 - 36, y0 - 8, 584, 0, 0x0a1f13, 0.78).setOrigin(0, 0);
     const cab = this.add.text(x0, y0 - 2, "#", estiloCab);
     /* en el teléfono la letra crece: las filas se abren a su alto medido */
     const paso = Math.max(19, Math.ceil(cab.height) - 1);
+    panelTabla.setSize(584, 6 + Math.max(20, paso) + pos.length * paso + 6);
     this.add.text(x0 + 34, y0 - 2, "EQUIPO", estiloCab);
     COLS.forEach(function (c) {
       this.add.text(x0 + c.x, y0 - 2, c.n, estiloCab).setOrigin(1, 0);
