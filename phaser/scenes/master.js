@@ -2223,7 +2223,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
        centrado; el titular y lo elegido van juntos antes que la molestia.
        La flecha separa lo elegido del titular por forma, no solo por color. */
     const sup = [];
-    const ev = this._semEvento;
+    const ev = window.PampaGenero.resolverTodo(this._semEvento, this.save);
     const md = this.save.modFecha;
     const tm = sem.molestia ? this.add.text(0, 0, "arrastrás una molestia de la fecha pasada", { fontFamily: window.PF.texto, fontSize: "13px", color: "#e3503e" }) : null;
     const te = ev && ev.texto ? this.add.text(0, 0, ev.texto, { fontFamily: window.PF.texto, fontSize: window.PampaPiel.nivel(3), color: "#ffd84d", align: "center", wordWrap: { width: 860 } }) : null;
@@ -3054,8 +3054,9 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     const V = window.PampaVida;
     this.prepararEvento(rival);
     /* 4/dic, Rodri: "es chica y se pelean chicos". Con jugadora, la viñeta
-       dibujada con jugadoras (vineta_jugadora en data/eventos_temporada.json) */
-    const ev0 = this._semEvento;
+       dibujada con jugadoras (vineta_jugadora en data/eventos_temporada.json),
+       y los textos con {el capitán|la capitana} resueltos para quien juega */
+    const ev0 = window.PampaGenero.resolverTodo(this._semEvento, this.save);
     const ev = ev0 && ev0.vineta_jugadora && window.PampaGenero.esFemenino(this.save) ? Object.assign({}, ev0, { vineta: ev0.vineta_jugadora }) : ev0;
     if (!V || !ev || !ev.opciones || !ev.opciones.length) { this._semEventoResuelto = true; alSeguir(); return; }
     this.vaciarVista();
