@@ -29,5 +29,25 @@ var M = fs.readFileSync(path.join(RAIZ, "phaser/scenes/master.js"), "utf8").repl
 var i = M.indexOf("  vistaEvento(rival, alSeguir) {"), cuerpo = M.slice(i, M.indexOf("\n  }\n", i));
 assert(/ev0\.vineta_jugadora && window\.PampaGenero\.esFemenino\(this\.save\) \? Object\.assign\(\{\}, ev0, \{ vineta: ev0\.vineta_jugadora \}\) : ev0/.test(cuerpo), "[3] vistaEvento usa la viñeta de jugadora cuando la carrera es de jugadora");
 
+/* [4] (revisión del 4/dic) nadie más lee la viñeta del evento sin pasar por
+   ese cambio: se barren las escenas de las dos versiones y cada lectura de
+   .vineta tiene que caer adentro de vistaEvento, después del cambio, y sobre
+   el evento ya cambiado (ev). P.vineta( es el oscurecido de los bordes del
+   cine, otra cosa. */
+var cambio = cuerpo.indexOf("const ev = ev0 && ev0.vineta_jugadora");
+[path.join(RAIZ, "phaser/scenes"), path.join(RAIZ, "pampa-star-3d/phaser/scenes")].forEach(function (dir) {
+  if (!fs.existsSync(dir)) return;
+  fs.readdirSync(dir).filter(function (f) { return /\.js$/.test(f); }).forEach(function (f) {
+    var src = fs.readFileSync(path.join(dir, f), "utf8").replace(/\r\n/g, "\n"), re = /(\w+)\.vineta\b(?!_jugadora)/g, m;
+    var ini = src.indexOf("  vistaEvento(rival, alSeguir) {"), fin = ini >= 0 ? src.indexOf("\n  }\n", ini) : -1, desde = ini >= 0 ? src.indexOf("const ev = ev0 && ev0.vineta_jugadora", ini) : -1;
+    while ((m = re.exec(src))) {
+      if (m[1] === "P") continue;
+      var adentro = desde >= 0 && m.index > desde && m.index < fin;
+      assert(adentro && m[1] === "ev", "[4] " + path.relative(RAIZ, path.join(dir, f)) + ": " + m[0] + " lee la viñeta " + (adentro ? "de otro objeto que ev" : "fuera de vistaEvento o antes del cambio"));
+    }
+  });
+});
+assert(cambio > 0, "[4] control: el cambio a la viñeta de jugadora está en vistaEvento");
+
 if (mal) { console.error("\n✗ " + mal + " fallaron, " + ok + " ok"); process.exit(1); }
 console.log("✓ TODOS OK — " + ok + " asserts, 0 fallaron.");
