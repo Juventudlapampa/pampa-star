@@ -159,6 +159,7 @@
   {
    "id": "pampero",
    "vineta": "pampero",
+   "vineta_jugadora": "pampero__jugadora",
    "categoria": "clima",
    "texto": "Se largó el pampero. La cancha del club es un pañuelo y el viento cruza de lado a lado.",
    "opciones": [
@@ -187,6 +188,7 @@
   {
    "id": "barro",
    "vineta": "barro",
+   "vineta_jugadora": "barro__jugadora",
    "categoria": "clima",
    "texto": "Llovió tres días. La cancha está pesada, hay barro hasta en el círculo central.",
    "opciones": [
@@ -210,6 +212,7 @@
   {
    "id": "calor",
    "vineta": "calor",
+   "vineta_jugadora": "calor__jugadora",
    "categoria": "clima",
    "texto": "Sol rajante, cuarenta grados a la sombra. Y no hay sombra.",
    "opciones": [
@@ -233,6 +236,7 @@
   {
    "id": "helada",
    "vineta": "helada",
+   "vineta_jugadora": "helada__jugadora",
    "categoria": "clima",
    "texto": "Heló anoche. El pasto está duro como una chapa y la pelota pica raro.",
    "opciones": [
@@ -371,6 +375,7 @@
   {
    "id": "botines",
    "vineta": "botines",
+   "vineta_jugadora": "botines__jugadora",
    "categoria": "pueblo",
    "texto": "El almacenero te fió los botines nuevos. Todavía están duros.",
    "opciones": [
@@ -399,6 +404,7 @@
   {
    "id": "asado",
    "vineta": "asado",
+   "vineta_jugadora": "asado__jugadora",
    "categoria": "pueblo",
    "divisiones": [
     "primera_b",
@@ -437,6 +443,7 @@
   {
    "id": "nueve",
    "vineta": "nueve",
+   "vineta_jugadora": "nueve__jugadora",
    "categoria": "equipo",
    "divisiones": [
     "primera_b",
@@ -473,6 +480,7 @@
   {
    "id": "tecnico",
    "vineta": "tecnico",
+   "vineta_jugadora": "tecnico__jugadora",
    "categoria": "equipo",
    "texto": "El técnico te llamó aparte durante la semana.",
    "opciones": [
@@ -496,6 +504,7 @@
   {
    "id": "capitan",
    "vineta": "capitan",
+   "vineta_jugadora": "capitan__jugadora",
    "categoria": "equipo",
    "texto": "Se lesionó {el capitán|la capitana}. Alguien tiene que hablar en el vestuario.",
    "opciones": [
@@ -524,6 +533,7 @@
   {
    "id": "pelea",
    "vineta": "pelea",
+   "vineta_jugadora": "pelea__jugadora",
    "categoria": "equipo",
    "divisiones": [
     "primera_b",
@@ -586,6 +596,7 @@
   {
    "id": "puntero",
    "vineta": "puntero",
+   "vineta_jugadora": "puntero__jugadora",
    "categoria": "rival",
    "condicion": "rival_arriba",
    "texto": "El rival viene puntero e invicto. En la localidad dicen que es imposible.",
@@ -616,6 +627,7 @@
   {
    "id": "descendido",
    "vineta": "descendido",
+   "vineta_jugadora": "descendido__jugadora",
    "categoria": "rival",
    "condicion": "rival_abajo",
    "texto": "El rival viene último y enojado. Vienen a dejar todo para no perder de nuevo.",
@@ -708,6 +720,7 @@
   {
    "id": "examen",
    "vineta": "examen",
+   "vineta_jugadora": "examen__jugadora",
    "categoria": "vida",
    "texto": "Tenés examen el lunes y no estudiaste nada.",
    "opciones": [
@@ -741,6 +754,7 @@
   {
    "id": "fiesta",
    "vineta": "fiesta",
+   "vineta_jugadora": "fiesta__jugadora",
    "categoria": "vida",
    "texto": "Es la fiesta de la localidad el mismo día del partido.",
    "opciones": [
@@ -777,6 +791,7 @@
   {
    "id": "colectivo",
    "vineta": "colectivo",
+   "vineta_jugadora": "colectivo__jugadora",
    "categoria": "vida",
    "condicion": "visita",
    "texto": "Se rompió el colectivo camino al partido. Llegaron sobre la hora.",
@@ -806,6 +821,7 @@
   {
    "id": "arquero",
    "vineta": "arquero",
+   "vineta_jugadora": "arquero__jugadora",
    "categoria": "equipo",
    "divisiones": [
     "primera_b",
@@ -944,6 +960,7 @@
   {
    "id": "mala_racha",
    "vineta": "mala_racha",
+   "vineta_jugadora": "mala_racha__jugadora",
    "categoria": "equipo",
    "condicion": "racha_mala",
    "texto": "Hace tres fechas que no ganan y el vestuario está pesado.",
@@ -1116,6 +1133,7 @@
   {
    "id": "mate_terraza",
    "vineta": "mate_terraza",
+   "vineta_jugadora": "mate_terraza__jugadora",
    "categoria": "pension",
    "divisiones": [
     "nacional",
@@ -1145,6 +1163,7 @@
   {
    "id": "diario",
    "vineta": "diario",
+   "vineta_jugadora": "diario__jugadora",
    "categoria": "ciudad",
    "divisiones": [
     "nacional",
