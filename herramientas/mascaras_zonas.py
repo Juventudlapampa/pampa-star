@@ -61,6 +61,11 @@ RETOQUE = {
     "cara_colorado.png": {"pelo": {"crecer": True, "tol": 60}},
     "pose_corriendo.webp": {"pelo": {"crecer": True, "tol": 60, "dh": 60}},
     "pose_corriendo_izq.webp": {"pelo": {"crecer": True, "tol": 60, "dh": 60}},
+    # el ciclo de corrida tiene el pelo gris oscuro casi sin color (#483838,
+    # saturación 0,22; el de la jugadora #383838, 0): sin piso de saturación
+    "pose_corriendo_1.webp": {"pelo": {"smin": 0.0}},
+    "pose_corriendo_2.webp": {"pelo": {"smin": 0.0}},
+    "pose_corriendo_3.webp": {"pelo": {"smin": 0.0}},
 }
 
 
@@ -353,6 +358,15 @@ def main():
             elif "pelo" in t:
                 tj["pelo"] = tono_de_pelo_medido(os.path.join(RAIZ, rj))
             trabajo.append(("pose_" + pid + "__jugadora", rj, tj))
+        # 4/dic, Rodri: "no tiene sprites para correr". Los cuadros del ciclo
+        # (otro dibujo, con otro pelo) con sus tonos medidos en cada cuadro,
+        # para que el barrio los tiña con tu pinta
+        ciclo = d.get("ciclo") or {}
+        for sufijo, cuadros, propios in (("", ciclo.get("cuadros") or [], ciclo.get("tonos", {})), ("__jugadora", ciclo.get("jugadora") or [], ciclo.get("tonos_jugadora", {}))):
+            for i, f in enumerate(cuadros):
+                rc = os.path.join(poses["base"], f)
+                tc = {z: tono_cercano(os.path.join(RAIZ, rc), v) for z, v in dict(t, **propios).items()}
+                trabajo.append(("pose_" + pid + "_c" + str(i) + sufijo, rc, tc))
     os.makedirs(os.path.join(RAIZ, "assets/mascaras"), exist_ok=True)
     salida, fallas = {}, []
     for clave, ruta, tonos in trabajo:
