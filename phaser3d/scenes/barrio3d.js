@@ -804,7 +804,19 @@
       /* las guías del borde (nov 2026, auditoría: de lejos no se sabía para
          dónde quedaba cada lugar): cuando un lugar no entra en la pantalla,
          su nombre va en el borde del lado donde está, con su flecha */
-      b.guias = ZONAS.map((z) => ({ z: z, t: this.add.text(0, 0, "", { fontFamily: PF.texto, fontSize: "13px", fontStyle: "bold", color: "#f6efdc", backgroundColor: "#0a1f13d9", padding: { x: 7, y: 4 } }).setOrigin(0.5).setVisible(false) }));
+      /* 4/dic, revisión jugando: las guías parecen botones y no se tocaban; en
+         el teléfono había que adivinar dónde tocar el piso para llegar a un
+         lugar que no se ve. Tocarla camina hasta ese lugar. Va marcada para que
+         pisoTactil no la agrande: su área nueva queda corrida hacia arriba
+         cuando el texto cambia (la ✓ de lo elegido) y, de 61 de alto, se pisa
+         con la de al lado. Con setInteractive solo, el área sigue al texto, y
+         el relleno más alto la hace más fácil de tocar */
+      b.guias = ZONAS.map((z) => {
+        const t = this.add.text(0, 0, "", { fontFamily: PF.texto, fontSize: "13px", fontStyle: "bold", color: "#f6efdc", backgroundColor: "#0a1f13d9", padding: { x: 10, y: 10 } }).setOrigin(0.5).setVisible(false).setInteractive({ useHandCursor: true });
+        t._pisoTactil = true;
+        return { z: z, t: t };
+      });
+      b.guias.forEach((q) => q.t.on("pointerdown", (p, x, y, e) => { e && e.stopPropagation && e.stopPropagation(); if (!b.congelado) b.mundo.irA(q.z.x, q.z.z); }));
       b.hud = { caja: caja, tit: tit, sub: sub, acc: acc, ayuda: ayuda, rival: rival, D: D };
       caja.on("pointerdown", (p, x, y, e) => { e && e.stopPropagation && e.stopPropagation(); this.elegirEnBarrio(); });
       this.atajo("ENTER", () => this.elegirEnBarrio());
@@ -973,8 +985,8 @@
         let ant = -1e9;
         l.forEach((o) => { o.v = Math.max(desde, Math.min(hasta, o[eje]), ant + paso); ant = o.v; });
       };
-      repartir(lados.izq, "y", 110, H - 130, 28); lados.izq.forEach((o) => poner(o, 0, o.v, "◀ " + o.q.z.cartel));
-      repartir(lados.der, "y", 146, H - 130, 28); lados.der.forEach((o) => poner(o, 0, o.v, o.q.z.cartel + " ▶"));
+      repartir(lados.izq, "y", 110, H - 130, 42); lados.izq.forEach((o) => poner(o, 0, o.v, "◀ " + o.q.z.cartel));
+      repartir(lados.der, "y", 146, H - 130, 42); lados.der.forEach((o) => poner(o, 0, o.v, o.q.z.cartel + " ▶"));
       repartir(lados.arr, "x", 110, W - 250, 150); lados.arr.forEach((o) => poner(o, o.v, 108, "▲ " + o.q.z.cartel));
       repartir(lados.aba, "x", 110, W - 110, 150); const yAba = b.hud && b.hud.caja.visible ? b.hud.caja.y - b.hud.caja.height / 2 - 18 : H - 58;
       lados.aba.forEach((o) => poner(o, o.v, yAba, "▼ " + o.q.z.cartel));
