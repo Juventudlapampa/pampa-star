@@ -967,6 +967,13 @@
     "momento_ms": 950,
     "_momento": "D3 · cuanto dura el momento de una accion de la semana (la pose con anticipacion y rebote sobre el escenario). Se puede saltear tocando. En 0 no se muestra."
   },
+  "barrio_paso": {
+    "_nota": "4/dic, Rodri: \"no tiene sprites para correr\". En el barrio, con la pinta teñida el ciclo de corrida no corría (no tenía máscara de zonas) y el dibujo se deslizaba quieto. Ahora los tres cuadros se tiñen con tu pinta a ciclo_escala de su tamaño (en el barrio el dibujo se ve chico; a 0.5 ocupan la cuarta parte de memoria: 6,3 MB los tres). El paso va con el mismo reloj del salto (scenes/barrio3d.js, figurasDelBarrio). aplasta y ensancha: al pisar, el alto por (1 - aplasta) y el ancho por (1 + ensancha). estira y afina: arriba del salto, al revés. ciclo_mult: sobre los cuadros del ciclo todo eso se multiplica por esto (sin el ciclo, entero). inclina_grados: el cuerpo hacia adelante, caminando de costado. sombra_achica: cuánto se achica la sombra en lo alto del salto. Cada pisada levanta polvo_motas de tierra que viven polvo_ms; polvo_radio, polvo_sube, polvo_atras (cuánto detrás de los pies) y polvo_abre (cuánto se reparten de costado) van en fracciones del alto del dibujo en pantalla; polvo_crece: cuánto se agrandan hasta irse; polvo_alfa: con qué opacidad salen; polvo_aclara: cuánto más claras que la tierra del barrio (0 = igual, 1 = blanco). En movimiento SUAVE no hay polvo.",
+    "aplasta": 0.07, "ensancha": 0.05, "estira": 0.03, "afina": 0.015, "ciclo_mult": 0.5, "ciclo_escala": 0.5,
+    "inclina_grados": 4, "sombra_achica": 0.25,
+    "polvo_motas": 3, "polvo_ms": 300, "polvo_radio": 0.05, "polvo_sube": 0.1, "polvo_atras": 0.22, "polvo_abre": 0.12,
+    "polvo_crece": 1.0, "polvo_alfa": 0.9, "polvo_aclara": 0.5
+  },
   "piel": {
     "_nota": "TANDA DE PIEL (7/ago): LA PALETA, en un solo lugar. Antes los ~250 tonos de marco estaban a mano en 9 archivos. OJO: el VERDE DE LA CANCHA no vive acá — el pasto es campo de juego, no marco, y no se toca desde este bloque.",
     "fondo_centro": "#14301F",

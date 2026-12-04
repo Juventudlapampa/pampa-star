@@ -48,7 +48,7 @@
    cada publicación que toque phaser/: ahora eso solo barre el código.
    ========================================================================== */
 "use strict";
-const VERSION = "v28-cancha-3d";
+const VERSION = "v29-corrida-3d";
 const CODIGO = "pampa-codigo-" + VERSION;
 const ASSETS = "pampa-assets";
 /* los temas que se bajan al instalar, por su clave de data/audio.json: el
@@ -160,6 +160,12 @@ const ASSETS_HUELLA = {
   "assets/mascaras/pose_chilena.png": "9529-bd8e2bb8a3e8",
   "assets/mascaras/pose_chilena_jugadora.png": "9628-f416f962cc86",
   "assets/mascaras/pose_corriendo.png": "10065-dd01db5654d5",
+  "assets/mascaras/pose_corriendo_1.png": "16039-fa18efeab6fc",
+  "assets/mascaras/pose_corriendo_1_jugadora.png": "16117-5c8bae7cb7ec",
+  "assets/mascaras/pose_corriendo_2.png": "17793-12541dd11a1a",
+  "assets/mascaras/pose_corriendo_2_jugadora.png": "16985-84d30d926187",
+  "assets/mascaras/pose_corriendo_3.png": "17547-951c8102fa80",
+  "assets/mascaras/pose_corriendo_3_jugadora.png": "16998-77e00e571ff0",
   "assets/mascaras/pose_corriendo_colorado.png": "9935-0feb44fdf353",
   "assets/mascaras/pose_corriendo_colorado_izq.png": "4656-80a76b89e4ad",
   "assets/mascaras/pose_corriendo_colorado_izq_jugadora.png": "4521-5a56302eeea2",
