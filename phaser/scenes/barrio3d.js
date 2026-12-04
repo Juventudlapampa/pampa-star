@@ -711,6 +711,12 @@
       /* los personajes van con su ilustración, parados en el barrio: tu jugador
          con tu pinta y tu camiseta, y la barra en el patio */
       b.capa = this.add.container(0, 0); b.otros = [];
+      /* 4/dic: el paso con cualquier pinta (figurasDelBarrio). El polvo de las
+         pisadas va en la misma capa, así se ordena con los dibujos, y es la
+         tierra del barrio aclarada */
+      b.paso = this.game.registry.get("balance").barrio_paso; b.polvo = []; b.ladoPaso = null;
+      const CO = Phaser.Display.Color, polvo = CO.Interpolate.ColorWithColor(CO.HexStringToColor(b.mundo.pal.tierra), CO.ValueToColor(0xffffff), 1, b.paso.polvo_aclara);
+      b.colorPolvo = CO.GetColor(polvo.r, polvo.g, polvo.b);
       const capa = b.capa, pm = this.game.registry.get("poses"), base = "../" + ((pm && pm.base) || "assets/poses/");
       const MIAS = ["corriendo", "corriendo_izq", "de_espaldas_sin_pelota", "celebracion"];
       const armar = () => {
@@ -863,15 +869,48 @@
       b.yo.setOrigin(0.5, enPaso ? 0.957 : 1);
       if (clave && b.yo.texture.key !== clave) b.yo.setTexture(clave);
       b.yo.setFlipX(espejo);
-      /* y el cuerpo acompaña el paso: se inclina un poco a cada zancada */
-      b.yo.setAngle(m.andando ? Math.sin(m.t * 11) * (g === "lejos" ? 4 : 2) : 0);
+      /* y el cuerpo acompaña el paso: se inclina un poco a cada zancada y, de
+         costado, va hacia adelante (4/dic) */
+      const P = b.paso, fase = Math.sin(m.t * 11), arriba = Math.abs(fase);
+      b.yo.setAngle(m.andando ? fase * (g === "lejos" ? 4 : 2) + (g === "der" ? P.inclina_grados : g === "izq" ? -P.inclina_grados : 0) : 0);
       b.gestoYo = g;
       const altos = { der: 1.62, izq: 1.62, lejos: 1.85, feliz: 2.15 };
-      poner(b.yo, m.pos.x, m.pos.z, altos[g] * (enPaso ? 1.167 : 1), m.andando ? Math.abs(Math.sin(m.t * 11)) * (g === "lejos" ? 9 : 5) : 0);
+      poner(b.yo, m.pos.x, m.pos.z, altos[g] * (enPaso ? 1.167 : 1), m.andando ? arriba * (g === "lejos" ? 9 : 5) : 0);
+      /* 4/dic, Rodri: "no tiene sprites para correr". Con la pinta teñida no
+         hay ciclo y el dibujo se deslizaba: al pisar se achata y se ensancha,
+         arriba del salto se estira. Los pies no se mueven porque el origen va
+         abajo. Sobre los cuadros del ciclo, más suave */
+      if (m.andando) {
+        const pisa = (1 - arriba) * (1 - arriba), vuela = arriba * arriba, k = enPaso ? P.ciclo_mult : 1;
+        b.yo.setScale(b.yo.scaleX * (1 + (P.ensancha * pisa - P.afina * vuela) * k), b.yo.scaleY * (1 - (P.aplasta * pisa - P.estira * vuela) * k));
+      }
       /* detrás de una pared o del colectivo, tu dibujo se ve apenas */
       b.yo.setAlpha(m.tapado(m.pos.x, m.pos.z) ? 0.3 : 1);
       b.otros.forEach((q) => q.im.setAlpha(m.tapado(q.f.x, q.f.z) ? 0 : 1));
       if (m.partida != null) b.yo.setVisible(false);
+      /* cada pisada (el salto vuelve al piso: el seno cambia de signo) levanta
+         tierra detrás de los pies, del tamaño que le toca por la distancia */
+      const lado = fase >= 0, pisada = m.andando && b.ladoPaso != null && lado !== b.ladoPaso;
+      b.ladoPaso = m.andando ? lado : null;
+      if (pisada && !b.congelado && b.yo.visible && b.yo.alpha === 1 && this.game.registry.get("movimiento") !== "suave") {
+        const pp = m.pantalla(m.pos.x, m.pos.z, altos.der), tam = pp.alto * H, atras = -Math.sin(m.mira) * tam * P.polvo_atras;
+        /* una nube y no una fila de puntos: cada mota más chica que la
+           anterior, una sí y una no más arriba, todas aplastadas contra el piso */
+        for (let i = 0; i < P.polvo_motas; i++) {
+          const u = P.polvo_motas > 1 ? i / (P.polvo_motas - 1) : 0, r = tam * P.polvo_radio * (1 - 0.4 * u);
+          const x = pp.x * W + atras + (u - 0.5) * tam * P.polvo_abre, y = pp.y * H - 1 - (i % 2) * r;
+          const c = this.add.ellipse(x, y, r * 3, r * 2, b.colorPolvo, P.polvo_alfa);
+          b.capa.add(c);
+          b.polvo.push({ c: c, t0: m.t, x: x, y: y, vx: atras * 0.5 + (u - 0.5) * tam * P.polvo_abre, sube: tam * P.polvo_sube * (1 - 0.3 * (i % 2)) });
+        }
+      }
+      b.polvo = b.polvo.filter((d) => {
+        const f = (m.t - d.t0) * 1000 / P.polvo_ms;
+        if (f >= 1 || !d.c.scene) { d.c.destroy(); return false; }
+        const e = 1 - (1 - f) * (1 - f);   /* sale rápido y se frena */
+        d.c.setPosition(d.x + d.vx * e, d.y - d.sube * e).setScale(1 + P.polvo_crece * e).setAlpha(P.polvo_alfa * (1 - f));
+        return true;
+      });
       b.capa.sort("y");
     },
 
@@ -912,6 +951,10 @@
       if (b.congelado) m.destino = null;
       m.mover(dx, dz, dt);
       const z = m.tick(dt);
+      /* 4/dic: la sombra se achica cuando tu dibujo está arriba del paso (el
+         mismo salto de figurasDelBarrio); va antes de dibujar el mundo */
+      const sombra = 1 - (m.andando ? Math.abs(Math.sin(m.t * 11)) * b.paso.sombra_achica : 0);
+      m.jugador.scale.set(sombra, 1, sombra);
       if (!b.congelado && z !== b.zona) { b.zona = z; this.pintarZonaBarrio(z); }
       /* si el aparato no llega, el grano se agranda una vez */
       b.medidos = (b.medidos || 0) + 1; if (delta > 30) b.lentos = (b.lentos || 0) + 1;
