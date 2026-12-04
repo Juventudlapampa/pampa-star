@@ -723,14 +723,20 @@
          tiñen con tu pinta (sus máscaras de zonas, herramientas/mascaras_zonas.py)
          con el mismo mapa que la pose de correr, a balance.barrio_paso.ciclo_escala
          de su tamaño. La máscara se achica sin suavizar: un gris intermedio
-         sería otra zona. Sin nada que teñir, los cuadros como vienen */
+         sería otra zona. Los cuadros son otro dibujo (pelo gris, piel más
+         tostada): la zona que tu pinta deja en Original toma la rampa de la
+         pose de correr, así no cambia de color al arrancar y al frenar */
       const pasosConTuPinta = () => {
         if (!b.pasos || !b.pasos.length || !b.pasos.every((k) => this.textures.exists(k))) return null;
         const AA = window.PampaAvatarArte, P = AA.pedidoDeTinte(this, "corriendo", this.lookGuardado());
-        if (!P) return b.pasos;
-        const esc = b.paso.ciclo_escala;
+        const SUF = window.PampaGenero.SUFIJO, base = "pose_corriendo" + (b.pasos[0].endsWith(SUF) ? SUF : "");
+        const ZD = window.__PAMPA_ZONAS && window.__PAMPA_ZONAS.def, zb = ZD && ZD[base];
+        const mapa = P ? P.mapa.slice() : [];
+        if (zb) ["pelo", "piel", "camiseta"].forEach((z) => { if (zb.zonas[z] && !mapa.some((m) => m.zona === z)) mapa.push({ zona: z, rampa: zb.zonas[z].rampa }); });
+        if (!mapa.length) return b.pasos;
+        const esc = b.paso.ciclo_escala, clave = P ? P.clave : base;
         return b.pasos.map((src, i) => {
-          const dst = "pasoT" + i + "_" + P.clave;
+          const dst = "pasoT" + i + "_" + clave;
           if (this.textures.exists(dst)) return dst;
           if (window.PampaHaloAsegurar) window.PampaHaloAsegurar(src);
           const img = this.textures.get(src).getSourceImage(), Z = AA.zonasDe(src, img);
@@ -746,7 +752,7 @@
             cm.imageSmoothingEnabled = false; cm.drawImage(Z.img, 0, 0, w, h);
             mk = cm.getImageData(0, 0, w, h).data;
           }
-          AA.tenirFilas(px.data, w, AA.reglasDeTinte(P.mapa, h, Z && Z.def), 0, mk);
+          AA.tenirFilas(px.data, w, AA.reglasDeTinte(mapa, h, Z && Z.def), 0, mk);
           c.putImageData(px, 0, 0);
           this.textures.addCanvas(dst, cv);
           return dst;
