@@ -3442,9 +3442,15 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
       { k: "pts", n: "PTS", x: 534 }
     ];
     var estiloCab = { fontFamily: window.PF.texto, fontSize: "13px", color: "#f6c11d" };
+    /* 4/dic, revisión jugando la 3D: detrás de la tabla está el estadio en 3D
+       y las rayas de cal y la tribuna cruzaban los números. Va un panel oscuro
+       del mismo verde de las cajitas de ayuda, del escudo hasta PTS; el alto
+       se fija cuando se sabe el paso de las filas */
+    const panelTabla = this.add.rectangle(x0 - 36, y0 - 8, 584, 0, 0x0a1f13, 0.78).setOrigin(0, 0);
     const cab = this.add.text(x0, y0 - 2, "#", estiloCab);
     /* en el teléfono la letra crece: las filas se abren a su alto medido */
     const paso = Math.max(19, Math.ceil(cab.height) - 1);
+    panelTabla.setSize(584, 6 + Math.max(20, paso) + pos.length * paso + 6);
     this.add.text(x0 + 34, y0 - 2, "EQUIPO", estiloCab);
     COLS.forEach(function (c) {
       this.add.text(x0 + c.x, y0 - 2, c.n, estiloCab).setOrigin(1, 0);
