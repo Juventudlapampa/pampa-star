@@ -116,7 +116,8 @@
     return t;
   }
 
-  /* o: mujer, arquero, rival, numero, piel, pelo (hex) y cara (id del manifiesto de caras) */
+  /* o: mujer, arquero, rival, numero, piel, pelo (hex), cara (id del manifiesto
+     de caras) y camiseta (hex, solo si eligió una que no es la del equipo) */
   function crear(juego, o) {
     var base = juego[o.arquero ? (o.mujer ? "arquera" : "arquero") : (o.mujer ? "jugadora" : "jugador")];
     var raiz = copiar(base.escena), corte = "pelo_" + (CORTE_DE[o.cara] || "corto"), sobran = [];
@@ -126,6 +127,12 @@
         ? { camiseta: "#2f4fd0", cuello: "#f6f4ee", pantalon: "#f6f4ee", medias: "#2f4fd0", colorNumero: "#f6f4ee" }
         : { camiseta: "#6ec3ec", cuello: "#f6f4ee", pantalon: "#f6f4ee", medias: "#6ec3ec", colorNumero: "#f6f4ee" });
     pinta.numero = o.numero; pinta.piel = o.piel; pinta.pelo = o.pelo;
+    if (o.camiseta && !o.arquero && !o.rival) {
+      pinta.camiseta = pinta.medias = o.camiseta;
+      /* sobre una camiseta clara el número va en tinta */
+      var cc = new T.Color(o.camiseta);
+      if (cc.r * 0.3 + cc.g * 0.59 + cc.b * 0.11 > 0.7) { pinta.colorNumero = "#1b1420"; pinta.cuello = "#6ec3ec"; }
+    }
     if (o.arquero) { pinta.mangaLarga = true; pinta.guantes = o.rival ? "#2a2730" : "#c9c9c9"; }
     var mat = window.PampaMuneco.toon(null, lienzoDe(pinta));
     raiz.traverse(function (m) {
