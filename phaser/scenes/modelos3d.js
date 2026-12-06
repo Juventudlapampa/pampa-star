@@ -127,7 +127,7 @@
         ? { camiseta: "#2f4fd0", cuello: "#f6f4ee", pantalon: "#f6f4ee", medias: "#2f4fd0", colorNumero: "#f6f4ee" }
         : { camiseta: "#6ec3ec", cuello: "#f6f4ee", pantalon: "#f6f4ee", medias: "#6ec3ec", colorNumero: "#f6f4ee" });
     pinta.numero = o.numero; pinta.piel = o.piel; pinta.pelo = o.pelo;
-    if (o.camiseta && !o.arquero) {
+    if (o.camiseta && !o.arquero && !o.rival) {
       pinta.camiseta = pinta.medias = o.camiseta;
       /* sobre una camiseta clara el número va en tinta */
       var cc = new T.Color(o.camiseta);
