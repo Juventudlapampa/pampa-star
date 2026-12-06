@@ -48,7 +48,7 @@
    cada publicación que toque phaser/: ahora eso solo barre el código.
    ========================================================================== */
 "use strict";
-const VERSION = "v32-jugadoras-3d";
+const VERSION = "v33-modelados-3d";
 const CODIGO = "pampa-codigo-" + VERSION;
 const ASSETS = "pampa-assets";
 /* los temas que se bajan al instalar, por su clave de data/audio.json: el
@@ -71,7 +71,7 @@ const PRECACHE = [
   /* L08: el ícono que recortan los lanzadores de Android (metadatos.test.js) */
   "./icon-512-maskable.png",
   "./vendor/phaser.min.js",
-  "./vendor/three.min.js",
+  "./vendor/three.min.js", "./vendor/GLTFLoader.js",
   "./logic/duel.js", "./logic/perspectiva.js", "./logic/partido.js",
   "./logic/relator.js", "./logic/dialogo.js", "./logic/definicion.js", "./logic/master.js",
   "./logic/temporada.js", "./logic/final.js", "./logic/capitulos.js", "./logic/puesto.js", "./logic/avatar.js", "./logic/tiro.js",
@@ -105,7 +105,7 @@ const PRECACHE = [
   "./audio/sfx.js",
   "./scenes/sprites.js", "./scenes/avatar_arte.js", "./scenes/intro.js",
   "./scenes/editor.js", "./scenes/master.js", "./scenes/ceremonia_ui.js", "./scenes/capitulo_ui.js", "./scenes/match.js",
-  "./scenes/definicion_ui.js", "./scenes/jugadon_ui.js", "./scenes/toque_ui.js", "./scenes/frente_ui.js", "./scenes/escenas_v9.js", "./scenes/cine_arte.js", "./scenes/toma_remate.js", "./scenes/mundo3d.js", "./scenes/cancha3d.js", "./scenes/muneco3d.js", "./scenes/barrio3d.js", "./scenes/sets3d.js", "./scenes/piel_ui.js",
+  "./scenes/definicion_ui.js", "./scenes/jugadon_ui.js", "./scenes/toque_ui.js", "./scenes/frente_ui.js", "./scenes/escenas_v9.js", "./scenes/cine_arte.js", "./scenes/toma_remate.js", "./scenes/mundo3d.js", "./scenes/cancha3d.js", "./scenes/muneco3d.js", "./scenes/modelos3d.js", "./scenes/barrio3d.js", "./scenes/sets3d.js", "./scenes/piel_ui.js",
   "./scenes/escudos_ui.js", "./scenes/semana_ui.js", "./scenes/tribuna_ui.js", "./scenes/feel_ui.js", "./scenes/onda_ui.js", "./scenes/reloj.js",
   "./scenes/cartas_ui.js", "./scenes/foco_ui.js",
   "./data/balance.json",
@@ -221,6 +221,10 @@ const ASSETS_HUELLA = {
   "assets/mascaras/pose_tiro_jugadora.png": "15500-f40f6c34839f",
   "assets/mascaras/pose_volea.png": "14934-d0c93dae63e5",
   "assets/mascaras/pose_volea_jugadora.png": "14767-bfb7ce11b94b",
+  "assets/modelos/arquera.glb": "175864-da2dc1e1d59e",
+  "assets/modelos/arquero.glb": "177200-24d616298b76",
+  "assets/modelos/jugador.glb": "171764-0c03bf83bceb",
+  "assets/modelos/jugadora.glb": "170424-a130227ecfce",
   "assets/musica/After_the_Rain_Stops.ogg": "29880-d00a20d3c137",
   "assets/musica/Beyond_the_Mushroom_Bridge.ogg": "368824-4f5964f7ec9f",
   "assets/musica/Last_Ten_Seconds_loop.ogg": "305385-77fdd914119b",
@@ -514,6 +518,7 @@ const ASSETS_HUELLA = {
   "phaser/icon-192.png": "5547-3f00ab2c0d5c",
   "phaser/icon-512-maskable.png": "19167-ebe6694fca13",
   "phaser/icon-512.png": "18225-880063768ecc",
+  "phaser/vendor/GLTFLoader.js": "112673-dd7b0393ada5",
   "phaser/vendor/phaser.min.js": "1181917-62081f6a1b51",
   "phaser/vendor/three.min.js": "690487-e1c3a61e527e"
 };
