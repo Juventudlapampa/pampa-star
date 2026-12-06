@@ -218,8 +218,11 @@
           var b = self._pedidoDeBusto ? self._pedidoDeBusto(o.j, o.rival) : null;
           var id = b ? b.base.replace(/^cara_/, "").split("__")[0] : null;
           var cara = id && CM && CM.caras ? CM.caras.filter(function (q) { return q.id === id; })[0] : null;
-          var tonos = (cara && cara.tonos) || {};
-          o.modelo = window.PampaModelos.crear(juego, { mujer: mujer, arquero: o.j.pos === "ARQ", rival: o.rival, numero: o.j.numero, cara: id, piel: tonos.piel || "#e9b58c", pelo: tonos.pelo || "#1c1613" });
+          var tonos = (cara && cara.tonos) || {}, tinte = {};
+          /* los tintes del retrato (los que elegiste en ARMÁ TU PINTA y el
+             pelo que le tocó a cada compañero): el modelo lleva los mismos */
+          ((b && b.mapa) || []).forEach(function (q) { tinte[q.zona] = "#" + ("00000" + q.a.toString(16)).slice(-6); });
+          o.modelo = window.PampaModelos.crear(juego, { mujer: mujer, arquero: o.j.pos === "ARQ", rival: o.rival, numero: o.j.numero, cara: id, piel: tinte.piel || tonos.piel || "#e9b58c", pelo: tinte.pelo || tonos.pelo || "#1c1613", camiseta: o.rival ? null : tinte.camiseta });
           o.modelo.raiz.visible = false;
           grupo.add(o.modelo.raiz);
         });
