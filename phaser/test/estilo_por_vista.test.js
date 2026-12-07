@@ -27,7 +27,7 @@ const BAL = json("phaser/data/balance.json"), EV = BAL.estilo_por_vista;
 const VELO = P.num(EV.pasaje.velo);
 const ARCHIVOS = {
   intro: ["intro.js"], titulo: ["titulo.js"], piel: ["piel_ui.js"], editor: ["editor.js"],
-  master: ["master.js", "capitulo_ui.js", "ceremonia_ui.js"],
+  master: ["master.js", "capitulo_ui.js", "ceremonia_ui.js", "prueba_ui.js"],
   match: ["match.js", "cine_arte.js", "toque_ui.js", "definicion_ui.js"]
 };
 const fuente = {};

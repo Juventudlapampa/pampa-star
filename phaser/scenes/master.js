@@ -343,6 +343,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     if (res) {
       this.save.resultadoPendiente = null;
       this.save.enCancha = null;
+      if (this.save.debut === "pendiente") this.save.debut = "jugado";
       this.T.jugarFecha(this.save.temporada, res.golesMio | 0, res.golesRival | 0);
       /* 25/oct · TU CARRERA cuenta tus goles. Una temporada que empezó antes
          de que se contaran no tiene el campo y queda sin anotar */
@@ -395,7 +396,9 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     if (this._pendienteOrigen) {
       const div = this._pendienteOrigen;
       this._pendienteOrigen = null;
-      this.vistaOrigen(div);
+      /* 6/dic: con la prueba, la historia va después del debut (prueba_ui.js) */
+      if (this.pruebaActiva && this.pruebaActiva()) this.vistaPrueba(div);
+      else this.vistaOrigen(div);
       return;
     }
     if (!this.save) this.vistaElegir();
@@ -1279,6 +1282,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
           vueltas: this.T.VUELTAS[this._largoDeLaCarrera], duros: this.durosDe(divId, this.pueblos[this.pSel])
         })
       };
+      if (this._pruebaSave) { Object.assign(this.save, this._pruebaSave); this._pruebaSave = null; }
       this.guardar();
       /* tanda 1.0: que el navegador no la borre por falta de uso */
       this.pedirQueNoSeBorre();
@@ -1587,10 +1591,24 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
   /* ============ V8 A1 · PARTE 1: DE DÓNDE SALÍS (3 pantallas, una vez) ============
      Elegís por identificación: los números NO se muestran. Cada elección deja
      stats y una frase que el relator cita después. */
+  /* 6/dic: la entrevista cierra distinto según cuándo se hizo. Antes del
+     debut crea la carrera, como siempre; después del debut (flags.prueba,
+     scenes/prueba_ui.js) anota el origen en la carrera que ya existe */
+  alTerminarOrigen(divId, origen) {
+    if (this.save && this.save.debut === "jugado") {
+      this.save.origen = origen;
+      this.save.debut = "contado";
+      this.guardar();
+      this.vistaTemporada();
+      return;
+    }
+    this._crearCarrera(divId, origen);
+  }
+
   vistaOrigen(divId, paso, elegidas) {
     const W = this.scale.width, H = this.scale.height;
     const V = window.PampaVida, D = this.game.registry.get("vida");
-    if (!V || !D || !D.origen) { this._crearCarrera(divId, null); return; }
+    if (!V || !D || !D.origen) { this.alTerminarOrigen(divId, null); return; }
     paso = paso || 0; elegidas = elegidas || [];
     this.vaciarVista();
     /* L04: atrás = la pregunta anterior (con lo que se había contestado
@@ -1613,12 +1631,12 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     const qe = E && E.preguntas && E.preguntas[p.id];
     /* revisión final del 23/oct: si aprendiste solo, Nito no pregunta por quien te enseñó */
     const sg = qe && qe.segun;
-    const dice = fin ? E.despedida.replace("{pueblo}", this.pueblos[this.pSel]) : sg && elegidas[D.origen.findIndex(o => o.id === sg.pregunta)] === sg.respuesta ? sg.dice : qe && qe.dice;
+    const dice = fin ? E.despedida.replace("{pueblo}", (this.save && this.save.pueblo) || this.pueblos[this.pSel]) : sg && elegidas[D.origen.findIndex(o => o.id === sg.pregunta)] === sg.respuesta ? sg.dice : qe && qe.dice;
     const tTit = this.add.text(W / 2, 34, fin ? "TU HISTORIA" : "TU HISTORIA · " + (paso + 1) + " de 3", { fontFamily: window.PF.display, fontSize: "13px", color: "#ffd84d" }).setOrigin(0.5);
     /* segunda auditoría del 4/nov noche: la pantalla que sigue a la pinta
        confirma lo elegido en JUGÁS COMO */
     const G = window.PampaGenero;
-    this.add.text(tTit.getBounds().right + 16, 34, "JUGÁS COMO " + G.NOMBRES[G.generoDe(this._generoDeLaCarrera)].toUpperCase(), { fontFamily: window.PF.texto, fontSize: "13px", color: "#dcd6c2" }).setOrigin(0, 0.5);
+    this.add.text(tTit.getBounds().right + 16, 34, "JUGÁS COMO " + G.NOMBRES[G.generoDe(this._generoDeLaCarrera || this.save)].toUpperCase(), { fontFamily: window.PF.texto, fontSize: "13px", color: "#dcd6c2" }).setOrigin(0, 0.5);
     /* 23/oct, Rodri: "los diálogos están mal puestos y no se leen". Con
        flags.entrevista_un_globo habla uno por vez, en un globo que sale de
        quien habla (globosDeLaEntrevista); con false, lo de antes */
@@ -1637,7 +1655,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
        terminó de escribirse, o cuando un toque la completa */
     const ponerOpciones = () => {
       if (fin) {
-        const seguir = () => this._crearCarrera(divId, V.aplicarOrigen(D, elegidas));
+        const seguir = () => this.alTerminarOrigen(divId, V.aplicarOrigen(D, elegidas));
         this.add.rectangle(W / 2, H / 2, W, H, 0x000000, 0).setInteractive().on("pointerdown", seguir);
         const b = this.boton(W / 2, H - 70, 300, "SEGUIR", 0x7ee08a, seguir);
         if (this.grupoFoco) this.grupoFoco([{ obj: b, cb: seguir }], { inicial: 0 });
@@ -1664,7 +1682,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
         const elegir = () => {
           const nuevas = elegidas.concat([i]);
           if (paso < D.origen.length - 1 || (E && E.despedida)) this.vistaOrigen(divId, paso + 1, nuevas);
-          else this._crearCarrera(divId, V.aplicarOrigen(D, nuevas));
+          else this.alTerminarOrigen(divId, V.aplicarOrigen(D, nuevas));
         };
         r.on("pointerdown", (pp, xx, yy, ev) => { ev && ev.stopPropagation && ev.stopPropagation(); elegir(); });
         /* atajo de ESTA pregunta: se suelta al pintar la siguiente (antes era un
@@ -3249,8 +3267,11 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     this._atrasVista = puesto ? () => this.vistaPuesto() : salir;
     const items = [];
     if (!puesto) {
-      this.add.text(W / 2, 60, "TU PUESTO", { fontFamily: window.PF.display, fontSize: "15px", color: "#ffd84d" }).setOrigin(0.5);
-      const intro = this.add.text(W / 2, 96, primeraVez && this.save.temporada && this.save.temporada.resultados.length
+      const firma = primeraVez && this.save.debut === "pendiente" ? (this.game.registry.get("balance").prueba || {}).textos : null;
+      const visto = firma && this.save.prueba && this.save.prueba.sugerido;
+      this.add.text(W / 2, 60, firma ? firma.firma_titulo : "TU PUESTO", { fontFamily: window.PF.display, fontSize: "15px", color: "#ffd84d" }).setOrigin(0.5);
+      const intro = this.add.text(W / 2, 96, firma ? firma.firma.replace("{club}", this.save.club) + (visto ? " " + firma.firma_visto.replace("{puesto}", cfg.nombres[visto].toLowerCase()) : "")
+        : primeraVez && this.save.temporada && this.save.temporada.resultados.length
         ? "Tu carrera sigue como estaba. Elegí dónde jugás y con qué número: en la cancha te vas a ver con ese número y la palabra VOS."
         : "Elegí dónde jugás y con qué número: en la cancha te vas a ver con ese número y la palabra VOS.", {
         fontFamily: window.PF.texto, fontSize: "14px", color: "#f6efdc", align: "center", wordWrap: { width: 760 } }).setOrigin(0.5, 0);
@@ -3279,7 +3300,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
         const v = this.boton(W / 2, H - 40, 300, "◀ VOLVER A LA TABLA", 0xf6efdc, salir);
         items.push({ obj: v, cb: salir });
       }
-      if (this.grupoFoco) this.grupoFoco(items, { inicial: Math.max(0, PU.PUESTOS.indexOf(this.save.puesto)), volver: salir });
+      if (this.grupoFoco) this.grupoFoco(items, { inicial: Math.max(0, PU.PUESTOS.indexOf(this.save.puesto || visto)), volver: salir });
     } else {
       this.add.text(W / 2, 60, "TU NÚMERO DE " + cfg.nombres[puesto], { fontFamily: window.PF.display, fontSize: "15px", color: "#ffd84d" }).setOrigin(0.5);
       this.add.text(W / 2, 96, "Quien lo tenía en tu equipo se queda con el que dejás libre.", {
