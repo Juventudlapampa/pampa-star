@@ -99,9 +99,10 @@
     var s = j.stats_auto || {};
     return Object.keys(s).reduce(function (a, k) { return a + s[k]; }, 0);
   }
-  function estrellaDe(rival, division, roster, hash) {
+  /* tuPueblo: quien juega en tu club no puede ser la figura de enfrente */
+  function estrellaDe(rival, division, roster, hash, tuPueblo) {
     var loc = localidadDe(rival, roster);
-    var campo = roster.jugadores.filter(function (j) { return j.posicion_motor !== "ARQ"; });
+    var campo = roster.jugadores.filter(function (j) { return j.posicion_motor !== "ARQ" && j.pueblo !== tuPueblo; });
     if (loc) {
       var deAhi = campo.filter(function (j) { return j.pueblo === loc; })
         .sort(function (a, b) { return sumaStats(b) - sumaStats(a); });
@@ -119,7 +120,7 @@
   function previaDeLaFecha(o) {
     var P = o.previa, h = o.hash;
     var loc = localidadDe(o.rival, o.roster);
-    var est = estrellaDe(o.rival, o.division, o.roster, h);
+    var est = estrellaDe(o.rival, o.division, o.roster, h, o.tuPueblo);
     /* revisión del 23/oct · LA PREVIA NO REPITE. Se leía «Mate de Intendente
        Alvear», después "De Intendente Alvear, empezó...", después "En
        Intendente Alvear cierran el almacén...", y "caldén" en la historia y en
