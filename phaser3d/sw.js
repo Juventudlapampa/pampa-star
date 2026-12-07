@@ -48,7 +48,7 @@
    cada publicación que toque phaser/: ahora eso solo barre el código.
    ========================================================================== */
 "use strict";
-const VERSION = "v31-jugadoras-3d";
+const VERSION = "v33b-modelados-3d";
 const CODIGO = "pampa-codigo-" + VERSION;
 const ASSETS = "pampa-assets";
 /* los temas que se bajan al instalar, por su clave de data/audio.json: el
@@ -71,7 +71,7 @@ const PRECACHE = [
   /* L08: el ícono que recortan los lanzadores de Android (metadatos.test.js) */
   "./icon-512-maskable.png",
   "./vendor/phaser.min.js",
-  "./vendor/three.min.js",
+  "./vendor/three.min.js", "./vendor/GLTFLoader.js",
   "./logic/duel.js", "./logic/perspectiva.js", "./logic/partido.js",
   "./logic/relator.js", "./logic/dialogo.js", "./logic/definicion.js", "./logic/master.js",
   "./logic/temporada.js", "./logic/final.js", "./logic/capitulos.js", "./logic/puesto.js", "./logic/avatar.js", "./logic/tiro.js",
@@ -105,7 +105,7 @@ const PRECACHE = [
   "./audio/sfx.js",
   "./scenes/sprites.js", "./scenes/avatar_arte.js", "./scenes/intro.js",
   "./scenes/editor.js", "./scenes/master.js", "./scenes/ceremonia_ui.js", "./scenes/capitulo_ui.js", "./scenes/match.js",
-  "./scenes/definicion_ui.js", "./scenes/jugadon_ui.js", "./scenes/toque_ui.js", "./scenes/frente_ui.js", "./scenes/escenas_v9.js", "./scenes/cine_arte.js", "./scenes/toma_remate.js", "./scenes/mundo3d.js", "./scenes/cancha3d.js", "./scenes/muneco3d.js", "./scenes/barrio3d.js", "./scenes/sets3d.js", "./scenes/piel_ui.js",
+  "./scenes/definicion_ui.js", "./scenes/jugadon_ui.js", "./scenes/toque_ui.js", "./scenes/frente_ui.js", "./scenes/escenas_v9.js", "./scenes/cine_arte.js", "./scenes/toma_remate.js", "./scenes/mundo3d.js", "./scenes/cancha3d.js", "./scenes/muneco3d.js", "./scenes/modelos3d.js", "./scenes/barrio3d.js", "./scenes/sets3d.js", "./scenes/piel_ui.js",
   "./scenes/escudos_ui.js", "./scenes/semana_ui.js", "./scenes/tribuna_ui.js", "./scenes/feel_ui.js", "./scenes/onda_ui.js", "./scenes/reloj.js",
   "./scenes/cartas_ui.js", "./scenes/foco_ui.js",
   "./data/balance.json",
@@ -221,6 +221,10 @@ const ASSETS_HUELLA = {
   "assets/mascaras/pose_tiro_jugadora.png": "15500-f40f6c34839f",
   "assets/mascaras/pose_volea.png": "14934-d0c93dae63e5",
   "assets/mascaras/pose_volea_jugadora.png": "14767-bfb7ce11b94b",
+  "assets/modelos/arquera.glb": "175864-da2dc1e1d59e",
+  "assets/modelos/arquero.glb": "177200-24d616298b76",
+  "assets/modelos/jugador.glb": "171764-0c03bf83bceb",
+  "assets/modelos/jugadora.glb": "170424-a130227ecfce",
   "assets/musica/After_the_Rain_Stops.ogg": "29880-d00a20d3c137",
   "assets/musica/Beyond_the_Mushroom_Bridge.ogg": "368824-4f5964f7ec9f",
   "assets/musica/Last_Ten_Seconds_loop.ogg": "305385-77fdd914119b",
@@ -458,8 +462,8 @@ const ASSETS_HUELLA = {
   "assets/ui/relatores.webp": "64798-7365607f1d93",
   "assets/vinetas/arquero.webp": "22292-de341d2f98bf",
   "assets/vinetas/arquero__jugadora.webp": "28920-15bd753272df",
-  "assets/vinetas/asado.webp": "55864-9369fda70da3",
-  "assets/vinetas/asado__jugadora.webp": "64528-cb666b504323",
+  "assets/vinetas/asado.webp": "55504-0427f4d3dc31",
+  "assets/vinetas/asado__jugadora.webp": "59162-b825cfdb42af",
   "assets/vinetas/barro.webp": "42670-b2e2c968555b",
   "assets/vinetas/barro__jugadora.webp": "55314-0e3f93f7bd5c",
   "assets/vinetas/botines.webp": "43438-560cd4eb59b2",
@@ -468,7 +472,7 @@ const ASSETS_HUELLA = {
   "assets/vinetas/calor__jugadora.webp": "52722-76a99ffc11c5",
   "assets/vinetas/cancha_rival.webp": "55254-a4af8172228b",
   "assets/vinetas/capitan.webp": "39194-4af68ea3f194",
-  "assets/vinetas/capitan__jugadora.webp": "54210-3a108e93f66c",
+  "assets/vinetas/capitan__jugadora.webp": "61298-c76ed83c906a",
   "assets/vinetas/chicos.webp": "51988-4701df362597",
   "assets/vinetas/clasico.webp": "67602-2a9113022d5d",
   "assets/vinetas/colectivo.webp": "43762-a006f08e0736",
@@ -481,11 +485,11 @@ const ASSETS_HUELLA = {
   "assets/vinetas/encomienda.webp": "35122-6e14604de3be",
   "assets/vinetas/estadio_lleno.webp": "51174-a367b9a8dfb0",
   "assets/vinetas/examen.webp": "22170-f44cca02d2a4",
-  "assets/vinetas/examen__jugadora.webp": "30784-9e7de15d3457",
+  "assets/vinetas/examen__jugadora.webp": "34872-ab1a828d63fe",
   "assets/vinetas/fiesta.webp": "44128-fca4e14032f0",
   "assets/vinetas/fiesta__jugadora.webp": "56666-e665b1693f7b",
   "assets/vinetas/helada.webp": "34334-d3c8e935f45e",
-  "assets/vinetas/helada__jugadora.webp": "44180-ccd188a534f1",
+  "assets/vinetas/helada__jugadora.webp": "48158-1e0eb2511995",
   "assets/vinetas/hermanito.webp": "41876-9b9f0adacdfb",
   "assets/vinetas/himno.webp": "47596-a2c2a2a53631",
   "assets/vinetas/mala_racha.webp": "28610-6da880674522",
@@ -503,7 +507,7 @@ const ASSETS_HUELLA = {
   "assets/vinetas/pension_fria.webp": "25408-c6fdbd0f8238",
   "assets/vinetas/primera_fecha.webp": "26030-de8114905a5b",
   "assets/vinetas/puntero.webp": "34040-01fe5d2127e0",
-  "assets/vinetas/puntero__jugadora.webp": "44866-de769072b680",
+  "assets/vinetas/puntero__jugadora.webp": "48734-50fe0eac15fc",
   "assets/vinetas/racha.webp": "57356-8087dd89750f",
   "assets/vinetas/radio.webp": "39996-af55e5857424",
   "assets/vinetas/subte.webp": "45784-6fe3f98da095",
@@ -514,6 +518,7 @@ const ASSETS_HUELLA = {
   "phaser/icon-192.png": "5547-3f00ab2c0d5c",
   "phaser/icon-512-maskable.png": "19167-ebe6694fca13",
   "phaser/icon-512.png": "18225-880063768ecc",
+  "phaser/vendor/GLTFLoader.js": "112673-dd7b0393ada5",
   "phaser/vendor/phaser.min.js": "1181917-62081f6a1b51",
   "phaser/vendor/three.min.js": "690487-e1c3a61e527e"
 };

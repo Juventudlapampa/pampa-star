@@ -206,7 +206,28 @@
       var sm = new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28, depthWrite: false });
       lista.forEach(function (o) { o.sombra = new T.Mesh(new T.CircleGeometry(0.55, 14), sm); o.sombra.rotation.x = -Math.PI / 2; o.sombra.scale.y = 0.5; grupo.add(o.sombra); });
       c.mundo.escena.add(grupo);
-      c.munecos = { grupo: grupo, capa: capa, lista: lista, pelota: pelota, aro: aro, t: 0, cx: 0, cz: 0, festejo: 0 };
+      var M = c.munecos = { grupo: grupo, capa: capa, lista: lista, pelota: pelota, aro: aro, t: 0, cx: 0, cz: 0, festejo: 0 };
+      /* dic 2026, Rodri: los 22 modelados en Blender (scenes/modelos3d.js), con
+         el pelo y la piel de su retrato. Mientras no llegan, o si no llegan,
+         corren los dibujos */
+      if (!window.PampaModelos) return;
+      var CM = this.game.registry.get("caras"), mujer = !!(this.esFemenino && this.esFemenino());
+      window.PampaModelos.cargar(function (juego) {
+        if (!juego || c.munecos !== M || c.mundo.muerto) return;
+        lista.forEach(function (o) {
+          var b = self._pedidoDeBusto ? self._pedidoDeBusto(o.j, o.rival) : null;
+          var id = b ? b.base.replace(/^cara_/, "").split("__")[0] : null;
+          var cara = id && CM && CM.caras ? CM.caras.filter(function (q) { return q.id === id; })[0] : null;
+          var tonos = (cara && cara.tonos) || {}, tinte = {};
+          /* los tintes del retrato (los que elegiste en ARMÁ TU PINTA y el
+             pelo que le tocó a cada compañero): el modelo lleva los mismos */
+          ((b && b.mapa) || []).forEach(function (q) { tinte[q.zona] = "#" + ("00000" + q.a.toString(16)).slice(-6); });
+          o.modelo = window.PampaModelos.crear(juego, { mujer: mujer, arquero: o.j.pos === "ARQ", rival: o.rival, numero: o.j.numero, cara: id, piel: tinte.piel || tonos.piel || "#e9b58c", pelo: tinte.pelo || tonos.pelo || "#1c1613", camiseta: o.rival ? null : tinte.camiseta });
+          o.modelo.raiz.visible = false;
+          grupo.add(o.modelo.raiz);
+        });
+        M.modelados = true;
+      });
     },
     panelConMunecos(c, dt) {
       var st = this.st, self = this;
@@ -228,12 +249,14 @@
          pose del resultado */
       var fin = this.estado === "FINAL" && this._poseForzada ? this._poseForzada : null;
       var esElCentro = function (o) { return fin ? !!o.j.esVos : o.j === p.j; };
+      /* los modelados van solo a pantalla entera y mientras el aparato dé */
+      var conModelos = entera && !!M.modelados && !c.mundo.baja;
       M.lista.forEach(function (o) {
         var x = (o.j.x / st.W - 0.5) * 100 * esp, z = (o.j.y / st.H - 0.5) * 62;
         if (o.x == null) { o.x = x; o.z = z; }
         var dx = x - o.x, dz = z - o.z, n = Math.hypot(dx, dz);
-        if (n > 0.01) { o.anda = 0.35; if (Math.abs(dx) > 0.02) { var izq = dx < 0; if (izq !== o.izq || !o.listo) { o.izq = izq; o.listo = true; var d = self.dibujoDeCorrida(o.j, o.rival, izq); if (o.im.texture.key !== d.k) o.im.setTexture(d.k); o.im.setFlipX(d.espejo); } } }
-        o.anda = Math.max(0, o.anda - dt);
+        if (n > 0.01) { o.anda = 0.35; o.rumbo = Math.atan2(dx, dz); if (Math.abs(dx) > 0.02) { var izq = dx < 0; if (izq !== o.izq || !o.listo) { o.izq = izq; o.listo = true; var d = self.dibujoDeCorrida(o.j, o.rival, izq); if (o.im.texture.key !== d.k) o.im.setTexture(d.k); o.im.setFlipX(d.espejo); } } }
+        o.anda = Math.max(0, o.anda - dt); o.patea = Math.max(0, (o.patea || 0) - dt);
         var k = 1 - Math.pow(0.001, dt);
         o.x += dx * k; o.z += dz * k;
         if (esElCentro(o)) quien = o;
@@ -243,6 +266,9 @@
         if (M.festejo > 0 && !o.rival) salto = Math.abs(Math.sin((M.t + o.fase) * 9)) * 0.7;
         o.salto = salto; o.vx = o.x; o.vz = o.z;
       });
+      /* el pase: quien la tenía le pega */
+      if (quien && M.llevaba && M.llevaba !== quien && M.llevaba.rival === quien.rival) M.llevaba.patea = 0.55;
+      if (quien) M.llevaba = quien;
       /* nov 2026, Rodri: "cuando corren se amontonan". En el cruce la
          simulación pone a los dos casi en el mismo punto y los dibujos se
          pisaban. Se separa solo lo que se VE (como las fichas del mapa): a
@@ -259,15 +285,29 @@
       }
       M.lista.forEach(function (o) {
         var prof = camZ - o.vz, ve = entera ? prof > 9 : (prof > 2.5 && (esElCentro(o) || o.vz < M.cz + 5));
-        o.im.setVisible(ve); o.sombra.visible = ve; o.sombra.position.set(o.vx, 0.04, o.vz);
+        o.im.setVisible(ve && !conModelos); o.sombra.visible = ve; o.sombra.position.set(o.vx, 0.04, o.vz);
+        if (o.modelo) o.modelo.raiz.visible = ve && conModelos;
         if (!ve) return;
         var alto = o.j.esVos ? 1.95 : 1.8;
+        if (conModelos) {
+          var R = o.modelo.raiz;
+          /* parado mira a la pelota; corriendo, hacia donde va */
+          if (o.anda <= 0 && quien && quien !== o) o.rumbo = Math.atan2(quien.vx - o.vx, quien.vz - o.vz);
+          if (o.rumbo == null) o.rumbo = o.vx > 0 ? -Math.PI / 2 : Math.PI / 2;
+          if (!o.parado) { o.parado = true; R.rotation.y = o.rumbo; }
+          R.rotation.y += Math.atan2(Math.sin(o.rumbo - R.rotation.y), Math.cos(o.rumbo - R.rotation.y)) * (1 - Math.pow(0.0005, dt));
+          R.position.set(o.vx, 0, o.vz); R.scale.setScalar(alto / 2.07);
+          var festeja = (M.festejo > 0 && !o.rival) || (fin && o.j.esVos && /festejo/.test(fin.key));
+          window.PampaModelos.animar(o.modelo, festeja ? "festejar" : (o.patea > 0 ? "patear" : (o.anda > 0 ? "correr" : "quieto")), dt);
+          return;
+        }
         o.im.setPosition(SW / 2 + F * (o.vx - camX) / prof, Y0 + HY + F * (CY - o.salto) / prof).setScale(F * alto / prof / o.im.frame.height);
       });
       M.capa.sort("y");
       if (quien) {
         M.aro.position.set(quien.vx, 0.06, quien.vz); M.aro.visible = !fin;
-        M.pelota.position.set(quien.vx + (quien.izq ? -0.75 : 0.75), 0.22, quien.vz + 0.25);
+        if (conModelos) { var ry = quien.modelo.raiz.rotation.y; M.pelota.position.set(quien.vx + Math.sin(ry) * 0.7, 0.22, quien.vz + Math.cos(ry) * 0.7); }
+        else M.pelota.position.set(quien.vx + (quien.izq ? -0.75 : 0.75), 0.22, quien.vz + 0.25);
         M.pelota.rotation.z += dt * (quien.anda > 0 ? 9 : 0);
         var k2 = 1 - Math.pow(0.03, dt);
         M.cx += (quien.x - M.cx) * k2; M.cz += (quien.z - M.cz) * k2;

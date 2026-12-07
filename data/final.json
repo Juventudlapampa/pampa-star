@@ -112,18 +112,18 @@
         "cortes": [
           {
             "quien": "relato",
-            "texto": "Domingo de helada en {pueblo}. La cancha de {club} tiene escarcha en las líneas y el Profe ya está ahí, con el termo abajo del brazo."
+            "texto": "Lunes de helada en {pueblo}, el día después de tu debut. La cancha de {club} tiene escarcha en las líneas y el Profe ya está ahí, con el termo abajo del brazo."
           },
           {
             "quien": "profe",
-            "texto": "Acá nadie te regala nada. Si entrenás toda la semana, el domingo jugás. Si no, mirás desde el alambrado."
+            "texto": "Ya debutaste, y acá nadie te regala nada. Si entrenás toda la semana, el domingo jugás. Si no, mirás desde el alambrado."
           },
           {
             "quien": "relato",
-            "texto": "A la noche, en la radio de la localidad, Nito Carrizo lee la formación. Tu nombre sale último. En tu casa suben el volumen igual."
+            "texto": "A la noche, en la radio de la localidad, Nito Carrizo pasa la entrevista que te hizo. En tu casa suben el volumen."
           }
         ],
-        "pregunta": "Termina el primer entrenamiento. ¿Qué hacés?",
+        "pregunta": "Termina el primer entrenamiento de la semana. ¿Qué hacés?",
         "opciones": [
           {
             "texto": "Me quedo pateando hasta que se va la luz",

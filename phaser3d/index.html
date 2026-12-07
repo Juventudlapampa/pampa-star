@@ -354,7 +354,7 @@
   (function () {
     "use strict";
     var C = window.PampaCartel = {
-      SCRIPTS: 80, DATOS: 17,
+      SCRIPTS: 82, DATOS: 17,
       PESOS: { scripts: 0.73, datos: 0.18, escena: 0.09 },
       scripts: 0, datos: 0, escena: 0, pct: 0, fuera: false
     };
@@ -512,7 +512,7 @@
      de sw.js: informe.test.js lo controla. Se sube junto con la de sw.js en
      CADA publicación que toque phaser/, para que el informe diga de qué build
      viene. Subirla ya no barre el caché de assets (eso es CACHE, en sw.js). */
-  window.PAMPA_VERSION = "v31-jugadoras-3d";
+  window.PAMPA_VERSION = "v33b-modelados-3d";
   (function () {
     "use strict";
     var R = window.PampaRed = {
@@ -1561,6 +1561,7 @@
   </script>
   <script src="vendor/phaser.min.js"></script>
   <script src="vendor/three.min.js"></script>
+  <script src="vendor/GLTFLoader.js"></script>
   <script>
   /* V8 F · EL SISTEMA TIPOGRÁFICO EN UN SOLO LUGAR: se re-registra la
      fábrica de Text de Phaser para que TODO texto del juego nazca con el
@@ -1719,6 +1720,7 @@
   <script src="scenes/mundo3d.js"></script>
   <script src="scenes/cancha3d.js"></script>
   <script src="scenes/muneco3d.js"></script>
+  <script src="scenes/modelos3d.js"></script>
   <script src="scenes/barrio3d.js"></script>
   <script src="scenes/sets3d.js"></script>
   <script>
