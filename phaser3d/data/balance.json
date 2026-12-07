@@ -845,6 +845,8 @@
       "master.vistaSemanaCuatro": { "estilo": "juego" },
       "master.vistaEvento": { "estilo": "juego" },
       "master.vistaPuesto": { "estilo": "juego" },
+      "master.vistaPrueba": { "estilo": "juego" },
+      "master.vistaFichada": { "estilo": "juego" },
       "master.vistaCodigo": { "estilo": "juego" },
       "master.vistaBorrarCarrera": { "estilo": "juego" },
       "master.vistaSaveRoto": { "estilo": "juego" },
@@ -1738,7 +1740,180 @@
     "_pared_especial": "25/oct, pedido de Rodri: LA PARED ESPECIAL (logic/pared.js, match.js paredEspecial). Apagada para todos: la prende en tus partidos la barrita del puesto (balance.puesto.destrabes, DELANTERO y VOLANTE).",
     "pared_especial": false,
     "_elegir_genero": "4/nov, pedido de Rodri: en LA PINTA (scenes/editor.js) se elige JUGADOR o JUGADORA, y los textos que hablan de vos se leen con eso (logic/genero.js). Con false la fila no aparece y las carreras nuevas son de jugador; una carrera ya guardada como jugadora sigue así.",
-    "elegir_genero": true
+    "elegir_genero": true,
+    "_prueba": "6/dic, pedido de Rodri: la carrera arranca jugando. Después de la pinta va LA PRUEBA (cinco ejercicios, scenes/prueba_ui.js), la fichada, la firma y el debut sin semana; la entrevista de Nito y el capítulo pasan a después del primer partido. Con false vuelve el orden de antes (entrevista, puesto, capítulo, tabla). Los números y los textos, en balance.prueba.",
+    "prueba": true
+  },
+  "prueba": {
+    "_nota": "LA PRUEBA (logic/prueba.js, scenes/prueba_ui.js). Cada ejercicio da de 0 a 3 estrellas: umbrales son los tres valores que hay que alcanzar (en la gambeta, los choques que no hay que pasar). ofertas.desde: con cuántas estrellas en total se suma cada club de afuera (los de las localidades más cercanas a la tuya, por distancia real entre sus latlon del roster); el de tu localidad ofrece siempre. mejoras: lo que deja para siempre el ejercicio que salió con las tres estrellas. velocidad: ms que dura, meta = toques que llevan hasta la línea. gambeta: cuántas marcas salen, cada cuánto, a qué velocidad (px por segundo) y desde cuál vienen de a dos. tiro: pelotas, velocidad de tu corrida y de la pelota, y el vaivén del arquero (velocidad, amplitud y cuánto tapa hacia cada lado, en px). tiro_libre: intentos (vale el mejor), velocidad de las dos marcas, el lado del cuadrado del ángulo y las franjas que tapan la barrera y el arquero. barrida: la marca del pasto (x desde, x hasta) y la velocidad de cada rival.",
+    "ofertas": {
+      "desde": [
+        5,
+        9,
+        12
+      ]
+    },
+    "mejoras": {
+      "velocidad": {
+        "stat": "velocidad",
+        "suma": 1
+      },
+      "gambeta": {
+        "stat": "gambeta",
+        "suma": 1
+      },
+      "tiro": {
+        "stat": "tiro",
+        "suma": 1
+      },
+      "tiro_libre": {
+        "stat": "tiro",
+        "suma": 1
+      },
+      "barrida": {
+        "stat": "fisico",
+        "suma": 1
+      }
+    },
+    "velocidad": {
+      "ms": 5000,
+      "meta": 34,
+      "umbrales": [
+        14,
+        22,
+        30
+      ]
+    },
+    "gambeta": {
+      "rivales": 8,
+      "cada_ms": 850,
+      "vel": 430,
+      "dobles_desde": 3,
+      "umbrales": [
+        2,
+        1,
+        0
+      ]
+    },
+    "tiro": {
+      "pelotas": 3,
+      "corre": 250,
+      "pelota_vel": 900,
+      "arquero_vel": 2.2,
+      "arquero_amp": 70,
+      "arquero_alcance": 36,
+      "umbrales": [
+        1,
+        2,
+        3
+      ]
+    },
+    "tiro_libre": {
+      "intentos": 2,
+      "vel_x": 520,
+      "vel_y": 330,
+      "angulo_px": 62,
+      "barrera": [
+        392,
+        530
+      ],
+      "barrera_y": 250,
+      "arquero": [
+        530,
+        640
+      ],
+      "arquero_y": 175
+    },
+    "barrida": {
+      "zona": [
+        300,
+        390
+      ],
+      "vel": [
+        340,
+        430,
+        520
+      ],
+      "umbrales": [
+        1,
+        2,
+        3
+      ]
+    },
+    "textos": {
+      "titulo": "LA PRUEBA",
+      "entrada": "Antes de firmar te quiero ver con la pelota. Son cinco ejercicios cortos. Según cómo te vaya, veo quién más te viene a buscar.",
+      "lista": "Velocidad, gambeta, tiro en movimiento, tiro libre y barrida.",
+      "saltear_sub": "firmás con el club de tu localidad",
+      "arrancar": "TOCÁ PARA ARRANCAR",
+      "ejercicios": {
+        "velocidad": {
+          "nombre": "VELOCIDAD",
+          "consigna": "Tocá lo más rápido que puedas hasta que se termine el tiempo.",
+          "dice": [
+            "Te pasaron los dos. Hay que correr más.",
+            "Llegaste con lo justo.",
+            "Buen pique.",
+            "Nadie te alcanzó."
+          ]
+        },
+        "gambeta": {
+          "nombre": "GAMBETA",
+          "consigna": "Tocá arriba o abajo para cambiar de carril y esquivar la marca.",
+          "dice": [
+            "Demasiados choques.",
+            "Pasaste varias marcas y dos te frenaron.",
+            "Un choque solo. Bien.",
+            "No te tocó nadie."
+          ]
+        },
+        "tiro": {
+          "nombre": "TIRO EN MOVIMIENTO",
+          "consigna": "Tocá para patear cuando el arco quede libre. Tenés tres pelotas.",
+          "dice": [
+            "Ninguna adentro. Se practica.",
+            "Una de tres.",
+            "Dos de tres. Bien.",
+            "Las tres adentro."
+          ]
+        },
+        "tiro_libre": {
+          "nombre": "TIRO LIBRE",
+          "consigna": "Primer toque: la dirección.",
+          "consigna_2": "Segundo toque: la altura. Tiene que pasar la barrera.",
+          "consigna_otra": "Te queda otro intento. Primer toque: la dirección.",
+          "dice": [
+            "No fue al arco.",
+            "Fue al arco y no entró.",
+            "Gol de tiro libre.",
+            "Al ángulo. Ese no lo saca nadie."
+          ]
+        },
+        "barrida": {
+          "nombre": "BARRIDA",
+          "consigna": "Tocá para tirarte cuando la pelota entre en la marca que dice ACÁ.",
+          "dice": [
+            "Ninguna limpia.",
+            "Una limpia de tres.",
+            "Dos limpias. Bien.",
+            "Las tres limpias, sin falta."
+          ]
+        }
+      },
+      "fichada_titulo": "LA FICHADA",
+      "fichada": [
+        "Te falta, y acá hay tiempo para aprender. En tu localidad tenés lugar.",
+        "Bien. Además del club de tu localidad, preguntaron de uno más.",
+        "Muy bien. Hay tres clubes que te quieren.",
+        "Hace rato que no veía una prueba así. Elegí vos dónde firmás."
+      ],
+      "fichada_salteada": "Sin prueba no hay nada que mirar. El club de tu localidad te espera igual.",
+      "oferta_casa": "el club de tu localidad",
+      "oferta_afuera": "de {pueblo}, a {km} km de tu casa",
+      "firma_titulo": "LA FIRMA",
+      "firma": "Firmás con {club}. Elegí de qué jugás y con qué número: en la cancha te vas a ver con ese número y la palabra VOS.",
+      "firma_visto": "El Profe te vio de {puesto}."
+    }
   },
   "puesto": {
     "_nota": "logic/puesto.js. nombres: cómo se dice cada puesto en pantalla. numeros: los que se ofrecen en cada puesto (pocos y con sentido); el compañero que tenía el tuyo se queda con el que dejaste libre. barrita: puntos por partido jugado más lo propio del puesto (gol tuyo de delantero, triunfo de volante, valla invicta de defensor). destrabes: en orden, cada uno prende su perilla de flags solo en tus partidos del Master cuando la barrita de ese puesto llega al umbral.",
