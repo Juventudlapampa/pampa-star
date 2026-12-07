@@ -42,11 +42,23 @@ var F = G.feminizar;
   ["el pase del 7 al 10", "el pase de la 7 a la 10"],
   ["los defensores cierran, tu compañero pica", "las defensoras cierran, tu compañera pica"],
   ["LO TAPA EL 7 · JAZ", "LO TAPA LA 7 · JAZ"],
-  ["· el arquero ·", "· la arquera ·"]
+  ["· el arquero ·", "· la arquera ·"],
+  ["Ojo con Pau, el volante al que le dicen «Polvo».", "Ojo con Pau, la volante a la que le dicen «Polvo»."],
+  ["Ojo con Iara, el delantero al que le dicen «Mate».", "Ojo con Iara, la delantera a la que le dicen «Mate»."]
 ].forEach(function (p) { assert(F(p[0]) === p[1], "[3] SÍNTOMA: \"" + p[0] + "\" queda \"" + F(p[0]) + "\""); });
 ["Gol de VALE 51', a los 45' del 1T", "contra TIZIANA 51%", "FECHA 2 de 10 · gana el 2 a 1", "AGUANTE al 85%", "faltan 6 para EL SÚPER TIRO", "El Profe golpea las manos", "el rival saca del medio"]
   .forEach(function (t) { assert(F(t) === t, "[3] no se toca: \"" + t + "\" (" + F(t) + ")"); });
 assert(F("") === "", "[3] el vacío queda vacío");
+/* 7/dic: la previa del Master arma la estrella con rosterDe y pasa sus páginas por feminizar,
+   y la figura de enfrente nunca es de tu propio club */
+var DLG = require(path.join(RAIZ, "phaser/logic/dialogo.js"));
+var MST = fs.readFileSync(path.join(RAIZ, "phaser/scenes/master.js"), "utf8");
+assert(/previaDeLaFecha\(\{\s*rival, division: this\.save\.division, roster: window\.PampaGenero\.rosterDe\(/.test(MST) && /pv\.paginas = pv\.paginas\.map\(window\.PampaGenero\.feminizar\)/.test(MST), "[3] SÍNTOMA: con jugadora, la previa nombra a la figura rival en masculino");
+Object.keys(R.clubes_por_pueblo).forEach(function (p) {
+  ["Cauce Viejo", "Los Chañares", "Médano Alto"].forEach(function (rival) {
+    assert(DLG.estrellaDe(rival, "primera_b", R, DLG.hash, p).pueblo !== p, "[3] SÍNTOMA: la figura de " + rival + " juega en tu club (" + p + ")");
+  });
+});
 
 /* [4] y [5]: las funciones de verdad, sobre una escena de mentira */
 global.window = { PampaGenero: G, PampaAvatar: { RAMPAS: { camiseta: { "Naranja rival": [] } } } };

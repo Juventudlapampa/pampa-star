@@ -1987,12 +1987,13 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     const puesto = this.T.posiciones(t).findIndex(f => f.equipo === rival) + 1;
     const jefe = this.esJefeDeLaFecha(rival);
     const pv = D.previaDeLaFecha({
-      rival, division: this.save.division, roster: this.game.registry.get("roster"),
+      rival, division: this.save.division, roster: window.PampaGenero.rosterDe(this.game.registry.get("roster"), this.save), tuPueblo: this.save.pueblo,
       jefe, puntero: puesto === 1 && (t.fecha | 0) > 0,
       previa: REL.previa_fecha, relatores: REL.relatores, perfil: this.Ma.perfilRival(rival).n,
       puesto: puesto + "º", fecha: t.fecha, temporadaN: this.save.temporadaN, hash: D.hash,
       lejos: !!(this.save.fichaje && this.save.fichaje.grande) && (this.save.division === "nacional" || this.save.division === "mundial")
     });
+    if (window.PampaGenero.esFemenino(this.save)) pv.paginas = pv.paginas.map(window.PampaGenero.feminizar);
     this.vaciarVista();
     this._atrasVista = () => alSeguir();
     this.fondoDeEstilo("master.vistaPrevia");
@@ -3239,7 +3240,7 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
 
   estrellaDeLaFecha(rival) {
     const D = window.PampaDialogo;
-    const e = D.estrellaDe(rival, this.save.division, window.PampaGenero.rosterDe(this.game.registry.get("roster"), this.save), D.hash);
+    const e = D.estrellaDe(rival, this.save.division, window.PampaGenero.rosterDe(this.game.registry.get("roster"), this.save), D.hash, this.save.pueblo);
     return e ? e.id : null;
   }
 

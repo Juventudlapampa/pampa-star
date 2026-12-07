@@ -91,6 +91,7 @@
     [/\b(El|Un) (defensor|delantero|compañero|volante|goleador|tirador)\b/g, function (m, a, b) { return (a === "El" ? "La " : "Una ") + FEMS[b]; }],
     [/\b(d)el (defensor|delantero|compañero|volante|goleador|tirador)\b/g, function (m, d, b) { return d + "e la " + FEMS[b]; }],
     [/\bal (defensor|delantero|compañero|volante|goleador|tirador)\b/g, function (m, b) { return "a la " + FEMS[b]; }],
+    [/\b(la (?:defensora|delantera|volante)) al que\b/g, "$1 a la que"],
     [/\blos (defensores|delanteros|compañeros|volantes)\b/g, function (m, b) { return "las " + FEMS[b]; }],
     [/\b(defensores|delanteros|compañeros|defensor|delantero|compañero)\b/g, function (m, b) { return FEMS[b]; }],
     [/\bDEFENSOR(ES)?\b/g, function (m, p) { return p ? "DEFENSORAS" : "DEFENSORA"; }], [/\bDELANTERO(S?)\b/g, "DELANTERA$1"], [/\bCOMPAÑERO(S?)\b/g, "COMPAÑERA$1"],
