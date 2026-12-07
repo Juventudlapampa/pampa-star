@@ -2119,7 +2119,10 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
   escalaDePose(poseId, alturaPedida, imagen) {
     const h = (imagen && imagen.height) || 1;
     const man = this.game.registry.get("poses");
-    const def = man && man.poses && man.poses[poseId];
+    /* la variante de jugadora (pose_<id>__jugadora) mide por la entrada de su
+       pose: sin esto salía a alto completo (la arquera estirada, un 32 % más grande) */
+    const G = window.PampaGenero;
+    const def = man && man.poses && man.poses[G ? String(poseId).replace(G.SUFIJO, "") : poseId];
     const rel = (def && def.alto_rel) || 1;
     return (alturaPedida * rel) / h;
   }
