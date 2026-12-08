@@ -190,6 +190,7 @@
     armarMunecos(c) {
       var st = this.st, self = this, grupo = new T.Group(), lista = [];
       var capa = this.add.container(0, 0);
+      capa._sin3d = true;   /* estos dibujos ya tienen su modelado (figuras3d.js no los toca) */
       this.panelLayer.addAt(capa, this.panelLayer.getIndex(this.panel3d) + 1);
       var hacer = function (j, rival) {
         var d = self.dibujoDeCorrida(j, rival, false);

@@ -88,6 +88,43 @@
     return copia;
   }
 
+  /* la cara: 96x96 desde (128, 160); el centro de la cabeza cae en el medio.
+     El gesto cambia ojos, cejas y boca: neutro, feliz, esfuerzo, triste,
+     grito. Todo con rectángulos y elipses, a escalones, como el resto del pixel */
+  function cara(g, piel, gesto) {
+    g.fillStyle = piel; g.fillRect(128, 160, 96, 96);
+    var TN = "#1b1420", n;
+    [-1, 1].forEach(function (s) {
+      var x = 176 + s * 19, y = 219;
+      if (gesto === "feliz") {
+        /* el ojo que sonríe: un arco hacia arriba, en tres escalones */
+        g.fillStyle = TN; g.fillRect(x - 9, y + 1, 5, 4); g.fillRect(x - 5, y - 3, 10, 4); g.fillRect(x + 4, y + 1, 5, 4);
+      } else {
+        g.fillStyle = "#ffffff"; g.beginPath(); g.ellipse(x, y, 9, gesto === "grito" ? 14 : 13, 0, 0, 6.3); g.fill();
+        g.fillStyle = TN; g.beginPath(); g.ellipse(x + s, y + 1, 6, gesto === "triste" ? 8 : 10, 0, 0, 6.3); g.fill();
+        g.fillStyle = "#ffffff"; g.fillRect(x - 4, y - 7, 4, 4);
+      }
+      /* la ceja: baja hacia la nariz en el esfuerzo y hacia afuera en la tristeza */
+      var cae = gesto === "esfuerzo" ? 2 : (gesto === "triste" ? -2 : 0), sube = gesto === "grito" || gesto === "feliz" ? -4 : 0;
+      g.fillStyle = TN;
+      if (!cae) g.fillRect(x - 11, y - 20 + sube, 22, 4);
+      else for (n = 0; n < 4; n++) g.fillRect(x - 11 + n * 6, y - 20 + (s > 0 ? 3 - n : n) * cae - (cae > 0 ? 3 : -3), 6, 4);
+    });
+    g.fillStyle = TN;
+    if (gesto === "feliz") {
+      g.beginPath(); g.ellipse(176, 237, 11, 10, 0, 0, Math.PI); g.fill();
+      g.fillStyle = "#ffffff"; g.fillRect(168, 237, 16, 3);
+    } else if (gesto === "esfuerzo") {
+      g.fillRect(165, 237, 22, 10); g.fillStyle = "#ffffff"; g.fillRect(167, 239, 18, 6);
+      g.fillStyle = TN; g.fillRect(175, 239, 2, 6);
+    } else if (gesto === "grito") {
+      g.beginPath(); g.ellipse(176, 242, 9, 8, 0, 0, 6.3); g.fill();
+      g.fillStyle = "#c2452f"; g.beginPath(); g.ellipse(176, 246, 5, 3, 0, 0, 6.3); g.fill();
+    } else if (gesto === "triste") {
+      g.fillRect(170, 241, 12, 3); g.fillRect(166, 244, 5, 3); g.fillRect(181, 244, 5, 3);
+    } else g.fillRect(169, 241, 14, 3);
+  }
+
   function lienzoDe(o) {
     var c = document.createElement("canvas"), g, i;
     c.width = c.height = 256; g = c.getContext("2d");
@@ -101,18 +138,10 @@
     }
     var color = { piel: o.piel, pelo: o.pelo, manga: o.camiseta, brazo: o.mangaLarga ? o.camiseta : o.piel, antebrazo: o.mangaLarga ? o.camiseta : o.piel, mano: o.guantes || o.piel, pantalon: o.pantalon, medias: o.medias, botines: o.botines || "#1d1a18" };
     CASILLAS.forEach(function (k, n) { g.fillStyle = color[k]; g.fillRect((n % 8) * 32, 128 + Math.floor(n / 8) * 32, 32, 32); });
-    /* la cara: 96x96 desde (128, 160); el centro de la cabeza cae en el medio */
-    g.fillStyle = o.piel; g.fillRect(128, 160, 96, 96);
-    [-1, 1].forEach(function (s) {
-      var x = 176 + s * 19, y = 219;
-      g.fillStyle = "#ffffff"; g.beginPath(); g.ellipse(x, y, 9, 13, 0, 0, 6.3); g.fill();
-      g.fillStyle = "#1b1420"; g.beginPath(); g.ellipse(x + s, y + 1, 6, 10, 0, 0, 6.3); g.fill();
-      g.fillStyle = "#ffffff"; g.fillRect(x - 4, y - 7, 4, 4);
-      g.fillStyle = "#1b1420"; g.fillRect(x - 11, y - 20, 22, 4);
-    });
-    g.fillStyle = "#1b1420"; g.fillRect(169, 241, 14, 3);
+    cara(g, o.piel, "neutro");
     var t = new T.CanvasTexture(c);
     t.flipY = false; t.colorSpace = T.SRGBColorSpace; t.magFilter = t.minFilter = T.NearestFilter; t.generateMipmaps = false;
+    t._g = g; t._piel = o.piel;
     return t;
   }
 
@@ -134,20 +163,39 @@
       if (cc.r * 0.3 + cc.g * 0.59 + cc.b * 0.11 > 0.7) { pinta.colorNumero = "#1b1420"; pinta.cuello = "#6ec3ec"; }
     }
     if (o.arquero) { pinta.mangaLarga = true; pinta.guantes = o.rival ? "#2a2730" : "#c9c9c9"; }
-    var mat = window.PampaMuneco.toon(null, lienzoDe(pinta));
+    var tela = lienzoDe(pinta), mat = window.PampaMuneco.toon(null, tela), huesos = {};
     raiz.traverse(function (m) {
       if (/^pelo_/.test(m.name) && m.name !== corte) sobran.push(m);
       else if (m.isMesh && m.name !== "tinta") m.material = mat;
+      if (m.isBone) huesos[m.name] = m;
     });
     sobran.forEach(function (m) { m.parent.remove(m); });
     var mixer = new T.AnimationMixer(raiz), acc = {};
     base.clips.forEach(function (cl) { acc[cl.name] = mixer.clipAction(cl); });
     acc.patear.setLoop(T.LoopOnce, 1);
     acc.quieto.play();
-    return { raiz: raiz, mixer: mixer, acc: acc, cual: "quieto", resto: Math.random() * PASO };
+    return { raiz: raiz, mixer: mixer, acc: acc, cual: "quieto", resto: Math.random() * PASO, huesos: huesos, tela: tela, gesto: "neutro", cadera0: null };
+  }
+
+  /* la cara cambia de gesto: se repinta su casilla del lienzo */
+  function gesto(m, cual) {
+    if (m.gesto === cual) return;
+    m.gesto = cual;
+    cara(m.tela._g, m.tela._piel, cual);
+    m.tela.needsUpdate = true;
+  }
+
+  /* una pose puesta a mano (figuras3d.js): giros de three por hueso, en el
+     orden XYZ, y cuánto sube la cadera. Frena la animación del archivo */
+  function posar(m, p) {
+    if (m.cual !== "pose") { m.mixer.stopAllAction(); m.cual = "pose"; }
+    for (var h in m.huesos) { var r = p[h]; if (r) m.huesos[h].rotation.set(r[0], r[1], r[2]); }
+    if (m.cadera0 == null) m.cadera0 = m.huesos.cadera.position.y;
+    m.huesos.cadera.position.y = m.cadera0 + (p.sube || 0);
   }
 
   function animar(m, cual, dt) {
+    if (m.cual === "pose") { m.cual = cual; m.acc[cual].reset().play(); }
     if (cual !== m.cual) {
       var va = m.acc[cual];
       va.reset();
@@ -160,5 +208,5 @@
     if (m.resto >= PASO) { m.mixer.update(m.resto); m.resto = 0; }
   }
 
-  window.PampaModelos = { cargar: cargar, crear: crear, animar: animar };
+  window.PampaModelos = { cargar: cargar, crear: crear, animar: animar, gesto: gesto, posar: posar };
 })();
