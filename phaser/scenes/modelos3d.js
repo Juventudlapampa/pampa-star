@@ -91,9 +91,16 @@
   /* la cara: 96x96 desde (128, 160); el centro de la cabeza cae en el medio.
      El gesto cambia ojos, cejas y boca: neutro, feliz, esfuerzo, triste,
      grito. Todo con rectángulos y elipses, a escalones, como el resto del pixel */
-  function cara(g, piel, gesto) {
+  function cara(g, piel, gesto, rasgos) {
     g.fillStyle = piel; g.fillRect(128, 160, 96, 96);
     var TN = "#1b1420", n;
+    rasgos = rasgos || {};
+    /* las arrugas de la frente y de los ojos, un tono más oscuro que la piel */
+    if (rasgos.arrugas) {
+      g.fillStyle = rasgos.arrugas;
+      g.fillRect(160, 190, 32, 2); g.fillRect(164, 184, 24, 2);
+      g.fillRect(143, 226, 6, 2); g.fillRect(203, 226, 6, 2);
+    }
     [-1, 1].forEach(function (s) {
       var x = 176 + s * 19, y = 219;
       if (gesto === "feliz") {
@@ -123,6 +130,15 @@
     } else if (gesto === "triste") {
       g.fillRect(170, 241, 12, 3); g.fillRect(166, 244, 5, 3); g.fillRect(181, 244, 5, 3);
     } else g.fillRect(169, 241, 14, 3);
+    if (rasgos.bigote) { g.fillStyle = rasgos.bigote; g.fillRect(163, 232, 26, 6); g.fillRect(160, 236, 5, 5); g.fillRect(187, 236, 5, 5); }
+    if (rasgos.barba) { g.fillStyle = rasgos.barba; g.fillRect(150, 246, 52, 10); g.fillRect(146, 236, 8, 14); g.fillRect(198, 236, 8, 14); }
+    if (rasgos.cachetes) { g.fillStyle = rasgos.cachetes; g.fillRect(140, 232, 12, 8); g.fillRect(200, 232, 12, 8); }
+    /* los anteojos: el marco de cada vidrio y el puente, en tinta */
+    if (rasgos.anteojos) {
+      g.fillStyle = rasgos.anteojos;
+      [157, 195].forEach(function (x) { g.fillRect(x - 14, 203, 28, 3); g.fillRect(x - 14, 232, 28, 3); g.fillRect(x - 14, 203, 3, 32); g.fillRect(x + 11, 203, 3, 32); });
+      g.fillRect(171, 214, 10, 3);
+    }
   }
 
   function lienzoDe(o) {
@@ -131,6 +147,7 @@
     g.fillStyle = o.camiseta; g.fillRect(0, 0, 256, 128);
     if (o.rayas) { g.fillStyle = o.camiseta2; for (i = 0; i < 4; i++) g.fillRect(0, 18 + i * 30, 256, 15); }
     g.fillStyle = o.cuello || o.camiseta2 || "#f6f4ee"; g.fillRect(0, 0, 256, 7);
+    if (o.cierre) { g.fillStyle = o.cierre; g.fillRect(192 - (o.cierreAncho || 8) / 2, 0, o.cierreAncho || 8, 128); }
     if (o.numero != null) {
       g.fillStyle = o.colorNumero; g.strokeStyle = "#1b1420"; g.lineWidth = 6; g.lineJoin = "round";
       g.font = "52px " + ((window.PF && window.PF.display) || "monospace"); g.textAlign = "center"; g.textBaseline = "middle";
@@ -138,10 +155,10 @@
     }
     var color = { piel: o.piel, pelo: o.pelo, manga: o.camiseta, brazo: o.mangaLarga ? o.camiseta : o.piel, antebrazo: o.mangaLarga ? o.camiseta : o.piel, mano: o.guantes || o.piel, pantalon: o.pantalon, medias: o.medias, botines: o.botines || "#1d1a18" };
     CASILLAS.forEach(function (k, n) { g.fillStyle = color[k]; g.fillRect((n % 8) * 32, 128 + Math.floor(n / 8) * 32, 32, 32); });
-    cara(g, o.piel, "neutro");
+    cara(g, o.piel, "neutro", o.rasgos);
     var t = new T.CanvasTexture(c);
     t.flipY = false; t.colorSpace = T.SRGBColorSpace; t.magFilter = t.minFilter = T.NearestFilter; t.generateMipmaps = false;
-    t._g = g; t._piel = o.piel;
+    t._g = g; t._piel = o.piel; t._rasgos = o.rasgos || null;
     return t;
   }
 
@@ -163,6 +180,9 @@
       if (cc.r * 0.3 + cc.g * 0.59 + cc.b * 0.11 > 0.7) { pinta.colorNumero = "#1b1420"; pinta.cuello = "#6ec3ec"; }
     }
     if (o.arquero) { pinta.mangaLarga = true; pinta.guantes = o.rival ? "#2a2730" : "#c9c9c9"; }
+    /* quien no juega (Nelda, el Tuli, Nito, el Profe) trae su ropa de calle y los rasgos de su cara */
+    if (o.ropa) for (var kr in o.ropa) pinta[kr] = o.ropa[kr];
+    if (o.rasgos) pinta.rasgos = o.rasgos;
     var tela = lienzoDe(pinta), mat = window.PampaMuneco.toon(null, tela), huesos = {};
     raiz.traverse(function (m) {
       if (/^pelo_/.test(m.name) && m.name !== corte) sobran.push(m);
@@ -170,6 +190,8 @@
       if (m.isBone) huesos[m.name] = m;
     });
     sobran.forEach(function (m) { m.parent.remove(m); });
+    if (o.accesorios && huesos.cabeza) o.accesorios.forEach(function (a) { accesorio(huesos.cabeza, a); });
+    if (o.ancho) raiz.scale.set(o.ancho, 1, o.ancho);
     var mixer = new T.AnimationMixer(raiz), acc = {};
     base.clips.forEach(function (cl) { acc[cl.name] = mixer.clipAction(cl); });
     acc.patear.setLoop(T.LoopOnce, 1);
@@ -177,11 +199,49 @@
     return { raiz: raiz, mixer: mixer, acc: acc, cual: "quieto", resto: Math.random() * PASO, huesos: huesos, tela: tela, gesto: "neutro", cadera0: null };
   }
 
+  /* lo que alguien lleva en la cabeza, colgado de su hueso: mallas simples
+     con el mismo contorno de tinta. a: { tipo, color, color2 }. La cabeza
+     tiene el centro a 0,29 del hueso y unos 0,29 de radio */
+  function accesorio(cabeza, a) {
+    var MU = window.PampaMuneco, g = new T.Group(), mat = MU.toon(a.color), mat2 = MU.toon(a.color2 || a.color), geo, i;
+    function pieza(geo, m, x, y, z) {
+      var p = new T.Mesh(geo, m); p.position.set(x, y, z); g.add(p);
+      var t = new T.Mesh(inflada(geo), TINTA); t.name = "tinta"; p.add(t);
+      return p;
+    }
+    if (a.tipo === "gorra") {
+      geo = new T.SphereGeometry(0.325, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2);
+      pieza(geo, mat, 0, 0.43, -0.03).scale.set(1, 0.72, 1.06);
+      pieza(new T.BoxGeometry(0.46, 0.035, 0.3), mat2, 0, 0.445, 0.42).rotation.x = 0.1;
+      pieza(new T.SphereGeometry(0.035, 6, 4), mat2, 0, 0.67, -0.03);
+    } else if (a.tipo === "panuelo") {
+      /* el pañuelo atado arriba: la banda que cubre la cabeza y el nudo con sus dos puntas */
+      geo = new T.SphereGeometry(0.33, 12, 6, 0, Math.PI * 2, 0, Math.PI * 0.4);
+      pieza(geo, mat, 0, 0.36, -0.05).scale.set(1, 0.84, 1.06);
+      pieza(new T.SphereGeometry(0.075, 6, 5), mat2, 0, 0.6, 0.14);
+      [-1, 1].forEach(function (s) { pieza(new T.ConeGeometry(0.07, 0.22, 5), mat2, s * 0.14, 0.64, 0.14).rotation.z = -s * 1.1; });
+    } else if (a.tipo === "auriculares") {
+      var R = a.radio || 0.36;
+      pieza(new T.TorusGeometry(R, 0.03, 5, 12, Math.PI), mat, 0, 0.29, 0);
+      [-1, 1].forEach(function (s) { var c = pieza(new T.CylinderGeometry(0.12, 0.12, 0.09, 10), mat, s * R, 0.27, 0); c.rotation.z = Math.PI / 2; });
+      if (a.microfono) {
+        pieza(new T.BoxGeometry(0.025, 0.025, 0.3), mat, R, 0.14, 0.16).rotation.x = 0.5;
+        pieza(new T.SphereGeometry(0.045, 6, 5), mat2, R - 0.02, 0.07, 0.3);
+      }
+    } else if (a.tipo === "auriculares_cuello") {
+      /* colgados del cuello, como los lleva Nito fuera del aire */
+      i = pieza(new T.TorusGeometry(0.22, 0.03, 5, 12, Math.PI), mat, 0, 0.0, 0); i.rotation.x = -Math.PI / 2 - 0.25;
+      [-1, 1].forEach(function (s) { var c = pieza(new T.CylinderGeometry(0.11, 0.11, 0.08, 10), mat, s * 0.2, -0.07, 0.17); c.rotation.x = Math.PI / 2 - 0.3; c.rotation.z = s * 0.5; });
+    }
+    cabeza.add(g);
+    return g;
+  }
+
   /* la cara cambia de gesto: se repinta su casilla del lienzo */
   function gesto(m, cual) {
     if (m.gesto === cual) return;
     m.gesto = cual;
-    cara(m.tela._g, m.tela._piel, cual);
+    cara(m.tela._g, m.tela._piel, cual, m.tela._rasgos);
     m.tela.needsUpdate = true;
   }
 

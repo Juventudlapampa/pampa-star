@@ -12,6 +12,9 @@
      [4] Cada gesto pinta una cara distinta.
      [5] El orden de carga y el precaché.
      [6] La prueba 3D tiene los cinco ejercicios y los llama por su nombre.
+     [7] Nelda, el Tuli, Nito, el Profe y quienes relatan tienen su pinta de
+         modelo (8/dic: "quiero todo 3D, desde el inicio").
+     [8] La portada y los menús piden un decorado 3D (scenes/fondos3d.js).
 
    Corré:  node phaser/test/figuras3d.test.js
    ========================================================================== */
@@ -122,6 +125,38 @@ PR.EJERCICIOS.forEach(function (e) {
 });
 assert(/PR\.estrellasDe\(valor, B\[id\]\.umbrales, id === "gambeta"\)/.test(PRUEBA), "las estrellas de la prueba 3D salen de los mismos umbrales");
 assert(/return ejercicioViejo\.apply\(this, arguments\);/.test(PRUEBA), "sin 3D queda la prueba dibujada");
+
+/* [7] quienes no juegan: cada retrato con nombre que el juego carga tiene su
+   pinta de modelo. Un personaje nuevo sin pinta quedaría dibujado entre los
+   modelados */
+var RETRATOS = JSON.parse(leer("data/portraits_manifest.json"));
+RETRATOS.personajes.filter(function (p) { return p.cargar !== false; }).forEach(function (p) {
+  var m = F3.metaDe("personaje_" + p.id);
+  assert(!!m && m.busto && m.personaje === p.id && !!F3.PERSONAJES[p.id], "el retrato de " + p.id + " no tiene pinta 3D");
+});
+Object.keys(RETRATOS.relator.caras).forEach(function (id) {
+  var m = F3.metaDe("relatores:" + id);
+  assert(!!m && m.busto && m.personaje === id, "quien relata (" + id + ") no tiene pinta 3D");
+});
+Object.keys(RETRATOS.relator.retratos).filter(function (id) { return id[0] !== "_"; }).forEach(function (id) {
+  var m = F3.metaDe("relator_" + id);
+  assert(!!m && m.busto && m.personaje === id, "el retrato propio de " + id + " no tiene pinta 3D");
+});
+Object.keys(F3.PERSONAJES).forEach(function (id) {
+  var o = F3.pintaDePersonaje(id);
+  assert(/^#[0-9a-f]{6}$/.test(o.piel) && /^#[0-9a-f]{6}$/.test(o.pelo) && !!o.ropa && /^#[0-9a-f]{6}$/.test(o.ropa.camiseta) && o.numero === null, "la pinta de " + id + " trae piel, pelo y ropa de calle, sin número");
+});
+assert(MODELOS.indexOf("accesorio(huesos.cabeza, a)") > 0 && MODELOS.indexOf('a.tipo === "gorra"') > 0,"el Profe lleva su gorra: modelos3d.js arma los accesorios de la cabeza");
+
+/* [8] los fondos: la portada y las vistas del Master piden un decorado 3D */
+var FONDOS = leer("phaser/scenes/fondos3d.js"), SETS = leer("phaser/scenes/sets3d.js");
+assert(pos("scenes/fondos3d.js") > pos("scenes/sets3d.js") && pos("scenes/sets3d.js") > pos("scenes/prueba3d.js"), "fondos3d.js va después de sets3d.js y de prueba3d.js");
+assert(SW.indexOf('"./scenes/fondos3d.js"') >= 0, "el precaché lleva fondos3d.js");
+var ESTILOS = JSON.parse(leer("phaser/data/balance.json")).estilo_por_vista.vistas;
+["titulo.vistaMenu", "titulo.vistaOpciones", "master.vistaPrueba", "master.vistaFichada"].forEach(function (v) {
+  assert(!!ESTILOS[v] && FONDOS.indexOf('"' + v + '"') > 0, "la vista " + v + " no tiene decorado 3D");
+});
+assert(SETS.indexOf("this.portada()") > 0 && SETS.indexOf("this.practica()") > 0 && FONDOS.indexOf("Decorado.prototype.portada = function") > 0 && FONDOS.indexOf("Decorado.prototype.practica = function") > 0,"los decorados nuevos se arman llamándolos por su nombre");
 
 console.log((mal ? "✗" : "✓") + " figuras3d: " + ok + " ok, " + mal + " mal");
 process.exit(mal ? 1 : 0);

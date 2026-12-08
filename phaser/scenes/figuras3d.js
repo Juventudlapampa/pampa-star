@@ -11,6 +11,12 @@
      PampaFiguras3D.POSES            → las poses, por nombre
      PampaFiguras3D.anotar(k, meta)  → "esta textura es tal pose de tal jugador"
      PampaFiguras3D.Capa             → la capa de una escena (la usa la prueba)
+     PampaFiguras3D.PERSONAJES       → la pinta de quienes no juegan
+
+   Además de las figuras: los retratos de Nelda, el Tuli, Nito, el Profe y
+   quienes relatan pasan a ser el busto de su modelo; en ARMÁ TU PINTA gira
+   el cuerpo entero; y la pelota de las escenas es una esfera pegada al pie,
+   a la mano o a la cabeza de quien la tiene.
 
    Se apaga con localStorage pampa_figuras3d = "0" o con CANCHA: PLANA.
    ========================================================================== */
@@ -180,6 +186,33 @@
   var ES_RIVAL = { barrida: 1, quite: 1, bloqueo: 1, bloqueo_salto: 1, bloqueo_piso: 1, bloqueo_espaldas: 1, arquero_vuela: 1, arquero_guardia: 1, arquero_ataja: 1 };
   var IDS = Object.keys(DE_DIBUJO).sort(function (a, b) { return b.length - a.length; });
 
+  /* ── quienes no juegan: la pinta fija de cada quien, copiada de su retrato
+     dibujado (pelo, piel, ropa y lo que lleva en la cabeza) ── */
+  var PERSONAJES = {
+    nelda: { mujer: true, piel: "#c98a5e", pelo: "#6b5a4a", cara: "rapado", gesto: "neutro", rasgos: { arrugas: "#a86f48" },
+      ropa: { camiseta: "#1f5068", cuello: "#1f5068", mangaLarga: true, pantalon: "#3a3a44", medias: "#3a3a44" },
+      accesorios: [{ tipo: "panuelo", color: "#b3261e", color2: "#8f1d17" }] },
+    tuli: { piel: "#f2c9a0", pelo: "#17151a", cara: "rulos", gesto: "triste", ancho: 1.2, rasgos: { cachetes: "#e8a98a" },
+      ropa: { camiseta: "#1d47a8", cuello: "#1d47a8", cierre: "#c9c9c9", mangaLarga: true, pantalon: "#2a2730", medias: "#2a2730" } },
+    nito: { piel: "#f3d3a4", pelo: "#5a4630", cara: "rulos", gesto: "neutro", rasgos: { bigote: "#5a4630", arrugas: "#d1ad7c" },
+      ropa: { camiseta: "#8f9440", cuello: "#6f7430", mangaLarga: true, pantalon: "#4a4034", medias: "#4a4034" },
+      accesorios: [{ tipo: "auriculares_cuello", color: "#232326" }] },
+    profe: { piel: "#c68a5c", pelo: "#8f9296", cara: "rapado", gesto: "neutro", rasgos: { bigote: "#8f9296", arrugas: "#a66f45" },
+      ropa: { camiseta: "#3f7fc4", cuello: "#3f7fc4", cierre: "#f6f4ee", cierreAncho: 26, mangaLarga: true, pantalon: "#2b3f66", medias: "#f6f4ee" },
+      accesorios: [{ tipo: "gorra", color: "#34507f", color2: "#2a4067" }] },
+    pichi: { piel: "#e2a878", pelo: "#5a3a22", cara: "flequillo", gesto: "feliz",
+      ropa: { camiseta: "#d9d2c0", cuello: "#b9b29f", mangaLarga: true, pantalon: "#2a2730", medias: "#2a2730" },
+      accesorios: [{ tipo: "auriculares", color: "#2c4250", color2: "#1d1a18", microfono: true, radio: 0.36 }] },
+    delfina: { mujer: true, piel: "#f0c9a0", pelo: "#7a4a2c", cara: "melena", gesto: "feliz",
+      ropa: { camiseta: "#2e5e7a", cuello: "#f6f4ee", mangaLarga: true, pantalon: "#2a2730", medias: "#2a2730" },
+      accesorios: [{ tipo: "auriculares", color: "#2c4250", color2: "#1d1a18", microfono: true, radio: 0.43 }] }
+  };
+  function pintaDePersonaje(id) {
+    var p = PERSONAJES[id];
+    return { mujer: !!p.mujer, arquero: false, rival: false, numero: null, piel: p.piel, pelo: p.pelo, cara: p.cara, camiseta: null, ropa: p.ropa, rasgos: p.rasgos || null, accesorios: p.accesorios || null, ancho: p.ancho || null };
+  }
+  var HUECO = "f3d_cuerpo", PELOTAS = { ball: 1, ball_hd: 1, ball_gajos: 1 };
+
   /* ── qué pose y de quién es cada textura ── */
   var META = {};
   function anotar(k, meta) { if (typeof k === "string" && k) META[k] = meta; return k; }
@@ -191,6 +224,12 @@
       if (/^corriendo/.test(resto)) m = { id: "corriendo" };
       else for (i = 0; i < IDS.length; i++) { id = IDS[i]; if (resto.indexOf(id) === 0) { m = { id: id }; break; } }
     } else if (k.indexOf("ident_") === 0) m = { id: /_remate/.test(k) ? "remate" : "corriendo" };
+    else if (k === HUECO) m = { cuerpo: true };
+    else {
+      /* personaje_nito, relator_profe y cada cuadro de "relatores" (relatores:pichi) */
+      var quien = /^(?:personaje_|relator_|relatores:)([a-z]+)$/.exec(k);
+      if (quien && PERSONAJES[quien[1]]) m = { busto: true, personaje: quien[1] };
+    }
     return (META[k] = m);
   }
 
@@ -217,6 +256,20 @@
   if (ED && ED.bustoTenido) {
     var bustoViejo = ED.bustoTenido;
     ED.bustoTenido = function (look, esVos) { var r = bustoViejo.apply(this, arguments); if (r) anotar(r, { busto: true, look: look, vos: !!esVos }); return r; };
+  }
+  /* ARMÁ TU PINTA: al lado del busto, el cuerpo entero. La escena no lo
+     dibuja: acá se le deja un hueco transparente y la capa pone el modelo */
+  if (ED && ED.create) {
+    var crearViejo = ED.create;
+    ED.create = function () {
+      var r = crearViejo.apply(this, arguments);
+      if (prendidas()) {
+        if (!this.textures.exists(HUECO)) this.textures.createCanvas(HUECO, 4, 4);
+        this.add.ellipse(380, 366, 70, 12, 0x06120b, 0.55);
+        this.add.image(380, 264, HUECO).setDisplaySize(96, 208);
+      }
+      return r;
+    };
   }
   envolver("conSuNumero", function (r, a) {
     if (!r) return;
@@ -289,28 +342,61 @@
     var fov = 24, D = (SH / 2) / Math.tan(fov * PI / 360);
     this.cam = new T.PerspectiveCamera(fov, SW / SH, D * 0.2, D * 3);
     this.cam.position.set(0, 0, D);
-    this.key = "figuras3d_" + escena.sys.settings.key;
-    if (escena.textures.exists(this.key)) escena.textures.remove(this.key);
-    this.tex = escena.textures.addImage(this.key, this.cv);
-    this.tex.setFilter(window.Phaser.Textures.FilterMode.NEAREST);
-    this.imagen = null;
+    /* las hojas: una por contenedor de la escena que tenga figuras. El
+       lienzo 3D se dibuja para cada una y se copia a la suya */
+    this.hojas = [];
     this.modelos = {};
     this.figuras = [];
-    this.vacia = true;
+    this.pelotas = [];
+    /* lo que borra alrededor de un retrato redondo: un cuadrado con un
+       agujero, que deja en nada lo que pisa */
+    var marco = new T.Shape(); marco.moveTo(-3, -3); marco.lineTo(3, -3); marco.lineTo(3, 3); marco.lineTo(-3, 3); marco.lineTo(-3, -3);
+    var agujero = new T.Path(); agujero.absarc(0, 0, 1, 0, PI * 2, true); marco.holes.push(agujero);
+    this.borra = new T.Scene();
+    this.aro = new T.Mesh(new T.ShapeGeometry(marco, 24), new T.MeshBasicMaterial({ blending: T.CustomBlending, blendSrc: T.ZeroFactor, blendDst: T.ZeroFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.ZeroFactor, depthTest: false, depthWrite: false, transparent: true }));
+    this.borra.add(this.aro);
+    /* la pelota: una esfera con sus gajos y su contorno de tinta */
+    var cp = document.createElement("canvas"), gp; cp.width = 32; cp.height = 16; gp = cp.getContext("2d");
+    gp.fillStyle = "#f6f4ee"; gp.fillRect(0, 0, 32, 16); gp.fillStyle = "#1b1420";
+    [[3, 3], [13, 9], [21, 2], [27, 10], [8, 12], [17, 5]].forEach(function (q) { gp.fillRect(q[0], q[1], 4, 3); });
+    var tp = new T.CanvasTexture(cp); tp.colorSpace = T.SRGBColorSpace; tp.magFilter = tp.minFilter = T.NearestFilter; tp.generateMipmaps = false;
+    var esfera = new T.SphereGeometry(1, 12, 9);
+    this.bola = new T.Mesh(esfera, new T.MeshLambertMaterial({ map: tp, transparent: true }));
+    this.bola.add(new T.Mesh(new T.SphereGeometry(1.09, 12, 9), new T.MeshBasicMaterial({ color: 0x1b1420, side: T.BackSide, transparent: true })));
+    this.bola.visible = false;
+    this.mundo.add(this.bola);
     var self = this;
     this.soltar = function () { self.liberar(); };
     escena.events.once("shutdown", this.soltar);
     escena.events.once("destroy", this.soltar);
   }
   Capa.prototype = {
-    /* la imagen que lleva el lienzo a la escena. Las escenas vacían sus
+    hoja: function (n) {
+      var h = this.hojas[n], E = this.escena;
+      if (h) return h;
+      h = { cv: document.createElement("canvas"), key: "figuras3d_" + E.sys.settings.key + "_" + n, imagen: null, vacia: true };
+      h.cv.width = RW; h.cv.height = RH; h.g = h.cv.getContext("2d");
+      if (E.textures.exists(h.key)) E.textures.remove(h.key);
+      h.tex = E.textures.addCanvas(h.key, h.cv);
+      h.tex.setFilter(window.Phaser.Textures.FilterMode.NEAREST);
+      return (this.hojas[n] = h);
+    },
+    /* la imagen que lleva una hoja a la escena. Las escenas vacían sus
        contenedores destruyendo lo que hay adentro: si se la llevaron, va otra */
-    suImagen: function () {
-      if (!this.imagen || !this.imagen.scene) {
-        this.imagen = this.escena.add.image(0, 0, this.key).setOrigin(0, 0).setScale(SW / RW);
-        this.imagen._sin3d = true;
+    imagenDe: function (h) {
+      if (!h.imagen || !h.imagen.scene) {
+        h.imagen = this.escena.add.image(0, 0, h.key).setOrigin(0, 0).setScale(SW / RW);
+        h.imagen._sin3d = true;
       }
-      return this.imagen;
+      return h.imagen;
+    },
+    /* lo que no se usó en este cuadro queda en blanco y escondido */
+    guardarHojas: function (desde) {
+      for (var n = desde; n < this.hojas.length; n++) {
+        var h = this.hojas[n];
+        if (!h.vacia) { h.g.clearRect(0, 0, RW, RH); h.tex.refresh(); h.vacia = true; }
+        if (h.imagen && h.imagen.scene) h.imagen.setVisible(false);
+      }
     },
     /* el modelo de alguien: uno por jugador y por tipo, se reusa entre planos */
     modeloDe: function (clave, pinta) {
@@ -340,8 +426,7 @@
     /* una figura para este cuadro. d: x, y (centro en pantalla), w, h (lo que
        ocupa), giroZ, espejo, pose (de POSES), clave, pinta, reinicia */
     poner: function (d) {
-      var m = this.modeloDe(d.clave, d.pinta), pose = d.pose, giro = (d.giro != null ? d.giro : pose.giro) * (d.espejo ? -1 : 1);
-      if (m.pose !== pose || m.giro !== giro || d.reinicia) {
+      var m = this.modeloDe(d.clave, d.pinta), pose = d.pose, giro = (d.giro != null ? d.giro : pose.giro) * (d.espejo ? -1 : 1);      if (m.pose !== pose || m.giro !== giro || d.reinicia) {
         if (m.pose !== pose || d.reinicia) m.t = 0;
         m.pose = pose; m.giro = giro; m.enc = this.medir(m, pose, giro);
       }
@@ -349,8 +434,29 @@
       this.figuras.push(m);
       return m;
     },
-    dibujar: function (dt) {
-      var gl = this.gl, self = this, k;
+    /* una pelota para este cuadro. p: o (la imagen que reemplaza), x, y, r
+       (en pantalla) y de (la figura que la tiene, o nada si va suelta) */
+    ponerPelota: function (p) { this.pelotas.push(p); },
+    /* la estela del pase son pelotas cada vez más tenues: la esfera lleva ese velo */
+    velarBola: function (alfa) { this.bola.material.opacity = alfa; this.bola.children[0].material.opacity = alfa; },
+    /* dónde va la pelota de quien la tiene: en la punta del cuerpo (pies,
+       manos, cabeza) que más cerca queda de donde la puso el dibujo */
+    pelotaEn: function (m, p) {
+      var H = m.mod.huesos, wx = p.x - SW / 2, wy = SH / 2 - p.y, mejor = null, dm = 1e9, manos = [];
+      var puntas = [[H.rodillaD, 0, -0.42, 0.2, 0, -0.4, 0], [H.rodillaI, 0, -0.42, 0.2, 0, -0.4, 0], [H.codoD, 0, -0.33, 0, 0, 0, 0], [H.codoI, 0, -0.33, 0, 0, 0, 0], [H.cabeza, 0, 0.46, 0, 0, 0.2, 0]];
+      puntas.forEach(function (q, n) {
+        var a = q[0].localToWorld(new T.Vector3(q[1], q[2], q[3])), b = q[0].localToWorld(new T.Vector3(q[4], q[5], q[6]));
+        var dir = a.clone().sub(b).normalize(), dist = Math.hypot(a.x - wx, a.y - wy);
+        var c = { pos: a.addScaledVector(dir, p.r * 0.85), dist: dist };
+        if (n === 2 || n === 3) manos.push(c);
+        if (dist < dm) { dm = dist; mejor = c; }
+      });
+      /* con las dos manos igual de cerca, la tiene entre las dos */
+      if (manos.indexOf(mejor) >= 0 && Math.abs(manos[0].dist - manos[1].dist) < p.r * 1.5) mejor = { pos: manos[0].pos.clone().lerp(manos[1].pos, 0.5), dist: dm };
+      return dm < Math.max(m.d.w, m.d.h) * 0.7 ? mejor.pos : null;
+    },
+    dibujar: function (dt, hoja) {
+      var gl = this.gl, self = this, k, bola = this.bola;
       gl.setRenderTarget(null); gl.clear(true, true, true);
       this.figuras.forEach(function (m) {
         var d = m.d, e = m.enc, pose = m.pose;
@@ -363,42 +469,79 @@
         var giro = m.giro;
         if (d.busto) {
           /* el retrato: la cabeza y los hombros, recortados al marco del dibujo */
-          e = BUSTO; s = d.h / e.h; giro = (0.3 + Math.sin(m.t * 0.9) * 0.22) * (d.espejo ? -1 : 1);
+          var lado = Math.min(d.w, d.h);
+          e = BUSTO; s = lado / e.h; giro = (0.3 + Math.sin(m.t * 0.9) * 0.22) * (d.espejo ? -1 : 1);
           gl.setScissorTest(true);
           gl.setScissor(Math.round((d.x - d.w / 2) * RW / SW), Math.round(RH - (d.y + d.h / 2) * RH / SH), Math.round(d.w * RW / SW), Math.round(d.h * RH / SH));
         }
+        /* el cuerpo entero de ARMÁ TU PINTA da la vuelta despacio */
+        if (d.cuerpo) { s = d.h / e.h; giro = m.t * 0.7; }
         m.mod.raiz.rotation.set(0, giro, 0);
         m.mod.raiz.position.set(-e.cx, -e.cy, 0);
         m.caja.scale.setScalar(s);
         m.caja.rotation.set(0, 0, -(d.giroZ || 0));
         m.caja.position.set(d.x - SW / 2, SH / 2 - d.y, 0);
         m.caja.visible = true;
+        /* la pelota de esta figura entra en su misma pasada: el cuerpo la tapa o no según dónde quede */
+        self.pelotas.forEach(function (p) {
+          if (p.de !== m || p.hecha) return;
+          m.caja.updateMatrixWorld(true);
+          var en = self.pelotaEn(m, p);
+          if (!en) { p.de = null; return; }
+          p.hecha = true;
+          bola.position.copy(en); bola.scale.setScalar(p.r); self.velarBola(p.alfa); bola.visible = true;
+          p.o._f3dOff = [en.x - (p.x - SW / 2), en.y - (SH / 2 - p.y)];
+        });
         gl.clearDepth();
         gl.render(self.mundo, self.cam);
-        if (d.busto) gl.setScissorTest(false);
+        bola.visible = false;
+        if (d.busto) {
+          if (d.redondo) {
+            self.aro.position.set(d.x - SW / 2, SH / 2 - d.y, 0); self.aro.scale.setScalar(d.redondo);
+            gl.render(self.borra, self.cam);
+          }
+          gl.setScissorTest(false);
+        }
         m.caja.visible = false;
       });
-      this.vacia = this.figuras.length === 0;
+      /* las pelotas sueltas van en el lugar de su dibujo; la que recién
+         salió de un pie o de una mano arranca desde ahí */
+      this.pelotas.forEach(function (p) {
+        if (p.hecha) return;
+        var off = p.o._f3dOff || [0, 0];
+        off[0] *= 0.72; off[1] *= 0.72; p.o._f3dOff = off;
+        bola.position.set(p.x - SW / 2 + off[0], SH / 2 - p.y + off[1], 0);
+        bola.scale.setScalar(p.r); bola.rotation.x += dt * 7; bola.rotation.z += dt * 3; self.velarBola(p.alfa); bola.visible = true;
+        gl.clearDepth();
+        gl.render(self.mundo, self.cam);
+        bola.visible = false;
+      });
+      this.pelotas.length = 0;
+      hoja.vacia = this.figuras.length === 0;
       this.figuras.length = 0;
       /* los retratos que ya no se muestran (el editor arma uno por combinación) se van */
       for (k in this.modelos) {
         var q = this.modelos[k];
         q.ocio = q.usado ? 0 : (q.ocio || 0) + 1; q.usado = false;
-        if (q.ocio > 240 && k.charAt(0) === "b") {
+        if (q.ocio > 240 && (k.charAt(0) === "b" || k.charAt(0) === "c")) {
           this.mundo.remove(q.caja);
           q.mod.tela.dispose(); q.mod.raiz.traverse(function (o) { if (o.isMesh && o.name !== "tinta" && o.material) o.material.dispose(); });
           delete this.modelos[k];
         }
       }
-      this.tex.source[0].update();
+      hoja.g.clearRect(0, 0, RW, RH);
+      hoja.g.drawImage(this.cv, 0, 0);
+      hoja.tex.refresh();
     },
     liberar: function () {
       if (this.muerta) return;
       this.muerta = true;
       var E = this.escena;
       E.events.off("shutdown", this.soltar); E.events.off("destroy", this.soltar);
-      if (this.imagen && this.imagen.scene) this.imagen.destroy();
-      if (E.textures && E.textures.exists(this.key)) E.textures.remove(this.key);
+      this.hojas.forEach(function (h) {
+        if (h.imagen && h.imagen.scene) h.imagen.destroy();
+        if (E.textures && E.textures.exists(h.key)) E.textures.remove(h.key);
+      });
       this.mundo.traverse(function (o) {
         if (o.geometry) o.geometry.dispose();
         if (o.material && o.material.map) o.material.map.dispose();
@@ -415,6 +558,16 @@
      lugar al modelo.
      ══════════════════════════════════════════════════════════════════════ */
   function noSeDibuja() { return false; }
+  /* el círculo con el que la escena recorta un retrato: sale de lo que se le
+     dibujó a su máscara (fillCircle deja x, y, radio, 0 y la vuelta entera) */
+  function circuloDe(o) {
+    var g = o.mask && o.mask.geometryMask, b = g && g.commandBuffer;
+    if (!b) return null;
+    for (var i = 0; i + 4 < b.length; i++) {
+      if (b[i + 3] === 0 && typeof b[i + 4] === "number" && Math.abs(b[i + 4] - PI * 2) < 1e-4 && b[i + 2] > 0) return { x: b[i] + g.x, y: b[i + 1] + g.y, r: b[i + 2] };
+    }
+    return null;
+  }
   var bustoDeVos = null;
 
   function recorrer(lista, visible, salida) {
@@ -424,9 +577,11 @@
       var ve = visible && o.visible && o.alpha > 0.02;
       if (o.list && o.type === "Container") { recorrer(o.list, ve, salida); continue; }
       if (o.type !== "Image" && o.type !== "Sprite") continue;
-      var k = o.texture && o.texture.key, m = k ? metaDe(k) : null;
+      var k = o.texture && o.texture.key;
+      if (k && PELOTAS[k]) { salida.push({ o: o, pelota: true, ve: ve }); continue; }
+      var m = k ? metaDe(k === "relatores" ? k + ":" + o.frame.name : k) : null;
       if (!m && k && k === bustoDeVos) m = { busto: true, vos: true };
-      if (!m || !(m.busto || DE_DIBUJO[m.id]) || o.isCropped) { if (o._f3d) soltarImagen(o); continue; }
+      if (!m || !(m.busto || m.cuerpo || DE_DIBUJO[m.id]) || o.isCropped) { if (o._f3d) soltarImagen(o); continue; }
       salida.push({ o: o, m: m, ve: ve });
     }
   }
@@ -454,8 +609,25 @@
     bustoDeVos = escena.game.registry.get("bustoElegido") || null;
     if (va) recorrer(escena.children.list, true, cand);
     else if (escena._huboFiguras3d) { escena._huboFiguras3d = false; soltarTodas(escena.children.list); }
-    if (!cand.length) {
-      if (capa && !capa.vacia) { capa.dibujar(dt); capa.suImagen().setVisible(false); }
+    /* un grupo por contenedor: las figuras del cine y las del pasto viven en
+       lugares distintos de la escena y cada grupo lleva su hoja. Cada retrato
+       va en una hoja propia, pegada debajo de su imagen: entre dos retratos
+       la escena dibuja marcos y globos que no tienen que taparlos */
+    var grupos = [], porPadre = new Map();
+    cand.forEach(function (c) {
+      var p = c.o.parentContainer || null, suelto = !c.pelota && (c.m.busto || c.m.cuerpo || !!circuloDe(c.o)), g = porPadre.get(suelto ? c.o : p);
+      if (!g) { g = { padre: p, figs: [], pelotas: [], primera: null }; porPadre.set(suelto ? c.o : p, g); grupos.push(g); }
+      if (c.pelota) g.pelotas.push(c);
+      else { g.figs.push(c); if (!g.primera && c.ve) g.primera = c.o; }
+    });
+    /* la pelota sola no llama a la capa: sin figuras a su lado sigue con su dibujo */
+    grupos = grupos.filter(function (g) {
+      var entra = g.figs.length > 0 && grupos.indexOf(g) < 10;
+      if (!entra) g.figs.concat(g.pelotas).forEach(function (c) { soltarImagen(c.o); });
+      return entra;
+    });
+    if (!grupos.length) {
+      if (capa) capa.guardarHojas(0);
       return;
     }
     if (!juego) { pedirModelos(); return; }
@@ -463,39 +635,71 @@
       try { capa = escena._figuras3d = new Capa(escena); }
       catch (e) { console.error("[figuras3d] no se pudo armar: " + (e && e.message)); fallo = true; return; }
     }
-    /* la capa va en el lugar de la primera figura visible, dentro de su mismo contenedor */
-    var primera = null, i;
-    for (i = 0; i < cand.length; i++) if (cand[i].ve) { primera = cand[i].o; break; }
-    var padre = primera ? (primera.parentContainer || null) : null, im = capa.suImagen();
-    if (primera) {
-      if (padre) { if (im.parentContainer !== padre) padre.add(im); padre.moveBelow(im, primera); }
-      else {
-        if (im.parentContainer) { im.parentContainer.remove(im); escena.children.add(im); }
-        escena.children.moveBelow(im, primera);
-        im.setDepth(primera.depth);
-      }
-      im.setScrollFactor(primera.scrollFactorX, primera.scrollFactorY);
-    }
-    im.setVisible(!!primera);
     escena._huboFiguras3d = true;
     var usados = {};
-    cand.forEach(function (c) {
-      var o = c.o;
-      if ((o.parentContainer || null) !== padre) { soltarImagen(o); return; }
-      if (!o._f3d) { o.willRender = noSeDibuja; o._f3d = true; }
-      if (!c.ve) return;
-      var B = c.m.busto, q = B ? { j: c.m.j || null, rival: !!c.m.rival, arq: !!(c.m.j && c.m.j.pos === "ARQ") } : deQuien(escena, c.m), pose = B ? POSES.parado : POSES[DE_DIBUJO[c.m.id]];
-      var clave = B ? "b" + o.texture.key : (q.rival ? "r" : "m") + (q.arq ? "a" : "j") + (q.j ? q.j.numero : "x");
-      while (usados[clave]) clave += "b";
-      usados[clave] = true;
-      /* el centro del dibujo, con su origen y su giro */
-      var w = Math.abs(o.displayWidth), h = Math.abs(o.displayHeight), ox = (0.5 - o.originX) * w, oy = (0.5 - o.originY) * h;
-      var cs = Math.cos(o.rotation), sn = Math.sin(o.rotation);
-      var cambio = o._f3dKey !== o.texture.key;
-      o._f3dKey = o.texture.key;
-      capa.poner({ x: o.x + ox * cs - oy * sn, y: o.y + ox * sn + oy * cs, w: w, h: h, giroZ: o.rotation, espejo: !!o.flipX !== (o.scaleX < 0), pose: pose, clave: clave, busto: !!B, pinta: capa.modelos[clave] ? null : (B && (c.m.look || c.m.vos) ? pintaDeVos(escena, c.m.look) : pintaDe(escena, q.j, q.rival, q.arq)), reinicia: cambio && !B });
+    grupos.forEach(function (grupo, n) {
+      /* la hoja va en el lugar de la primera figura visible, dentro de su mismo contenedor */
+      var hoja = capa.hoja(n), im = capa.imagenDe(hoja), primera = grupo.primera, padre = grupo.padre, puestas = [];
+      if (primera) {
+        if (padre) { if (im.parentContainer !== padre) padre.add(im); padre.moveBelow(im, primera); }
+        else {
+          if (im.parentContainer) { im.parentContainer.remove(im); escena.children.add(im); }
+          escena.children.moveBelow(im, primera);
+          im.setDepth(primera.depth);
+        }
+        im.setScrollFactor(primera.scrollFactorX, primera.scrollFactorY);
+      }
+      im.setVisible(!!primera);
+      grupo.figs.forEach(function (c) {
+        var o = c.o;
+        if (!o._f3d) { o.willRender = noSeDibuja; o._f3d = true; }
+        if (!c.ve) return;
+        /* una figura recortada en redondo es un retrato: va el busto de quien sea */
+        var circ = circuloDe(o);
+        var B = c.m.busto || !!circ, CU = c.m.cuerpo, PJ = c.m.personaje, q = B || CU ? { j: c.m.j || null, rival: !!c.m.rival, arq: !!(c.m.j && c.m.j.pos === "ARQ") } : deQuien(escena, c.m), pose = B || CU ? POSES.parado : POSES[DE_DIBUJO[c.m.id]];
+        var look = c.m.look || null, vos = !!c.m.vos;
+        if (CU) {
+          var quien = escena.personajes && escena.personajes[escena.sel | 0];
+          if (!quien) return;
+          look = quien.look; vos = true;
+        }
+        var clave = B ? "b" + o.texture.key + (o.frame && o.frame.name !== "__BASE" ? ":" + o.frame.name : "") : (CU ? "c" + (escena.genero || "") + JSON.stringify(look) : (q.rival ? "r" : "m") + (q.arq ? "a" : "j") + (q.j ? q.j.numero : "x"));
+        while (usados[clave]) clave += "b";
+        usados[clave] = true;
+        /* el centro del dibujo, con su origen y su giro */
+        var w = Math.abs(o.displayWidth), h = Math.abs(o.displayHeight), ox = (0.5 - o.originX) * w, oy = (0.5 - o.originY) * h;
+        var cs = Math.cos(o.rotation), sn = Math.sin(o.rotation);
+        var cambio = o._f3dKey !== o.texture.key;
+        o._f3dKey = o.texture.key;
+        var pinta = capa.modelos[clave] ? null : (PJ ? pintaDePersonaje(PJ) : ((B || CU) && (look || vos) ? pintaDeVos(escena, look) : pintaDe(escena, q.j, q.rival, q.arq)));
+        var cx = o.x + ox * cs - oy * sn, cy = o.y + ox * sn + oy * cs;
+        if (circ) { cx = circ.x; cy = circ.y; w = h = circ.r * 2.1; }
+        var puesta = capa.poner({ x: cx, y: cy, w: w, h: h, giroZ: circ ? 0 : o.rotation, espejo: !!o.flipX !== (o.scaleX < 0), pose: pose, clave: clave, busto: !!B, cuerpo: !!CU, redondo: circ ? circ.r : 0, giro: CU ? 0 : null, gesto: PJ ? PERSONAJES[PJ].gesto : null, pinta: pinta, reinicia: cambio && !B && !CU });
+        if (!B && !CU) puestas.push(puesta);
+      });
+      /* la pelota: si está quieta respecto de una figura, es de ella */
+      grupo.pelotas.forEach(function (c) {
+        var o = c.o;
+        if (!puestas.length) { soltarImagen(o); return; }
+        if (!o._f3d) { o.willRender = noSeDibuja; o._f3d = true; }
+        if (!c.ve) { o._f3dRel = null; return; }
+        var w = Math.abs(o.displayWidth), h = Math.abs(o.displayHeight), r = Math.max(w, h) / 2;
+        var x = o.x + (0.5 - o.originX) * w, y = o.y + (0.5 - o.originY) * h, de = null, i, d, rel = o._f3dRel;
+        for (i = 0; i < puestas.length && !de; i++) {
+          d = puestas[i].d;
+          if (Math.abs(x - d.x) < d.w / 2 + r && Math.abs(y - d.y) < d.h / 2 + r) de = puestas[i];
+        }
+        if (de) {
+          var dx = x - de.d.x, dy = y - de.d.y;
+          var quieta = rel && rel.de === de && Math.abs(rel.dx - dx) < 1.5 && Math.abs(rel.dy - dy) < 1.5;
+          o._f3dRel = { de: de, dx: dx, dy: dy, n: quieta ? rel.n + 1 : 0 };
+          if (o._f3dRel.n < 2) de = null;
+        } else o._f3dRel = null;
+        capa.ponerPelota({ o: o, x: x, y: y, r: r, de: de, alfa: o.alpha });
+      });
+      capa.dibujar(dt, hoja);
     });
-    capa.dibujar(dt);
+    capa.guardarHojas(grupos.length);
   }
 
   /* se engancha al juego cuando existe: una pasada por cada escena viva */
@@ -515,5 +719,5 @@
   }
   enganchar();
 
-  window.PampaFiguras3D = { POSES: POSES, DE_DIBUJO: DE_DIBUJO, anotar: anotar, metaDe: metaDe, Capa: Capa, pintaDe: pintaDe, pintaDeVos: pintaDeVos, prendidas: prendidas, pedir: pedirModelos, listos: function () { return juego; } };
+  window.PampaFiguras3D = { PERSONAJES: PERSONAJES, pintaDePersonaje: pintaDePersonaje, POSES: POSES, DE_DIBUJO: DE_DIBUJO, anotar: anotar, metaDe: metaDe, Capa: Capa, pintaDe: pintaDe, pintaDeVos: pintaDeVos, prendidas: prendidas, pedir: pedirModelos, listos: function () { return juego; } };
 })();
