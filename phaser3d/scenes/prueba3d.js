@@ -121,6 +121,9 @@
     liberar: function () { this.lz.liberar(this.escena); }
   };
 
+  /* la misma cancha de entrenamiento es el fondo de los menús de la prueba (fondos3d.js) */
+  window.PampaPrueba3D = { Campo: Campo };
+
   /* VOS con la pinta del retrato (figuras3d.js); el resto, inventado para la prueba */
   function pintaDeVos(escena) { var o = F3.pintaDeVos(escena); o.alto = 1.95; return o; }
   var PELOS = ["#1c1613", "#5a3a22", "#c9a24a", "#2a2a33", "#7a2e1c"], PIELES = ["#e9b58c", "#c98f62", "#8a5a3a", "#f0c9a4"], CARAS = ["clasico", "rulos", "melena", "rapado", "flequillo", "mohicano"];

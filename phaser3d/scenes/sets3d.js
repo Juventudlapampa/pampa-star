@@ -11,6 +11,8 @@
        otro, modelados con muneco3d.js.
      · "viaje": el colectivo por la ruta camino a la cancha, con el campo,
        los postes, los caldenes y el molino que pasan. Va en la previa.
+     · "portada" y "practica" (dic 2026, scenes/fondos3d.js): la cancha con
+       gente entrenando detrás del título y de los menús.
 
    El decorado se monta al pedir el fondo de la vista (fondoDeEstilo) y se
    desmonta al pasar a una vista que no lo usa. Sin WebGL, o con la cancha
@@ -21,8 +23,9 @@
   var T = window.THREE, C3 = window.PampaCancha3D, MU = window.PampaMuneco, M = window.PampaMasterScene;
   if (!T || !C3 || !MU || !M) return;
   var FX = C3.fx, SW = 960, SH = 540;
+  /* cada vista: el decorado que le toca, o { tipo, velo } si pide otro velo */
   var VISTAS = { "master.vistaOrigen": "radio", "master.vistaPrevia": "viaje" };
-  var VELO = { radio: 0.34, viaje: 0.3, estadio: 0.68 };
+  var VELO = { radio: 0.34, viaje: 0.3, estadio: 0.68, portada: 0.3, practica: 0.5 };
   function col(h) { return new T.Color(h); }
 
   function Decorado(tipo, o) {
@@ -31,7 +34,12 @@
     /* "estadio" (nov 2026): detrás de la tabla, la cancha de tu división, la
        misma del partido (mundo3d.js), con la cámara que la recorre despacio.
        Subir de división se ve también acá */
-    if (tipo === "estadio") { this.cancha = new C3.Mundo(o.pal, o.ambId); this.cv = this.cancha.cv; return; }
+    if (tipo === "estadio" || tipo === "portada") {
+      this.cancha = new C3.Mundo(o.pal, o.ambId); this.cv = this.cancha.cv;
+      if (tipo === "portada") this.portada();
+      return;
+    }
+    if (tipo === "practica") { this.practica(); return; }
     this.lz = new C3.Lienzo(); this.cv = this.lz.cv;
     this.escena = new T.Scene();
     this.cam = new T.PerspectiveCamera(38, SW / SH, 0.2, 500);
@@ -163,10 +171,17 @@
     },
 
     tick: function (dt) {
+      var tt;
       if (this.cancha) {
         this.t += dt; this.cancha.vivir(dt, null);
+        tt = this.t; this.vivos.forEach(function (f) { f(tt, dt); });
         var px = Math.sin(this.t * 0.05) * 30;
-        this.cancha.dibujar({ modo: "cine", fondo: "tabla", x: px, y: 8.5, z: 47, giro: -px * 0.003, f: 520, hy: 190 });
+        this.cancha.dibujar(this.plano ? this.plano(tt) : { modo: "cine", fondo: "tabla", x: px, y: 8.5, z: 47, giro: -px * 0.003, f: 520, hy: 190 });
+        return;
+      }
+      if (this.campo) {
+        this.t += dt; tt = this.t; this.vivos.forEach(function (f) { f(tt, dt); });
+        this.campo.dibujar();
         return;
       }
       this.t += dt; FX.reloj.value = this.t;
@@ -176,11 +191,11 @@
     },
     /* dónde cae en pantalla un punto del decorado (0..1) y cuánto mide ahí un metro */
     pantalla: function (x, y, z, alto) {
-      if (this.cancha) return { x: 0, y: 0, alto: 0, ve: false };
+      if (this.cancha || this.campo) return { x: 0, y: 0, alto: 0, ve: false };
       var a = new T.Vector3(x, y, z).project(this.cam), b = new T.Vector3(x, y + alto, z).project(this.cam);
       return { x: (a.x + 1) / 2, y: (1 - a.y) / 2, alto: (b.y - a.y) / 2, ve: a.z > -1 && a.z < 1 };
     },
-    liberar: function () { this.muerto = true; if (this.cancha) this.cancha.liberar(); else this.lz.liberar(this.escena); }
+    liberar: function () { this.muerto = true; if (this.cancha) this.cancha.liberar(); else if (this.campo) this.campo.liberar(); else this.lz.liberar(this.escena); }
   };
 
   window.PampaSets3D = { Decorado: Decorado, VISTAS: VISTAS, vivos: 0 };
@@ -190,14 +205,14 @@
     /* monta (o reusa) el decorado de un tipo y lo pone de fondo de la vista */
     /* alFondo: la tabla no pide su fondo por fondoDeEstilo (lo pone create una
        vez); el estadio va por debajo de todo lo que la tabla ya dibujó */
-    montarDecorado(tipo, alFondo) {
+    montarDecorado(tipo, alFondo, velo) {
       var flags = (this.game.registry.get("balance") || {}).flags || {};
       if (flags.cancha3d === false || !C3.prendida() || !C3.hayWebGL() || this._setRoto) return false;
       var s = this._set3d;
       if (s && s.tipo !== tipo) { this.soltarDecorado(); s = null; }
       if (!s) {
         var A = window.PampaAmbiente, data = this.game.registry.get("ambientes");
-        var div = (this.save && this.save.division) || "primera_b";
+        var div = (this.save && this.save.division) || (this.divisionDeFondo ? this.divisionDeFondo() : null) || "primera_b";
         var amb = A && data ? A.ambienteDe(div, data) : null;
         if (!amb || !amb.pal) return false;
         var look = this.lookGuardado ? this.lookGuardado() : null, mundo;
@@ -229,7 +244,7 @@
         q.im.setVisible(p.ve).setPosition(p.x * W, p.y * H).setScale(p.alto * H / q.im.frame.height);
       });
       /* el velo: lo escrito se lee encima como se leía sobre la pintura */
-      this.add.rectangle(0, 0, W, H, 0x0a1f13, VELO[tipo]).setOrigin(0, 0).setDepth(prof);
+      this.add.rectangle(0, 0, W, H, 0x0a1f13, velo != null ? velo : VELO[tipo]).setOrigin(0, 0).setDepth(prof);
       if (s.latido) this.events.off("update", s.latido);
       s.latido = (time, delta) => { s.mundo.tick(Math.min(0.05, (delta || 16) / 1000)); s.tex.source[0].update(); ubicar(); }; this.events.on("update", s.latido);
       s.usado = true;
@@ -265,7 +280,8 @@
   if (!fondoViejo) return;
   PIEL.fondoDeEstilo = function (vista) {
     var r = fondoViejo.apply(this, arguments);
-    if (this.montarDecorado) { if (VISTAS[vista]) this.montarDecorado(VISTAS[vista]); else this.soltarDecorado(); }
+    var v = VISTAS[vista];
+    if (this.montarDecorado) { if (v) this.montarDecorado(v.tipo || v, false, v.velo); else this.soltarDecorado(); }
     return r;
   };
 })();
