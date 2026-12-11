@@ -219,8 +219,8 @@
     p5: { velo: 0.45, bola: [0, 1.7, 0], quieto: true, fn: toma("p5", 300, 800, function () { return { x: 0.4, y: 1.2, z: 5, giro: 0 }; }) },
     /* quien ataja, delante del arco */
     p6: { velo: 0.22, fn: toma("p6", 300, 620, function (t) { return { x: -41 + t * 0.4, y: 1.3, z: 1.5, giro: PI / 2 + 0.08 }; }) },
-    /* el gol, desde atrás de la red */
-    p7: { velo: 0.28, fn: toma("p7", 300, 520, function (t) { return { x: -58 + t * 0.5, y: 1.6, z: -2, giro: -PI / 2 }; }) }
+    /* el gol, con la tribuna de fondo y el arco a un costado */
+    p7: { velo: 0.28, fn: toma("p7", 330, 560, function (t) { return { x: -34 + t * 0.6, y: 1.2, z: 10, giro: 0.4 }; }) }
   };
   var SIN_PINTURA = { fondo_tribuna: 1, i_pueblo: 1, d_cartel: 1, pose_pelota_vieja: 1 };
 

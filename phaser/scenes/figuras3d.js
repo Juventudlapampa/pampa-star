@@ -219,8 +219,11 @@
   function metaDe(k) {
     if (META[k] !== undefined) return META[k];
     var m = null, i, id;
-    if (k.indexOf("pose_") === 0) {
-      var resto = k.slice(5);
+    /* poseT_: la pose teñida con tu pinta (avatar_arte.js claveTenida), que el
+       partido a veces pide sin pasar por las funciones envueltas */
+    var tenida = k.indexOf("poseT_") === 0;
+    if (k.indexOf("pose_") === 0 || tenida) {
+      var resto = k.slice(tenida ? 6 : 5);
       if (/^corriendo/.test(resto)) m = { id: "corriendo" };
       else for (i = 0; i < IDS.length; i++) { id = IDS[i]; if (resto.indexOf(id) === 0) { m = { id: id }; break; } }
     } else if (k.indexOf("ident_") === 0) m = { id: /_remate/.test(k) ? "remate" : "corriendo" };
