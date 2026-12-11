@@ -19,7 +19,7 @@
 (function () {
   "use strict";
   var T = window.THREE, S3 = window.PampaSets3D, PM = window.PampaModelos, F3 = window.PampaFiguras3D, PR3 = window.PampaPrueba3D;
-  var M = window.PampaMasterScene, TI = window.PampaTitulo, ED = window.PampaEditor;
+  var M = window.PampaMasterScene, TI = window.PampaTitulo, ED = window.PampaEditor, IN = window.PampaIntro;
   if (!T || !S3 || !PM || !F3 || !PR3 || !M) return;
   var POSES = F3.POSES, PI = Math.PI;
 
@@ -93,6 +93,17 @@
         posar(trota, "correr", dt);
       });
     });
+  };
+
+  /* ── la intro: la cancha de la división, vacía, con una pelota. Cada plano
+     de scenes/intro.js le pone su toma (mundo.toma) y puede congelarla ── */
+  S3.Decorado.prototype.intro = function () {
+    var self = this, tick = this.tick;
+    this.bola = pelota(this.cancha.escena);
+    this.bola.visible = false;
+    this.toma = null;
+    this.plano = function (t) { return self.toma ? self.toma.fn(t - self.toma.t0) : { modo: "cine", fondo: "intro_0", x: 0, y: 3, z: 30, giro: 0, f: 560, hy: 220 }; };
+    this.tick = function (dt) { tick.call(this, this.congelado ? 0 : dt); };
   };
 
   /* ── la práctica: slalom, pases y un remate al arco ── */
@@ -174,4 +185,79 @@
     this.montarDecorado("estadio", true);
     return elegirViejo.apply(this, arguments);
   };
+
+  /* ── LA INTRO: los ocho planos pasan en la cancha 3D. El decorado se monta
+     una vez al arrancar el opening, debajo de todo (corteSeco vacía la capa
+     y él queda); cada plano cambia la toma y apaga su fondo pintado. Las
+     figuras ya pasan a modelado por figuras3d.js. El logo sigue en negro ── */
+  if (!IN) return;
+  Object.assign(IN.prototype, prestado, {
+    divisionDeFondo: function () {
+      try { var sv = JSON.parse((this.crudoDelMaster ? this.crudoDelMaster() : localStorage.getItem("pampa_master_v1")) || "null"); return (sv && sv.division) || null; }
+      catch (e) { return null; }
+    }
+  });
+  function toma(clave, hy, f, mover) {
+    return function (t) { var p = mover(t); p.modo = "cine"; p.fondo = "intro_" + clave; p.f = f; p.hy = hy; return p; };
+  }
+  /* la ráfaga: un lugar de la cancha por figura (chilena, cabezazo, barrida, quien ataja) */
+  var RAFAGA = [
+    { x: -18, y: 1.1, z: 18, giro: 0.55, hy: 340 },
+    { x: 14, y: 2.6, z: 24, giro: -0.4, hy: 280 },
+    { x: 2, y: 0.5, z: 11, giro: 0.05, hy: 380 },
+    { x: -41, y: 1.3, z: 2, giro: PI / 2 + 0.1, hy: 300 }
+  ];
+  var TOMAS = {
+    /* el potrero visto de lejos, la cámara que baja despacio */
+    p1: { velo: 0.1, fn: toma("p1", 170, 520, function (t) { return { x: -30 + t * 2, y: 9 - t * 0.6, z: 48, giro: 0.22 }; }) },
+    /* la pelota quieta en el pasto, a ras del piso */
+    p2: { velo: 0.12, bola: [0, 0.22, 0], fn: toma("p2", 300, 900, function (t) { return { x: 0, y: 0.35, z: 4.6 - t * 0.2, giro: 0 }; }) },
+    /* el grito, desde abajo y contra el cielo */
+    p4: { velo: 0.28, fn: toma("p4", 430, 560, function (t) { return { x: -6 + t * 1.2, y: 0.6, z: 10, giro: -0.1 }; }) },
+    p3: { velo: 0.4, fn: null },
+    /* el silencio: la pelota en el aire y todo quieto */
+    p5: { velo: 0.45, bola: [0, 1.7, 0], quieto: true, fn: toma("p5", 300, 800, function () { return { x: 0.4, y: 1.2, z: 5, giro: 0 }; }) },
+    /* quien ataja, delante del arco */
+    p6: { velo: 0.22, fn: toma("p6", 300, 620, function (t) { return { x: -41 + t * 0.4, y: 1.3, z: 1.5, giro: PI / 2 + 0.08 }; }) },
+    /* el gol, con la tribuna de fondo y el arco a un costado */
+    p7: { velo: 0.28, fn: toma("p7", 330, 560, function (t) { return { x: -34 + t * 0.6, y: 1.2, z: 10, giro: 0.4 }; }) }
+  };
+  var SIN_PINTURA = { fondo_tribuna: 1, i_pueblo: 1, d_cartel: 1, pose_pelota_vieja: 1 };
+
+  var arrancarOpening = IN.prototype.arrancarOpening;
+  IN.prototype.arrancarOpening = function () {
+    if (this.montarDecorado("intro", true, 0)) {
+      this._intro3d = this._set3d.mundo;
+      this._velo3d = this.add.rectangle(0, 0, this.scale.width, this.scale.height, 0x000000, 0).setOrigin(0, 0).setDepth(-8999);
+    }
+    return arrancarOpening.apply(this, arguments);
+  };
+  var fondoDeDiseno = IN.prototype.fondoDeDiseno, fondoIntro = IN.prototype.fondoIntro;
+  IN.prototype.fondoDeDiseno = function () { return this._intro3d ? true : fondoDeDiseno.apply(this, arguments); };
+  IN.prototype.fondoIntro = function () { if (!this._intro3d) return fondoIntro.apply(this, arguments); };
+
+  Object.keys(TOMAS).forEach(function (nombre) {
+    var viejo = IN.prototype[nombre];
+    IN.prototype[nombre] = function (dur) {
+      var mundo = this._intro3d, T0 = TOMAS[nombre];
+      if (!mundo) return viejo.apply(this, arguments);
+      var fn = T0.fn;
+      if (!fn) {
+        var paso = (dur || 4000) / 1000 / RAFAGA.length;
+        fn = function (t) { var r = RAFAGA[Math.min(RAFAGA.length - 1, Math.floor(t / paso))]; return { modo: "cine", fondo: "intro_r" + r.hy, x: r.x, y: r.y, z: r.z, giro: r.giro, f: 560, hy: r.hy }; };
+      }
+      mundo.congelado = !!T0.quieto;
+      mundo.toma = { fn: fn, t0: mundo.t };
+      mundo.bola.visible = !!T0.bola;
+      if (T0.bola) mundo.bola.position.set(T0.bola[0], T0.bola[1], T0.bola[2]);
+      this._velo3d.setAlpha(T0.velo);
+      var r = viejo.apply(this, arguments);
+      /* lo pintado que el plano puso igual: la tribuna, el pueblo, el cartel y la pelota sola */
+      this.capa.list.slice().forEach(function (o) {
+        var k = o.texture && o.texture.key;
+        if ((k && SIN_PINTURA[k]) || (T0.bola && (k === "ball" || o.type === "Arc")) || (o.type === "Text" && o.style && o.style.color === "#1c3a24")) o.destroy();
+      });
+      return r;
+    };
+  });
 })();

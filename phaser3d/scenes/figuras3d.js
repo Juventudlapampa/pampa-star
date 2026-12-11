@@ -211,17 +211,28 @@
     var p = PERSONAJES[id];
     return { mujer: !!p.mujer, arquero: false, rival: false, numero: null, piel: p.piel, pelo: p.pelo, cara: p.cara, camiseta: null, ropa: p.ropa, rasgos: p.rasgos || null, accesorios: p.accesorios || null, ancho: p.ancho || null };
   }
-  var HUECO = "f3d_cuerpo", PELOTAS = { ball: 1, ball_hd: 1, ball_gajos: 1 };
+  var HUECO = "f3d_cuerpo", PELOTAS = { ball: 1, ball_hd: 1, ball_gajos: 1, pose_pelota_vieja: 1 };
 
   /* ── qué pose y de quién es cada textura ── */
   var META = {};
-  function anotar(k, meta) { if (typeof k === "string" && k) META[k] = meta; return k; }
+  function anotar(k, meta) {
+    /* las corridas por pinta y por lado (corriendo_melena_izq) son la misma corrida; la _izq mira al otro lado */
+    if (meta && meta.id && !DE_DIBUJO[meta.id]) {
+      var c = /^(r_)?corriendo/.exec(meta.id);
+      if (c) { meta.izq = /_izq$/.test(meta.id); meta.id = c[0]; }
+    }
+    if (typeof k === "string" && k) META[k] = meta;
+    return k;
+  }
   function metaDe(k) {
     if (META[k] !== undefined) return META[k];
     var m = null, i, id;
-    if (k.indexOf("pose_") === 0) {
-      var resto = k.slice(5);
-      if (/^corriendo/.test(resto)) m = { id: "corriendo" };
+    /* poseT_: la pose teñida con tu pinta (avatar_arte.js claveTenida), que el
+       partido a veces pide sin pasar por las funciones envueltas */
+    var tenida = k.indexOf("poseT_") === 0;
+    if (k.indexOf("pose_") === 0 || tenida) {
+      var resto = k.slice(tenida ? 6 : 5);
+      if (/^corriendo/.test(resto)) m = { id: "corriendo", izq: /_izq(_|$)/.test(resto) };
       else for (i = 0; i < IDS.length; i++) { id = IDS[i]; if (resto.indexOf(id) === 0) { m = { id: id }; break; } }
     } else if (k.indexOf("ident_") === 0) m = { id: /_remate/.test(k) ? "remate" : "corriendo" };
     else if (k === HUECO) m = { cuerpo: true };
@@ -650,6 +661,10 @@
         im.setScrollFactor(primera.scrollFactorX, primera.scrollFactorY);
       }
       im.setVisible(!!primera);
+      /* un contenedor corrido de lugar (la pose con su pelota de la intro): la
+         hoja se corre al revés para que su (0,0) siga siendo el de la escena */
+      var ox0 = padre && padre.scaleX ? padre.x / padre.scaleX : 0, oy0 = padre && padre.scaleY ? padre.y / padre.scaleY : 0;
+      im.setPosition(-ox0, -oy0);
       grupo.figs.forEach(function (c) {
         var o = c.o;
         if (!o._f3d) { o.willRender = noSeDibuja; o._f3d = true; }
@@ -672,9 +687,9 @@
         var cambio = o._f3dKey !== o.texture.key;
         o._f3dKey = o.texture.key;
         var pinta = capa.modelos[clave] ? null : (PJ ? pintaDePersonaje(PJ) : ((B || CU) && (look || vos) ? pintaDeVos(escena, look) : pintaDe(escena, q.j, q.rival, q.arq)));
-        var cx = o.x + ox * cs - oy * sn, cy = o.y + ox * sn + oy * cs;
+        var cx = o.x + ox * cs - oy * sn + ox0, cy = o.y + ox * sn + oy * cs + oy0;
         if (circ) { cx = circ.x; cy = circ.y; w = h = circ.r * 2.1; }
-        var puesta = capa.poner({ x: cx, y: cy, w: w, h: h, giroZ: circ ? 0 : o.rotation, espejo: !!o.flipX !== (o.scaleX < 0), pose: pose, clave: clave, busto: !!B, cuerpo: !!CU, redondo: circ ? circ.r : 0, giro: CU ? 0 : null, gesto: PJ ? PERSONAJES[PJ].gesto : null, pinta: pinta, reinicia: cambio && !B && !CU });
+        var puesta = capa.poner({ x: cx, y: cy, w: w, h: h, giroZ: circ ? 0 : o.rotation, espejo: (!!o.flipX !== (o.scaleX < 0)) !== !!c.m.izq, pose: pose, clave: clave, busto: !!B, cuerpo: !!CU, redondo: circ ? circ.r : 0, giro: CU ? 0 : null, gesto: PJ ? PERSONAJES[PJ].gesto : null, pinta: pinta, reinicia: cambio && !B && !CU });
         if (!B && !CU) puestas.push(puesta);
       });
       /* la pelota: si está quieta respecto de una figura, es de ella */
@@ -684,7 +699,7 @@
         if (!o._f3d) { o.willRender = noSeDibuja; o._f3d = true; }
         if (!c.ve) { o._f3dRel = null; return; }
         var w = Math.abs(o.displayWidth), h = Math.abs(o.displayHeight), r = Math.max(w, h) / 2;
-        var x = o.x + (0.5 - o.originX) * w, y = o.y + (0.5 - o.originY) * h, de = null, i, d, rel = o._f3dRel;
+        var x = o.x + (0.5 - o.originX) * w + ox0, y = o.y + (0.5 - o.originY) * h + oy0, de = null, i, d, rel = o._f3dRel;
         for (i = 0; i < puestas.length && !de; i++) {
           d = puestas[i].d;
           if (Math.abs(x - d.x) < d.w / 2 + r && Math.abs(y - d.y) < d.h / 2 + r) de = puestas[i];
