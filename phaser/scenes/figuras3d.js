@@ -211,7 +211,7 @@
     var p = PERSONAJES[id];
     return { mujer: !!p.mujer, arquero: false, rival: false, numero: null, piel: p.piel, pelo: p.pelo, cara: p.cara, camiseta: null, ropa: p.ropa, rasgos: p.rasgos || null, accesorios: p.accesorios || null, ancho: p.ancho || null };
   }
-  var HUECO = "f3d_cuerpo", PELOTAS = { ball: 1, ball_hd: 1, ball_gajos: 1 };
+  var HUECO = "f3d_cuerpo", PELOTAS = { ball: 1, ball_hd: 1, ball_gajos: 1, pose_pelota_vieja: 1 };
 
   /* ── qué pose y de quién es cada textura ── */
   var META = {};

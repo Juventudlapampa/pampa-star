@@ -34,9 +34,10 @@
     /* "estadio" (nov 2026): detrás de la tabla, la cancha de tu división, la
        misma del partido (mundo3d.js), con la cámara que la recorre despacio.
        Subir de división se ve también acá */
-    if (tipo === "estadio" || tipo === "portada") {
+    if (tipo === "estadio" || tipo === "portada" || tipo === "intro") {
       this.cancha = new C3.Mundo(o.pal, o.ambId); this.cv = this.cancha.cv;
       if (tipo === "portada") this.portada();
+      if (tipo === "intro") this.intro();
       return;
     }
     if (tipo === "practica") { this.practica(); return; }
