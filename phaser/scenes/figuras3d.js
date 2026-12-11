@@ -215,7 +215,15 @@
 
   /* ── qué pose y de quién es cada textura ── */
   var META = {};
-  function anotar(k, meta) { if (typeof k === "string" && k) META[k] = meta; return k; }
+  function anotar(k, meta) {
+    /* las corridas por pinta y por lado (corriendo_melena_izq) son la misma corrida; la _izq mira al otro lado */
+    if (meta && meta.id && !DE_DIBUJO[meta.id]) {
+      var c = /^(r_)?corriendo/.exec(meta.id);
+      if (c) { meta.izq = /_izq$/.test(meta.id); meta.id = c[0]; }
+    }
+    if (typeof k === "string" && k) META[k] = meta;
+    return k;
+  }
   function metaDe(k) {
     if (META[k] !== undefined) return META[k];
     var m = null, i, id;
@@ -224,7 +232,7 @@
     var tenida = k.indexOf("poseT_") === 0;
     if (k.indexOf("pose_") === 0 || tenida) {
       var resto = k.slice(tenida ? 6 : 5);
-      if (/^corriendo/.test(resto)) m = { id: "corriendo" };
+      if (/^corriendo/.test(resto)) m = { id: "corriendo", izq: /_izq(_|$)/.test(resto) };
       else for (i = 0; i < IDS.length; i++) { id = IDS[i]; if (resto.indexOf(id) === 0) { m = { id: id }; break; } }
     } else if (k.indexOf("ident_") === 0) m = { id: /_remate/.test(k) ? "remate" : "corriendo" };
     else if (k === HUECO) m = { cuerpo: true };
@@ -681,7 +689,7 @@
         var pinta = capa.modelos[clave] ? null : (PJ ? pintaDePersonaje(PJ) : ((B || CU) && (look || vos) ? pintaDeVos(escena, look) : pintaDe(escena, q.j, q.rival, q.arq)));
         var cx = o.x + ox * cs - oy * sn + ox0, cy = o.y + ox * sn + oy * cs + oy0;
         if (circ) { cx = circ.x; cy = circ.y; w = h = circ.r * 2.1; }
-        var puesta = capa.poner({ x: cx, y: cy, w: w, h: h, giroZ: circ ? 0 : o.rotation, espejo: !!o.flipX !== (o.scaleX < 0), pose: pose, clave: clave, busto: !!B, cuerpo: !!CU, redondo: circ ? circ.r : 0, giro: CU ? 0 : null, gesto: PJ ? PERSONAJES[PJ].gesto : null, pinta: pinta, reinicia: cambio && !B && !CU });
+        var puesta = capa.poner({ x: cx, y: cy, w: w, h: h, giroZ: circ ? 0 : o.rotation, espejo: (!!o.flipX !== (o.scaleX < 0)) !== !!c.m.izq, pose: pose, clave: clave, busto: !!B, cuerpo: !!CU, redondo: circ ? circ.r : 0, giro: CU ? 0 : null, gesto: PJ ? PERSONAJES[PJ].gesto : null, pinta: pinta, reinicia: cambio && !B && !CU });
         if (!B && !CU) puestas.push(puesta);
       });
       /* la pelota: si está quieta respecto de una figura, es de ella */
