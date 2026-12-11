@@ -650,6 +650,10 @@
         im.setScrollFactor(primera.scrollFactorX, primera.scrollFactorY);
       }
       im.setVisible(!!primera);
+      /* un contenedor corrido de lugar (la pose con su pelota de la intro): la
+         hoja se corre al revés para que su (0,0) siga siendo el de la escena */
+      var ox0 = padre && padre.scaleX ? padre.x / padre.scaleX : 0, oy0 = padre && padre.scaleY ? padre.y / padre.scaleY : 0;
+      im.setPosition(-ox0, -oy0);
       grupo.figs.forEach(function (c) {
         var o = c.o;
         if (!o._f3d) { o.willRender = noSeDibuja; o._f3d = true; }
@@ -672,7 +676,7 @@
         var cambio = o._f3dKey !== o.texture.key;
         o._f3dKey = o.texture.key;
         var pinta = capa.modelos[clave] ? null : (PJ ? pintaDePersonaje(PJ) : ((B || CU) && (look || vos) ? pintaDeVos(escena, look) : pintaDe(escena, q.j, q.rival, q.arq)));
-        var cx = o.x + ox * cs - oy * sn, cy = o.y + ox * sn + oy * cs;
+        var cx = o.x + ox * cs - oy * sn + ox0, cy = o.y + ox * sn + oy * cs + oy0;
         if (circ) { cx = circ.x; cy = circ.y; w = h = circ.r * 2.1; }
         var puesta = capa.poner({ x: cx, y: cy, w: w, h: h, giroZ: circ ? 0 : o.rotation, espejo: !!o.flipX !== (o.scaleX < 0), pose: pose, clave: clave, busto: !!B, cuerpo: !!CU, redondo: circ ? circ.r : 0, giro: CU ? 0 : null, gesto: PJ ? PERSONAJES[PJ].gesto : null, pinta: pinta, reinicia: cambio && !B && !CU });
         if (!B && !CU) puestas.push(puesta);
@@ -684,7 +688,7 @@
         if (!o._f3d) { o.willRender = noSeDibuja; o._f3d = true; }
         if (!c.ve) { o._f3dRel = null; return; }
         var w = Math.abs(o.displayWidth), h = Math.abs(o.displayHeight), r = Math.max(w, h) / 2;
-        var x = o.x + (0.5 - o.originX) * w, y = o.y + (0.5 - o.originY) * h, de = null, i, d, rel = o._f3dRel;
+        var x = o.x + (0.5 - o.originX) * w + ox0, y = o.y + (0.5 - o.originY) * h + oy0, de = null, i, d, rel = o._f3dRel;
         for (i = 0; i < puestas.length && !de; i++) {
           d = puestas[i].d;
           if (Math.abs(x - d.x) < d.w / 2 + r && Math.abs(y - d.y) < d.h / 2 + r) de = puestas[i];
