@@ -62,6 +62,8 @@
          entrarCine, y los globos quedaban encima del arco. Se callan como en
          el cine; el remate sigue en el cine, y salirCine suelta lo pendiente */
       if (window.PampaTribunaUI) window.PampaTribunaUI.callar(this);
+      /* 24/dic: la bajada del pase ("le cae a 2,8 m") quedaba encima de la ayuda de controles */
+      if (this.cineSub) { this.tweens.killTweensOf(this.cineSub); this.cineSub.setAlpha(0); }
       this.cineBG.clear();
       var arqT = this.toqueFondo();
       /* teñir las poses ahora y no en el golpe (cada una cuesta su tirón) */

@@ -28,7 +28,7 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
-  var IDS = ["libre", "accion", "leyenda", "duelo", "duelo_def", "sin_aguante", "toque"];
+  var IDS = ["libre", "accion", "leyenda", "duelo", "duelo_def", "sin_aguante", "aguante", "toque"];
 
   var TEXTOS = {
     /* 4/nov, pedido de Rodri (auditoría, BRECHAS 13): eran tres renglones
@@ -59,6 +59,8 @@
         ? "SIN AGUANTE: a quien marca no le dan las piernas para esa jugada. Quien no corre ni marca, recupera"
         : "SIN AGUANTE: a quien la lleva no le dan las piernas para gambetear ni patear. El PASE sigue, y sin la pelota se recupera";
     },
+    /* 24/dic: las cartas decían "50 aguante" y nadie había dicho qué era */
+    aguante: function () { return "AGUANTE son las piernas: cada jugada gasta lo que dice su carta, y sin la pelota se recupera"; },
     toque: function () { return null; }
   };
 
@@ -75,6 +77,7 @@
       var duelo = momento === "menu_ataque" ? "duelo" : "duelo_def";
       if (ctx.rival && !vistos[duelo]) id = duelo;
       else if (ctx.sinAguante) id = "sin_aguante";
+      else if (vistos[duelo]) id = "aguante";
     }
     if (!id || vistos[id]) return null;
     return { id: id, texto: TEXTOS[id]({ tactil: !!ctx.tactil, split: !!ctx.split, flujo: !!ctx.flujo, rival: String(ctx.rival || "").toUpperCase(), lado: momento === "menu_defensa" ? "defensa" : "ataque" }) };

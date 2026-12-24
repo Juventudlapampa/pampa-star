@@ -1535,7 +1535,9 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
          CENTRO no entraba en ninguna esquina (le caen localidades en las
          cuatro): después de las esquinas se busca un hueco en toda la caja,
          de a 6 px */
-      const t = this.add.text(0, 0, Z.n, { fontFamily: window.PF.texto, fontSize: "13px", color: "#dcd6c2" });
+      /* 24/dic: en mayúsculas y del mismo tono se leían como cinco localidades
+         más. Dicen "zona norte", como la ficha de al lado */
+      const t = this.add.text(0, 0, "zona " + Z.n.toLowerCase(), { fontFamily: window.PF.texto, fontSize: "13px", color: "#8fb89c" });
       const lugares = [[aX(Z.x0) + 4, aY(Z.y0) + 2, 0, 0], [aX(Z.x1) - 4, aY(Z.y0) + 2, 1, 0],
         [aX(Z.x0) + 4, aY(Z.y1) - 2, 0, 1], [aX(Z.x1) - 4, aY(Z.y1) - 2, 1, 1]];
       for (let y = aY(Z.y0) + 8; y <= aY(Z.y1) - 8; y += 6) for (let x = aX(Z.x0) + 24; x <= aX(Z.x1) - 24; x += 6) lugares.push([x, y, 0.5, 0.5]);
@@ -3289,11 +3291,11 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
         : primeraVez && this.save.temporada && this.save.temporada.resultados.length
         ? "Tu carrera sigue como estaba. Elegí dónde jugás y con qué número: en la cancha te vas a ver con ese número y la palabra VOS."
         : "Elegí dónde jugás y con qué número: en la cancha te vas a ver con ese número y la palabra VOS.", {
-        fontFamily: window.PF.texto, fontSize: "14px", color: "#f6efdc", align: "center", wordWrap: { width: 760 } }).setOrigin(0.5, 0);
+        fontFamily: window.PF.texto, fontSize: "14px", color: "#f6efdc", align: "center", wordWrap: { width: 760 }, backgroundColor: "#0a1f13cc", padding: { x: 10, y: 6 } }).setOrigin(0.5, 0);
       /* 15/nov · auditoría del 14: "barrita" no se explicaba en ningún lado */
       const pb = cfg.barrita, nm = (k) => cfg.nombres[k].toLowerCase();
-      const expl = this.add.text(W / 2, Math.max(140, Math.ceil(intro.y + intro.height) + 12), "La barrita de tu puesto se llena jugando: " + pb.por_partido + " por partido, " + pb.por_gol_tuyo + " más por cada gol tuyo de " + nm("ATA") + ", " + pb.por_triunfo + " por ganar de " + nm("VOL") + " y " + pb.por_valla_invicta + " por no recibir goles de " + nm("DEF") + ".", {
-        fontFamily: window.PF.texto, fontSize: "13px", color: "#dcd6c2", align: "center", wordWrap: { width: 760 } }).setOrigin(0.5, 0);
+      const expl = this.add.text(W / 2, Math.max(140, Math.ceil(intro.y + intro.height) + 12), "La barrita de tu puesto la vas a ver arriba a la derecha de la tabla. Se llena jugando: " + pb.por_partido + " por partido, " + pb.por_gol_tuyo + " más por cada gol tuyo de " + nm("ATA") + ", " + pb.por_triunfo + " por ganar de " + nm("VOL") + " y " + pb.por_valla_invicta + " por no recibir goles de " + nm("DEF") + ".", {
+        fontFamily: window.PF.texto, fontSize: "13px", color: "#dcd6c2", align: "center", wordWrap: { width: 760 }, backgroundColor: "#0a1f13cc", padding: { x: 10, y: 6 } }).setOrigin(0.5, 0);
       /* 4/dic: la explicación ocupa tres renglones y el botón de DEFENSOR, fijo
          en y=200, le tapaba el último. Los botones (52 de alto, más el marco
          del foco) arrancan debajo de lo que mide el texto */

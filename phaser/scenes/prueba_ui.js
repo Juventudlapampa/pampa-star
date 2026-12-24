@@ -354,7 +354,9 @@
       });
       this.add.text(W / 2, 262, est + " de 3", { fontFamily: window.PF.display, fontSize: "17px", color: TINTA }).setOrigin(0.5);
       this.add.text(W / 2, 310, "EL PROFE: «" + T.dice[est] + "»", { fontFamily: window.PF.texto, fontSize: "17px", color: TINTA, align: "center", wordWrap: { width: 560 } }).setOrigin(0.5);
-      var sigue = function () { if (i + 1 < PR.EJERCICIOS.length) self.pruebaEjercicio(i + 1); else self.vistaFichada(); };
+      /* 24/dic: el ESPACIO con el que venías jugando se llevaba puesta la tarjeta sin leerla */
+      var desde = this.time.now;
+      var sigue = function () { if (self.time.now - desde < 700) return; if (i + 1 < PR.EJERCICIOS.length) self.pruebaEjercicio(i + 1); else self.vistaFichada(); };
       var b = this.boton(W / 2, 430, 300, i + 1 < PR.EJERCICIOS.length ? "▶ EL QUE SIGUE" : "▶ A VER QUÉ DICEN", 0x7ee08a, sigue);
       if (this.grupoFoco) this.grupoFoco([{ obj: b, cb: sigue }], { inicial: 0 });
       this.vestirPendientes && this.vestirPendientes();
@@ -372,7 +374,9 @@
       this.fondoDeEstilo("master.vistaFichada");
       this.add.text(W / 2, 40, P.textos.fichada_titulo, { fontFamily: window.PF.display, fontSize: window.PampaPiel.nivel(1), color: ORO }).setOrigin(0.5);
       var dice = pr.salteada ? P.textos.fichada_salteada : P.textos.fichada[PR.extras(tot, P)];
-      var cab = this.add.text(W / 2, 78, (pr.salteada ? "" : "Sumaste " + tot + " de " + PR.EJERCICIOS.length * 3 + ". ") + "EL PROFE: «" + dice + "»", { fontFamily: window.PF.texto, fontSize: "17px", color: CREMA, align: "center", wordWrap: { width: 860 }, backgroundColor: "#0a1f13cc", padding: { x: 8, y: 5 } }).setOrigin(0.5, 0);
+      var cab = this.add.text(W / 2, 78, (pr.salteada ? "" : "Sumaste " + tot + " de " + PR.EJERCICIOS.length * 3 + ". ") + "EL PROFE: «" + dice + "»" +
+        /* 24/dic: no se sabía qué cambiaba al elegir uno u otro */
+        (ofertas.length > 1 ? "\nEn cualquiera jugás la misma división: cambian la camiseta, el plantel y la localidad que defendés." : ""), { fontFamily: window.PF.texto, fontSize: "17px", color: CREMA, align: "center", wordWrap: { width: 860 }, backgroundColor: "#0a1f13cc", padding: { x: 8, y: 5 } }).setOrigin(0.5, 0);
       var y0 = Math.max(190, Math.ceil(cab.y + cab.height) + 48), items = [];
       ofertas.forEach(function (o, k) {
         var firmar = function () { self.pruebaFirmar(o); };

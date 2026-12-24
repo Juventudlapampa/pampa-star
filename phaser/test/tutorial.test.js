@@ -63,7 +63,7 @@ function assert(c, m) { if (c) ok++; else { mal++; console.error("✗ " + m); } 
 /* ---------- [2] una sola vez ---------- */
 (function () {
   let v = {};
-  ["libre", "accion", "leyenda", "duelo", "duelo_def", "sin_aguante", "toque"].forEach(id => { v = T.marcar(v, id); });
+  ["libre", "accion", "leyenda", "duelo", "duelo_def", "sin_aguante", "aguante", "toque"].forEach(id => { v = T.marcar(v, id); });
   assert(T.cartel("libre", v, {}) === null, "la tarjeta de LIBRE no vuelve");
   assert(T.cartel("accion", v, {}) === null && T.cartel("leyenda", v, {}) === null, "ni el aviso de ACCIÓN ni el de la leyenda");
   assert(T.cartel("accion", T.marcar({}, "libre"), {}) !== null, "ver la tarjeta del arranque no da por vista ACCIÓN: es otra cosa, en otro momento");
