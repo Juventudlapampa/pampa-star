@@ -84,8 +84,10 @@ window.PampaEditor = class PampaEditor extends Phaser.Scene {
        arrancar. El título lo dice en el mismo lugar (antes iba en otro renglón
        encima de este y se pisaban) y abajo queda una sola salida. */
     const pendiente = !!this.game.registry.get("carreraPendiente");
+    /* desde el 6/dic, con la prueba prendida lo que sigue es la prueba y no la entrevista */
+    const balP = this.game.registry.get("balance") || {}, sigue = balP.flags && balP.flags.prueba && balP.prueba && window.PampaPrueba ? "prueba" : "entrevista";
     const titPinta = this.add.text(W / 2, 30, pendiente ? "PASO 1 DE 2 · ARMÁ TU PINTA" : "TU PINTA", { fontFamily: window.PF.display, fontSize: window.PampaPiel.nivel(1), color: "#ffd84d" }).setOrigin(0.5);
-    const subPinta = this.add.text(W / 2, 50, pendiente ? "después te van a entrevistar, y te van a ver así" : "la cara que elijas es la que aparece en los primeros planos del partido", { fontFamily: window.PF.texto, fontSize: window.PampaPiel.nivel(3), color: pendiente ? "#7ee08a" : "#f6efdc" }).setOrigin(0.5).setAlpha(0.8);
+    const subPinta = this.add.text(W / 2, 50, pendiente ? (sigue === "prueba" ? "después viene la prueba con el Profe, y te van a ver así" : "después te van a entrevistar, y te van a ver así") : "la cara que elijas es la que aparece en los primeros planos del partido", { fontFamily: window.PF.texto, fontSize: window.PampaPiel.nivel(3), color: pendiente ? "#7ee08a" : "#f6efdc" }).setOrigin(0.5).setAlpha(0.8);
     window.PampaPiel.separarRenglones(titPinta, subPinta, 0);
     this.tabs = [];
     const tw = Math.min(170, (W - 40) / this.personajes.length - 8);
@@ -234,7 +236,7 @@ window.PampaEditor = class PampaEditor extends Phaser.Scene {
          salida hacia adelante es esta */
       /* revisión final del 22/oct: "te van a ver así" es este busto, y la
          entrevista lo usa tal cual (master.js, entrevistado) */
-      btn(W / 2 + 170, 320, "▶ LISTO, A LA ENTREVISTA", 0x7ee08a, () => {
+      btn(W / 2 + 170, 320, "▶ LISTO, A LA " + sigue.toUpperCase(), 0x7ee08a, () => {
         this.guardar();
         this.game.registry.set("bustoElegido", this._v2 ? this.bustoTenido(this.personajes[0].look, true) : null);
         this.irA("master");

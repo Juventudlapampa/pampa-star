@@ -48,7 +48,7 @@
    cada publicación que toque phaser/: ahora eso solo barre el código.
    ========================================================================== */
 "use strict";
-const VERSION = "v34b-la-prueba";
+const VERSION = "v38-intro-3d";
 const CODIGO = "pampa-codigo-" + VERSION;
 const ASSETS = "pampa-assets";
 /* los temas que se bajan al instalar, por su clave de data/audio.json: el
@@ -105,7 +105,7 @@ const PRECACHE = [
   "./audio/sfx.js",
   "./scenes/sprites.js", "./scenes/avatar_arte.js", "./scenes/intro.js",
   "./scenes/editor.js", "./scenes/master.js", "./scenes/ceremonia_ui.js", "./scenes/capitulo_ui.js", "./scenes/prueba_ui.js", "./scenes/match.js",
-  "./scenes/definicion_ui.js", "./scenes/jugadon_ui.js", "./scenes/toque_ui.js", "./scenes/frente_ui.js", "./scenes/escenas_v9.js", "./scenes/cine_arte.js", "./scenes/toma_remate.js", "./scenes/mundo3d.js", "./scenes/cancha3d.js", "./scenes/muneco3d.js", "./scenes/modelos3d.js", "./scenes/barrio3d.js", "./scenes/sets3d.js", "./scenes/piel_ui.js",
+  "./scenes/definicion_ui.js", "./scenes/jugadon_ui.js", "./scenes/toque_ui.js", "./scenes/frente_ui.js", "./scenes/escenas_v9.js", "./scenes/cine_arte.js", "./scenes/toma_remate.js", "./scenes/mundo3d.js", "./scenes/cancha3d.js", "./scenes/muneco3d.js", "./scenes/modelos3d.js", "./scenes/figuras3d.js", "./scenes/prueba3d.js", "./scenes/barrio3d.js", "./scenes/sets3d.js", "./scenes/fondos3d.js", "./scenes/piel_ui.js",
   "./scenes/escudos_ui.js", "./scenes/semana_ui.js", "./scenes/tribuna_ui.js", "./scenes/feel_ui.js", "./scenes/onda_ui.js", "./scenes/reloj.js",
   "./scenes/cartas_ui.js", "./scenes/foco_ui.js",
   "./data/balance.json",
@@ -340,7 +340,12 @@ const ASSETS_HUELLA = {
   "assets/poses/pose_barrida_jugadora.webp": "58702-f9860ffd7432",
   "assets/poses/pose_bloqueo.webp": "79596-2bf5e12f021c",
   "assets/poses/pose_bloqueo_espaldas.webp": "18028-67d05b65badf",
+  "assets/poses/pose_bloqueo_espaldas_jugadora.webp": "28266-bc395f81bd8b",
   "assets/poses/pose_bloqueo_jugadora.webp": "48470-a84cb77da07c",
+  "assets/poses/pose_bloqueo_piso.webp": "58848-7a7ecca80b96",
+  "assets/poses/pose_bloqueo_piso_jugadora.webp": "60900-e68d68e6d0a0",
+  "assets/poses/pose_bloqueo_salto.webp": "50516-1a09e381bf89",
+  "assets/poses/pose_bloqueo_salto_jugadora.webp": "50466-34dcdb390250",
   "assets/poses/pose_cabezazo.webp": "80818-7c560a6cf4c0",
   "assets/poses/pose_cabezazo_jugadora.webp": "99408-6bf6b4c38d5d",
   "assets/poses/pose_cabezazo_v2.webp": "103906-eb9a5a08cd9a",
