@@ -188,7 +188,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     this._megaRival = null;
     this._fr = null;   // EL TIRO DE FRENTE: la foto abierta (frente_ui.js)
     this._tq = null; this._toqueN = 0; this._toqueRemate = null;   // EL TOQUE: la jugada abierta, la cuenta de semillas y lo que espera el remate
-    this._hudMarc = this._hudReloj = this._hudGuts = this._hudEnvion = this._hudLblGuts = null;   // caches del HUD: el restart los recrea vacíos
+    this._hudMarc = this._hudReloj = this._hudGuts = this._hudEnvion = this._hudLblGuts = this._relojV = this._relojT = null;   // caches del HUD: el restart los recrea vacíos
     this.envionG = this.lblEnvion = this.txtEnvion = this.txtEnvionEstado = null;   // la poda del 22/oct: sin envión no se arman
     this.fichasMios = this.fichasRiv = null;                 // Anime A: las fichas mueren con la escena
     this.ringG = this.paseG = null; this._btnCambiar = null; this._figurasCine = null;
@@ -3485,7 +3485,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
         /* 23/oct, Rodri: "hacer alguna cosita loca para dar pase al aire y
            que el otro tire firuletes". Va abajo de PASE: también es un pase */
         SW: FLU ? {
-          texto: aereo && aereo.zona ? "CENTRO" : "AL AIRE",
+          texto: aereo && aereo.zona ? "CENTRO" : "PASE ALTO",
           sub: aereo ? "a " + (st.mios[aereo.idx].esVos ? "VOS" : String(st.mios[aereo.idx].nombre || "").toUpperCase()) + " · " + aereo.pct + "%" : null,
           bloqueada: !aereo, motivo: aereo ? null : "NADIE PARA RECIBIRLA",
           cb: () => this.confirmarCentro(aereo)
@@ -7465,7 +7465,14 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
   }
   refrescarHUD() {
     const st = this.st;
-    const m = Math.floor(st.minuto), lim = st.tiempo === 1 ? 45 : 90;
+    /* 24/dic: entre un momento y otro el reloj saltaba de 0:15 a 4:45 de un
+       cuadro al siguiente y parecía una falla. Ahora corre hasta la hora nueva */
+    const ahora = this.time.now;
+    if (this._relojV == null || st.minuto < this._relojV || st.minuto - this._relojV < 0.6 || st.minuto >= (st.tiempo === 1 ? 45 : 90)) this._relojV = st.minuto;
+    else this._relojV = Math.min(st.minuto, this._relojV + Math.min(50, Math.max(0, ahora - this._relojT)) * 0.01);
+    this._relojT = ahora;
+    const visto = this._relojV;
+    const m = Math.floor(visto), lim = st.tiempo === 1 ? 45 : 90;
     /* PIEL: el RESULTADO va solo y grande; la división abajo, chica */
     const marcador = "VOS " + st.golesMio + " - " + st.golesRival + " " + this.rivalMarcador;
     if (this._hudMarc !== marcador) { this._hudMarc = marcador; this.txtMarcador.setText(marcador); }
@@ -7476,7 +7483,7 @@ window.PampaMatch = class PampaMatch extends Phaser.Scene {
     /* V8 E (playtest): el reloj se VE — MINUTOS:SEGUNDOS, con los segundos
        redondeados al tramo (balance.tempo.tramo_seg) para que se sienta correr */
     const tramo = (this.BAL.tempo && this.BAL.tempo.tramo_seg) || 15;
-    const segs = Math.floor((st.minuto % 1) * 60 / tramo) * tramo;
+    const segs = Math.floor((visto % 1) * 60 / tramo) * tramo;
     /* revisión final del 23/oct: en el descuento los minutos se quedaban en
        45 (o 90) y los segundos seguían: 45:45+ y otra vez 45:00+. Ahora el
        reloj sigue de largo y el "+" marca el descuento desde el 45:00.

@@ -179,7 +179,7 @@
   /* cinco letras como mucho: en el teléfono de 812x375 la carta de 200 deja
      176 px y "igual · 90 aguante" mide 169 (medido en el navegador). A 740x360
      la de cinco letras queda 0,3 px pasada y encajarTexto le saca el aguante */
-  var LECTURAS = [[0.62, "ganás"], [0.54, "mejor"], [0.465, "igual"], [0.38, "peor"], [0, "malo"]];
+  var LECTURAS = [[0.62, "ganás"], [0.54, "bien"], [0.465, "igual"], [0.38, "flojo"], [0, "mal"]];
   function lecturaDuelo(chance) {
     return LECTURAS.find(function (l) { return chance >= l[0]; })[1];
   }
