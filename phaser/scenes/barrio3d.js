@@ -56,7 +56,7 @@
     this.escena = new T.Scene();
     this.cam = new T.PerspectiveCamera(38, SW / SH, 0.3, 600);
     this.t = 0;
-    this.aspas = []; this.vivos = []; this.figuras = []; this.anillos = {}; this.obstaculos = [];
+    this.aspas = []; this.vivos = []; this.figuras = []; this.gente = []; this.pelotas = []; this.anillos = {}; this.obstaculos = [];
     this.destino = null; this.zona = null; this.partida = null;
     this.pos = new T.Vector3(o.x != null ? o.x : 0, 0, o.z != null ? o.z : 6.2);
     this.mira = Math.PI;
@@ -233,7 +233,11 @@
       });
       /* pelotas sueltas */
       var cuero = this.mat("#f1ede2");
-      [[0.6, -15.4], [-1.4, -17.2], [-6.4, -12], [1.8, -18.5]].forEach(function (q) { var m = new T.Mesh(new T.SphereGeometry(0.2, 10, 8), cuero); m.position.set(q[0], 0.2, q[1]); m.castShadow = true; self.escena.add(m); });
+      /* se patean al pasarles por encima (tick) */
+      this.pelotas = [[0.6, -15.4], [-1.4, -17.2], [-6.4, -12], [1.8, -18.5]].map(function (q) { var m = new T.Mesh(new T.SphereGeometry(0.2, 10, 8), cuero); m.position.set(q[0], 0.2, q[1]); m.castShadow = true; self.escena.add(m); return { m: m, x0: q[0], z0: q[1], vx: 0, vz: 0 }; });
+      this.goles = 0; this.gol = null;
+      /* con quién se puede hablar, y desde qué distancia */
+      this.gente.push({ id: "profe", x: 4.4, z: -18.6, alto: 2.0, r: 4.2 }, { id: "chico", x: -3.4, z: -17.4, alto: 1.6, r: 3.6 });
       /* el alambrado, con la entrada al frente */
       var pts = [], x, z;
       for (x = -11; x <= 11; x += 2) { pts.push([x, -23]); if (Math.abs(x) > 2) pts.push([x, -7.2]); }
@@ -294,6 +298,7 @@
       this.caja(2.6, 0.1, 1.2, madera, x + 0.8, 0.8, z + 0.2); [[-1.1, -0.45], [1.1, -0.45], [-1.1, 0.45], [1.1, 0.45]].forEach(function (q) { self.caja(0.1, 0.8, 0.1, madera, x + 0.8 + q[0], 0.4, z + 0.2 + q[1]); });
       this.caja(2.6, 0.08, 0.35, madera, x + 0.8, 0.46, z - 0.8); this.caja(0.5, 0.08, 0.35, madera, x - 1.3, 0.46, z + 0.9);
       this.obstaculos.push([x + 0.8, z + 0.2, 1.7], [x - 3.4, z - 2.5, 1.3]);
+      this.gente.push({ id: "barra", x: x + 0.8, z: z - 0.8, alto: 2.3, r: 6.2 });
       /* la barra (nov 2026, auditoría: eran tres pictogramas negros, como de
          cartel de baño): tres de la barra modelados con muneco3d.js, que se
          mueven. Uno sentado, uno con la guitarra y uno parado con la gorra */
@@ -555,6 +560,22 @@
       this.zona = null;
       ZONAS.forEach(function (q) { if (Math.hypot(q.x - p.x, q.z - p.z) < q.r) self.zona = q.k; });
       this.vivos.forEach(function (f) { f(t); });
+      /* las pelotas sueltas: caminarles encima las patea para donde vas;
+         rebotan en el alambrado y, si entran al arco, vuelven a su lugar */
+      var andando = this.andando;
+      this.pelotas.forEach(function (b) {
+        var m = b.m.position;
+        if (andando && Math.hypot(m.x - p.x, m.z - p.z) < 0.6) { b.vx = Math.sin(self.mira) * 11; b.vz = Math.cos(self.mira) * 11; }
+        if (!b.vx && !b.vz) return;
+        m.x += b.vx * dt; m.z += b.vz * dt;
+        var roce = Math.pow(0.25, dt); b.vx *= roce; b.vz *= roce;
+        b.m.rotation.x += b.vz * dt * 4; b.m.rotation.z -= b.vx * dt * 4;
+        if (Math.abs(m.x) > 10.6) { m.x = (m.x > 0 ? 1 : -1) * 10.6; b.vx = -b.vx * 0.6; }
+        if (m.z > -7.6) { m.z = -7.6; b.vz = -b.vz * 0.6; }
+        if (m.z < -21.6 && Math.abs(m.x) < 2.4) { self.goles++; self.gol = t; m.set(b.x0, 0.2, b.z0); b.vx = b.vz = 0; }
+        else if (m.z < -22.6) { m.z = -22.6; b.vz = -b.vz * 0.6; }
+        if (Math.hypot(b.vx, b.vz) < 0.15) b.vx = b.vz = 0;
+      });
       this.aspas.forEach(function (a) { a.rotation.z -= dt * 1.4; });
       for (var k in this.anillos) {
         var a = this.anillos[k], dentro = k === this.zona;
@@ -817,6 +838,10 @@
         return { z: z, t: t };
       });
       b.guias.forEach((q) => q.t.on("pointerdown", (p, x, y, e) => { e && e.stopPropagation && e.stopPropagation(); if (!b.congelado) b.mundo.irA(q.z.x, q.z.z); }));
+      /* lo que dice la gente del barrio cuando te acercás, y el gol en la canchita */
+      b.globo = this.add.text(0, 0, "", { fontFamily: PF.texto, fontSize: "15px", color: "#0a1f13", backgroundColor: "#f6efdc", padding: { x: 10, y: 7 }, align: "center", wordWrap: { width: 300 } }).setOrigin(0.5, 1).setVisible(false);
+      b.cartelGol = this.add.text(W / 2, 384, "", { fontFamily: PF.display, fontSize: "20px", color: "#0a1f13", backgroundColor: "#ffd84d", padding: { x: 10, y: 6 } }).setOrigin(0.5).setVisible(false);
+      b.habla = null; b.dichas = b.dichas || {};
       b.hud = { caja: caja, tit: tit, sub: sub, acc: acc, ayuda: ayuda, rival: rival, D: D };
       caja.on("pointerdown", (p, x, y, e) => { e && e.stopPropagation && e.stopPropagation(); this.elegirEnBarrio(); });
       this.atajo("ENTER", () => this.elegirEnBarrio());
@@ -993,6 +1018,32 @@
       lados.izq.forEach((o) => o.q.t.setX(12 + o.q.t.width / 2)); lados.der.forEach((o) => o.q.t.setX(W - 12 - o.q.t.width / 2));
     },
 
+    /* el globo de quien tenés cerca: cada vez que te acercás dice otra cosa */
+    charlaDelBarrio(b) {
+      if (!b.globo || !b.globo.scene) return;
+      const m = b.mundo, W = this.scale.width, H = this.scale.height;
+      let cerca = null;
+      if (!b.congelado && m.partida == null) m.gente.forEach((q) => { const d = Math.hypot(q.x - m.pos.x, q.z - m.pos.z); if (d < q.r && (!cerca || d < cerca.d)) cerca = { q: q, d: d }; });
+      const q = cerca && cerca.q;
+      if ((q && q.id) !== b.habla) {
+        b.habla = q ? q.id : null;
+        if (q) {
+          const n = b.dichas[q.id] | 0, c = window.PampaSemana.charla(b.hud.D, this.save, q.id, n, b.hud.rival);
+          b.dichas[q.id] = n + 1;
+          b.globo.setText(c ? [c.nombre, c.texto] : "");
+        }
+      }
+      const ver = !!q && !!b.globo.text;
+      b.globo.setVisible(ver);
+      if (ver) {
+        const p = m.pantalla(q.x, q.z, q.alto);
+        b.globo.setPosition(Math.max(170, Math.min(W - 170, p.x * W)), Math.max(96 + b.globo.height, (p.y - p.alto) * H - 6));
+      }
+      const hayGol = m.gol != null && m.t - m.gol < 1.8;
+      if (hayGol && !b.cartelGol.visible) b.cartelGol.setText("¡GOL EN LA CANCHITA! Van " + m.goles);
+      b.cartelGol.setVisible(hayGol);
+    },
+
     latidoDelBarrio(delta) {
       const b = this._barrio;
       if (!b || !b.latido) return;
@@ -1014,6 +1065,7 @@
       b.tex.source[0].update();
       this.figurasDelBarrio(b);
       this.guiasDelBarrio(b);
+      this.charlaDelBarrio(b);
       if (b.saliendo && m.partio()) { const alJugar = b.saliendo; b.saliendo = null; this.cerrarSemana(alJugar); }
     }
   });

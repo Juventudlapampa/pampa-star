@@ -325,7 +325,7 @@
         K.posar(marca, perdida ? "quite" : (corre ? "correr" : "parado"), real);
         if (quedo != null && espera > 0 && !perdida) { arq.mod.raiz.scale.x = Math.abs(arq.mod.raiz.scale.x) * (arq.tiro > 0 ? 1 : -1); K.posar(arq, arq.tapa ? "ataja" : "estirada", real); }
         else { arq.mod.raiz.scale.x = Math.abs(arq.mod.raiz.scale.x); K.posar(arq, "guardia", real); }
-        K.mirar(vos.x * 0.6 + 1.5, 3.2, vos.z + 7.5, 0, 1.2, zArco);
+        K.mirar(vos.x * 0.85, 4.0, vos.z + 9.5, vos.x * 0.3, -1.6, zArco);
         E.marca.setText("goles: " + goles + " de " + C.pelotas);
       };
     },
@@ -396,7 +396,7 @@
         var vuela = pateo && (vuelo ? vuelo.r : fallo), lado = vuela && u < nu((C.arquero[0] + C.arquero[1]) / 2) ? -1 : 1;
         arq.mod.raiz.scale.x = Math.abs(arq.mod.raiz.scale.x) * (vuela && lado < 0 ? -1 : 1);
         K.posar(arq, vuela ? (vuela.saca ? "ataja" : (vuela.v >= 2 ? "estirada" : "guardia")) : "guardia", real);
-        K.mirar(bx + 2.8, 2.3, 7, 0, 1.2, zArco);
+        K.mirar(bx + 1.6, 3.0, 9.5, 0, -1.2, zArco);
         E.marca.setText("intento " + Math.min(C.intentos, intento + 1) + " de " + C.intentos);
       };
     },

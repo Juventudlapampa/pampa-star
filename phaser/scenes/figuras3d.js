@@ -276,8 +276,8 @@
       var r = crearViejo.apply(this, arguments);
       if (prendidas()) {
         if (!this.textures.exists(HUECO)) this.textures.createCanvas(HUECO, 4, 4);
-        this.add.ellipse(380, 366, 70, 12, 0x06120b, 0.55);
-        this.add.image(380, 264, HUECO).setDisplaySize(96, 208);
+        this.add.ellipse(404, 366, 64, 12, 0x06120b, 0.55);
+        this.add.image(404, 272, HUECO).setDisplaySize(86, 186);
       }
       return r;
     };
