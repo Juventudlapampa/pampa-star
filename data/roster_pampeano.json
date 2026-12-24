@@ -323,8 +323,8 @@
    "pueblo": "Macachín",
    "posicion": "DEF",
    "posicion_motor": "DEF",
-   "rasgo": "juega descalzo de chico",
-   "historia": "De Macachín, empezó pateando en la calle de tierra. Juega descalzo de chico.",
+   "rasgo": "jugaba descalzo de chico",
+   "historia": "De Macachín, empezó pateando en la calle de tierra. Jugaba descalzo de chico.",
    "stats_auto": {
     "pase": 56,
     "tiro": 38,
@@ -543,8 +543,8 @@
    "pueblo": "Winifreda",
    "posicion": "MED",
    "posicion_motor": "VOL",
-   "rasgo": "juega descalzo de chico",
-   "historia": "De Winifreda, empezó pateando en la calle de tierra. Juega descalzo de chico.",
+   "rasgo": "jugaba descalzo de chico",
+   "historia": "De Winifreda, empezó pateando en la calle de tierra. Jugaba descalzo de chico.",
    "stats_auto": {
     "pase": 57,
     "tiro": 49,
@@ -763,8 +763,8 @@
    "pueblo": "Toay",
    "posicion": "DEL",
    "posicion_motor": "ATA",
-   "rasgo": "juega descalzo de chico",
-   "historia": "De Toay, empezó pateando en la calle de tierra. Juega descalzo de chico.",
+   "rasgo": "jugaba descalzo de chico",
+   "historia": "De Toay, empezó pateando en la calle de tierra. Jugaba descalzo de chico.",
    "stats_auto": {
     "pase": 61,
     "tiro": 64,
@@ -983,8 +983,8 @@
    "pueblo": "General Pico",
    "posicion": "DEF",
    "posicion_motor": "DEF",
-   "rasgo": "juega descalzo de chico",
-   "historia": "De General Pico, empezó pateando en la calle de tierra. Juega descalzo de chico.",
+   "rasgo": "jugaba descalzo de chico",
+   "historia": "De General Pico, empezó pateando en la calle de tierra. Jugaba descalzo de chico.",
    "stats_auto": {
     "pase": 51,
     "tiro": 40,
