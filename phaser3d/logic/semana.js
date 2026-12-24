@@ -491,6 +491,31 @@
     save.eleccion = { temporadaN: c.temporadaN, fecha: c.fecha, id: id, que: id === "entrenar" ? que : null };
     return save.eleccion;
   }
+  /* cómo te fue en el último partido que jugaste: debut, gano, perdio o empato */
+  function ultimoResultado(save) {
+    var t = save && save.temporada, rs = (t && t.resultados) || [];
+    for (var i = rs.length - 1; i >= 0; i--) {
+      var ps = rs[i].partidos || [];
+      for (var j = 0; j < ps.length; j++) {
+        var p = ps[j], local = p.local === t.miClub;
+        if (!local && p.visita !== t.miClub) continue;
+        var mio = local ? p.gl : p.gv, otro = local ? p.gv : p.gl;
+        return mio > otro ? "gano" : (mio < otro ? "perdio" : "empato");
+      }
+    }
+    return "debut";
+  }
+  /* lo que te dice alguien del barrio: primero lo del último partido, después
+     lo de siempre. n avanza cada vez que le hablás; la fecha corre el orden */
+  function charla(data, save, quien, n, rival) {
+    var c = data && data.charlas && data.charlas[quien];
+    if (!c) return null;
+    var lista = (c[ultimoResultado(save)] || []).concat(c.siempre || []);
+    if (!lista.length) return null;
+    var fecha = save && save.temporada ? save.temporada.fecha | 0 : 0;
+    var texto = lista[n === 0 ? 0 : (n + fecha) % lista.length];
+    return { nombre: c.nombre, texto: texto.replace("{rival}", rival || "el rival").replace("{club}", (save && save.club) || "el club") };
+  }
   /* el ánimo de una jugada grande, en puntos de poder del remate */
   function bonusGrande(animo, C) {
     return clamp(Math.round((animo - C.grande_desde) * C.grande_por_punto), 0, C.grande_max);
@@ -585,7 +610,7 @@
   }
 
   return {
-    CUATRO: CUATRO, ENTRENABLES: ENTRENABLES, eleccionDeLaFecha: eleccionDeLaFecha, elegirCuatro: elegirCuatro,
+    CUATRO: CUATRO, ENTRENABLES: ENTRENABLES, ultimoResultado: ultimoResultado, charla: charla, eleccionDeLaFecha: eleccionDeLaFecha, elegirCuatro: elegirCuatro,
     bonusGrande: bonusGrande, enLaCancha: enLaCancha, textoEntrena: textoEntrena, renglonesDeLaCancha: renglonesDeLaCancha, relatoDeLaLlegada: relatoDeLaLlegada, cerrarSemanaCuatro: cerrarSemanaCuatro,
     RANURAS: RANURAS, clamp: clamp,
     claveDeFecha: claveDeFecha, esLaFecha: esLaFecha, semanaCerrada: semanaCerrada,

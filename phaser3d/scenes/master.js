@@ -2554,6 +2554,14 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     };
     medidor(W / 2 - 320, yMed, "AGUANTE al " + lc.aguantePct + "%", lc.aguantePct, 0x7ee08a, antes && antes.aguantePct);
     medidor(W / 2 + 20, yMed, "ÁNIMO " + lc.animo + "/100", lc.animo, 0x4fc3f7, antes && antes.animo);
+    /* la gente del barrio: un renglón que cambia al tocarlo (data/semana.json, charlas) */
+    const QUIENES = ["profe", "chico", "barra"], tactil = this.sys.game.device.input.touch;
+    this._charlaN = this._charlaN | 0;
+    const dice = () => { const c = S.charla(D, this.save, QUIENES[this._charlaN % 3], (this._charlaN / 3) | 0, rival); return c ? c.nombre + ": «" + c.texto + "»\n▸ " + (tactil ? "tocá y habla otra persona" : "C: habla otra persona") : ""; };
+    const tCharla = this.add.text(0, 0, dice(), { fontFamily: window.PF.texto, fontSize: "13px", color: "#f6efdc", backgroundColor: "#0a1f13cc", padding: { x: 8, y: 5 }, align: "center", wordWrap: { width: 270 } }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+    const otraCharla = () => { this._charlaN++; tCharla.setText(dice()); };
+    tCharla.on("pointerdown", (pp, xx, yy, e2) => { e2 && e2.stopPropagation && e2.stopPropagation(); otraCharla(); });
+    this.atajo("C", otraCharla);
     const cambio = !antes ? "" : [
       lc.entrena && !(antes.entrena && antes.entrena.stat === lc.entrena.stat) ? "+" + lc.entrena.mas + " de " + lc.entrena.stat.toUpperCase() + " esta fecha" : null,
       antes.aguantePct !== lc.aguantePct ? "AGUANTE de " + antes.aguantePct + "% a " + lc.aguantePct + "%" : null,
@@ -2702,6 +2710,12 @@ window.PampaMasterScene = class PampaMasterScene extends Phaser.Scene {
     });
     yJugar = Math.max(yJugar, yE + altoE + 8 + 26);
     const jugar = () => this.cerrarSemana(alJugar);
+    /* la charla va a la derecha de JUGAR, el único lugar libre de la pantalla
+       (el rincón de la izquierda tiene que quedar sin toque: vistas_limpias).
+       Con la letra del teléfono puede no entrar: ahí no se muestra */
+    tCharla.setPosition(W - 152, yJugar);
+    const cajaCh = tCharla.getBounds();
+    if (cajaCh.bottom > this.scale.height - 2 || cajaCh.top < yE + altoE + 2) tCharla.setVisible(false).disableInteractive();
     const btn = this.boton(W / 2, yJugar, 340, el ? "▶ JUGAR LA FECHA" : "▶ JUGAR SIN ELEGIR NADA", el ? 0x7ee08a : 0xdcd6c2, jugar);
     foco.push({ obj: btn, cb: jugar });
     if (this.grupoFoco) this.grupoFoco(foco, { inicial: el ? foco.length - 1 : 0 });
