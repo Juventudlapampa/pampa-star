@@ -233,7 +233,7 @@ SITUACIONES.forEach(function (sit) {
   s.limpiarMenu();
   s.abrirMenuAtaque(1, false);
   var u = textos(s).filter(function (o) { return /TOQUE|zafar/.test(o.text); })[0];
-  assert(u && /^(ganás|mejor|igual|peor|malo), \d+ aguante · TOQUE$/.test(u.text) && u.text.indexOf(" " + s.BAL.aguante.costo_tiro + " aguante") > 0 && u.width <= CE[2] - 2 * CZ.aire,
+  assert(u && /^(ganás|bien|igual|flojo|mal), \d+ aguante · TOQUE$/.test(u.text) && u.text.indexOf(" " + s.BAL.aguante.costo_tiro + " aguante") > 0 && u.width <= CE[2] - 2 * CZ.aire,
     "en el área con un defensor al cruce, el TIRO dice en palabras cómo te para, el aguante y TOQUE, sin recortar (auditoría del 4/nov: antes el porcentaje) (" + (u && u.text) + ", " + (u && Math.round(u.width)) + ")");
   /* revisión final del 22/oct: afuera del área y sin marca decía "62% de
      zafar · 90 aguante" sin duelo que zafar, y se leía como la chance de
@@ -437,17 +437,17 @@ function contrasteProt(a, b) {
 
 /* ---------- [9] auditoría jugando del 4/nov: el duelo se lee en palabras ----------
    GAMBETA 47% contra TIRO 47% no decía qué convenía. Cada opción del duelo
-   arranca con una lectura en palabras (ganás, mejor, igual, peor, malo
+   arranca con una lectura en palabras (ganás, bien, igual, flojo, mal; hasta el 24/dic mejor, peor, malo:
    que dicen cómo te para esa jugada contra quien tenés enfrente); el aguante sigue y el porcentaje va al final, que es lo
    primero que encajarTexto recorta si no entra. */
 (function () {
   var D = require("../logic/duel.js");
-  assert(D.lecturaDuelo(0.7) === "ganás" && D.lecturaDuelo(0.56) === "mejor" && D.lecturaDuelo(0.47) === "igual" &&
-    D.lecturaDuelo(0.42) === "peor" && D.lecturaDuelo(0.2) === "malo", "la lectura del duelo va de ganás a malo según la chance");
+  assert(D.lecturaDuelo(0.7) === "ganás" && D.lecturaDuelo(0.56) === "bien" && D.lecturaDuelo(0.47) === "igual" &&
+    D.lecturaDuelo(0.42) === "flojo" && D.lecturaDuelo(0.2) === "mal", "la lectura del duelo va de ganás a mal según la chance");
   /* en el teléfono de la auditoría (812x375, letra a 18,7) la carta de 200 deja 18 letras: la
      lectura y ", 90 aguante" entran juntas si la lectura tiene cinco o menos */
   assert([0.9, 0.58, 0.5, 0.4, 0.1].every(function (c) { return (D.lecturaDuelo(c) + ", 90 aguante").length <= 18; }), "en el teléfono la lectura no le saca el lugar al aguante en las cartas de 200");
-  var DUELO = /^(ganás|mejor|igual|peor|malo), \d+ aguante · \d+%$/, vistas = [];
+  var DUELO = /^(ganás|bien|igual|flojo|mal), \d+ aguante · \d+%$/, vistas = [];
   [6, 7].forEach(function (k) {
     var E = escena(null, true), s = E.s;
     SITUACIONES[k].armar(s, E);
@@ -481,7 +481,7 @@ function contrasteProt(a, b) {
     SITUACIONES[0].armar(s);
     var T = textos(s), g = T.filter(function (o) { return o.text === "GAMBETA"; })[0];
     var sub = g && T.filter(function (o) { return o !== g && Math.abs(o.x - g.x) < 1 && o.y > g.y && o.y - g.y < 40; })[0];
-    var largo = mide("mejor, " + AG.costo_gambeta + " aguante · 55%");
+    var largo = mide("flojo, " + AG.costo_gambeta + " aguante · 55%");
     assert(sub && DUELO.test(sub.text) && largo <= CZ.N[2] - 2 * CZ.aire,
       p.join("x") + ": GAMBETA dice la lectura, el aguante y el porcentaje enteros (" + (sub && sub.text) + "; con la lectura de cinco letras, " + largo + " de " + (CZ.N[2] - 2 * CZ.aire) + ")");
     console.log("    " + p.join("x") + " (letra a " + px + "): lectura y aguante en " + peor + " de " + (CZ.W[2] - 2 * CZ.aire) + " · GAMBETA entera en " + largo + " de " + (CZ.N[2] - 2 * CZ.aire));
